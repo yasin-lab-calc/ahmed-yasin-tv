@@ -486,6 +486,11 @@ function hostVariants(h) {
     if (u.protocol === 'https:' && u.port === '80') out.push('http://' + u.hostname + ':80');
     out.push(h);
     if (u.protocol === 'https:' && (!u.port || u.port === '443')) out.push('http://' + u.hostname);
+    if (u.protocol === 'http:') {
+      const p2 = u.port && u.port !== '80' ? ':' + u.port : '';
+      out.push('https://' + u.hostname + p2);
+      if (u.port && u.port !== '80') out.push('https://' + u.hostname);
+    }
     return uniq(out);
   }
   if (location.protocol === 'https:' && u.protocol === 'http:') {
@@ -579,7 +584,7 @@ async function api(pl, action, params, opts) {
   for (const b of bases) {
     try {
       const data = await apiOn(b, pl, action, params);
-      if (pl.base !== b) { pl.base = b; pl.baseAt = Date.now(); }
+      if (pl.base !== b) { pl.base = b; pl.baseAt = Date.now(); try { saveState(); } catch (e0) {} }
       cache.set(key, { t: Date.now(), data });
       return data;
     } catch (e) {
