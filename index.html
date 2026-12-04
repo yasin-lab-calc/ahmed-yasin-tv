@@ -5366,6 +5366,13 @@ async function screenDetail(params) {
 }
 
 /* ---------------- favourites + search ---------------- */
+function srchNorm(v) {
+  return String(v || '').toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/\s+/g, ' ').trim();
+}
 async function screenFavs() {
   const pl = active();
   const tab = S.ui.favTab || 'favs';
@@ -5375,9 +5382,9 @@ async function screenFavs() {
     <div class="content" id="fav-body">
       <div style="height:48px;border-radius:14px;background:#0a1220;border:1px solid #26344f;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:10px">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#63779b" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="sq" value="${esc(q)}" placeholder="ابحث في الأفلام والمسلسلات والقنوات" style="flex:1;background:none;border:0;outline:none;color:#eaf1ff;font-size:13px;font-weight:700">
+        <input id="sq" value="${esc(q)}" placeholder="ابحث في القنوات والأفلام والمسلسلات" style="flex:1;background:none;border:0;outline:none;color:#eaf1ff;font-size:13px;font-weight:700">
       </div>
-      <div class="chips" style="margin-bottom:12px">
+      <div class="chips" style="margin-bottom:12px;${q ? 'display:none' : ''}">
         <button class="chip ${tab === 'favs' ? 'on' : ''}" data-a="ftab" data-v="favs">المفضلة (${S.favs.length})</button>
         <button class="chip ${tab === 'recent' ? 'on' : ''}" data-a="ftab" data-v="recent">آخر ما بحثت</button>
         <button class="chip ${tab === 'live' ? 'on' : ''}" data-a="ftab" data-v="live">قنوات</button>
@@ -5404,17 +5411,21 @@ async function screenFavs() {
       return;
     }
     if (!q) { list.innerHTML = `<div class="empty">اكتب حاجة فوق للبحث في ${tab === 'live' ? 'القنوات' : 'السينما'}. كل النتايج بتيجي من سيرفرك مباشرة.</div>`; return; }
-    if (tab === 'live') {
-      const chans = (await getLive(pl)).map(normLive).filter(c => c.name.toLowerCase().includes(q.toLowerCase())).slice(0, 60);
-      list.innerHTML = chans.length ? chans.map(c => `<button class="chan" data-a="playlive" data-id="${c.id}">
+    const nq = srchNorm(q);
+    const [lv, vod, ser] = await Promise.all([getLive(pl), getVod(pl), getSeries(pl)]);
+    const chans = lv.map(normLive).filter(c => srchNorm(c.name).includes(nq));
+    const movies = dedupeItems(vod.map(normMovie)).filter(x => srchNorm(x.name).includes(nq));
+    const shows = dedupeItems(ser.map(normSeries)).filter(x => srchNorm(x.name).includes(nq));
+    const total = chans.length + movies.length + shows.length;
+    if (!total) { list.innerHTML = '<div class="empty">مفيش نتيجة للبحث ده في القنوات والأفلام والمسلسلات.</div>'; return; }
+    const head = (t, n) => `<div class="sechead" style="margin-top:12px"><span>${t} <span class="cnt" style="font-size:12px;font-weight:800;color:var(--mut)">${n}</span></span></div>`;
+    let h = `<div class="sub" style="margin:0 0 6px;font-size:11px">${total} ${countWord(total, 'نتيجة', 'نتيجتان', 'نتائج', 'نتيجة')}</div>`;
+    if (chans.length) h += head('قنوات', chans.length) + chans.slice(0, 30).map(c => `<button class="chan" style="width:100%" data-a="playlive" data-id="${c.id}">
         <div class="lg">${c.img ? `<img src="${esc(absUrl(plBase(pl), c.img))}" alt="" loading="lazy">` : ''}</div>
-        <div style="flex:1;min-width:0;text-align:right"><div class="nm">${esc(c.name)}</div></div></button>`).join('')
-        : `<div class="empty">مفيش قناة بالاسم ده.</div>`;
-      return;
-    }
-    const [vod, ser] = await Promise.all([getVod(pl), getSeries(pl)]);
-    const res = dedupeItems(vod.map(normMovie).concat(ser.map(normSeries))).filter(x => x.name.toLowerCase().includes(q.toLowerCase())).slice(0, 60);
-    list.innerHTML = res.length ? `<div class="grid">${res.map(x => posterCard(x, {})).join('')}</div>` : `<div class="empty">مفيش نتيجة للبحث ده.</div>`;
+        <div style="flex:1;min-width:0;text-align:right"><div class="nm">${esc(c.name)}</div></div></button>`).join('');
+    if (movies.length) h += head('أفلام', movies.length) + `<div class="grid">${movies.slice(0, 24).map(x => posterCard(x, {})).join('')}</div>`;
+    if (shows.length) h += head('مسلسلات', shows.length) + `<div class="grid">${shows.slice(0, 24).map(x => posterCard(x, {})).join('')}</div>`;
+    list.innerHTML = h;
   } catch (e) { list.innerHTML = errCard(e, true); }
 }
 
