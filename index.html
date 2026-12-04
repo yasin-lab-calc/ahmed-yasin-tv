@@ -8486,10 +8486,21 @@ function startSource() {
       });
       return;
     }
-    const h = new Hls({ enableWorker: true, lowLatencyMode: false, backBufferLength: 60, maxBufferLength: 30 });
+    const lite = document.documentElement.classList.contains("lite");
+    const h = new Hls(lite ? { enableWorker: true, lowLatencyMode: false, backBufferLength: 8, maxBufferLength: 12, maxMaxBufferLength: 24, maxBufferSize: 16 * 1e3 * 1e3, liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 8, capLevelToPlayerSize: true, capLevelOnFPSDrop: true, startFragPrefetch: false, manifestLoadingMaxRetry: 3, fragLoadingMaxRetry: 4, levelLoadingMaxRetry: 4 } : { enableWorker: true, lowLatencyMode: false, backBufferLength: 60, maxBufferLength: 30, capLevelOnFPSDrop: true });
     PL.hls = h;
     let recovered = 0;
-    h.on(Hls.Events.MANIFEST_PARSED, () => {
+    h.on(Hls.Events.MANIFEST_PARSED, (_e, d) => {
+      if (lite && d && d.levels && d.levels.length > 1) {
+        let cap = 0;
+        for (let i = 0; i < d.levels.length; i++) {
+          if ((d.levels[i].height || 0) <= 576) cap = i;
+        }
+        try {
+          h.autoLevelCapping = cap;
+        } catch (e) {
+        }
+      }
       v.play().catch(() => {
       });
       audioApplyPref();
@@ -8508,6 +8519,7 @@ function startSource() {
     });
     h.loadSource(url);
     h.attachMedia(v);
+    stallWatch(v, h);
   }).catch(() => onFatal("hlsjs"));
 }
 function nextSource(manual) {
@@ -8518,6 +8530,37 @@ function nextSource(manual) {
     return;
   }
   if (manual) onFatal("nosource");
+}
+function stallWatch(v, h) {
+  clearInterval(PL.stallT);
+  let n = 0;
+  PL.stallT = setInterval(() => {
+    if (!PL.video || PL.video !== v) {
+      clearInterval(PL.stallT);
+      return;
+    }
+    if (v.paused || v.ended || v.readyState >= 3) {
+      n = 0;
+      return;
+    }
+    n++;
+    if (n === 8) {
+      try {
+        const lv = h.currentLevel > 0 ? h.currentLevel : h.loadLevel || 0;
+        if (lv > 0) h.autoLevelCapping = lv - 1;
+        h.startLoad();
+      } catch (e) {
+      }
+    } else if (n === 20) {
+      try {
+        h.recoverMediaError();
+      } catch (e) {
+      }
+    } else if (n >= 35) {
+      n = 0;
+      if (PL.srcIdx + 1 < PL.sources.length) nextSource(false);
+    }
+  }, 1e3);
 }
 function destroyHls() {
   if (PL.hls) {
@@ -11577,9 +11620,12 @@ function wireSubFile() {
   });
 }
 function closePlayer(soft) {
+  clearInterval(PL.stallT);
   if (PL.video) {
     try {
       PL.video.pause();
+      PL.video.removeAttribute("src");
+      PL.video.load();
     } catch (e) {
     }
   }
