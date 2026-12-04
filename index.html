@@ -7229,6 +7229,65 @@ async function ctlLoad() {
   } catch (e) {
   }
 }
+function sha256(str) {
+  const K = [1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221, 3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580, 3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986, 2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895, 666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037, 2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344, 430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779, 1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298];
+  const b = unescape(encodeURIComponent(str));
+  const l = b.length;
+  const w = [];
+  for (let i = 0; i < l; i++) w[i >> 2] |= b.charCodeAt(i) << 24 - i % 4 * 8;
+  w[l >> 2] |= 128 << 24 - l % 4 * 8;
+  w[(l + 8 >> 6 << 4) + 15] = l * 8;
+  let H = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225];
+  const rr = (x, n) => x >>> n | x << 32 - n;
+  for (let o = 0; o < w.length; o += 16) {
+    const W = new Array(64);
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+      if (t < 16) W[t] = w[o + t] | 0;
+      else {
+        const s0 = rr(W[t - 15], 7) ^ rr(W[t - 15], 18) ^ W[t - 15] >>> 3, s1 = rr(W[t - 2], 17) ^ rr(W[t - 2], 19) ^ W[t - 2] >>> 10;
+        W[t] = W[t - 16] + s0 + W[t - 7] + s1 | 0;
+      }
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25), ch = e & f ^ ~e & g, t1 = h + S1 + ch + K[t] + W[t] | 0;
+      const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22), mj = a & bb ^ a & c ^ bb & c, t2 = S0 + mj | 0;
+      h = g;
+      g = f;
+      f = e;
+      e = d + t1 | 0;
+      d = c;
+      c = bb;
+      bb = a;
+      a = t1 + t2 | 0;
+    }
+    H = [H[0] + a | 0, H[1] + bb | 0, H[2] + c | 0, H[3] + d | 0, H[4] + e | 0, H[5] + f | 0, H[6] + g | 0, H[7] + h | 0];
+  }
+  return H.map((x) => ("00000000" + (x >>> 0).toString(16)).slice(-8)).join("");
+}
+function ctlCodeNorm(v) {
+  return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+function ctlCodeCheck(code) {
+  const n = ctlCodeNorm(code);
+  if (!n) return "none";
+  const h = sha256("ayt:" + n);
+  const e = (window.CONTROL.codes || []).filter((c) => c && c.h === h)[0];
+  if (!e) return "bad";
+  const d = /* @__PURE__ */ new Date();
+  const today = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  if (e.exp && today > String(e.exp)) return "expired";
+  return "ok";
+}
+function ctlNeedsCode() {
+  if (window.CONTROL.needCode !== true) return false;
+  let c = "";
+  try {
+    c = localStorage.getItem("ayt_dev_code") || "";
+  } catch (e) {
+  }
+  const r = ctlCodeCheck(c);
+  window.__codeState = r;
+  return r !== "ok";
+}
 function ctlLocked() {
   return window.CONTROL.locked === true || window.CONTROL.open === false;
 }
@@ -11807,6 +11866,15 @@ function screenCtlPin(err) {
     if (i) i.focus();
   }, 120);
 }
+function screenCtlCode(err) {
+  const st = window.__codeState;
+  const msg = err || (st === "expired" ? "\u0627\u0644\u0643\u0648\u062F \u062F\u0647 \u0627\u0646\u062A\u0647\u0649. \u0627\u0637\u0644\u0628 \u0643\u0648\u062F \u062C\u062F\u064A\u062F \u0645\u0646 \u0645\u0627\u0644\u0643 \u0627\u0644\u062A\u0637\u0628\u064A\u0642." : "");
+  paint('<div class="screen"><div class="content plain" style="padding-top:44px;text-align:center">\n    <div style="width:66px;height:66px;border-radius:20px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;margin:0 auto 16px">\n      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></div>\n    <div class="h1" style="font-size:20px">\u0643\u0648\u062F \u0627\u0644\u062A\u0641\u0639\u064A\u0644</div>\n    <div class="sub" style="margin-top:6px;font-size:12px">\u0627\u0643\u062A\u0628 \u0627\u0644\u0643\u0648\u062F \u0627\u0644\u0644\u064A \u0648\u0635\u0644\u0643 \u0645\u0646 \u0645\u0627\u0644\u0643 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0644\u062A\u0641\u0639\u064A\u0644 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647.</div>\n    <input id="ctl-code" class="input" autocomplete="off" autocapitalize="characters" dir="ltr" style="margin-top:16px;text-align:center;letter-spacing:3px;font-size:18px;font-weight:900" placeholder="XXXX-XXXX">\n    '.concat(msg ? '<div class="err" style="margin-top:10px">'.concat(esc(msg), "</div>") : "", '\n    <button class="btn" style="margin-top:14px" data-a="ctlcode">\u062A\u0641\u0639\u064A\u0644</button>\n  </div></div>'));
+  setTimeout(() => {
+    const i = document.getElementById("ctl-code");
+    if (i) i.focus();
+  }, 120);
+}
 function screenCtlUpdate() {
   paint('<div class="screen"><div class="content plain" style="padding-top:44px;text-align:center">\n    <div style="width:66px;height:66px;border-radius:20px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;margin:0 auto 16px">\n      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5b9dff" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></div>\n    <div class="h1" style="font-size:20px">\u0641\u064A\u0647 \u0646\u0633\u062E\u0629 \u062C\u062F\u064A\u062F\u0629</div>\n    <div class="sub" style="margin-top:9px;font-size:12.5px">'.concat(esc(String(window.CONTROL.message || "\u0644\u0627\u0632\u0645 \u062A\u062D\u062F\u0651\u062B \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0639\u0634\u0627\u0646 \u062A\u0643\u0645\u0651\u0644.")), '</div>\n    <button class="btn" style="margin-top:18px" data-a="ctlupdate">\u062D\u062F\u0651\u062B \u062F\u0644\u0648\u0642\u062A\u064A</button>\n    <a class="btn ghost" style="margin-top:10px;display:flex" href="install.html">\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u062A\u062D\u062F\u064A\u062B</a>\n  </div></div>'));
 }
@@ -13057,6 +13125,7 @@ function render() {
   if (n === "splash") return screenSplash();
   if (ctlLocked()) return screenCtlLocked();
   if (ctlNeedsPin()) return screenCtlPin(S.ui.ctlErr);
+  if (ctlNeedsCode()) return screenCtlCode(S.ui.codeErr);
   if (ctlNeedsUpdate()) return screenCtlUpdate();
   if (n === "lock") return screenLock(S.ui.lockErr);
   if (pplLocked()) {
@@ -13411,6 +13480,21 @@ document.addEventListener("click", (ev) => {
       toast("\u0627\u062A\u0634\u0627\u0644 \u0642\u0641\u0644 \u0627\u0644\u0623\u0637\u0641\u0627\u0644");
       render();
     });
+  } else if (a === "ctlcode") {
+    const f = document.getElementById("ctl-code");
+    const v2 = f ? f.value : "";
+    const r = ctlCodeCheck(v2);
+    if (r === "ok") {
+      try {
+        localStorage.setItem("ayt_dev_code", ctlCodeNorm(v2));
+      } catch (e) {
+      }
+      S.ui.codeErr = "";
+      render();
+    } else {
+      S.ui.codeErr = r === "expired" ? "\u0627\u0644\u0643\u0648\u062F \u062F\u0647 \u0627\u0646\u062A\u0647\u0649" : r === "none" ? "\u0627\u0643\u062A\u0628 \u0627\u0644\u0643\u0648\u062F" : "\u0627\u0644\u0643\u0648\u062F \u063A\u0644\u0637\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A";
+      render();
+    }
   } else if (a === "ctltpin") {
     const f = document.getElementById("ctl-pin");
     const v2 = f ? String(f.value || "").trim() : "";
