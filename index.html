@@ -4567,6 +4567,43 @@ function prayerSheet() {
     + '</select></label><button class="btn" data-a="prayer-save">حفظ المدينة</button>', true);
 }
 
+/* ---------------- الليلة (evening row) ---------------- */
+function daySeed() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function tonightTimesLine() {
+  const t = S.ui.prayerTimes;
+  if (!t || !t.Maghrib) return '';
+  return 'المغرب ' + fmt12(t.Maghrib) + ' · العشاء ' + fmt12(t.Isha || t.Maghrib) + ' · الفجر ' + fmt12(t.Fajr || t.Maghrib);
+}
+function tonightBlock(pl, movies, series, recent, cont, hero) {
+  const h = new Date().getHours();
+  if (!(h >= 16 || h < 4)) return '';
+  const started = {};
+  (cont || []).forEach(c => { started[c.type + ':' + c.id] = 1; });
+  const sd = daySeed();
+  const isHero = x => hero && x.type === hero.type && String(x.id) === String(hero.id);
+  const mv = (movies || []).filter(x => !started['movie:' + x.id] && !isHero(x));
+  const sr = (series || []).filter(x => !started['series:' + x.id] && !isHero(x));
+  const picks = [];
+  if (mv.length) picks.push(Object.assign({}, mv[sd % mv.length], { pick: true }));
+  if (sr.length) picks.push(Object.assign({}, sr[(sd + 7) % sr.length], { pick: true }));
+  const rest = (recent || []).filter(x => !started[x.type + ':' + x.id] && !isHero(x) && !picks.some(p => p.type === x.type && String(p.id) === String(x.id))).slice(0, 6);
+  const items = picks.concat(rest);
+  if (!items.length) return '';
+  const line = tonightTimesLine();
+  return '<div class="sechead" style="margin-top:16px">الليلة' + (line ? '<span class="hint" style="font-weight:800;font-size:10px">' + esc(line) + '</span>' : '') + '</div>'
+    + '<div class="sub" style="margin:-4px 0 10px;font-size:10px">اقتراح لليلة من مكتبتك — دوس على أي واحدة تشوفها</div>'
+    + '<div class="hrow">' + items.map(function (it) {
+        LAST_ITEMS[it.type + ':' + it.id] = it;
+        const badge = it.pick ? '<span class="badge tag" style="background:linear-gradient(135deg,#2ee6c5,#5b9dff);color:#04202c">اقتراح الليلة</span>'
+          : (isNew(it.ts) ? '<span class="badge tag">جديد</span>' : '');
+        const sub = it.pick ? (it.type === 'series' ? 'مسلسل' : 'فيلم') : (it.type === 'series' ? 'مسلسل' : 'فيلم');
+        return '<button class="poster" data-a="open" data-t="' + it.type + '" data-id="' + it.id + '">'
+          + '<div class="ph">' + esc(it.name) + '</div>'
+          + (it.img ? '<img src="' + esc(absUrl(plBase(pl), it.img)) + '" alt="" loading="lazy">' : '') + badge
+          + '<div class="cap"><span class="t" dir="' + dirOf(it.name) + '">' + esc(it.name) + '</span><div class="d">' + sub + '</div></div></button>';
+      }).join('') + '</div>';
+}
+
 /* ---------------- home ---------------- */
 function fmtDur(v) {
   if (!v) return '';
@@ -4673,6 +4710,7 @@ async function screenHome() {
       <div class="sub" style="margin:-6px 0 10px;font-size:10px">أحدث اللي اتضاف على السيرفر — أفلام ومسلسلات، الأحدث الأول</div>
       ${recent.length ? `<div class="mosaic">${recent.map((it, i) => posterCard(it, { badge: isNew(it.ts) ? 'جديد' : '', date: shortDate(it.ts), big: i === 0 })).join('')}</div>`
         : `<div class="empty">السيرفر مش راجع أي تاريخ إضافة، فالقسم ده فاضي.</div>`}
+      ${tonightBlock(pl, movies, series, recent, cont, hero)}
       <div class="grid g3" style="margin-top:14px">
         <button class="tile" data-a="tab" data-k="live" style="background:linear-gradient(135deg,#1f6f8b,#2ee6c5);color:#04202c">
           <div><div class="t1">مباشر</div><div class="t2">${lives.length} ${countWord(lives.length, 'قناة', 'قناتان', 'قنوات', 'قناة')}</div></div></button>
