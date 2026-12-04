@@ -48,7 +48,7 @@ html.tv .top{max-width:none;padding-top:3.5vh;padding-inline-start:4vw;padding-i
 html.tv .tabs{left:4vw;top:3.5vh;bottom:auto;height:calc(100vh - 7vh)}
 html.tv .scrim{align-items:center;padding:4vh 4vw;box-sizing:border-box}
 html.tv .sheet{max-width:880px;border-radius:22px;border:1px solid #26344f;max-height:88vh;padding-bottom:20px}
-html.tv #join-qr{width:52vh!important}
+html.tv #join-qr svg{width:100%!important;height:100%!important;display:block}
 html.tv input:focus,html.tv select:focus,html.tv textarea:focus{outline:3px solid #2ee6c5;outline-offset:3px}
 html.tv .icobtn{width:56px;height:56px}
 html.tv .ico{width:56px;height:56px}
@@ -8338,7 +8338,7 @@ function addWatched(it) {
   S.watched = S.watched.slice(0, 24);
   saveState();
 }
-const BUILD = "b1205-0125";
+const BUILD = "b1205-0135";
 try {
   const tvUa = /(Web0S|webOS|SMART-TV|SmartTV|Tizen|BRAVIA|HbbTV|NetCast|Viera|Opera ?TV)/i.test(navigator.userAgent);
   if (tvUa && window.innerWidth < 1500) {
@@ -11133,18 +11133,20 @@ async function joinTvOpen() {
   JOIN.c = c;
   JOIN.topic = await joinTopic(c);
   JOIN.exp = Date.now() + 5 * 60 * 1e3;
-  const url = location.origin + location.pathname + "?j=" + c + "#k=" + b64u(raw);
+  const base = /^https?:$/.test(location.protocol) && /github\.io$/.test(location.hostname) ? location.origin + location.pathname : "https://yasin-lab-calc.github.io/ahmed-yasin-tv/";
+  const url = base + "?j=" + c + "#k=" + b64u(raw);
   JOIN.url = url;
+  const QRPX = document.documentElement.classList.contains("tv") ? 340 : 280;
   let svg = "";
   try {
     const q = qrcode(0, "M");
     q.addData(url);
     q.make();
-    svg = q.createSvgTag({ cellSize: 6, margin: 3, scalable: true });
+    svg = q.createSvgTag({ cellSize: 6, margin: 4, scalable: true });
   } catch (e) {
     svg = "";
   }
-  sheet('<div style="font-size:17px;font-weight:900;margin-bottom:8px">\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644</div>\n    <div class="sub" style="line-height:1.9;margin-bottom:10px">\u0627\u0641\u062A\u062D \u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0648\u0635\u0648\u0651\u0631 \u0627\u0644\u0643\u0648\u062F\u060C \u0647\u064A\u0641\u062A\u062D \u0646\u0645\u0648\u0630\u062C \u062A\u0643\u062A\u0628 \u0641\u064A\u0647 \u0627\u0644\u0647\u0648\u0633\u062A \u0648\u0627\u0644\u064A\u0648\u0632\u0631 \u0648\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0648\u062A\u062F\u0648\u0633 \u062D\u0641\u0638\u060C \u0648\u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0644\u0648\u062D\u062F\u0647\u0627.</div>\n    <div id="join-qr" style="background:#fff;border-radius:16px;padding:8px;width:80%;max-width:280px;margin:0 auto">'.concat(svg, '</div>\n    <div id="join-st" class="sub" style="text-align:center;margin-top:10px;font-size:12px">\u0627\u0644\u0643\u0648\u062F \u0634\u063A\u0627\u0644 \u0644\u0645\u062F\u0629 5:00 \u0648\u0628\u064A\u062A\u0642\u0641\u0644 \u0628\u0639\u062F \u0623\u0648\u0644 \u0627\u0633\u062A\u062E\u062F\u0627\u0645</div>\n    <div class="sub" style="font-size:10.5px;line-height:1.9;margin-top:10px">\u0627\u0644\u0644\u064A \u0628\u064A\u062A\u0628\u0639\u062A: \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0645\u0634\u0641\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 (AES-256)\u060C \u0648\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0627\u0644\u0644\u064A \u0628\u064A\u0641\u062A\u062D\u0647\u0627 \u0645\u0648\u062C\u0648\u062F \u0641\u064A \u0627\u0644\u0643\u0648\u062F \u0627\u0644\u0644\u064A \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0628\u0633 \u0648\u0645\u0627\u0628\u064A\u0631\u0648\u062D\u0634 \u0644\u0623\u064A \u0633\u064A\u0631\u0641\u0631. \u0627\u0644\u0648\u0633\u064A\u0637 (ntfy.sh) \u0628\u064A\u0634\u0648\u0641 \u0646\u0635 \u0645\u0634\u0641\u0631 \u0645\u0644\u0648\u0634 \u0645\u0639\u0646\u0649 \u0648\u0645\u0627\u0628\u064A\u062D\u062A\u0641\u0638\u0634 \u0628\u064A\u0647. \u0627\u0644\u0644\u064A \u0645\u0627\u0628\u064A\u062A\u0628\u0639\u062A\u0634: \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u060C \u0648\u0623\u064A \u0628\u064A\u0627\u0646\u0627\u062A \u0644\u0644\u0648\u0633\u064A\u0637 \u0623\u0648 \u0644\u0623\u064A \u062D\u062F \u063A\u064A\u0631 \u0627\u0644\u0634\u0627\u0634\u0629 \u062F\u064A.</div>\n    <button class="btn ghost" data-a="join-close" style="margin-top:10px">\u0625\u0644\u063A\u0627\u0621\u060C \u0647\u0643\u062A\u0628 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0628\u0646\u0641\u0633\u064A</button>'), true);
+  sheet('<div style="font-size:17px;font-weight:900;margin-bottom:8px">\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644</div>\n    <div class="sub" style="line-height:1.9;margin-bottom:10px">\u0627\u0641\u062A\u062D \u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0648\u0635\u0648\u0651\u0631 \u0627\u0644\u0643\u0648\u062F\u060C \u0647\u064A\u0641\u062A\u062D \u0646\u0645\u0648\u0630\u062C \u062A\u0643\u062A\u0628 \u0641\u064A\u0647 \u0627\u0644\u0647\u0648\u0633\u062A \u0648\u0627\u0644\u064A\u0648\u0632\u0631 \u0648\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0648\u062A\u062F\u0648\u0633 \u062D\u0641\u0638\u060C \u0648\u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0644\u0648\u062D\u062F\u0647\u0627.</div>\n    <div id="join-qr" style="background:#fff;border-radius:12px;padding:0;box-sizing:border-box;width:'.concat(QRPX, "px;height:").concat(QRPX, 'px;margin:0 auto;overflow:hidden">').concat(svg, '</div>\n    <div id="join-st" class="sub" style="text-align:center;margin-top:10px;font-size:12px">\u0627\u0644\u0643\u0648\u062F \u0634\u063A\u0627\u0644 \u0644\u0645\u062F\u0629 5:00 \u0648\u0628\u064A\u062A\u0642\u0641\u0644 \u0628\u0639\u062F \u0623\u0648\u0644 \u0627\u0633\u062A\u062E\u062F\u0627\u0645</div>\n    <div class="sub" style="font-size:10.5px;line-height:1.9;margin-top:10px">\u0627\u0644\u0644\u064A \u0628\u064A\u062A\u0628\u0639\u062A: \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0645\u0634\u0641\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 (AES-256)\u060C \u0648\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0627\u0644\u0644\u064A \u0628\u064A\u0641\u062A\u062D\u0647\u0627 \u0645\u0648\u062C\u0648\u062F \u0641\u064A \u0627\u0644\u0643\u0648\u062F \u0627\u0644\u0644\u064A \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0628\u0633 \u0648\u0645\u0627\u0628\u064A\u0631\u0648\u062D\u0634 \u0644\u0623\u064A \u0633\u064A\u0631\u0641\u0631. \u0627\u0644\u0648\u0633\u064A\u0637 (ntfy.sh) \u0628\u064A\u0634\u0648\u0641 \u0646\u0635 \u0645\u0634\u0641\u0631 \u0645\u0644\u0648\u0634 \u0645\u0639\u0646\u0649 \u0648\u0645\u0627\u0628\u064A\u062D\u062A\u0641\u0638\u0634 \u0628\u064A\u0647. \u0627\u0644\u0644\u064A \u0645\u0627\u0628\u064A\u062A\u0628\u0639\u062A\u0634: \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u060C \u0648\u0623\u064A \u0628\u064A\u0627\u0646\u0627\u062A \u0644\u0644\u0648\u0633\u064A\u0637 \u0623\u0648 \u0644\u0623\u064A \u062D\u062F \u063A\u064A\u0631 \u0627\u0644\u0634\u0627\u0634\u0629 \u062F\u064A.</div>\n    <button class="btn ghost" data-a="join-close" style="margin-top:10px">\u0625\u0644\u063A\u0627\u0621\u060C \u0647\u0643\u062A\u0628 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0628\u0646\u0641\u0633\u064A</button>'), true);
   const stEl = () => document.getElementById("join-st");
   JOIN.tick = setInterval(() => {
     const left = Math.max(0, Math.round((JOIN.exp - Date.now()) / 1e3));
