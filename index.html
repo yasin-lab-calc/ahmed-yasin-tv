@@ -4832,9 +4832,9 @@ async function screenSettings() {
       </button>` : ''}
 
       <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">الوصول للتطبيق
-        <span class="more" style="font-size:10px;color:${locked ? '#ff8a8a' : '#6ef0cd'}">${lockedMode ? (hasPass ? 'محدد بكلمة سر' : 'محدد — من غير كلمة سر') : 'مفتوح للكل'}</span></div>
+        <span class="more" style="font-size:10px;color:${locked ? '#ff8a8a' : '#6ef0cd'}">${lockedMode ? (hasPass ? 'محدد بكلمة سر' : 'من غير كلمة سر') : 'مفتوح للكل'}</span></div>
       <div class="card" style="padding:10px 11px">
-        <div class="sub" style="font-size:10px;line-height:1.8;margin-bottom:9px">القفل ده على الجهاز ده بس. القوائم وبيانات الاشتراك محفوظة على كل جهاز لوحده ومش بتتبعت لأي سيرفر، فمحدش يقدر يفتح قوائمك من الرابط، ومحدش يقدر يحط كلمة سر على جهازك من بعيد.</div>
+        <div class="sub" style="font-size:10px;line-height:1.8;margin-bottom:9px">القفل ده على الجهاز ده بس. القوائم وبيانات الاشتراك محفوظة على كل جهاز لوحده ومش بتتبعت لأي سيرفر. أي حد معاه الرابط بيلاقي التطبيق فاضي عنده، ومحدش يقدر يحط كلمة سر على جهازك من بعيد.</div>
         <div style="display:flex;gap:6px;background:#0a1220;border:1px solid #26344f;border-radius:14px;padding:4px">
           <button data-a="acc-open" style="flex:1;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:900;${locked ? 'color:#8fa2c4' : 'background:var(--grad);color:#04202c'}">
             ${locked ? '' : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#04202c" stroke-width="3"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'} مفتوح للكل</button>
@@ -4844,7 +4844,7 @@ async function screenSettings() {
         ${locked ? `
         <div style="margin-top:11px">
           <div class="sub" style="font-size:10.5px;font-weight:900;margin-bottom:6px">كلمة السر اللي تحمي التطبيق</div>
-          ${hasPass ? '' : '<div class="sub" style="font-size:10.5px;font-weight:900;color:#ff8a8a;margin-bottom:8px">لسه من غير حماية — اكتب كلمة سر من 4 حروف أو أرقام واحفظها.</div>'}
+          ${hasPass ? '' : '<div class="sub" style="font-size:10.5px;font-weight:900;color:#9fb2d4;line-height:1.9;margin-bottom:8px">التطبيق دلوقتي مفتوح لأي حد معاه الرابط، بس القوايم وبيانات الاشتراك على الجهاز ده بس. لو عايز تقفله، اكتب كلمة سر من 4 حروف أو أرقام واحفظها.</div>'}
           <span class="pw"><input class="input ltr" id="acc-pass" type="password" placeholder="••••••••" autocapitalize="off" spellcheck="false">
             <button class="eye" data-a="eye" data-for="acc-pass" aria-label="إظهار كلمة السر">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
@@ -5814,6 +5814,55 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
+/* ===== native bridge: only inside the Android APK (window.AYTV). Browsers never enter this path. ===== */
+(function () {
+  try {
+    if (typeof AYTV === 'undefined' || !AYTV || typeof AYTV.httpGet !== 'function') return;
+    var seq = 0, cbs = {};
+    window.__AYTV_DONE = function (id, status, b64) {
+      var cb = cbs[id]; if (!cb) return; delete cbs[id];
+      var text = '';
+      try {
+        var bin = atob(b64 || ''), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        text = new TextDecoder('utf-8').decode(bytes);
+      } catch (e) {}
+      cb({ status: status, ok: status >= 200 && status < 300, text: text });
+    };
+    function nativeFetch(url, hdrStr) {
+      return new Promise(function (res, rej) {
+        var id = ++seq; cbs[id] = res;
+        try { AYTV.httpGet(String(id), url, hdrStr || ''); }
+        catch (e) { delete cbs[id]; rej(e); }
+      });
+    }
+    var raw = window.fetch ? window.fetch.bind(window) : null;
+    window.fetch = function (input, init) {
+      var url = (typeof input === 'string') ? input : ((input && input.url) || '');
+      var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      try {
+        var abs = new URL(url, location.href);
+        var cross = abs.origin !== location.origin;
+        var host = abs.hostname;
+        var skip = /(^|\.)ntfy\.sh$/.test(host) || /opensubtitles\.com$/.test(host);
+        if (cross && !skip && method === 'GET' && /^https?:$/.test(abs.protocol)) {
+          var h = init && init.headers, lines = [];
+          if (h) {
+            if (typeof h.forEach === 'function' && !Array.isArray(h)) h.forEach(function (v, k) { lines.push(k + ': ' + v); });
+            else if (Array.isArray(h)) h.forEach(function (p) { if (p && p.length === 2) lines.push(p[0] + ': ' + p[1]); });
+            else Object.keys(h).forEach(function (k) { lines.push(k + ': ' + h[k]); });
+          }
+          return nativeFetch(abs.href, lines.join('\n')).then(function (r) {
+            if (!(r.status >= 200 && r.status <= 599)) throw new TypeError('native fetch failed');
+            return new Response(r.text, { status: r.status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+          });
+        }
+      } catch (e) {}
+      return raw ? raw(input, init) : Promise.reject(new Error('no fetch'));
+    };
+    window.__AYTV_NATIVE = true;
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
