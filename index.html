@@ -89,6 +89,7 @@ html.tv .rowitem:focus,html.tv .chan:focus{outline:3px solid #2ee6c5;outline-off
 .dbtns{display:flex;gap:9px;margin-top:13px}
 .dbtns .btn{min-height:48px;border-radius:14px}
 .dbtns .btn.ghost{flex:none;width:auto;padding:0 16px;font-size:12.5px}
+
 /* tap targets >=44 */
 .pw .eye{height:44px !important;top:2px !important;min-width:44px !important}
 .sheet .icobtn,.scrim .icobtn,.drawer .icobtn{min-width:44px !important;min-height:44px !important}
@@ -1069,7 +1070,8 @@ function startSource() {
     const h = new Hls({ enableWorker: true, lowLatencyMode: false, backBufferLength: 60, maxBufferLength: 30 });
     PL.hls = h;
     let recovered = 0;
-    h.on(Hls.Events.MANIFEST_PARSED, () => { v.play().catch(() => {}); });
+    h.on(Hls.Events.MANIFEST_PARSED, () => { v.play().catch(() => {}); audioApplyPref(); });
+    h.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => { audioApplyPref(); });
     h.on(Hls.Events.ERROR, (_, data) => {
       if (!data.fatal) return;
       if (data.type === Hls.ErrorTypes.MEDIA_ERROR && recovered < 2) { recovered++; h.recoverMediaError(); return; }
@@ -3982,6 +3984,41 @@ function subScore(target, cand) {
   else if (na && nb && na.indexOf(nb) >= 0 && nb.length > 6) sc += 0.25;
   return Math.min(1.5, sc);
 }
+/* ---- audio track preference (HLS) ---- */
+function audioPrefLoad() { try { return JSON.parse(localStorage.getItem('ayt_audio_v1') || '{}') || {}; } catch (e) { return {}; } }
+function audioPrefSave(o) { try { localStorage.setItem('ayt_audio_v1', JSON.stringify(o || {})); } catch (e) {} }
+function audioApplyPref() {
+  const h = PL.hls; if (!h || !h.audioTracks || h.audioTracks.length < 2) return;
+  const p = audioPrefLoad(); const want = String(p.id || ''); if (!want) return;
+  let i = -1;
+  h.audioTracks.forEach((t, k) => { if (i < 0 && ((t.name || '') === want || (t.lang || '') === want)) i = k; });
+  if (i >= 0 && i !== h.audioTrack) { try { h.audioTrack = i; } catch (e) {} }
+}
+function audioLabel() {
+  const h = PL.hls; if (!h || !h.audioTracks || !h.audioTracks.length) return '';
+  const t = h.audioTracks[h.audioTrack] || h.audioTracks[0] || {};
+  const n = t.name || t.lang || '';
+  return h.audioTracks.length > 1 ? (n || 'مسارات متعددة') : '';
+}
+async function subFromLink() {
+  const inp = PL.root && PL.root.querySelector('#sb-url');
+  const msg = PL.root && PL.root.querySelector('#sb-msg');
+  const u = ((inp && inp.value) || '').trim();
+  if (!u) { if (msg) msg.innerHTML = '<div class="err">اكتب لينك الترجمة الأول.</div>'; return; }
+  if (!/^https?:\/\//i.test(u)) { if (msg) msg.innerHTML = '<div class="err">اللينك لازم يبدأ بـ http أو https.</div>'; return; }
+  if (msg) msg.innerHTML = '<div class="sub" style="font-weight:900"><span class="spin"></span> بنحمّل الترجمة…</div>';
+  try {
+    const r = await rawFetch(u, 20000);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const cues = subParse(subDecode(await r.arrayBuffer()));
+    if (!cues.length) { if (msg) msg.innerHTML = '<div class="err">الملف مش ترجمة مفهومة (srt أو vtt).</div>'; return; }
+    subApply(cues, 'لينك');
+    const box = PL.root.querySelector('#plmenu'); if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    toast('الترجمة اتفعلت (' + cues.length + ' سطر)');
+  } catch (e) {
+    if (msg) msg.innerHTML = '<div class="err">مقدرتش أحمّل اللينك ده. اتأكد إنه شغال ومفتوح من غير تسجيل دخول.</div>';
+  }
+}
 function subMenu() {
   const box = PL.root && PL.root.querySelector('#plmenu'); if (!box) return;
   const os = osLoad();
@@ -3989,7 +4026,6 @@ function subMenu() {
   const show = (html) => {
     box.style.cssText = 'display:flex;position:absolute;inset:0;background:#000000cc;z-index:6;align-items:flex-end;justify-content:center;direction:rtl';
     box.innerHTML = `<div class="subsheet" style="background:#0d1626;border:1px solid #26344f;border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));width:min(520px,100%);max-height:86%;overflow:auto"><div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><div class="grab" style="flex:1;margin:0"></div><button data-sb="close" aria-label="إغلاق" style="width:38px;height:38px;border-radius:50%;background:#1b2740;color:#eaf1ff;font-size:16px;font-weight:900;line-height:1;flex:0 0 auto">✕</button></div>${html}</div>`;
-    box.onclick = (ev) => { if (ev.target === box) close(); };
     if (IS_TV) setTimeout(() => { const f = box.querySelector('button,input'); if (f) f.focus(); }, 60);
   };
   const close = () => { box.style.display = 'none'; box.innerHTML = ''; };
@@ -4000,12 +4036,28 @@ function subMenu() {
     PL.subView = 'main';
     show(hd('الترجمة') +
       (subcList().length ? row('cached', 'ترجماتك المحفوظة لهذا الفيديو (' + subcList().length + ')', 'بتتفعّل من غير تحميل جديد') : '') +
+      (audioLabel() ? row('audio', 'مسار الصوت', audioLabel()) : '') +
       row('search', 'بحث تلقائي (OpenSubtitles)', os.key ? 'بحث بالاسم' : 'محتاج مفتاح مرة واحدة') +
       row('file', 'من ملف على الجهاز (srt / vtt)', 'اختار ملف الترجمة من الملفات') +
+      row('link', 'ترجمة من لينك', 'الصق لينك srt أو vtt وهنزّلها') +
       row('style', 'إعدادات الترجمة', 'اللغة، اللون، الخط، الحجم، الخلفية') +
       row('account', 'حساب OpenSubtitles', os.token ? 'مسجل دخول' : 'مش مسجل') +
       (PL.subs ? row('earlier', 'الترجمة بتتأخر؟ قدّمها 0.5 ث', 'الإزاحة الحالية: ' + (PL.subOff || 0).toFixed(1) + ' ث') + row('later', 'الترجمة بتسبق؟ أخّرها 0.5 ث', '') + row('off', 'إيقاف الترجمة', PL.subLabel ? esc(PL.subLabel) : '') : '') +
       `<button class="btn ghost" data-sb="close" style="margin-top:6px">إغلاق</button>`);
+  };
+  const audioView = () => {
+    const h = PL.hls; const tr = (h && h.audioTracks) ? h.audioTracks : [];
+    PL.subView = 'audio';
+    show(hd('مسار الصوت') +
+      (tr.length ? tr.map((t, i) => `<button class="rowitem" data-sb="apick" data-i="${i}" style="width:100%;text-align:right"><div class="nm">${esc(t.name || t.lang || ('مسار ' + (i + 1)))}</div><div class="hd" style="font-size:11px;color:#9fb2d4">${i === h.audioTrack ? 'شغال دلوقتي' : esc(t.lang || 'اضغط للتحويل')}</div></button>`).join('') : '<div class="empty" style="padding:10px">الفيديو ده مش بيعلن مسارات صوت.</div>') +
+      `<button class="btn ghost" data-sb="back" style="margin-top:6px">رجوع</button>`);
+  };
+  const linkView = () => {
+    PL.subView = 'link';
+    show(hd('ترجمة من لينك') +
+      `<div class="sub" style="font-size:11px;line-height:1.9;margin-bottom:8px">الصق لينك ملف ترجمة <span dir="ltr">srt</span> أو <span dir="ltr">vtt</span>. والملفات العربية القديمة <span dir="ltr">windows-1256</span> بتتفك لوحدها.</div>` +
+      `<input id="sb-url" style="${fld}" placeholder="https://example.com/movie.ar.srt" autocapitalize="off" spellcheck="false">` +
+      `<div id="sb-msg"></div><button class="btn" data-sb="linkgo">حمّل الترجمة</button><button class="btn ghost" data-sb="back" style="margin-top:6px">رجوع</button>`);
   };
   const chips = (arr, cur, tag) => `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${arr.map((x, i) => `<button class="chip ${i === cur ? 'on' : ''}" data-sb="${tag}-${i}">${x[0]}</button>`).join('')}</div>`;
   const LANGS = [['عربي', 'ar'], ['English', 'en'], ['Français', 'fr'], ['Türkçe', 'tr'], ['Español', 'es'], ['Deutsch', 'de']];
@@ -4131,11 +4183,16 @@ function subMenu() {
     } catch (e) { res.innerHTML = '<div class="err">التحميل فشل (ممكن المتصفح بيمنع الرابط).</div>'; }
   };
   box.onclick = (ev) => {
+    if (ev.target === box) { close(); return; }
     const b = ev.target.closest('[data-sb]'); if (!b) return;
     const a = b.dataset.sb;
     if (a === 'close') close();
     else if (a === 'back') main();
     else if (a === 'file') { const inp = PL.root.querySelector('#plsubfile'); if (inp) { inp.value = ''; inp.click(); } }
+    else if (a === 'audio') audioView();
+    else if (a === 'apick') { const i = Number(b.dataset.i); const h = PL.hls; if (h && h.audioTracks && h.audioTracks[i]) { try { h.audioTrack = i; } catch (e) {} const t = h.audioTracks[i]; audioPrefSave({ id: t.name || t.lang || ('#' + i) }); toast('الصوت: ' + (t.name || t.lang || '')); } main(); }
+    else if (a === 'link') linkView();
+    else if (a === 'linkgo') subFromLink();
     else if (a === 'search') { if (!osLoad().key) settings(''); else if (!osLoad().token) settings(''); else { search().then(doSearch); } }
     else if (a === 'cached') cachedView();
     else if (a === 'cpick') { const h = subcList()[Number(b.dataset.i)]; if (h) { const cc = subParse(h.txt); if (cc.length) { subApply(cc, h.label); close(); toast('الترجمة اتفعلت من المحفوظات'); } } }
@@ -5822,6 +5879,7 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
+
 /* ===== native bridge: only inside the Android APK (window.AYTV). Browsers never enter this path. ===== */
 (function () {
   try {
@@ -5843,6 +5901,19 @@ self.addEventListener('fetch', (e) => {
         try { AYTV.httpGet(String(id), url, hdrStr || ''); }
         catch (e) { delete cbs[id]; rej(e); }
       });
+    }
+    function mkResponse(text, status) {
+      if (typeof Response === 'function') {
+        try { return new Response(text, { status: status, headers: { 'Content-Type': 'application/json; charset=utf-8' } }); } catch (e) {}
+      }
+      var t = String(text || '');
+      return {
+        ok: status >= 200 && status < 300, status: status, statusText: status >= 200 && status < 300 ? 'OK' : 'ERR',
+        headers: { get: function () { return 'application/json; charset=utf-8'; } },
+        text: function () { return Promise.resolve(t); },
+        json: function () { return Promise.resolve(JSON.parse(t)); },
+        arrayBuffer: function () { var b = new TextEncoder().encode(t); return Promise.resolve(b.buffer); }
+      };
     }
     window.__AYTV_NATIVE_FETCH = function (url, hdrStr) {
       return nativeFetch(url, hdrStr).then(function (r) {
@@ -5868,8 +5939,8 @@ self.addEventListener('fetch', (e) => {
           }
           return nativeFetch(abs.href, lines.join('\n')).then(function (r) {
             if (!(r.status >= 200 && r.status <= 599)) throw new TypeError('native fetch failed');
-            return new Response(r.text, { status: r.status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
-          });
+            return mkResponse(r.text, r.status);
+          }).catch(function () { return raw ? raw(input, init) : Promise.reject(new Error('no fetch')); });
         }
       } catch (e) {}
       return raw ? raw(input, init) : Promise.reject(new Error('no fetch'));
