@@ -8237,6 +8237,15 @@ function addWatched(it) {
   S.watched = S.watched.slice(0, 24);
   saveState();
 }
+const BUILD = "b1204-2345";
+try {
+  const st = document.createElement("div");
+  st.id = "buildstamp";
+  st.textContent = "build " + BUILD + (document.documentElement.classList.contains("tv") ? " \xB7 TV" : "");
+  st.style.cssText = "position:fixed;left:6px;bottom:4px;z-index:2;font:700 10px/1 sans-serif;color:#9fb2d4;opacity:.8;pointer-events:none;direction:ltr";
+  document.body.appendChild(st);
+} catch (e) {
+}
 const PERF = { chan: [], freeze: {}, boot: 0, first: 0 };
 try {
   PERF.boot = Math.round(performance.now());
@@ -8316,6 +8325,7 @@ function devSheet() {
     L.push(["\u0627\u0644\u0623\u0646\u0648\u064A\u0629", String(navigator.hardwareConcurrency || "?")]);
     if (navigator.deviceMemory) L.push(["\u0627\u0644\u0631\u0627\u0645", navigator.deviceMemory + " \u062C\u064A\u062C\u0627 (\u062A\u0642\u0631\u064A\u0628\u064A)"]);
   }
+  L.push(["\u0646\u0633\u062E\u0629 \u0627\u0644\u062A\u0637\u0628\u064A\u0642", BUILD + " \xB7 UA " + (navigator.userAgent.match(/Tizen [0-9.]+|Web0S|Android [0-9.]+/) || ["?"])[0]]);
   L.push(["\u0648\u0636\u0639 Lite", liteOn() ? "\u0634\u063A\u0651\u0627\u0644" : "\u0645\u0642\u0641\u0648\u0644"]);
   L.push(["\u0641\u062A\u062D \u0627\u0644\u062A\u0637\u0628\u064A\u0642", PERF.first ? Math.round(PERF.first / 100) / 10 + " \u062B\u0627\u0646\u064A\u0629 \u0644\u0623\u0648\u0644 \u0639\u0631\u0636" : "-"]);
   L.push(["\u0641\u062A\u062D \u0627\u0644\u0642\u0646\u0648\u0627\u062A", PERF.chan.length ? PERF.chan.slice(-3).map((x) => Math.round(x / 100) / 10 + " \u062B").join(" \xB7 ") : "\u0644\u0633\u0647 \u0645\u0627 \u0627\u062A\u0641\u062A\u062D\u062A\u0634 \u0642\u0646\u0627\u0629"]);
