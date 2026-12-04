@@ -111,20 +111,31 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 
 <div class="card" id="samsung">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>سامسونج (تلفزيون)<span class="tag b">تيزن</span></div>
-  <div class="sub2">أسرع طريقة: افتح متصفح الشاشة واكتب الرابط اللي فوق. لو المتصفح منع الاتصال بالسيرفر (رسالة CORS)، يبقى محتاج تثبيت التطبيق نفسه بالطريقة اللي تحت.</div>
+  <div class="sub2">أسرع طريقة: افتح متصفح الشاشة واكتب الرابط اللي فوق. لو المتصفح منع الاتصال بالسيرفر، ثبّت التطبيق بملف WGT. مش لازم كمبيوتر، تقدر تثبّته من موبايل أندرويد.</div>
+  <div class="k" style="margin-top:12px">التثبيت من موبايل أندرويد</div>
   <ol class="steps">
-    <li>على التلفزيون: افتح Apps ← اكتب <b>12345</b> ← خلّي Developer Mode = On ← في خانة Host PC IP اكتب IP الكومبيوتر ← OK ← اعمل ريستارت للتلفزيون.</li>
-    <li>على الكومبيوتر (على نفس الواي فاي): نزّل TizenBrew Installer Desktop وشغّله.</li>
-    <li>من البرنامج اختار تثبيت ملف WGT، واختار الملف اللي هتنزّله من الزرار اللي تحت.</li>
+    <li>نزّل ملف WGT على الموبايل من الزرار اللي تحت.</li>
+    <li>نزّل تطبيق Apps2Samsung (مجاني ومفتوح المصدر) من صفحة الإصدارات، ملف android.apk، وثبّته.</li>
+    <li>وصّل الموبايل على نفس واي فاي التلفزيون. شوف IP الموبايل من إعدادات الواي فاي.</li>
+    <li>على التلفزيون: Home ← Apps ← اضغط <b>12345</b> ← شغّل Developer Mode ← في Host PC IP اكتب IP الموبايل ← OK.</li>
+    <li>اعمل ريستارت حقيقي للتلفزيون: اسحب الفيشة 30 ثانية (مش standby).</li>
+    <li>افتح Apps2Samsung، هيدوّر على التلفزيون، اختاره. لو في حاجة ناقصة هيقولك.</li>
+    <li>أول مرة هيطلب تسجيل دخول بحساب سامسونج مجاني عشان يعمل شهادة التوقيع. في خيار شهادة Tizen من غير حساب (Settings ← Installing ← Signing) بس بعض الشاشات بترفضها.</li>
+    <li>من تبويب Install اختار «Install a file» واختار ملف الـ WGT، واستنى لحد ما ينجح. سيب التطبيق مفتوح قدامك أثناء التثبيت.</li>
     <li>التطبيق هيظهر في قائمة تطبيقات الشاشة.</li>
   </ol>
+  <div class="note"><b>لو لغة التلفزيون عربي:</b> ساعات التلفزيون بيحفظ الـ IP معكوس (192.168.1.2 يظهر 2.1.168.192). لو التطبيق مش لاقي الشاشة، اقفل Developer Mode وشغّله تاني واكتب الـ IP بالعكس.</div>
   <div class="row">
     <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v10-wgt/1-A.Yasin-IPTV-v4-full.wgt">
       <svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل ملف WGT</a>
-    <a class="btn ghost" href="https://github.com/reisxd/TizenBrewInstaller/releases/latest" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 5H5v14h14v-5"/></svg>TizenBrew Installer</a>
+    <a class="btn ghost" href="https://github.com/Apps2Samsung/Apps2Samsung/releases" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 5H5v14h14v-5"/></svg>Apps2Samsung</a>
   </div>
-  <div class="note">ملف WGT جواه التطبيق كامل وبصلاحية <b>access origin="*"</b> عشان يكلّم سيرفر الاشتراك من غير قيود المتصفح. حساب سامسونج المجاني مش مطلوب على تيزن 6 (زي شاشتك)، مطلوب بس من تيزن 7 وطالع. لو التلفزيون رفض التثبيت، ابعتلي الرسالة اللي ظهرت.</div>
+  <div class="k" style="margin-top:14px">أو من الكمبيوتر</div>
+  <div class="sub2">نفس الخطوات بالظبط، بس تنزّل Apps2Samsung على الكمبيوتر (ويندوز أو ماك) ويكون على نفس الواي فاي، وتكتب IP الكمبيوتر في Host PC IP.</div>
+  <div class="k" style="margin-top:14px">من آيفون</div>
+  <div class="sub2">التطبيق مش على App Store ومحتاج SideStore، وده يحتاج كمبيوتر مرة واحدة بكابل. فمن غير كمبيوتر خالص من الآيفون مش هينفع. استعمل متصفح الشاشة أو موبايل أندرويد.</div>
+  <div class="note">ملف WGT جواه التطبيق كامل وبصلاحية <b>access origin="*"</b> عشان يكلّم سيرفر الاشتراك من غير قيود المتصفح. الملف بيتوقّع تلقائي بشهادة تلفزيونك وقت التثبيت. الطريقة دي موثقة من مشروع Apps2Samsung ولسه متجرّبتش على شاشتك AU7000.</div>
 </div>
 
 <div class="card" id="android">
