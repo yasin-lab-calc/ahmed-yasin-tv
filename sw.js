@@ -1,5 +1,5 @@
 /* Ahmed Yassin TV - offline app shell. Network first so updates arrive at once; the cache is only the offline fallback. API and streams always go to the user's own server. */
-const CACHE = 'yasin-tv-v13';
+const CACHE = 'yasin-tv-v16';
 const SHELL = ['./', './index.html'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
