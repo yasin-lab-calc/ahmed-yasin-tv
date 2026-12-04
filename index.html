@@ -427,6 +427,7 @@ const S = {
   settings: { quality: 'auto', sub: 'ar', audio: 'ar', savePass: true },
   favs: [],
   progress: {},
+  watched: [],
   recent: [],
   access: { mode: 'open', hash: '', salt: '' },
   unlocked: false,
@@ -488,6 +489,7 @@ function loadState() {
       if (Array.isArray(o.favs)) S.favs = o.favs;
       if (o.progress && typeof o.progress === 'object') S.progress = o.progress;
       if (Array.isArray(o.recent)) S.recent = o.recent;
+      if (Array.isArray(o.watched)) S.watched = o.watched;
       if (o.access && typeof o.access === 'object') S.access = Object.assign(S.access, o.access);
     }
   } catch (e) { /* storage blocked: run in memory */ }
@@ -501,7 +503,7 @@ function saveState() {
         return c;
       }),
       activeId: S.activeId, settings: S.settings,
-      favs: S.favs, progress: S.progress, recent: S.recent.slice(0, 8), access: S.access,
+      favs: S.favs, progress: S.progress, recent: S.recent.slice(0, 8), watched: (S.watched || []).slice(0, 24), access: S.access,
     }));
     return true;
   } catch (e) { return false; }
@@ -1016,10 +1018,18 @@ function openCast() {
   if (typeof v.webkitShowPlaybackTargetPicker === 'function') { try { v.webkitShowPlaybackTargetPicker(); } catch (e) { castNote(); } return; }
   castNote();
 }
+function addWatched(it) {
+  if (!it || !it.id || !it.type) return;
+  S.watched = (S.watched || []).filter(w => !(w.type === it.type && String(w.id) === String(it.id)));
+  S.watched.unshift({ type: it.type, id: it.id, name: it.name || '', img: it.img || '', at: Date.now() });
+  S.watched = S.watched.slice(0, 24);
+  saveState();
+}
 function openPlayer(opts) {
   closePlayer(true);
   PL.kind = opts.kind;
   PL.item = opts.item || {};
+  try { addWatched(PL.item); } catch (e0) {}
   PL.live = opts.kind === 'live';
   PL.title = opts.title || PL.item.name || '';
   PL.nextFn = opts.next || null;
@@ -4887,7 +4897,8 @@ function screenSection(params) {
   const pl = active(); if (!pl) { screenLogin(); return; }
   const d = SECS[params.s];
   if (!d) { back(); return; }
-  const grid = d.cont
+  const plainBtn = c => `<button class="poster" data-a="${c.type === 'live' ? 'playlive' : 'open'}" data-t="${c.type}" data-id="${c.id}"><div class="ph">${esc(c.name)}</div>${c.img ? `<img src="${esc(absUrl(plBase(pl), c.img))}" alt="" loading="lazy">` : ''}<div class="cap"><span class="t" dir="${dirOf(c.name)}">${esc(c.name)}</span></div></button>`;
+  const grid = d.plain ? `<div class="grid">${d.list.map(plainBtn).join('')}</div>` : d.cont
     ? `<div class="grid">${d.list.map(c => `<button class="poster" data-a="open" data-t="${c.type}" data-id="${c.id}"><div class="ph">${esc(c.name)}</div>${c.img ? `<img src="${esc(absUrl(plBase(pl), c.img))}" alt="" loading="lazy">` : ''}<div class="cap"><span class="t" dir="${dirOf(c.name)}">${esc(c.name)}</span><div class="d">فاضل ${hms(c.d - c.t)}</div></div></button>`).join('')}</div>`
     : `<div class="grid">${d.list.slice(0, 120).map(it => posterCard(it, { badge: isNew(it.ts) ? 'جديد' : '', date: shortDate(it.ts) })).join('')}</div>`;
   page(d.title, `<div class="sub" style="margin:0 0 10px;font-size:11px">${d.list.length} ${d.word}</div>${grid}<div style="height:10px"></div>`);
@@ -4905,6 +4916,8 @@ function homeBodyHTML(pl, movies, series, lives, opts) {
     recent: { title: 'وصل حديثاً', list: recentAll, word: 'عنصر' },
     cont: { title: 'كمّل من حيث وقفت', list: cont, word: 'عنصر', cont: true },
     top: { title: 'أفلام مختارة', list: topAll, word: countWord(topAll.length, 'فيلم', 'فيلمان', 'أفلام', 'فيلم') },
+    watched: { title: 'شاهدت مؤخراً', list: S.watched || [], word: 'عنصر', plain: true },
+    favs: { title: 'المفضلة', list: S.favs || [], word: 'عنصر', plain: true },
     ser: { title: 'مسلسلات', list: serAll, word: countWord(serAll.length, 'مسلسل', 'مسلسلان', 'مسلسلات', 'مسلسل') }
   };
   const hero = recent[0] || movies[0] || series[0] || null;
@@ -4936,6 +4949,16 @@ function homeBodyHTML(pl, movies, series, lives, opts) {
         <div class="ph">${esc(c.name)}</div>${c.img ? `<img src="${esc(absUrl(plBase(pl), c.img))}" alt="" loading="lazy">` : ''}
         <div class="cap"><span class="t" dir="${dirOf(c.name)}">${esc(c.name)}</span><div class="d">فاضل ${hms(c.d - c.t)}</div>
           <div class="prog" style="margin-top:4px;height:3px"><i style="width:${clamp((c.t / c.d) * 100, 2, 100)}%"></i></div></div></button>`).join('')}</div>` : ''}
+      ${(S.watched || []).length ? `
+      ${secHead('watched', 'شاهدت مؤخراً', S.watched.length)}
+      <div class="hrow">${S.watched.slice(0, 10).map(c => `<button class="poster" data-a="${c.type === 'live' ? 'playlive' : 'open'}" data-t="${c.type}" data-id="${c.id}">
+        <div class="ph">${esc(c.name)}</div>${c.img ? `<img src="${esc(absUrl(plBase(pl), c.img))}" alt="" loading="lazy">` : ''}
+        <div class="cap"><span class="t" dir="${dirOf(c.name)}">${esc(c.name)}</span></div></button>`).join('')}</div>` : ''}
+      ${(S.favs || []).length ? `
+      ${secHead('favs', 'المفضلة', S.favs.length)}
+      <div class="hrow">${S.favs.slice(0, 10).map(c => `<button class="poster" data-a="open" data-t="${c.type}" data-id="${c.id}">
+        <div class="ph">${esc(c.name)}</div>${c.img ? `<img src="${esc(absUrl(plBase(pl), c.img))}" alt="" loading="lazy">` : ''}
+        <div class="cap"><span class="t" dir="${dirOf(c.name)}">${esc(c.name)}</span></div></button>`).join('')}</div>` : ''}
       ${top.length ? `
       ${secHead('top', 'أفلام مختارة', topAll.length)}
       <div class="grid">${top.map(m => posterCard(m, {})).join('')}</div>` : ''}
@@ -6411,7 +6434,7 @@ document.addEventListener('click', (ev) => {
       </div>`);
   } else if (a === 'clear-do') {
     try { localStorage.removeItem(LS_KEY); } catch (e) {}
-    S.playlists = []; S.activeId = null; S.favs = []; S.progress = []; S.recent = []; S.acct = null;
+    S.playlists = []; S.activeId = null; S.favs = []; S.progress = []; S.recent = []; S.watched = []; S.acct = null;
     cache.clear(); closeSheet(); R = { name: 'login', params: {} }; STACK.length = 0; render();
   }
 });
