@@ -48,8 +48,8 @@ html.tv .rowitem:focus,html.tv .chan:focus{outline:3px solid #2ee6c5;outline-off
 .drawer .who{display:flex;align-items:center;gap:10px;margin-top:12px}
 .drawer .who .ava{width:36px;height:36px;border-radius:12px;background:var(--grad);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:14px;flex:none}
 .dnav{padding:10px;flex:1;overflow-y:auto}
-.dnav button{display:flex;align-items:center;gap:11px;width:100%;padding:12px 11px;border-radius:14px;color:#cfdcf6;font-size:14px;font-weight:900;margin-bottom:3px;position:relative;text-align:start}
-.dnav button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dnav button,.dnav a{display:flex;align-items:center;gap:11px;width:100%;padding:12px 11px;border-radius:14px;color:#cfdcf6;font-size:14px;font-weight:900;margin-bottom:3px;position:relative;text-align:start}
+.dnav button svg,.dnav a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .dnav button.on{background:#12243c;color:#fff}
 .dnav button.on:after{content:"";position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--grad)}
 .dnav button .n{margin-inline-start:auto;font-size:10.5px;font-weight:900;color:var(--mut)}
@@ -5887,6 +5887,7 @@ function drawerHTML() {
       <button class="${R.name === 'people' ? 'on' : ''}" data-a="dgo" data-k="people">
         <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19c1.1-3.3 3.5-5 6.2-5s5.1 1.7 6.2 5"/><circle cx="17.4" cy="9.6" r="2.4"/></svg><span>الأشخاص المسموح لهم</span></button>
       <button data-a="pair-open"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>ربط الشاشة والموبايل</span></button>
+      <a href="install.html"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>التركيب على الأجهزة</span></a>
       <button class="${R.name === 'settings' ? 'on' : ''}" data-a="dgo" data-k="settings">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3H9.8l-.4 2.5a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1c.6.5 1.3.9 2 1.2l.4 2.5h4.4l.4-2.5c.7-.3 1.4-.7 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg><span>الإعدادات</span></button>
     </nav>`;
