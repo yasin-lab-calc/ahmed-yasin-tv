@@ -1,5 +1,5 @@
 /* Ahmed Yassin TV - offline app shell. Only the app file is cached; the API and streams always go to the user's own server. */
-const CACHE = 'yasin-tv-v4';
+const CACHE = 'yasin-tv-v5';
 const SHELL = ['./', './index.html'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => {}));
