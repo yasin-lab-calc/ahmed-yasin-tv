@@ -481,6 +481,13 @@ function hostVariants(h) {
   const out = [];
   let u;
   try { u = new URL(h); } catch (e) { return [h]; }
+  const native = !!window.__AYTV_NATIVE_FETCH;
+  if (native) {
+    if (u.protocol === 'https:' && u.port === '80') out.push('http://' + u.hostname + ':80');
+    out.push(h);
+    if (u.protocol === 'https:' && (!u.port || u.port === '443')) out.push('http://' + u.hostname);
+    return uniq(out);
+  }
   if (location.protocol === 'https:' && u.protocol === 'http:') {
     const port = u.port && u.port !== '80' ? ':' + u.port : '';
     out.push('https://' + u.hostname + port);
@@ -503,6 +510,8 @@ class NetErr extends Error {
 const ERR_TEXT = {
   mixed: 'الصفحة مفتوحة على HTTPS والسيرفر على HTTP، والمتصفح بيمنع الاتصال ده. لازم السيرفر يدعم HTTPS.',
   cors: 'السيرفر رفض الطلب من المتصفح (CORS). لازم يسمح بالوصول من التطبيقات (Access-Control-Allow-Origin).',
+  native: 'التطبيق نفسه مش قادر يوصل للسيرفر (شبكة أو بورت مقفول). جرّب بورت تاني أو اتأكد من اللينك.',
+  blocked: 'السيرفر رفض الطلب (403). غالباً الاشتراك موقوف أو السيرفر بيمنع الأجهزة دي.',
   timeout: 'السيرفر ماردّش في الوقت المحدد. اتأكد إن الهوست والبورت صح.',
   http: 'السيرفر رد بخطأ.',
   parse: 'رد السيرفر مش بيانات Xtream — اتأكد من الهوست والبورت.',
@@ -514,7 +523,16 @@ function errText(e) { return (e && (e.message || ERR_TEXT[e.kind])) || 'حصل �
 
 async function rawFetch(url, ms) {
   if (window.__AYTV_NATIVE_FETCH) {
-    try { return await window.__AYTV_NATIVE_FETCH(url); } catch (e) {}
+    let nerr = null;
+    try { return await window.__AYTV_NATIVE_FETCH(url); } catch (e) { nerr = e; }
+    try {
+      const ctl2 = new AbortController();
+      const t2 = setTimeout(() => ctl2.abort(), ms || 15000);
+      try { return await fetch(url, { signal: ctl2.signal, mode: 'cors', credentials: 'omit', cache: 'no-store' }); }
+      finally { clearTimeout(t2); }
+    } catch (e2) {
+      throw new NetErr('native', ERR_TEXT.native, url);
+    }
   }
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms || 15000);
@@ -539,6 +557,7 @@ async function apiOn(base, pl, action, params) {
     const mixed = location.protocol === 'https:' && /^http:/i.test(base);
     throw new NetErr(mixed ? 'mixed' : 'cors', ERR_TEXT[mixed ? 'mixed' : 'cors'], url);
   }
+  if (r.status === 403) throw new NetErr('blocked', `${ERR_TEXT.blocked} (403)`, url);
   if (!r.ok) throw new NetErr('http', `${ERR_TEXT.http} (${r.status})`, url);
   const txt = await r.text();
   let data;
@@ -4376,11 +4395,17 @@ function spinner(txt) {
   return `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:60px 0">
     <span class="spin"></span><span class="sub">${esc(txt || 'بنحمّل…')}</span></div>`;
 }
+function maskUrl(s) {
+  return String(s || '')
+    .replace(/([?&](?:username|password|user|pass)=)[^&]*/gi, '$1•••')
+    .replace(/\/(live|movie|series)\/([^\/]+)\/([^\/]+)\//g, '/$1/•••/•••/');
+}
 function errCard(e, retry) {
+  const det = e && e.detail ? maskUrl(String(e.detail)).slice(0, 120) : '';
   return `<div class="err" style="margin:12px 0">
     <div style="font-weight:900;margin-bottom:6px">مش قادر أوصل للسيرفر</div>
     <div>${esc(errText(e))}</div>
-    ${e && e.detail ? `<div class="ltr" style="font-size:9.5px;color:#ffb3b3;margin-top:8px;word-break:break-all;opacity:.8">${esc(String(e.detail).slice(0, 120))}</div>` : ''}
+    ${det ? `<div class="ltr" style="font-size:9.5px;color:#ffb3b3;margin-top:8px;word-break:break-all;opacity:.8">${esc(det)}</div>` : ''}
     ${retry ? `<button class="btn ghost sm" data-a="retry" style="margin-top:10px;width:auto">حاول تاني</button>` : ''}
   </div>`;
 }
@@ -6005,6 +6030,7 @@ self.addEventListener('fetch', (e) => {
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         text = new TextDecoder('utf-8').decode(bytes);
       } catch (e) {}
+      window.__AYTV_LAST = status;
       cb({ status: status, ok: status >= 200 && status < 300, text: text });
     };
     function nativeFetch(url, hdrStr) {
@@ -6070,7 +6096,10 @@ self.addEventListener('fetch', (e) => {
         }
         var apk = 'web';
         try { if (window.AYTV && AYTV.version) apk = 'APK v' + AYTV.version(); } catch (e) {}
-        el.textContent = apk + ' · app v16 · bridge: ' + (window.__AYTV_NATIVE ? 'yes' : 'no');
+        var net = '';
+        var ls = window.__AYTV_LAST;
+        if (ls !== undefined && (ls < 200 || ls > 599)) net = ' · net:' + ls;
+        el.textContent = apk + ' · app v17 · bridge: ' + (window.__AYTV_NATIVE ? 'yes' : 'no') + net;
       } catch (e) {}
     };
     setTimeout(window.__AYTV_TAG, 900);
