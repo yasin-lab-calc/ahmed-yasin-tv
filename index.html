@@ -54,6 +54,10 @@ html.tv .rowitem:focus,html.tv .chan:focus{outline:3px solid #2ee6c5;outline-off
 .dnav button.on:after{content:"";position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--grad)}
 .dnav button .n{margin-inline-start:auto;font-size:10.5px;font-weight:900;color:var(--mut)}
 .dnav .dsep{height:1px;background:#16223a;margin:9px 5px}
+.ctlmsg{display:flex;align-items:flex-start;gap:10px;background:#0d2136;border:1px solid #1f4a5e;border-radius:14px;
+  padding:10px 12px;margin:2px 0 10px;font-size:12px;font-weight:800;color:#cfe6ff;line-height:1.8}
+.ctlmsg div{flex:1;min-width:0}
+.ctlmsg button{flex:none;background:none;border:0;color:#9fb2d4;font-size:20px;font-weight:900;line-height:1;padding:0 2px}
 .hdrcard{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#0f1e33,#122a3f);
   border:1px solid #26344f;border-radius:18px;padding:11px 14px;margin:2px 0 12px;box-shadow:0 10px 24px #0005}
 .hdrcard .hl{min-width:0}
@@ -383,6 +387,38 @@ const APP_NAME = 'أحمد ياسين TV';
 const APP_VER = '1.0';
 const OWNER_LINE = 'المالك والمطوّر والمصمم: أحمد ياسين';
 const STUDIO = 'تطبيقات ياسين';
+/* ---------------- remote control file (control.json) ---------------- */
+window.CONTROL = { open: true, locked: false, message: '', pin: '', minVer: '' };
+function ctlCmp(a, b) {
+  const pa = String(a || '0').split('.').map(Number), pb = String(b || '0').split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const x = pa[i] || 0, y = pb[i] || 0;
+    if (x !== y) return x < y ? -1 : 1;
+  }
+  return 0;
+}
+async function ctlLoad() {
+  try {
+    const r = await fetch('control.json?t=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && typeof j === 'object') window.CONTROL = Object.assign({ open: true, locked: false, message: '', pin: '', minVer: '' }, j);
+    }
+  } catch (e) {}
+  try {
+    if (window.CONTROL.pin && sessionStorage.getItem('ayt_ctl_pin') === String(window.CONTROL.pin)) window.__CTL_PIN_OK = true;
+  } catch (e) {}
+}
+function ctlLocked() { return window.CONTROL.locked === true || window.CONTROL.open === false; }
+function ctlNeedsPin() { return !!(window.CONTROL.pin && !window.__CTL_PIN_OK); }
+function ctlNeedsUpdate() { return !!(window.CONTROL.minVer && ctlCmp(APP_VER, window.CONTROL.minVer) < 0); }
+function controlBanner() {
+  const m = String(window.CONTROL.message || '').trim();
+  if (!m || ctlLocked()) return '';
+  let hidden = '';
+  try { if (localStorage.getItem('ayt_ctl_msg') === m) hidden = ' style="display:none"'; } catch (e) {}
+  return `<div class="ctlmsg" id="ctl-msg"${hidden}><div>${esc(m)}</div><button data-a="ctlmsgclose" aria-label="إغلاق">×</button></div>`;
+}
 const LS_KEY = 'yasin_tv_v1';
 
 const S = {
@@ -4664,6 +4700,39 @@ function hdrTick() {
 }
 try { if (!window.__hdrT) window.__hdrT = setInterval(hdrTick, 1000); } catch (e) {}
 
+/* ---------------- control screens ---------------- */
+function screenCtlLocked() {
+  paint(`<div class="screen"><div class="content plain" style="padding-top:44px;text-align:center">
+    <div style="width:66px;height:66px;border-radius:20px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;margin:0 auto 16px">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5b9dff" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
+    <div class="h1" style="font-size:20px">التطبيق مقفول مؤقتاً</div>
+    <div class="sub" style="margin-top:9px;font-size:12.5px">${esc(String(window.CONTROL.message || 'التطبيق متوقف دلوقتي. جرّب تاني بعد شوية.'))}</div>
+    <button class="btn" style="margin-top:18px" data-a="ctlreload">حاول تاني</button>
+  </div></div>`);
+}
+function screenCtlPin(err) {
+  paint(`<div class="screen"><div class="content plain" style="padding-top:44px;text-align:center">
+    <div style="width:66px;height:66px;border-radius:20px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;margin:0 auto 16px">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2" stroke-linecap="round"><path d="M7 11V8a5 5 0 0110 0v3"/><rect x="4" y="11" width="16" height="9" rx="2"/></svg></div>
+    <div class="h1" style="font-size:20px">اكتب كود التطبيق</div>
+    <div class="sub" style="margin-top:6px;font-size:12px">الكود بيوصلك من مالك التطبيق.</div>
+    <input id="ctl-pin" class="input" inputmode="numeric" autocomplete="off" style="margin-top:16px;text-align:center;letter-spacing:6px;font-size:18px;font-weight:900" placeholder="••••">
+    ${err ? `<div class="err" style="margin-top:10px">${esc(err)}</div>` : ''}
+    <button class="btn" style="margin-top:14px" data-a="ctltpin">دخول</button>
+  </div></div>`);
+  setTimeout(() => { const i = document.getElementById('ctl-pin'); if (i) i.focus(); }, 120);
+}
+function screenCtlUpdate() {
+  paint(`<div class="screen"><div class="content plain" style="padding-top:44px;text-align:center">
+    <div style="width:66px;height:66px;border-radius:20px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;margin:0 auto 16px">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5b9dff" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></div>
+    <div class="h1" style="font-size:20px">فيه نسخة جديدة</div>
+    <div class="sub" style="margin-top:9px;font-size:12.5px">${esc(String(window.CONTROL.message || 'لازم تحدّث التطبيق عشان تكمّل.'))}</div>
+    <button class="btn" style="margin-top:18px" data-a="ctlupdate">حدّث دلوقتي</button>
+    <a class="btn ghost" style="margin-top:10px;display:flex" href="install.html">خطوات التحديث</a>
+  </div></div>`);
+}
+
 /* ---------------- home ---------------- */
 function fmtDur(v) {
   if (!v) return '';
@@ -4764,6 +4833,7 @@ async function screenHome() {
     if (!body) return;
     prayerRefresh();
     body.innerHTML = `
+      ${controlBanner()}
       ${headerBlock()}
       ${hero ? heroBlock(hero, pl) : ''}
       <div id="prayer-slot">${prayerCard()}</div>
@@ -5970,6 +6040,9 @@ function closeDrawer() {
 function render() {
   const n = R.name;
   if (n === 'splash') return screenSplash();
+  if (ctlLocked()) return screenCtlLocked();
+  if (ctlNeedsPin()) return screenCtlPin(S.ui.ctlErr);
+  if (ctlNeedsUpdate()) return screenCtlUpdate();
   if (n === 'lock') return screenLock(S.ui.lockErr);
   if (pplLocked()) { R = { name: 'lock', params: {} }; return screenLock(S.ui.lockErr); }
   if (n === 'login') return screenLogin(S.ui.loginErr);
@@ -6114,6 +6187,22 @@ document.addEventListener('click', (ev) => {
     render();
   }
   else if (a === 'pair-open') { closeDrawer(); pairSheet(); }
+  else if (a === 'ctlreload' || a === 'ctlupdate') location.reload();
+  else if (a === 'ctlmsgclose') {
+    const b = document.getElementById('ctl-msg');
+    if (b) b.style.display = 'none';
+    try { localStorage.setItem('ayt_ctl_msg', String(window.CONTROL.message || '')); } catch (e) {}
+  }
+  else if (a === 'ctltpin') {
+    const f = document.getElementById('ctl-pin');
+    const v = f ? String(f.value || '').trim() : '';
+    if (v && v === String(window.CONTROL.pin)) {
+      window.__CTL_PIN_OK = true;
+      try { sessionStorage.setItem('ayt_ctl_pin', String(window.CONTROL.pin)); } catch (e) {}
+      S.ui.ctlErr = '';
+      render();
+    } else { S.ui.ctlErr = 'الكود غلط، جرّب تاني'; render(); }
+  }
   else if (a.startsWith('join-')) joinAct(a, el);
   else if (a.startsWith('pair-')) pairAct(a, el);
   else if (a === 'people') { go('people'); pplPull().then(() => { if (R.name === 'people') render(); }); }
@@ -6178,10 +6267,12 @@ window.__afterPlayer = () => { render(); };
   const locked = pplLocked();
   const next = locked ? { name: 'lock', params: {} } : (first ? { name: 'login', params: {} } : { name: 'home', params: {} });
   screenSplash();
-  setTimeout(() => {
-    R = next; render();
-    if (!locked && !first && active() && !active().pass) askPass(S.activeId);
-  }, first ? 1700 : 900);
+  ctlLoad().then(() => {
+    setTimeout(() => {
+      R = next; render();
+      if (!locked && !first && active() && !active().pass) askPass(S.activeId);
+    }, first ? 1700 : 900);
+  });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
