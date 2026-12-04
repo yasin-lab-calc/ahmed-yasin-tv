@@ -80,7 +80,7 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 
 
 <div class="chips">
-  <a href="#about">عن التطبيق</a><a href="#samsung">سامسونج</a><a href="#lg">LG</a><a href="#tv">شاشات تانية</a><a href="#android">أندرويد</a><a href="#atv">أندرويد TV</a><a href="#iphone">آيفون</a>
+  <a href="#about">عن التطبيق</a><a href="#samsung">سامسونج</a><a href="#lg">LG</a><a href="#tv">شاشات تانية</a><a href="#android">أندرويد</a><a href="#atv">أندرويد TV</a><a href="#iphone">آيفون</a><a href="#trouble">لو حصلت مشكلة</a>
 </div>
 
 <div class="card" id="about">
@@ -195,6 +195,18 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
     <li>لو الشاشة عادية: وصّل بوكس أندرويد أو Fire TV Stick في HDMI وثبّت التطبيق عليه.</li>
     <li>لو الشاشة فيها متصفح: افتح الرابط فيه مباشرة.</li>
   </ol>
+</div>
+
+<div class="card" id="trouble">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></span>لو حصلت مشكلة في تثبيت سامسونج</div>
+  <div class="sub2"><b>«Could not read a valid TV DUID»</b> أو <b>«Connection reset by peer»</b>. معناها إن الاتصال بين الموبايل والتلفزيون اتقطع في النص، وغالباً السبب إن الرقم اللي في التلفزيون مش مطابق لرقم الموبايل.</div>
+  <ol class="steps">
+    <li>شوف IP الموبايل دلوقتي: إعدادات الواي فاي ← دوس على اسم الشبكة المتوصل بيها ← هتلاقي «عنوان IP» (شكله 192.168.1.7). الرقم ده ممكن يتغيّر لما الراوتر يوزّع عناوين جديدة، فشوفه كل مرة قبل التثبيت.</li>
+    <li>على التلفزيون: Apps ← 12345 ← Developer Mode ← اكتب نفس الرقم ده في Host PC IP ← OK.</li>
+    <li>اعمل ريستارت حقيقي للتلفزيون بعد أي تغيير في الرقم: زرار الباور مطوّل لحد ما يظهر اللوجو، أو افصل الكهربا 30 ثانية. standby مش كفاية.</li>
+    <li>ارجع لـ Apps2Samsung واضغط Check again (أو افتح التطبيق من الأول) وجرّب التثبيت تاني. خلّي الموبايل على نفس الواي فاي طول الوقت.</li>
+  </ol>
+  <div class="note"><b>ملاحظة:</b> خانة الـ IP في التلفزيون ممكن تتعرض معكوسة، مثلاً 192.168.1.7 تظهر 7.1.168.192، خصوصاً لو لغة التلفزيون عربي. لو كتبت الرقم عادي وبعد كده التطبيق مش لاقي التلفزيون، اقفل Developer Mode وشغّله تاني واكتب الرقم بالعكس.</div>
 </div>
 
 <div class="foot">
