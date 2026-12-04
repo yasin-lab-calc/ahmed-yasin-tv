@@ -54,6 +54,7 @@ html.tv .ico svg{width:24px;height:24px}
 html.tv .tab{min-height:74px}
 html.tv .btn{min-height:56px}
 html.tv .chip{min-height:52px;padding:0 18px}
+html.tv .chips{padding:5px 8px;overflow:visible}
 html.tv button:focus,html.tv [data-a]:focus,html.tv a:focus{outline:3px solid #2ee6c5;outline-offset:3px}
 html.tv .poster:focus{outline:3px solid #2ee6c5;outline-offset:4px}
 html.tv .rowitem:focus,html.tv .chan:focus{outline:3px solid #2ee6c5;outline-offset:-3px}
@@ -8237,7 +8238,7 @@ function addWatched(it) {
   S.watched = S.watched.slice(0, 24);
   saveState();
 }
-const BUILD = "b1204-2358";
+const BUILD = "b1204-2359";
 try {
   const tvUa = /(Web0S|webOS|SMART-TV|SmartTV|Tizen|BRAVIA|HbbTV|NetCast|Viera|Opera ?TV)/i.test(navigator.userAgent);
   if (tvUa && window.innerWidth < 1500) {
@@ -11919,7 +11920,7 @@ function screenSplash() {
 }
 function screenLogin(err) {
   const m3u = S.ui.ptype === "m3u";
-  paint('<div class="screen"><div class="content plain" style="padding-top:26px">\n    <div class="center" style="margin-bottom:22px">\n      <div style="width:82px;height:82px;border-radius:24px;background:var(--grad);display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 16px 40px #2ee6c540">\n        <svg width="42" height="42" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#04202c"/></svg>\n      </div>\n      <div class="h1">'.concat(esc(APP_NAME), '</div>\n      <div class="sub" style="margin-top:6px">\u0642\u0646\u0648\u0627\u062A\u0643 \u0648\u0623\u0641\u0644\u0627\u0645\u0643 \u0648\u0645\u0633\u0644\u0633\u0644\u0627\u062A\u0643 \u0641\u064A \u0645\u0643\u0627\u0646 \u0648\u0627\u062D\u062F</div>\n    </div>\n    <button class="btn ghost" data-a="join-open" style="margin-bottom:10px">\u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0628\u0643\u0648\u062F QR</button>\n    <div class="chips" style="margin-bottom:10px">\n      <button class="chip ').concat(m3u ? "" : "on", '" data-a="ptype" data-v="xtream">\u0633\u064A\u0631\u0641\u0631 Xtream</button>\n      <button class="chip ').concat(m3u ? "on" : "", '" data-a="ptype" data-v="m3u">\u0644\u064A\u0646\u0643 M3U</button>\n    </div>\n    <div class="card" style="padding:14px">\n      ').concat(m3u ? '<label class="field"><span class="lbl">\u0644\u064A\u0646\u0643 \u0642\u0627\u0626\u0645\u0629 M3U</span>\n        <input class="input ltr" id="f-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080/get.php?username=...&type=m3u_plus"></label>' : '<label class="field"><span class="lbl">\u0631\u0627\u0628\u0637 \u0627\u0644\u0633\u064A\u0631\u0641\u0631</span>\n        <input class="input ltr" id="f-host" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080"></label>\n      <label class="field"><span class="lbl">\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645</span>\n        <input class="input ltr" id="f-user" autocapitalize="off" spellcheck="false" placeholder="username"></label>\n      <label class="field"><span class="lbl">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</span>\n        <span class="pw"><input class="input ltr" id="f-pass" type="password" autocapitalize="off" spellcheck="false" placeholder="password">\n        <button class="eye" data-a="eye" data-for="f-pass" aria-label="\u0625\u0638\u0647\u0627\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631">\n          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>\n        </button></span></label>', '\n      <div id="l-msg">').concat(err ? errCard(err) : "", '</div>\n      <button class="btn" data-a="login" id="l-btn">').concat(m3u ? "\u062D\u0645\u0651\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629" : "\u062D\u0641\u0638 \u0648\u062F\u062E\u0648\u0644", '</button>\n      <div class="sub center" style="margin-top:10px;font-size:10.5px">\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0628\u062A\u062A\u0643\u062A\u0628 \u0647\u0646\u0627 \u0648\u0628\u062A\u062A\u062E\u0632\u0646 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0628\u0633</div>\n    </div>\n  </div></div>'));
+  paint('<div class="screen"><div class="content plain" style="padding-top:26px">\n    <div class="center" style="margin-bottom:22px">\n      <div style="width:82px;height:82px;border-radius:24px;background:var(--grad);display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 16px 40px #2ee6c540">\n        <svg width="42" height="42" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#04202c"/></svg>\n      </div>\n      <div class="h1">'.concat(esc(APP_NAME), '</div>\n      <div class="sub" style="margin-top:6px">\u0642\u0646\u0648\u0627\u062A\u0643 \u0648\u0623\u0641\u0644\u0627\u0645\u0643 \u0648\u0645\u0633\u0644\u0633\u0644\u0627\u062A\u0643 \u0641\u064A \u0645\u0643\u0627\u0646 \u0648\u0627\u062D\u062F</div>\n    </div>\n    <div class="chips" id="l-tabs" style="margin-bottom:10px">\n      <button class="chip ').concat(m3u ? "" : "on", '" data-a="ptype" data-v="xtream">\u0633\u064A\u0631\u0641\u0631 Xtream</button>\n      <button class="chip ').concat(m3u ? "on" : "", '" data-a="ptype" data-v="m3u">\u0644\u064A\u0646\u0643 M3U</button>\n    </div>\n    <div class="card" style="padding:14px">\n      <div id="l-m3u" style="').concat(m3u ? "" : "display:none", '"><label class="field"><span class="lbl">\u0644\u064A\u0646\u0643 \u0642\u0627\u0626\u0645\u0629 M3U</span>\n        <input class="input ltr" id="f-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080/get.php?username=...&type=m3u_plus"></label></div>\n      <div id="l-xt" style="').concat(m3u ? "display:none" : "", '"><label class="field"><span class="lbl">\u0631\u0627\u0628\u0637 \u0627\u0644\u0633\u064A\u0631\u0641\u0631</span>\n        <input class="input ltr" id="f-host" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080"></label>\n      <label class="field"><span class="lbl">\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645</span>\n        <input class="input ltr" id="f-user" autocapitalize="off" spellcheck="false" placeholder="username"></label>\n      <label class="field"><span class="lbl">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</span>\n        <span class="pw"><input class="input ltr" id="f-pass" type="password" autocapitalize="off" spellcheck="false" placeholder="password">\n        <button class="eye" data-a="eye" data-for="f-pass" aria-label="\u0625\u0638\u0647\u0627\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631">\n          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>\n        </button></span></label></div>\n      <div id="l-msg">').concat(err ? errCard(err) : "", '</div>\n      <button class="btn" data-a="login" id="l-btn">').concat(m3u ? "\u062D\u0645\u0651\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629" : "\u062D\u0641\u0638 \u0648\u062F\u062E\u0648\u0644", '</button>\n      <div class="sub center" style="margin-top:10px;font-size:10.5px">\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0628\u062A\u062A\u0643\u062A\u0628 \u0647\u0646\u0627 \u0648\u0628\u062A\u062A\u062E\u0632\u0646 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0628\u0633</div>\n    </div>\n    <button class="btn ghost" data-a="join-open" style="margin-top:12px">\u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0628\u0643\u0648\u062F QR</button>\n  </div></div>'));
 }
 const PRAYER_CITIES = [
   ["\u0627\u0644\u0642\u0627\u0647\u0631\u0629", "Cairo"],
@@ -13609,7 +13610,18 @@ document.addEventListener("click", (ev) => {
   } else if (a === "login") doLogin();
   else if (a === "ptype") {
     S.ui.ptype = v === "m3u" ? "m3u" : "xtream";
-    screenLogin("");
+    const xt = document.getElementById("l-xt"), mu = document.getElementById("l-m3u"), tabs = document.querySelectorAll("#l-tabs .chip");
+    if (xt && mu && tabs.length === 2) {
+      const m = S.ui.ptype === "m3u";
+      xt.style.display = m ? "none" : "";
+      mu.style.display = m ? "" : "none";
+      tabs[0].classList.toggle("on", !m);
+      tabs[1].classList.toggle("on", m);
+      const lb = document.getElementById("l-btn");
+      if (lb) lb.textContent = m ? "\u062D\u0645\u0651\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629" : "\u062D\u0641\u0638 \u0648\u062F\u062E\u0648\u0644";
+      const lm = document.getElementById("l-msg");
+      if (lm) lm.innerHTML = "";
+    } else screenLogin("");
   } else if (a === "prayer") prayerSheet();
   else if (a === "prayer-save") {
     const sel = document.getElementById("prayer-city");
