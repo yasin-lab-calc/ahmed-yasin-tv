@@ -4665,7 +4665,7 @@ function clockStr(d) {
 function greetText(d) {
   const h = d.getHours();
   if (h >= 5 && h < 12) return 'صباح الخير';
-  if (h >= 12 && h < 17) return 'نهارك سعيد';
+  if (h >= 12 && h < 17) return 'يومك سعيد';
   return 'مساء الخير';
 }
 function netPill() {
@@ -4699,6 +4699,17 @@ function hdrTick() {
   if (nn) { const p = netPill(); nn.className = 'hnet' + (p.bad ? ' bad' : ''); nn.innerHTML = '<i></i>' + p.t; }
 }
 try { if (!window.__hdrT) window.__hdrT = setInterval(hdrTick, 1000); } catch (e) {}
+
+function slowCard() {
+  return `<div class="card" style="margin-top:18px;text-align:center;padding:22px 16px">
+    <div style="width:56px;height:56px;border-radius:18px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;margin:0 auto 12px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5b9dff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+    <div style="font-size:16px;font-weight:900">السيرفر مش بيرد</div>
+    <div class="sub" style="margin-top:7px;font-size:12px;line-height:1.9">التحميل واخد وقت أطول من المعتاد. اتأكد من النت، وبعدين جرّب تاني.</div>
+    <button class="btn" style="margin-top:14px" data-a="retryhome">حاول تاني</button>
+    <div class="sub" style="margin-top:10px;font-size:10.5px">لو المشكلة مستمرة، السيرفر نفسه ممكن يكون واقف.</div>
+  </div>`;
+}
 
 /* ---------------- control screens ---------------- */
 function screenCtlLocked() {
@@ -4791,6 +4802,87 @@ function heroBlock(it, pl) {
   </section>`;
 }
 
+/* ---------------- library cache (instant home) ---------------- */
+function libKey(pl) { return 'ayt_lib_' + (pl && pl.id); }
+function libGet(pl) {
+  try {
+    const raw = localStorage.getItem(libKey(pl));
+    if (!raw) return null;
+    const j = JSON.parse(raw);
+    if (!j || !j.t) return null;
+    if (!(j.movies && j.movies.length) && !(j.series && j.series.length) && !(j.live && j.live.length)) return null;
+    return j;
+  } catch (e) { return null; }
+}
+function libPut(pl, data) {
+  try {
+    localStorage.setItem(libKey(pl), JSON.stringify({
+      t: Date.now(),
+      movies: (data.movies || []).slice(0, 800),
+      series: (data.series || []).slice(0, 500),
+      live: (data.live || []).slice(0, 1200)
+    }));
+  } catch (e) {}
+}
+function enrichHero(pl) {
+  const hero = S.ui.heroItem;
+  if (!hero) return;
+  (async () => {
+    try {
+      const d = hero.type === 'movie' ? await getVodInfo(pl, hero.id) : await getSeriesInfo(pl, hero.id);
+      const info = (d && (d.info || d.movie_data)) || {};
+      const plot = info.plot || info.description || '';
+      const pe = document.querySelector('[data-hero-plot]');
+      if (pe && plot) { pe.textContent = String(plot).slice(0, 230); pe.style.display = 'block'; }
+      const me = document.querySelector('[data-hero-meta]');
+      if (me) me.innerHTML = metaBits(hero, { genre: info.genre, duration: info.duration }, { compact: true });
+    } catch (e) {}
+  })();
+}
+function homeBodyHTML(pl, movies, series, lives, opts) {
+  const o = opts || {};
+  const recent = dedupeItems(recentMixed(movies, series)).slice(0, 9);
+  const cont = continueList();
+  const top = movies.filter(m => m.rating > 0).sort((a, b) => b.rating - a.rating).slice(0, 8);
+  const serNew = series.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 8);
+  const hero = recent[0] || movies[0] || series[0] || null;
+  S.ui.heroItem = hero;
+  return `
+      <span id="home-ms" style="display:none"></span>
+      ${controlBanner()}
+      ${headerBlock()}
+      ${o.stale ? '<div class="sub" style="font-size:10px;margin:-4px 0 8px">بنجدّد البيانات في الخلفية…</div>' : ''}
+      <div id="prayer-slot">${prayerCard()}</div>
+      ${hero ? heroBlock(hero, pl) : ''}
+      <button class="h2" data-a="tab" data-k="films" aria-label="كل ما وصل حديثاً" style="margin-top:2px;width:100%;min-height:44px;background:none;border:0;padding:0;font-family:inherit;color:inherit;text-align:right;cursor:pointer">وصل حديثاً<span class="more">الكل</span></button>
+      <div class="sub" style="margin:-6px 0 10px;font-size:10px">أحدث اللي اتضاف على السيرفر — أفلام ومسلسلات، الأحدث الأول</div>
+      ${o.loading ? spinner('بنجيب الأفلام والمسلسلات…')
+        : (recent.length ? `<div class="mosaic">${recent.map((it, i) => posterCard(it, { badge: isNew(it.ts) ? 'جديد' : '', date: shortDate(it.ts), big: i === 0 })).join('')}</div>`
+        : `<div class="empty">السيرفر مش راجع أي تاريخ إضافة، فالقسم ده فاضي.</div>`)}
+      ${tonightBlock(pl, movies, series, recent, cont, hero)}
+      <div class="grid g3" style="margin-top:14px">
+        <button class="tile" data-a="tab" data-k="live" style="background:linear-gradient(135deg,#1f6f8b,#2ee6c5);color:#04202c">
+          <div><div class="t1">مباشر</div><div class="t2">${lives.length} ${countWord(lives.length, 'قناة', 'قناتان', 'قنوات', 'قناة')}</div></div></button>
+        <button class="tile" data-a="tab" data-k="films" style="background:linear-gradient(135deg,#2b3f7a,#5b9dff)">
+          <div><div class="t1">أفلام</div><div class="t2">${movies.length} ${countWord(movies.length, 'فيلم', 'فيلمان', 'أفلام', 'فيلم')}</div></div></button>
+        <button class="tile" data-a="tab" data-k="series" style="background:linear-gradient(135deg,#8f2f5e,#ff7ac6)">
+          <div><div class="t1">مسلسلات</div><div class="t2">${series.length} ${countWord(series.length, 'مسلسل', 'مسلسلان', 'مسلسلات', 'مسلسل')}</div></div></button>
+      </div>
+      ${cont.length ? `
+      <div class="sechead">كمّل من حيث وقفت<span class="hint">الكل</span></div>
+      <div class="hrow">${cont.map(c => `<button class="poster" data-a="open" data-t="${c.type}" data-id="${c.id}">
+        <div class="ph">${esc(c.name)}</div>${c.img ? `<img src="${esc(absUrl(plBase(pl), c.img))}" alt="" loading="lazy">` : ''}
+        <div class="cap"><span class="t" dir="${dirOf(c.name)}">${esc(c.name)}</span><div class="d">فاضل ${hms(c.d - c.t)}</div>
+          <div class="prog" style="margin-top:4px;height:3px"><i style="width:${clamp((c.t / c.d) * 100, 2, 100)}%"></i></div></div></button>`).join('')}</div>` : ''}
+      ${top.length ? `
+      <div class="sechead">أفلام مختارة<span class="hint">الكل</span></div>
+      <div class="grid">${top.map(m => posterCard(m, {})).join('')}</div>` : ''}
+      ${serNew.length ? `
+      <div class="sechead">مسلسلات<span class="hint">الكل</span></div>
+      <div class="grid">${serNew.map(s => posterCard(s, {})).join('')}</div>` : ''}
+      <div style="height:10px"></div>`;
+}
+
 async function screenHome() {
   const pl = active();
   if (!pl) { screenLogin(); return; }
@@ -4818,67 +4910,44 @@ async function screenHome() {
     <div class="content" id="home-body">${spinner('بنحمّل القوائم من السيرفر…')}</div>
     ${tabbar()}
   </div>`);
+  const wd = setTimeout(() => {
+    const b0 = document.getElementById('home-body');
+    if (b0 && b0.querySelector('.spin')) b0.innerHTML = slowCard();
+  }, 18000);
+  {
+    const body = document.getElementById('home-body');
+  const cached = libGet(pl);
+  let lives = [];
+  let painted = false;
+  if (cached && body) {
+    body.innerHTML = homeBodyHTML(pl, cached.movies || [], cached.series || [], cached.live || [], { stale: true });
+    try { const m0 = document.getElementById('home-ms'); if (m0) m0.textContent = 'cache:' + Math.round(performance.now()); } catch (e00) {}
+    painted = true;
+    enrichHero(pl);
+  }
   try {
-    const [vod, ser, live] = await Promise.all([getVod(pl), getSeries(pl), getLive(pl)]);
+    let vod = null, ser = null;
+    if (!painted) {
+      lives = ((await getLive(pl).catch(() => [])) || []).map(normLive);
+      if (body) { body.innerHTML = homeBodyHTML(pl, [], [], lives, { loading: true }); }
+    }
+    const pair = await Promise.all([getVod(pl), getSeries(pl)]);
+    vod = pair[0]; ser = pair[1];
+    if (!lives.length) lives = ((await getLive(pl).catch(() => [])) || []).map(normLive);
+    clearTimeout(wd);
     const movies = dedupeItems((vod || []).map(normMovie));
     const series = dedupeItems((ser || []).map(normSeries));
-    const lives = (live || []).map(normLive);
     S.ui.home = { movies: movies.length, series: series.length, live: lives.length };
-    const recent = dedupeItems(recentMixed(movies, series)).slice(0, 9);
-    const cont = continueList();
-    const top = movies.filter(m => m.rating > 0).sort((a, b) => b.rating - a.rating).slice(0, 8);
-    const serNew = series.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 8);
-    const hero = recent[0] || movies[0] || series[0] || null;
-    const body = document.getElementById('home-body');
+    libPut(pl, { t: Date.now(), movies: movies, series: series, live: lives });
     if (!body) return;
     prayerRefresh();
-    body.innerHTML = `
-      ${controlBanner()}
-      ${headerBlock()}
-      ${hero ? heroBlock(hero, pl) : ''}
-      <div id="prayer-slot">${prayerCard()}</div>
-      <button class="h2" data-a="tab" data-k="films" aria-label="كل ما وصل حديثاً" style="margin-top:2px;width:100%;min-height:44px;background:none;border:0;padding:0;font-family:inherit;color:inherit;text-align:right;cursor:pointer">وصل حديثاً<span class="more">الكل</span></button>
-      <div class="sub" style="margin:-6px 0 10px;font-size:10px">أحدث اللي اتضاف على السيرفر — أفلام ومسلسلات، الأحدث الأول</div>
-      ${recent.length ? `<div class="mosaic">${recent.map((it, i) => posterCard(it, { badge: isNew(it.ts) ? 'جديد' : '', date: shortDate(it.ts), big: i === 0 })).join('')}</div>`
-        : `<div class="empty">السيرفر مش راجع أي تاريخ إضافة، فالقسم ده فاضي.</div>`}
-      ${tonightBlock(pl, movies, series, recent, cont, hero)}
-      <div class="grid g3" style="margin-top:14px">
-        <button class="tile" data-a="tab" data-k="live" style="background:linear-gradient(135deg,#1f6f8b,#2ee6c5);color:#04202c">
-          <div><div class="t1">مباشر</div><div class="t2">${lives.length} ${countWord(lives.length, 'قناة', 'قناتان', 'قنوات', 'قناة')}</div></div></button>
-        <button class="tile" data-a="tab" data-k="films" style="background:linear-gradient(135deg,#2b3f7a,#5b9dff)">
-          <div><div class="t1">أفلام</div><div class="t2">${movies.length} ${countWord(movies.length, 'فيلم', 'فيلمان', 'أفلام', 'فيلم')}</div></div></button>
-        <button class="tile" data-a="tab" data-k="series" style="background:linear-gradient(135deg,#8f2f5e,#ff7ac6)">
-          <div><div class="t1">مسلسلات</div><div class="t2">${series.length} ${countWord(series.length, 'مسلسل', 'مسلسلان', 'مسلسلات', 'مسلسل')}</div></div></button>
-      </div>
-      ${cont.length ? `
-      <div class="sechead">كمّل من حيث وقفت<span class="hint">الكل</span></div>
-      <div class="hrow">${cont.map(c => `<button class="poster" data-a="open" data-t="${c.type}" data-id="${c.id}">
-        <div class="ph">${esc(c.name)}</div>${c.img ? `<img src="${esc(absUrl(plBase(pl), c.img))}" alt="" loading="lazy">` : ''}
-        <div class="cap"><span class="t" dir="${dirOf(c.name)}">${esc(c.name)}</span><div class="d">فاضل ${hms(c.d - c.t)}</div>
-          <div class="prog" style="margin-top:4px;height:3px"><i style="width:${clamp((c.t / c.d) * 100, 2, 100)}%"></i></div></div></button>`).join('')}</div>` : ''}
-      ${top.length ? `
-      <div class="sechead">أفلام مختارة<span class="hint">الكل</span></div>
-      <div class="grid">${top.map(m => posterCard(m, {})).join('')}</div>` : ''}
-      ${serNew.length ? `
-      <div class="sechead">مسلسلات<span class="hint">الكل</span></div>
-      <div class="grid">${serNew.map(s => posterCard(s, {})).join('')}</div>` : ''}
-      <div style="height:10px"></div>`;
-    if (hero) {
-      (async () => {
-        try {
-          const d = hero.type === 'movie' ? await getVodInfo(pl, hero.id) : await getSeriesInfo(pl, hero.id);
-          const info = (d && (d.info || d.movie_data)) || {};
-          const plot = info.plot || info.description || '';
-          const pe = document.querySelector('[data-hero-plot]');
-          if (pe && plot) { pe.textContent = String(plot).slice(0, 230); pe.style.display = 'block'; }
-          const me = document.querySelector('[data-hero-meta]');
-          if (me) me.innerHTML = metaBits(hero, { genre: info.genre, duration: info.duration }, { compact: true });
-        } catch (e) {}
-      })();
-    }
+    body.innerHTML = homeBodyHTML(pl, movies, series, lives, {});
+    enrichHero(pl);
+    try { const msEl = document.getElementById('home-ms'); if (msEl) msEl.textContent = 'net:' + Math.round(performance.now()); } catch (e0) {}
   } catch (e) {
-    const body = document.getElementById('home-body');
+    clearTimeout(wd);
     if (body) body.innerHTML = errCard(e, true);
+  }
   }
 }
 
@@ -6188,6 +6257,7 @@ document.addEventListener('click', (ev) => {
   }
   else if (a === 'pair-open') { closeDrawer(); pairSheet(); }
   else if (a === 'ctlreload' || a === 'ctlupdate') location.reload();
+  else if (a === 'retryhome') { closeDrawer(); clearCache(active() && active().id); R = { name: 'home', params: {} }; screenHome(); }
   else if (a === 'ctlmsgclose') {
     const b = document.getElementById('ctl-msg');
     if (b) b.style.display = 'none';
