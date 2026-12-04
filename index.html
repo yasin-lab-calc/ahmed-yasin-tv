@@ -41,6 +41,13 @@ w.addEventListener('unhandledrejection',function(e){try{w.__bootErr.push('rej: '
 button,a,[data-a]{transition:transform .07s ease,filter .07s ease}
 button:active,a:active,[data-a]:not(.dscrim):not(.scrim):active,.pressed{transform:scale(.965);filter:brightness(1.2);box-shadow:inset 0 0 0 2px #2ee6c5b8}
 .pressed{transition:none}
+html.tv .content{max-width:none;padding-inline-start:4vw!important;padding-inline-end:calc(128px + 4vw)!important;padding-bottom:5vh}
+html.tv .top{max-width:none;padding-top:3.5vh;padding-inline-start:4vw;padding-inline-end:calc(128px + 4vw)}
+html.tv .tabs{left:4vw;top:3.5vh;bottom:auto;height:calc(100dvh - 7vh)}
+html.tv .scrim{align-items:center;padding:4vh 4vw;box-sizing:border-box}
+html.tv .sheet{max-width:min(880px,90vw);border-radius:22px;border:1px solid #26344f;max-height:88vh;padding-bottom:20px}
+html.tv #join-qr{width:min(52vh,70%)!important}
+html.tv input:focus,html.tv select:focus,html.tv textarea:focus{outline:3px solid #2ee6c5;outline-offset:3px}
 html.tv .icobtn{width:56px;height:56px}
 html.tv .ico{width:56px;height:56px}
 html.tv .ico svg{width:24px;height:24px}
@@ -13264,7 +13271,8 @@ if (IS_TV) {
 liteApply();
 function tvFocusables() {
   const pm = document.getElementById("plmenu");
-  const scope = pm && pm.style.display === "flex" ? pm : document;
+  const sh = document.querySelector(".sheet");
+  const scope = pm && pm.style.display === "flex" ? pm : sh || document;
   return [...scope.querySelectorAll("button,[data-a],a[href],input,select,textarea")].filter((el) => {
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
     return r.width > 2 && r.height > 2 && cs.visibility !== "hidden" && cs.display !== "none" && !el.disabled && el.tabIndex !== -1;
@@ -13319,6 +13327,19 @@ function tvMove(dir) {
       best = el;
     }
   });
+  if (!best && dir === "down") {
+    let top = null, ty = Infinity;
+    list.forEach((el) => {
+      if (el === cur) return;
+      const r = el.getBoundingClientRect();
+      const y = r.top + r.height / 2;
+      if (y < ty) {
+        ty = y;
+        top = el;
+      }
+    });
+    best = top;
+  }
   if (best) {
     try {
       best.focus({ preventScroll: true });
@@ -13331,7 +13352,16 @@ function tvMove(dir) {
 document.addEventListener("keydown", (ev) => {
   const k = ev.key, tag = ev.target && ev.target.tagName || "";
   if (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown") {
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+      const el = ev.target, ty = (el.type || "").toLowerCase();
+      if (ty === "range") return;
+      if (k === "ArrowLeft" || k === "ArrowRight") {
+        if (tag !== "SELECT" && ty !== "checkbox" && ty !== "radio" && el.value) return;
+      } else if (tag === "TEXTAREA" && /\n/.test(el.value || "")) return;
+      ev.preventDefault();
+      tvMove(k.slice(5).toLowerCase());
+      return;
+    }
     ev.preventDefault();
     tvMove(k.slice(5).toLowerCase());
     return;
