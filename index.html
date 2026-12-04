@@ -599,12 +599,60 @@ async function connectTest(pl) {
 /* ---------------- catalogs ---------------- */
 function plBase(pl) { return (pl && (pl.base || normHost(pl.host))) || ''; }
 
-async function getLiveCats(pl) { return (await api(pl, 'get_live_categories')) || []; }
-async function getLive(pl) { return (await api(pl, 'get_live_streams')) || []; }
-async function getVodCats(pl) { return (await api(pl, 'get_vod_categories')) || []; }
-async function getVod(pl) { return (await api(pl, 'get_vod_streams')) || []; }
-async function getSeriesCats(pl) { return (await api(pl, 'get_series_categories')) || []; }
-async function getSeries(pl) { return (await api(pl, 'get_series')) || []; }
+/* ---------------- M3U playlists ---------------- */
+const M3UCACHE = {};
+function m3uStore(pl) {
+  if (!pl) return null;
+  if (M3UCACHE[pl.id]) return M3UCACHE[pl.id];
+  try { const raw = localStorage.getItem('ayt_m3u_' + pl.id); if (raw) { M3UCACHE[pl.id] = JSON.parse(raw); return M3UCACHE[pl.id]; } } catch (e) {}
+  return null;
+}
+function m3uSaveData(pl, d) { M3UCACHE[pl.id] = d; try { localStorage.setItem('ayt_m3u_' + pl.id, JSON.stringify(d)); } catch (e) {} }
+function parseM3U(txt) {
+  const lines = String(txt || '').split(/\r?\n/);
+  const live = [], gmap = new Map();
+  let cur = null, n = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    if (/^#EXTINF/i.test(line)) {
+      const nm = (line.split(',').slice(1).join(',') || '').trim();
+      const g = /group-title="([^"]*)"/i.exec(line);
+      const lg = /tvg-logo="([^"]*)"/i.exec(line);
+      const ch = /tvg-chno="([^"]*)"/i.exec(line);
+      cur = { name: nm, group: (g && g[1]) || '', img: (lg && lg[1]) || '', chno: (ch && ch[1]) || '' };
+    } else if (/^#EXTGRP:/i.test(line)) {
+      if (cur && !cur.group) cur.group = line.slice(8).trim();
+    } else if (line.charAt(0) !== '#') {
+      const c = cur || { name: '', group: '', img: '', chno: '' };
+      n++;
+      const gname = (c.group || 'عام').trim() || 'عام';
+      if (!gmap.has(gname)) gmap.set(gname, 'm3u-' + (gmap.size + 1));
+      live.push({ type: 'live', id: 'lv' + n, name: c.name || ('قناة ' + n), img: c.img, num: Number(c.chno) || n, cat: gmap.get(gname), url: line });
+      cur = null;
+    }
+  }
+  return { live, catsLive: [...gmap.entries()].map(([nm, id]) => ({ category_id: id, category_name: nm })), at: 0 };
+}
+async function m3uLoad(pl, fresh) {
+  const hit = m3uStore(pl);
+  if (!fresh && hit && hit.at && Date.now() - hit.at < 6 * 3600 * 1000 && (hit.live || []).length) return hit;
+  const r = await rawFetch(pl.url, 45000);
+  if (!r || !r.ok) throw new NetErr('http', ERR_TEXT.http + ' (' + ((r && r.status) || '?') + ')', pl.url);
+  const d = parseM3U(await r.text());
+  if (!d.live.length) throw new NetErr('parse', 'اللينك رجع ملف مفيهوش قنوات. اتأكد إنه ملف M3U فيه #EXTINF.', pl.url);
+  d.at = Date.now();
+  m3uSaveData(pl, d);
+  return d;
+}
+function isM3U(pl) { return !!(pl && pl.type === 'm3u'); }
+
+async function getLiveCats(pl) { if (isM3U(pl)) return (await m3uLoad(pl)).catsLive; return (await api(pl, 'get_live_categories')) || []; }
+async function getLive(pl) { if (isM3U(pl)) return (await m3uLoad(pl)).live; return (await api(pl, 'get_live_streams')) || []; }
+async function getVodCats(pl) { if (isM3U(pl)) return []; return (await api(pl, 'get_vod_categories')) || []; }
+async function getVod(pl) { if (isM3U(pl)) return []; return (await api(pl, 'get_vod_streams')) || []; }
+async function getSeriesCats(pl) { if (isM3U(pl)) return []; return (await api(pl, 'get_series_categories')) || []; }
+async function getSeries(pl) { if (isM3U(pl)) return []; return (await api(pl, 'get_series')) || []; }
 async function getVodInfo(pl, id) { return await api(pl, 'get_vod_info', { vod_id: id }); }
 async function getSeriesInfo(pl, id) { return await api(pl, 'get_series_info', { series_id: id }); }
 async function getShortEpg(pl, streamId) {
@@ -672,6 +720,12 @@ function recentMixed(movies, series) {
 
 /* stream urls */
 function streamUrl(pl, kind, item) {
+  if (isM3U(pl)) {
+    if (item && item.url) return item.url;
+    const d = m3uStore(pl);
+    if (d && item) { const hit = (d.live || []).find(x => String(x.id) === String(item.id)); if (hit) return hit.url; }
+    return '';
+  }
   const base = plBase(pl);
   const u = encodeURIComponent(pl.user || ''), p = encodeURIComponent(pl.pass || '');
   if (kind === 'live') return `${base}/live/${u}/${p}/${item.id}.m3u8`;
@@ -4358,6 +4412,7 @@ function screenSplash() {
 
 /* ---------------- login ---------------- */
 function screenLogin(err) {
+  const m3u = (S.ui.ptype === 'm3u');
   paint(`<div class="screen"><div class="content plain" style="padding-top:26px">
     <div class="center" style="margin-bottom:22px">
       <div style="width:82px;height:82px;border-radius:24px;background:var(--grad);display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 16px 40px #2ee6c540">
@@ -4367,8 +4422,15 @@ function screenLogin(err) {
       <div class="sub" style="margin-top:6px">قنواتك وأفلامك ومسلسلاتك في مكان واحد</div>
     </div>
     <button class="btn ghost" data-a="join-open" style="margin-bottom:10px">إضافة القائمة من الموبايل بكود QR</button>
+    <div class="chips" style="margin-bottom:10px">
+      <button class="chip ${m3u ? '' : 'on'}" data-a="ptype" data-v="xtream">سيرفر Xtream</button>
+      <button class="chip ${m3u ? 'on' : ''}" data-a="ptype" data-v="m3u">لينك M3U</button>
+    </div>
     <div class="card" style="padding:14px">
-      <label class="field"><span class="lbl">رابط السيرفر</span>
+      ${m3u
+        ? `<label class="field"><span class="lbl">لينك قائمة M3U</span>
+        <input class="input ltr" id="f-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080/get.php?username=...&type=m3u_plus"></label>`
+        : `<label class="field"><span class="lbl">رابط السيرفر</span>
         <input class="input ltr" id="f-host" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080"></label>
       <label class="field"><span class="lbl">اسم المستخدم</span>
         <input class="input ltr" id="f-user" autocapitalize="off" spellcheck="false" placeholder="username"></label>
@@ -4376,9 +4438,9 @@ function screenLogin(err) {
         <span class="pw"><input class="input ltr" id="f-pass" type="password" autocapitalize="off" spellcheck="false" placeholder="password">
         <button class="eye" data-a="eye" data-for="f-pass" aria-label="إظهار كلمة السر">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
-        </button></span></label>
+        </button></span></label>`}
       <div id="l-msg">${err ? errCard(err) : ''}</div>
-      <button class="btn" data-a="login" id="l-btn">حفظ ودخول</button>
+      <button class="btn" data-a="login" id="l-btn">${m3u ? 'حمّل القائمة' : 'حفظ ودخول'}</button>
       <div class="sub center" style="margin-top:10px;font-size:10.5px">البيانات بتتكتب هنا وبتتخزن على جهازك بس</div>
     </div>
   </div></div>`);
@@ -5476,6 +5538,7 @@ function playLive(id, nmOverride) {
 
 /* ---------------- actions ---------------- */
 async function doLogin() {
+  if (S.ui.ptype === 'm3u') return doLoginM3U();
   const host = normHost(document.getElementById('f-host').value);
   const user = document.getElementById('f-user').value.trim();
   const pass = document.getElementById('f-pass').value;
@@ -5494,6 +5557,29 @@ async function doLogin() {
   } catch (e) {
     msg.innerHTML = errCard(e);
     btn.disabled = false; btn.textContent = 'حفظ ودخول';
+  }
+}
+
+async function doLoginM3U() {
+  const urlEl = document.getElementById('f-url');
+  const msg = document.getElementById('l-msg');
+  const btn = document.getElementById('l-btn');
+  let url = ((urlEl && urlEl.value) || '').trim();
+  if (url && !/^https?:\/\//i.test(url)) url = 'http://' + url.replace(/^\/+/, '');
+  if (!/^https?:\/\/\S+\.\S+/i.test(url)) { msg.innerHTML = '<div class="err">اكتب لينك القائمة كامل، لازم يبدأ بـ http.</div>'; return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنحمّل القائمة…';
+  const pl = { id: uid(), type: 'm3u', name: 'قائمة M3U', url, host: url, user: '', pass: '', createdAt: Date.now() };
+  try {
+    const d = await m3uLoad(pl, true);
+    pl.name = 'M3U · ' + d.live.length + ' قناة';
+    S.playlists.push(pl); S.activeId = pl.id;
+    S.acct = { status: 'active', exp: 0, maxConn: '', movies: 0, series: 0 };
+    saveState();
+    toast('اتضافت ' + d.live.length + ' قناة في ' + d.catsLive.length + ' تصنيف');
+    R = { name: 'home', params: {} }; STACK.length = 0; render();
+  } catch (e) {
+    msg.innerHTML = errCard(e);
+    btn.disabled = false; btn.textContent = 'حمّل القائمة';
   }
 }
 
@@ -5757,6 +5843,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'retry') render();
   else if (a === 'eye') { const f = document.getElementById(el.dataset.for); if (f) f.type = f.type === 'password' ? 'text' : 'password'; }
   else if (a === 'login') doLogin();
+  else if (a === 'ptype') { S.ui.ptype = (v === 'm3u') ? 'm3u' : 'xtream'; screenLogin(''); }
   else if (a === 'playlists') sheetPlaylists();
   else if (a === 'plswap') sheetQuickSwitch();
   else if (a === 'pledit') { const pl0 = active(); if (pl0) sheetPlaylistForm(pl0.id); else sheetPlaylists(); }
