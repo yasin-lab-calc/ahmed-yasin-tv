@@ -55,6 +55,29 @@ html.tv .tab{min-height:74px}
 html.tv .btn{min-height:56px}
 html.tv .chip{min-height:52px;padding:0 18px}
 html.tv .chips{padding:5px 8px;overflow:visible}
+/* TV lite: flat colours, no blur/shadow/animation, cheap focus ring */
+html.tv{--grad:#2ee6c5}
+html.tv *,html.tv *::before,html.tv *::after{transition:none!important;animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;will-change:auto!important}
+html.tv #app{background:#070d1a!important}
+html.tv body{background-image:none!important;background-color:#070d1a!important}
+html.tv .btn:not(.ghost):not(.danger){background:#2ee6c5!important;color:#04202c}
+html.tv .chip.on{background:#2ee6c5!important;color:#04202c}
+html.tv .hero2 .bd,html.tv .dtop .bdv{display:none!important}
+html.tv .input{min-height:86px;font-size:30px;padding:0 26px;border-radius:18px}
+html.tv .field{margin-bottom:18px}
+html.tv .field .lbl{font-size:21px;margin-bottom:8px}
+html.tv .pw .eye{width:70px;height:70px}
+html.tv .btn{min-height:76px;font-size:26px;border-radius:18px}
+html.tv .screen .card{padding:26px!important}
+html.tv .screen .content.plain{padding-top:3vh!important}
+html.tv .ph{background:#14203a!important}
+html.tv .cap,html.tv .shade{background:#000000a8!important}
+html.tv .badge.tag{background:#a855f7!important;color:#fff}
+html.tv .hdrcard{background:#0f1b30!important}
+html.tv .hero2{background:#0d1830!important}
+html.tv .tile{background:#14203a!important}
+html.tv .tabs{background:#0b1426!important}
+html.tv .splash .bar i{width:60%}
 html.tv button:focus,html.tv [data-a]:focus,html.tv a:focus{outline:3px solid #2ee6c5;outline-offset:3px}
 html.tv .poster:focus{outline:3px solid #2ee6c5;outline-offset:4px}
 html.tv .rowitem:focus,html.tv .chan:focus{outline:3px solid #2ee6c5;outline-offset:-3px}
@@ -8238,7 +8261,7 @@ function addWatched(it) {
   S.watched = S.watched.slice(0, 24);
   saveState();
 }
-const BUILD = "b1204-2359";
+const BUILD = "b1205-0010";
 try {
   const tvUa = /(Web0S|webOS|SMART-TV|SmartTV|Tizen|BRAVIA|HbbTV|NetCast|Viera|Opera ?TV)/i.test(navigator.userAgent);
   if (tvUa && window.innerWidth < 1500) {
@@ -13517,6 +13540,30 @@ function tvMove(dir) {
     best.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 }
+function tvInputOff(el) {
+  try {
+    el.readOnly = true;
+    el.setAttribute("inputmode", "none");
+    el.setAttribute("data-tvro", "1");
+  } catch (e) {
+  }
+}
+function tvIsTextInput(el) {
+  return el && el.tagName === "INPUT" && /^(text|password|url|search|email|tel|number|)$/i.test(el.type || "");
+}
+if (IS_TV) {
+  document.addEventListener("focusin", (ev) => {
+    const el = ev.target;
+    if (tvIsTextInput(el) && !el.getAttribute("data-tvedit")) tvInputOff(el);
+  }, true);
+  document.addEventListener("focusout", (ev) => {
+    const el = ev.target;
+    if (tvIsTextInput(el)) {
+      el.removeAttribute("data-tvedit");
+      tvInputOff(el);
+    }
+  }, true);
+}
 const KEYFIX = { 37: "ArrowLeft", 38: "ArrowUp", 39: "ArrowRight", 40: "ArrowDown", 13: "Enter", 10009: "GoBack", 461: "GoBack", 8: "Backspace", 27: "Escape" };
 document.addEventListener("keydown", (ev) => {
   let k = ev.key;
@@ -13528,6 +13575,42 @@ document.addEventListener("keydown", (ev) => {
   } catch (e) {
   }
   const tag = ev.target && ev.target.tagName || "";
+  if (IS_TV && tvIsTextInput(ev.target)) {
+    const el = ev.target, editing = !!el.getAttribute("data-tvedit");
+    if (!editing && (k === "Enter" || k === "OK")) {
+      ev.preventDefault();
+      el.setAttribute("data-tvedit", "1");
+      el.readOnly = false;
+      el.removeAttribute("inputmode");
+      try {
+        el.blur();
+      } catch (e) {
+      }
+      setTimeout(() => {
+        try {
+          el.focus();
+        } catch (e) {
+        }
+      }, 30);
+      return;
+    }
+    if (editing && k === "Enter") {
+      ev.preventDefault();
+      el.removeAttribute("data-tvedit");
+      tvInputOff(el);
+      try {
+        el.blur();
+        el.focus();
+      } catch (e) {
+      }
+      return;
+    }
+    if (!editing && (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown")) {
+      ev.preventDefault();
+      tvMove(k.slice(5).toLowerCase());
+      return;
+    }
+  }
   if (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown") {
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
       const el = ev.target, ty = (el.type || "").toLowerCase();
