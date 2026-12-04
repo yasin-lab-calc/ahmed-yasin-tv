@@ -4476,6 +4476,97 @@ function screenLogin(err) {
   </div></div>`);
 }
 
+
+/* ---------------- prayer times ---------------- */
+const PRAYER_CITIES = [
+  ['القاهرة', 'Cairo'], ['الجيزة', 'Giza'], ['الإسكندرية', 'Alexandria'], ['المنصورة', 'Mansoura'],
+  ['المنزلة', 'Al Manzalah'], ['طنطا', 'Tanta'], ['الزقازيق', 'Zagazig'], ['بورسعيد', 'Port Said'],
+  ['السويس', 'Suez'], ['الإسماعيلية', 'Ismailia'], ['دمياط', 'Damietta'], ['كفر الشيخ', 'Kafr El Sheikh'],
+  ['بنها', 'Banha'], ['شبين الكوم', 'Shebin El Kom'], ['الفيوم', 'Fayoum'], ['بني سويف', 'Beni Suef'],
+  ['المنيا', 'Minya'], ['أسيوط', 'Asyut'], ['سوهاج', 'Sohag'], ['قنا', 'Qena'], ['الأقصر', 'Luxor'],
+  ['أسوان', 'Aswan'], ['الغردقة', 'Hurghada'], ['مرسى مطروح', 'Marsa Matruh'], ['العريش', 'Arish']
+];
+const PRAYER_NAMES = [['Fajr', 'الفجر'], ['Sunrise', 'الشروق'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
+function prayerPref() {
+  if (!S.settings.prayer || typeof S.settings.prayer !== 'object') S.settings.prayer = { city: 'Cairo', label: 'القاهرة', method: 5 };
+  return S.settings.prayer;
+}
+function prayerDayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function prayerCacheGet(k) { try { const r = localStorage.getItem('ayt_prayer_v1'); if (!r) return null; const o = JSON.parse(r); return (o && o.k === k && o.times) ? o.times : null; } catch (e) { return null; } }
+function prayerCachePut(k, times) { try { localStorage.setItem('ayt_prayer_v1', JSON.stringify({ k: k, times: times, at: Date.now() })); } catch (e) {} }
+async function prayerLoad() {
+  const p = prayerPref();
+  const k = p.city + '|' + prayerDayKey();
+  const hit = prayerCacheGet(k);
+  if (hit) return hit;
+  const r = await rawFetch('https://api.aladhan.com/v1/timingsByCity?city=' + encodeURIComponent(p.city) + '&country=Egypt&method=' + (p.method || 5), 12000);
+  if (!r || !r.ok) throw new NetErr('http', ERR_TEXT.http + ' (' + ((r && r.status) || '?') + ')', null);
+  const j = JSON.parse(await r.text());
+  const t = (j && j.data && j.data.timings) || null;
+  if (!t) throw new NetErr('parse', ERR_TEXT.parse, null);
+  const clean = {};
+  PRAYER_NAMES.forEach(function (x) { clean[x[0]] = String(t[x[0]] || '').slice(0, 5); });
+  prayerCachePut(k, clean);
+  return clean;
+}
+function prayerRefresh() {
+  prayerLoad().then(function (t) {
+    S.ui.prayerTimes = t;
+    var put = function () {
+      var slot = document.getElementById('prayer-slot');
+      if (slot) { slot.innerHTML = prayerCard(); return true; }
+      return false;
+    };
+    if (!put()) setTimeout(put, 500);
+  }).catch(function () {});
+}
+function hmDate(hm) { const a = String(hm || '0:0').split(':'); const d = new Date(); d.setHours(Number(a[0]) || 0, Number(a[1]) || 0, 0, 0); return d; }
+function fmt12(hm) { const a = String(hm || '').split(':'); const h0 = Number(a[0]) || 0; const m = Number(a[1]) || 0; const h = h0 % 12 || 12; return h + ':' + String(m).padStart(2, '0') + ' ' + (h0 < 12 ? 'ص' : 'م'); }
+function prayerNext(times) {
+  const now = Date.now();
+  let nx = null;
+  PRAYER_NAMES.forEach(function (x) {
+    if (x[0] === 'Sunrise' || !times[x[0]]) return;
+    const at = hmDate(times[x[0]]).getTime();
+    if (at > now && (!nx || at < nx.at)) nx = { k: x[0], ar: x[1], at: at, hm: times[x[0]] };
+  });
+  if (!nx) nx = { k: 'Fajr', ar: 'الفجر', at: hmDate(times.Fajr).getTime() + 864e5, hm: times.Fajr };
+  return nx;
+}
+function prayerCard() {
+  const t = S.ui.prayerTimes;
+  if (!t) return '';
+  const nx = prayerNext(t);
+  const left = Math.max(0, nx.at - Date.now());
+  const hh = Math.floor(left / 36e5), mm = Math.floor((left % 36e5) / 6e4);
+  const p = prayerPref();
+  return '<button data-a="prayer" style="width:100%;text-align:right;background:linear-gradient(135deg,#0f1e33,#132a3f);border:1px solid #26344f;border-radius:18px;padding:12px 14px;margin:14px 0 2px;display:block;font-family:inherit;color:inherit">'
+    + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+    + '<div><div style="font-size:11px;color:#9fb2d4;font-weight:800">' + esc(p.label || 'القاهرة') + ' · الصلاة الجاية</div>'
+    + '<div style="font-size:17px;font-weight:900;color:#eaf1ff;margin-top:2px">' + nx.ar + ' <span style="color:#5fe0d0">' + fmt12(nx.hm) + '</span></div></div>'
+    + '<div style="text-align:left"><div style="font-size:11px;color:#9fb2d4;font-weight:800">باقي</div>'
+    + '<div style="font-size:15px;font-weight:900;color:#eaf1ff">' + (hh ? (hh + ' س' + (mm ? ' ' + mm + ' د' : '')) : (mm + ' د')) + '</div></div></div>'
+    + '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">'
+    + PRAYER_NAMES.filter(function (x) { return x[0] !== 'Sunrise'; }).map(function (x) {
+        const on = x[0] === nx.k;
+        return '<span style="font-size:10.5px;font-weight:800;color:' + (on ? '#04202c' : '#c8d6ee') + ';background:' + (on ? '#5fe0d0' : '#ffffff10') + ';border-radius:9px;padding:4px 8px">' + x[1] + ' ' + fmt12(t[x[0]]) + '</span>';
+      }).join('')
+    + '</div></button>';
+}
+function prayerSheet() {
+  const t = S.ui.prayerTimes || {};
+  const p = prayerPref();
+  const rows = PRAYER_NAMES.map(function (x) {
+    return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1b2740"><span style="font-weight:800">' + x[1] + '</span><span style="font-weight:900;color:#eaf1ff">' + (t[x[0]] ? fmt12(t[x[0]]) : '—') + '</span></div>';
+  }).join('');
+  sheet('<div style="font-size:17px;font-weight:900;margin-bottom:6px">مواقيت الصلاة</div>'
+    + '<div class="sub" style="margin-bottom:10px">' + esc(p.label || 'القاهرة') + ' · طريقة الحساب: الهيئة المصرية العامة للمساحة</div>'
+    + '<div>' + rows + '</div>'
+    + '<label class="field" style="margin-top:12px"><span class="lbl">المدينة</span><select class="input" id="prayer-city" style="direction:rtl">'
+    + PRAYER_CITIES.map(function (c) { return '<option value="' + c[1] + '"' + (c[1] === p.city ? ' selected' : '') + '>' + c[0] + '</option>'; }).join('')
+    + '</select></label><button class="btn" data-a="prayer-save">حفظ المدينة</button>', true);
+}
+
 /* ---------------- home ---------------- */
 function fmtDur(v) {
   if (!v) return '';
@@ -4574,8 +4665,10 @@ async function screenHome() {
     const hero = recent[0] || movies[0] || series[0] || null;
     const body = document.getElementById('home-body');
     if (!body) return;
+    prayerRefresh();
     body.innerHTML = `
       ${hero ? heroBlock(hero, pl) : ''}
+      <div id="prayer-slot">${prayerCard()}</div>
       <button class="h2" data-a="tab" data-k="films" aria-label="كل ما وصل حديثاً" style="margin-top:2px;width:100%;min-height:44px;background:none;border:0;padding:0;font-family:inherit;color:inherit;text-align:right;cursor:pointer">وصل حديثاً<span class="more">الكل</span></button>
       <div class="sub" style="margin:-6px 0 10px;font-size:10px">أحدث اللي اتضاف على السيرفر — أفلام ومسلسلات، الأحدث الأول</div>
       ${recent.length ? `<div class="mosaic">${recent.map((it, i) => posterCard(it, { badge: isNew(it.ts) ? 'جديد' : '', date: shortDate(it.ts), big: i === 0 })).join('')}</div>`
@@ -5874,6 +5967,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'eye') { const f = document.getElementById(el.dataset.for); if (f) f.type = f.type === 'password' ? 'text' : 'password'; }
   else if (a === 'login') doLogin();
   else if (a === 'ptype') { S.ui.ptype = (v === 'm3u') ? 'm3u' : 'xtream'; screenLogin(''); }
+  else if (a === 'prayer') prayerSheet();
+  else if (a === 'prayer-save') { const sel = document.getElementById('prayer-city'); const pp = prayerPref(); if (sel && sel.value) { pp.city = sel.value; const hit = PRAYER_CITIES.filter(function (c) { return c[1] === sel.value; })[0]; pp.label = hit ? hit[0] : sel.value; } saveState(); S.ui.prayerTimes = null; closeSheet(); toast('المدينة اتغيرت'); prayerRefresh(); }
   else if (a === 'playlists') sheetPlaylists();
   else if (a === 'plswap') sheetQuickSwitch();
   else if (a === 'pledit') { const pl0 = active(); if (pl0) sheetPlaylistForm(pl0.id); else sheetPlaylists(); }
