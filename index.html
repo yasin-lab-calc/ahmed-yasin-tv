@@ -285,6 +285,11 @@ a{color:var(--blue);text-decoration:none}
 .plwrap .ui:not(.hide) ~ .plsub{bottom:calc(124px + env(safe-area-inset-bottom))}
 .plsub span{display:inline-block;max-width:100%;background:var(--subbg,#000000b8);color:var(--subc,#fff);font-size:calc(17px*var(--subsz,1));font-family:var(--subf,inherit);font-weight:var(--subw,700);line-height:1.55;padding:3px 10px;border-radius:8px;white-space:pre-line;unicode-bidi:plaintext;text-shadow:0 1px 2px #000}
 html.tv .plsub span{font-size:calc(30px*var(--subsz,1));padding:4px 16px}
+.upnext{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);z-index:4;background:#0d1626f2;border:1px solid #26344f;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;direction:rtl;min-width:280px;box-shadow:0 14px 34px #0009}
+.upnext .un-t{font-size:14px;font-weight:900;color:#eaf1ff}
+.upnext .un-s{font-size:12px;color:#c8d6ee;font-weight:700}
+.upnext .un-s b{color:#5fe0d0;font-weight:900}
+.upnext .un-b{display:flex;gap:8px;margin-top:2px}
 .dtap{position:absolute;top:24%;width:88px;height:88px;border-radius:50%;background:#ffffff26;backdrop-filter:blur(4px);display:grid;place-items:center;color:#fff;font-size:17px;font-weight:900;pointer-events:none;z-index:4;animation:dtapIn .65s ease both;direction:ltr}
 .dtap.l{left:12%}.dtap.r{right:12%}
 @keyframes dtapIn{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
@@ -994,6 +999,25 @@ function openPlayer(opts) {
   return root;
 }
 
+function autoNext() {
+  const f = PL.nextFn; if (!f || !PL.root) return;
+  const stage = PL.root.querySelector('.stage'); if (!stage) return;
+  if (stage.querySelector('.upnext')) return;
+  let left = 8;
+  const box = document.createElement('div');
+  box.className = 'upnext';
+  box.innerHTML = '<div class="un-t">الحلقة الجاية</div><div class="un-s">بتبدأ بعد <b id="unleft">8</b> ثواني</div><div class="un-b"><button class="btn sm" data-un="go" style="width:auto">شغّلها دلوقتي</button><button class="btn ghost sm" data-un="no" style="width:auto">إلغاء</button></div>';
+  stage.appendChild(box);
+  const stop = () => { clearInterval(tick); if (box.parentNode) box.remove(); };
+  const go = () => { stop(); closePlayer(true); try { f(); } catch (e) {} };
+  const tick = setInterval(() => { left--; const e = box.querySelector('#unleft'); if (e) e.textContent = String(left); if (left <= 0) go(); }, 1000);
+  box.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-un]'); if (!b) return;
+    ev.stopPropagation();
+    if (b.dataset.un === 'go') go(); else stop();
+  });
+}
+
 function wireVideo() {
   const v = PL.video;
   v.addEventListener('loadedmetadata', () => {
@@ -1003,6 +1027,7 @@ function wireVideo() {
   v.addEventListener('timeupdate', () => { updTimes(); });
   v.addEventListener('play', () => { setPlayIcon(true); PL.started = true; });
   v.addEventListener('pause', () => setPlayIcon(false));
+  v.addEventListener('ended', () => { if (!PL.live && PL.nextFn) autoNext(); });
   v.addEventListener('error', () => { if (PL.started || v.currentTime > 0) return; onFatal('media'); });
   const seek = PL.root.querySelector('#plseek');
   if (seek) {
