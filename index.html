@@ -60,14 +60,14 @@ html.tv .chips{padding:5px 8px;overflow:visible}
 /* TV lite: flat colours, no blur/shadow/animation, cheap focus ring */
 html.tv{--grad:#2ee6c5}
 html.tv *,html.tv *::before,html.tv *::after{transition:none!important;animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;will-change:auto!important}
-html.tv #app{background:#070d1a!important}
-html.tv body{background-image:none!important;background-color:#070d1a!important}
+html.tv #app{background:#06080c!important}
+html.tv body{background-image:none!important;background-color:#06080c!important}
 html.tv .btn:not(.ghost):not(.danger){background:#2ee6c5!important;color:#04202c}
 html.tv .chip.on{background:#2ee6c5!important;color:#04202c}
 html.tv .hero2 .bd,html.tv .dtop .bdv{display:none!important}
-html.tv .input{box-sizing:border-box!important;display:block;width:100%!important;height:76px!important;min-height:0!important;line-height:normal!important;font-size:30px;padding:0 26px!important;margin:0!important;border-radius:18px;transform:none!important}
-html.tv .field{margin-bottom:12px}
-html.tv .field .lbl{font-size:20px;margin-bottom:6px}
+html.tv .input{box-sizing:border-box!important;display:block;width:100%!important;height:76px!important;min-height:0!important;line-height:34px!important;font-size:30px;padding:19px 26px!important;margin:0!important;border-radius:18px;transform:none!important}
+html.tv .field{margin-bottom:20px}
+html.tv .field .lbl{font-size:20px;line-height:26px;margin-bottom:14px;padding-top:4px}
 html.tv .pw .eye{width:64px!important;min-width:64px!important;height:64px!important;top:6px!important}
 html.tv .field,html.tv .field .lbl{transform:none!important;position:static}
 html.tv .pw{position:relative;display:block}
@@ -81,13 +81,14 @@ html.tv .content.plain .center>.lgo{width:92px!important;height:92px!important;m
 html.tv .content.plain .center>.lgo svg{width:92px;height:92px}
 html.tv .content.plain .center{margin-bottom:16px!important}
 html.tv #l-tabs{display:flex;margin-bottom:20px!important;padding:0!important}
-html.tv #l-tabs .chip{flex:1;min-height:64px;font-size:25px;font-weight:900;border-radius:20px;margin:0 7px;justify-content:center;display:flex;align-items:center;background:#111c30;border:2px solid #26344f;color:#c6d4ee}
+html.tv #l-tabs .chip{flex:1;min-height:64px;font-size:25px;font-weight:900;border-radius:20px;margin:0 7px;justify-content:center;display:flex;align-items:center;background:#12161e;border:2px solid #2a313d;color:#c6d4ee}
 html.tv #l-tabs .chip.on{background:#2ee6c5;border-color:#2ee6c5;color:#04202c}
-html.tv .content.plain .card{background:#0d1626;border:2px solid #1d2a44;border-radius:26px;padding:22px 28px 18px!important}
-html.tv .content.plain .btn.ghost{background:#111c30;border:2px solid #26344f;color:#eaf1ff;margin-top:18px!important}
+html.tv .content.plain .card{background:#0d1016;border:2px solid #232a36;border-radius:26px;padding:22px 28px 18px!important}
+html.tv .content.plain .btn.ghost{background:#12161e;border:2px solid #2a313d;color:#eaf1ff;margin-top:18px!important}
 html.tv .content.plain #l-btn{margin-top:8px}
 html.tv .content.plain .sub.center{font-size:17px!important}
-html.tv .ph{background:#14203a!important}
+html.tv .ph{background:#171b23!important}
+html.tv .input{background:#080a0f!important;border:2px solid #2a313d!important}
 html.tv .cap,html.tv .shade{background:#000000a8!important}
 html.tv .badge.tag{background:#a855f7!important;color:#fff}
 html.tv .hdrcard{background:#0f1b30!important}
@@ -8337,7 +8338,7 @@ function addWatched(it) {
   S.watched = S.watched.slice(0, 24);
   saveState();
 }
-const BUILD = "b1205-0050";
+const BUILD = "b1205-0125";
 try {
   const tvUa = /(Web0S|webOS|SMART-TV|SmartTV|Tizen|BRAVIA|HbbTV|NetCast|Viera|Opera ?TV)/i.test(navigator.userAgent);
   if (tvUa && window.innerWidth < 1500) {
@@ -13621,10 +13622,24 @@ function tvMove(dir) {
   }
   const cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
   let best = null, bestScore = Infinity;
+  const horiz = dir === "left" || dir === "right";
+  const hasRow = horiz && list.some((el) => {
+    if (el === cur) return false;
+    const r = el.getBoundingClientRect();
+    const ov = Math.min(r.bottom, cr.bottom) - Math.max(r.top, cr.top);
+    const dxx = r.left + r.width / 2 - cx;
+    return ov > Math.min(r.height, cr.height) * 0.5 && (dir === "left" ? dxx < -6 : dxx > 6);
+  });
   list.forEach((el) => {
     if (el === cur) return;
     const r = el.getBoundingClientRect();
     const dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
+    if (hasRow) {
+      const ov = Math.min(r.bottom, cr.bottom) - Math.max(r.top, cr.top);
+      if (ov <= Math.min(r.height, cr.height) * 0.5) return;
+    }
+    if (!horiz && Math.abs(dx) > Math.abs(dy) * 3 && list.some((o) => o !== cur && o !== el)) {
+    }
     let primary, secondary;
     if (dir === "left") {
       if (dx > -6) return;
