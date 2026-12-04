@@ -8237,7 +8237,7 @@ function addWatched(it) {
   S.watched = S.watched.slice(0, 24);
   saveState();
 }
-const BUILD = "b1204-2352";
+const BUILD = "b1204-2358";
 try {
   const tvUa = /(Web0S|webOS|SMART-TV|SmartTV|Tizen|BRAVIA|HbbTV|NetCast|Viera|Opera ?TV)/i.test(navigator.userAgent);
   if (tvUa && window.innerWidth < 1500) {
@@ -8252,11 +8252,42 @@ try {
 } catch (e) {
 }
 try {
-  const st = document.createElement("div");
-  st.id = "buildstamp";
-  st.textContent = "build " + BUILD;
-  st.style.cssText = "position:fixed;left:6px;bottom:4px;z-index:2;font:700 10px/1 sans-serif;color:#9fb2d4;opacity:.8;pointer-events:none;direction:ltr";
-  document.body.appendChild(st);
+  let describe = function(el) {
+    if (!el || el === document.body) return "body";
+    return el.tagName + (el.id ? "#" + el.id : "") + (el.getAttribute && el.getAttribute("data-a") ? "[" + el.getAttribute("data-a") + "]" : "") + ' "' + (el.textContent || el.value || "").trim().slice(0, 18) + '"';
+  }, paint2 = function() {
+    let n = 0;
+    try {
+      n = document.querySelectorAll("button,input,select,textarea,a[href],[tabindex]").length;
+    } catch (e) {
+    }
+    const tv = document.documentElement.classList.contains("tv");
+    bar.textContent = "BUILD " + BUILD + " | tv-class:" + (tv ? "YES" : "NO") + " | win " + window.innerWidth + "x" + window.innerHeight + " scr " + (window.screen && screen.width || "?") + " dpr " + (window.devicePixelRatio || 1) + " | keys:" + cnt + " | focusable:" + n + " | DOM:" + document.getElementsByTagName("*").length + "\nfocus: " + describe(document.activeElement) + "\nlast5: " + (keys.length ? keys.slice(-5).reverse().join("  ,  ") : "(no key yet)") + "\nUA: " + navigator.userAgent;
+  };
+  const bar = document.createElement("div");
+  bar.id = "diagbar";
+  bar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:2147483647;background:rgba(0,0,0,.88);color:#7fffd4;font:700 13px/1.35 monospace;padding:4px 10px;direction:ltr;text-align:left;pointer-events:none;white-space:pre-wrap;word-break:break-all";
+  document.body.appendChild(bar);
+  const keys = [];
+  let cnt = 0, lastT = 0;
+  window.addEventListener("keydown", function(ev) {
+    cnt++;
+    const now = Date.now();
+    const gap = lastT ? now - lastT : 0;
+    lastT = now;
+    keys.push("key=" + ev.key + " code=" + ev.code + " kc=" + ev.keyCode + " +" + gap + "ms" + (ev.defaultPrevented ? "" : ""));
+    if (keys.length > 5) keys.shift();
+    paint2();
+    setTimeout(paint2, 60);
+    setTimeout(paint2, 400);
+  }, true);
+  window.addEventListener("focusin", function() {
+    paint2();
+  }, true);
+  paint2();
+  setTimeout(paint2, 500);
+  setTimeout(paint2, 2e3);
+  setInterval(paint2, 3e3);
 } catch (e) {
 }
 const PERF = { chan: [], freeze: {}, boot: 0, first: 0 };
