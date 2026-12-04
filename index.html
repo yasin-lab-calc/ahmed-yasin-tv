@@ -5055,21 +5055,63 @@ async function screenLive() {
           </div>
         </button>`).join('')}</div>
       ${filtered.length > 90 ? `<button class="btn ghost" data-a="lmore" style="margin-top:12px">عرض المزيد (${filtered.length - 90})</button>` : ''}`;
-    const first = filtered.slice(S.ui.liveShown || 0, (S.ui.liveShown || 0) + 12);
-    first.forEach((c, i) => setTimeout(async () => {
-      const rows = await getShortEpg(pl, c.id);
-      const now = rows[0];
-      const el = document.querySelector(`[data-epg="${c.id}"]`);
-      if (el && now && now.title) {
-        const t = now.title ? atobSafe(now.title) : '';
-        const st = now.start ? clock12(new Date(toMs(now.start) || now.start)) : '';
-        el.innerHTML = (st ? esc(st) + ' · ' : '') + esc(t || 'برنامج');
-      }
-    }, i * 220));
+    epgWatch(pl);
   } catch (e) {
     const body = document.getElementById('live-body');
     if (body) body.innerHTML = errCard(e, true);
   }
+}
+
+/* EPG: lazy, only for channels on screen, cached 5 min, max 3 requests at once */
+const EPG = { c: {}, q: [], run: 0, io: null };
+function epgParse(rows) {
+  const now = Date.now();
+  const L = (rows || []).map(r => {
+    const st = r.start_timestamp ? Number(r.start_timestamp) * 1000 : toMs(r.start);
+    const en = r.stop_timestamp ? Number(r.stop_timestamp) * 1000 : toMs(r.end);
+    return { t: r.title ? atobSafe(r.title) : '', st, en };
+  }).filter(x => x.t && x.st).sort((a, b) => a.st - b.st);
+  const cur = L.find(x => x.st <= now && (!x.en || x.en > now)) || null;
+  const nxt = L.find(x => x.st > now) || null;
+  return { cur, nxt, at: now };
+}
+function epgPaint(id, d) {
+  const el = document.querySelector('[data-epg="' + id + '"]');
+  if (!el || !d || !(d.cur || d.nxt)) return;
+  const c = d.cur, n = d.nxt;
+  let h = '';
+  if (c) {
+    const pct = c.en > c.st ? Math.max(2, Math.min(100, Math.round((Date.now() - c.st) / (c.en - c.st) * 100))) : 0;
+    h += '<span>' + esc(clock12(new Date(c.st))) + ' · ' + esc(c.t) + '</span>';
+    if (pct) h += '<span style="display:block;height:3px;border-radius:3px;background:#22304a;margin-top:3px"><i style="display:block;height:3px;border-radius:3px;width:' + pct + '%;background:var(--grad)"></i></span>';
+  }
+  if (n) h += '<span style="display:block;margin-top:2px;opacity:.9">بعده ' + esc(clock12(new Date(n.st))) + ' · ' + esc(n.t) + '</span>';
+  el.style.whiteSpace = 'normal';
+  el.innerHTML = h;
+}
+function epgPump(pl) {
+  while (EPG.run < 3 && EPG.q.length) {
+    const id = EPG.q.shift();
+    EPG.run++;
+    getShortEpg(pl, id).then(rows => {
+      const d = epgParse(rows); EPG.c[id] = d; epgPaint(id, d);
+    }).catch(() => {}).then(() => { EPG.run--; epgPump(pl); });
+  }
+}
+function epgWatch(pl) {
+  try { if (EPG.io) EPG.io.disconnect(); } catch (e) {}
+  const els = [...document.querySelectorAll('[data-epg]')];
+  const want = (id) => {
+    const h = EPG.c[id];
+    if (h && Date.now() - h.at < 300000) { epgPaint(id, h); return; }
+    if (!EPG.q.includes(id)) EPG.q.push(id);
+    epgPump(pl);
+  };
+  if (!('IntersectionObserver' in window)) { els.slice(0, 12).forEach(e => want(e.dataset.epg)); return; }
+  EPG.io = new IntersectionObserver(ents => {
+    ents.forEach(en => { if (en.isIntersecting) { EPG.io.unobserve(en.target); want(en.target.dataset.epg); } });
+  }, { rootMargin: '200px' });
+  els.forEach(e => EPG.io.observe(e));
 }
 function atobSafe(s) {
   try { return decodeURIComponent(escape(window.atob(s))); } catch (e) { try { return window.atob(s); } catch (e2) { return s; } }
