@@ -723,6 +723,45 @@ async function m3uLoad(pl, fresh) {
 }
 function isM3U(pl) { return !!(pl && pl.type === 'm3u'); }
 
+
+/* live diagnostics: shows counts and reasons only, never URLs or credentials */
+async function liveDiag() {
+  const out = document.getElementById('livediag-out'); if (!out) return;
+  const rows = [];
+  const paint = () => { out.innerHTML = rows.map(r => '<div class="card" style="padding:9px 12px;margin-bottom:6px;font-size:11.5px;line-height:1.9"><b>' + esc(r.name) + '</b><br>' + r.lines.map(esc).join('<br>') + '</div>').join(''); };
+  const pls = S.playlists || [];
+  if (!pls.length) { out.innerHTML = '<div class="sub">مفيش قوائم.</div>'; return; }
+  for (const pl of pls) {
+    const row = { name: pl.name || 'قائمة', lines: ['بيتفحص...'] }; rows.push(row); paint();
+    const L = [];
+    try {
+      const t0 = Date.now();
+      const live = await getLive(pl);
+      L.push('القنوات: ' + live.length + ' (' + Math.round((Date.now() - t0) / 100) / 10 + ' ث)');
+      L.push('الاتصال: ' + (isM3U(pl) ? 'ملف M3U' : (/^https:/i.test(plBase(pl)) ? 'HTTPS' : 'HTTP')));
+      if (!live.length) L.push('السبب: السيرفر رجّع القائمة فاضية. غالباً الاشتراك مفيهوش بث مباشر أو منتهي.');
+      else {
+        const url = streamUrl(pl, 'live', live[0]);
+        L.push('رابط التشغيل: ' + (/^https:/i.test(url) ? 'HTTPS' : 'HTTP'));
+        if (location.protocol === 'https:' && /^http:/i.test(url)) L.push('تنبيه: الصفحة HTTPS والرابط HTTP، المتصفح ممكن يمنعه.');
+        try {
+          const r = await rawFetch(url, 12000);
+          let head = ''; try { head = (await r.text()).slice(0, 12); } catch (e1) {}
+          L.push('رد الستريم: ' + r.status);
+          if (r.status === 403) L.push('السبب: السيرفر رافض الطلب (403).');
+          else if (r.status === 404) L.push('السبب: القناة مش موجودة بصيغة m3u8. ممكن تحتاج صيغة ts.');
+          else if (r.ok && /^#EXTM3U/i.test(head)) L.push('الصيغة: HLS سليم، المفروض يشتغل.');
+          else if (r.ok) L.push('الصيغة: مش HLS (ممكن ts مباشر).');
+        } catch (e2) {
+          L.push(e2 && e2.name === 'AbortError' ? 'السبب: انتهت المهلة.' : 'السبب: الستريم ما رديش على التطبيق (CORS أو شبكة أو http/https).');
+        }
+      }
+    } catch (e) {
+      L.push('فشل: ' + ((e && e.message) ? String(e.message).replace(/https?:\/\/\S+/g, '') : 'غير معروف'));
+    }
+    row.lines = L; paint();
+  }
+}
 async function getLiveCats(pl) { if (isM3U(pl)) return (await m3uLoad(pl)).catsLive; return (await api(pl, 'get_live_categories')) || []; }
 async function getLive(pl) { if (isM3U(pl)) return (await m3uLoad(pl)).live; return (await api(pl, 'get_live_streams')) || []; }
 async function getVodCats(pl) { if (isM3U(pl)) return []; return (await api(pl, 'get_vod_categories')) || []; }
@@ -4441,6 +4480,7 @@ function back() {
   const p = STACK.pop();
   R = p ? { name: p.name, params: p.params || {} } : { name: 'home', params: {} };
   render();
+  if (R.name === 'home' && S.ui.homeY) { const y = S.ui.homeY; setTimeout(() => window.scrollTo(0, y), 60); setTimeout(() => window.scrollTo(0, y), 400); }
 }
 function tabbar() {
   return `<div class="tabs">${TABS.map(t => `
@@ -4839,12 +4879,34 @@ function enrichHero(pl) {
     } catch (e) {}
   })();
 }
+let SECS = {};
+function secHead(key, title, n, cls) {
+  return `<button class="${cls || 'sechead'} tap" data-a="sec" data-s="${key}" aria-label="${esc(title)}" style="min-height:44px;display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:0;font-family:inherit;color:inherit;text-align:right;cursor:pointer;margin:12px 0 8px;font-size:${cls === 'h2' ? '19px' : '14px'};font-weight:900"><span>${esc(title)} <span class="cnt" style="font-size:12px;font-weight:800;color:var(--mut)">${n}</span></span><span class="more" style="font-size:11.5px;font-weight:700;color:var(--blue)">الكل</span></button>`;
+}
+function screenSection(params) {
+  const pl = active(); if (!pl) { screenLogin(); return; }
+  const d = SECS[params.s];
+  if (!d) { back(); return; }
+  const grid = d.cont
+    ? `<div class="grid">${d.list.map(c => `<button class="poster" data-a="open" data-t="${c.type}" data-id="${c.id}"><div class="ph">${esc(c.name)}</div>${c.img ? `<img src="${esc(absUrl(plBase(pl), c.img))}" alt="" loading="lazy">` : ''}<div class="cap"><span class="t" dir="${dirOf(c.name)}">${esc(c.name)}</span><div class="d">فاضل ${hms(c.d - c.t)}</div></div></button>`).join('')}</div>`
+    : `<div class="grid">${d.list.slice(0, 120).map(it => posterCard(it, { badge: isNew(it.ts) ? 'جديد' : '', date: shortDate(it.ts) })).join('')}</div>`;
+  page(d.title, `<div class="sub" style="margin:0 0 10px;font-size:11px">${d.list.length} ${d.word}</div>${grid}<div style="height:10px"></div>`);
+}
 function homeBodyHTML(pl, movies, series, lives, opts) {
   const o = opts || {};
-  const recent = dedupeItems(recentMixed(movies, series)).slice(0, 9);
+  const recentAll = dedupeItems(recentMixed(movies, series));
+  const recent = recentAll.slice(0, 9);
   const cont = continueList();
-  const top = movies.filter(m => m.rating > 0).sort((a, b) => b.rating - a.rating).slice(0, 8);
-  const serNew = series.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 8);
+  const topAll = movies.filter(m => m.rating > 0).sort((a, b) => b.rating - a.rating);
+  const top = topAll.slice(0, 8);
+  const serAll = series.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const serNew = serAll.slice(0, 8);
+  SECS = {
+    recent: { title: 'وصل حديثاً', list: recentAll, word: 'عنصر' },
+    cont: { title: 'كمّل من حيث وقفت', list: cont, word: 'عنصر', cont: true },
+    top: { title: 'أفلام مختارة', list: topAll, word: countWord(topAll.length, 'فيلم', 'فيلمان', 'أفلام', 'فيلم') },
+    ser: { title: 'مسلسلات', list: serAll, word: countWord(serAll.length, 'مسلسل', 'مسلسلان', 'مسلسلات', 'مسلسل') }
+  };
   const hero = recent[0] || movies[0] || series[0] || null;
   S.ui.heroItem = hero;
   return `
@@ -4854,7 +4916,7 @@ function homeBodyHTML(pl, movies, series, lives, opts) {
       ${o.stale ? '<div class="sub" style="font-size:10px;margin:-4px 0 8px">بنجدّد البيانات في الخلفية…</div>' : ''}
       <div id="prayer-slot">${prayerCard()}</div>
       ${hero ? heroBlock(hero, pl) : ''}
-      <button class="h2" data-a="tab" data-k="films" aria-label="كل ما وصل حديثاً" style="margin-top:2px;width:100%;min-height:44px;background:none;border:0;padding:0;font-family:inherit;color:inherit;text-align:right;cursor:pointer">وصل حديثاً<span class="more">الكل</span></button>
+      ${secHead('recent', 'وصل حديثاً', recentAll.length, 'h2')}
       <div class="sub" style="margin:-6px 0 10px;font-size:10px">أحدث اللي اتضاف على السيرفر — أفلام ومسلسلات، الأحدث الأول</div>
       ${o.loading ? spinner('بنجيب الأفلام والمسلسلات…')
         : (recent.length ? `<div class="mosaic">${recent.map((it, i) => posterCard(it, { badge: isNew(it.ts) ? 'جديد' : '', date: shortDate(it.ts), big: i === 0 })).join('')}</div>`
@@ -4869,16 +4931,16 @@ function homeBodyHTML(pl, movies, series, lives, opts) {
           <div><div class="t1">مسلسلات</div><div class="t2">${series.length} ${countWord(series.length, 'مسلسل', 'مسلسلان', 'مسلسلات', 'مسلسل')}</div></div></button>
       </div>
       ${cont.length ? `
-      <div class="sechead">كمّل من حيث وقفت<span class="hint">الكل</span></div>
+      ${secHead('cont', 'كمّل من حيث وقفت', cont.length)}
       <div class="hrow">${cont.map(c => `<button class="poster" data-a="open" data-t="${c.type}" data-id="${c.id}">
         <div class="ph">${esc(c.name)}</div>${c.img ? `<img src="${esc(absUrl(plBase(pl), c.img))}" alt="" loading="lazy">` : ''}
         <div class="cap"><span class="t" dir="${dirOf(c.name)}">${esc(c.name)}</span><div class="d">فاضل ${hms(c.d - c.t)}</div>
           <div class="prog" style="margin-top:4px;height:3px"><i style="width:${clamp((c.t / c.d) * 100, 2, 100)}%"></i></div></div></button>`).join('')}</div>` : ''}
       ${top.length ? `
-      <div class="sechead">أفلام مختارة<span class="hint">الكل</span></div>
+      ${secHead('top', 'أفلام مختارة', topAll.length)}
       <div class="grid">${top.map(m => posterCard(m, {})).join('')}</div>` : ''}
       ${serNew.length ? `
-      <div class="sechead">مسلسلات<span class="hint">الكل</span></div>
+      ${secHead('ser', 'مسلسلات', serAll.length)}
       <div class="grid">${serNew.map(s => posterCard(s, {})).join('')}</div>` : ''}
       <div style="height:10px"></div>`;
 }
@@ -5422,6 +5484,9 @@ async function screenSettings() {
       </div>
 
       <div style="height:12px"></div>
+      <button class="btn ghost" data-a="livediag">فحص القنوات المباشرة</button>
+      <div id="livediag-out" style="margin-top:8px"></div>
+      <div style="height:8px"></div>
       <button class="btn ghost" data-a="logout">تسجيل الخروج</button>
       <div style="height:8px"></div>
       <button class="btn ghost" data-a="clear" style="color:#ff8a8a;border-color:#ff8a8a40">مسح البيانات من الجهاز</button>
@@ -6120,6 +6185,7 @@ function render() {
   if (n === 'live') return screenLive();
   if (n === 'films' || n === 'series') return screenCatalog(n);
   if (n === 'catlist') return screenCatList(R.params);
+  if (n === 'sec') return screenSection(R.params);
   if (n === 'detail') return screenDetail(R.params);
   if (n === 'favs') return screenFavs();
   if (n === 'settings') return screenSettings();
@@ -6291,6 +6357,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'ppl-lock') { S.access.mode = 'locked'; S.unlocked = false; saveState(); render(); }
   else if (a === 'backup-export') exportBackup();
   else if (a === 'backup-import') { const f = document.getElementById('imp-file'); if (f) f.click(); }
+  else if (a === 'livediag') liveDiag();
+  else if (a === 'sec') { S.ui.homeY = window.scrollY || 0; go('sec', { s: el.dataset.s }); }
   else if (a === 'logout') { S.activeId = null; saveState(); R = { name: 'login', params: {} }; STACK.length = 0; render(); }
   else if (a === 'clear') {
     sheet(`<div style="font-size:16px;font-weight:900">مسح البيانات من الجهاز؟</div>
