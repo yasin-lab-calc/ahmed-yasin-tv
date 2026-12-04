@@ -507,6 +507,9 @@ const ERR_TEXT = {
 function errText(e) { return (e && (e.message || ERR_TEXT[e.kind])) || 'حصل خطأ غير متوقع.'; }
 
 async function rawFetch(url, ms) {
+  if (window.__AYTV_NATIVE_FETCH) {
+    try { return await window.__AYTV_NATIVE_FETCH(url); } catch (e) {}
+  }
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms || 15000);
   try {
@@ -5841,6 +5844,12 @@ self.addEventListener('fetch', (e) => {
         catch (e) { delete cbs[id]; rej(e); }
       });
     }
+    window.__AYTV_NATIVE_FETCH = function (url, hdrStr) {
+      return nativeFetch(url, hdrStr).then(function (r) {
+        if (!(r.status >= 200 && r.status <= 599)) throw new TypeError('native fetch failed');
+        return mkResponse(r.text, r.status);
+      });
+    };
     var raw = window.fetch ? window.fetch.bind(window) : null;
     window.fetch = function (input, init) {
       var url = (typeof input === 'string') ? input : ((input && input.url) || '');
@@ -5866,6 +5875,24 @@ self.addEventListener('fetch', (e) => {
       return raw ? raw(input, init) : Promise.reject(new Error('no fetch'));
     };
     window.__AYTV_NATIVE = true;
+    window.__AYTV_TAG = function () {
+      try {
+        var loginBtn = document.querySelector('[data-a="login"]');
+        var el = document.getElementById('aytv-tag');
+        if (!loginBtn) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+        if (!el) {
+          el = document.createElement('div'); el.id = 'aytv-tag';
+          el.style.cssText = 'position:fixed;left:8px;bottom:6px;z-index:99999;font:10px/1.5 system-ui;color:#8fa2c4;background:#0b1220cc;border:1px solid #26344f;border-radius:8px;padding:2px 7px;direction:ltr';
+          document.body.appendChild(el);
+        }
+        var apk = 'web';
+        try { if (window.AYTV && AYTV.version) apk = 'APK v' + AYTV.version(); } catch (e) {}
+        el.textContent = apk + ' · app v16 · bridge: ' + (window.__AYTV_NATIVE ? 'yes' : 'no');
+      } catch (e) {}
+    };
+    setTimeout(window.__AYTV_TAG, 900);
+    setTimeout(window.__AYTV_TAG, 3500);
+
   } catch (e) {}
 })();
 </script>
