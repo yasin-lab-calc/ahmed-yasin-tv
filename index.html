@@ -764,12 +764,61 @@ async function liveDiag() {
     row.lines = L; paint();
   }
 }
+/* ---------------- kids lock ---------------- */
+function kidsCfg() { const k = S.settings.kids; return (k && typeof k === 'object' && k.h) ? k : null; }
+function kidsHash(p) { let h = 2166136261; const t = 'ayt|' + String(p); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+function kidsLocked() { return !!kidsCfg() && Date.now() > (window.__kOpen || 0); }
+function kidsMarked(kind, id) { const k = kidsCfg(); return !!(k && k.cats && (k.cats[kind] || []).indexOf(String(id)) >= 0); }
+function kidsHidden(kind, id) { return kidsLocked() && kidsMarked(kind, id); }
+function kidsFilter(kind, arr) { return (!kidsLocked() || !arr || !arr.filter) ? arr : arr.filter(x => !kidsMarked(kind, x.category_id)); }
+const KIDS_LOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="9" rx="2.4"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function kidsAsk(title, then) {
+  window.__KP = { then };
+  sheet(`<div style="text-align:center">
+    <div class="h1" style="font-size:18px">${esc(title)}</div>
+    <input id="kp-in" class="input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="margin-top:14px;text-align:center;letter-spacing:8px;font-size:20px;font-weight:900" placeholder="••••">
+    <div class="err" id="kp-err" style="margin-top:8px;display:none">الكود غلط، جرّب تاني</div>
+    <button class="btn" style="margin-top:12px" data-a="kids-ok">تأكيد</button></div>`, true);
+  setTimeout(() => { const i = document.getElementById('kp-in'); if (i) i.focus(); }, 120);
+}
+function kidsSetSheet() {
+  sheet(`<div style="text-align:center">
+    <div class="h1" style="font-size:18px">${kidsCfg() ? 'غيّر كود القفل' : 'اضبط كود قفل الأطفال'}</div>
+    <div class="sub" style="margin-top:6px;font-size:11px;line-height:1.7">4 أرقام. الكود بيتحفظ على الجهاز ده بس.</div>
+    <input id="kp-a" class="input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="margin-top:12px;text-align:center;letter-spacing:8px;font-size:20px;font-weight:900" placeholder="••••">
+    <input id="kp-b" class="input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="margin-top:8px;text-align:center;letter-spacing:8px;font-size:20px;font-weight:900" placeholder="أعد الكود">
+    <div class="err" id="kp-err" style="margin-top:8px;display:none"></div>
+    <button class="btn" style="margin-top:12px" data-a="kids-set">حفظ</button></div>`, true);
+  setTimeout(() => { const i = document.getElementById('kp-a'); if (i) i.focus(); }, 120);
+}
+async function kidsPickSheet() {
+  const pl = active(); if (!pl) return;
+  const el = sheet(`<div class="h1" style="font-size:18px;text-align:center">الأقسام المقفولة</div><div id="kp-list" style="margin-top:10px">${spinner('بنحمّل الأقسام…')}</div>`);
+  let data;
+  try { data = { live: await getLiveCats(pl), films: await getVodCats(pl), series: await getSeriesCats(pl) }; } catch (e) { data = { live: [], films: [], series: [] }; }
+  window.__KD = data; kidsPickDraw();
+}
+function kidsPickDraw() {
+  const box = document.getElementById('kp-list'); if (!box || !window.__KD) return;
+  const T = { live: 'مباشر', films: 'أفلام', series: 'مسلسلات' };
+  const n = ['live', 'films', 'series'].reduce((a, k) => a + ((kidsCfg() && kidsCfg().cats[k]) || []).length, 0);
+  box.innerHTML = `<div class="sub" style="font-size:11px;margin-bottom:8px;text-align:center">${n ? n + ' ' + countWord(n, 'قسم', 'قسمان', 'أقسام', 'قسم') + ' مقفول' : 'مفيش أقسام مقفولة'}</div>
+    <div style="max-height:52vh;overflow:auto">` + ['live', 'films', 'series'].map(k => {
+      const rows = window.__KD[k] || []; if (!rows.length) return '';
+      return `<div class="sechead" style="margin-top:6px">${T[k]}</div>` + rows.map(c => {
+        const on = kidsMarked(k, c.category_id);
+        return `<button style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 2px;text-align:right" data-a="kids-tog" data-k="${k}" data-v="${esc(String(c.category_id))}">
+          <span style="flex:1;min-width:0;font-size:12.5px;font-weight:700" dir="${dirOf(c.category_name)}">${esc(c.category_name)}</span>
+          <span style="width:42px;height:24px;border-radius:99px;flex:none;position:relative;background:${on ? 'var(--grad)' : '#26344f'}"><span style="position:absolute;top:3px;${on ? 'right:3px' : 'left:3px'};width:18px;height:18px;border-radius:50%;background:#fff"></span></span></button>`;
+      }).join('');
+    }).join('') + '</div>';
+}
 async function getLiveCats(pl) { if (isM3U(pl)) return (await m3uLoad(pl)).catsLive; return (await api(pl, 'get_live_categories')) || []; }
-async function getLive(pl) { if (isM3U(pl)) return (await m3uLoad(pl)).live; return (await api(pl, 'get_live_streams')) || []; }
+async function getLive(pl) { if (isM3U(pl)) return kidsFilter('live', (await m3uLoad(pl)).live); return kidsFilter('live', (await api(pl, 'get_live_streams')) || []); }
 async function getVodCats(pl) { if (isM3U(pl)) return []; return (await api(pl, 'get_vod_categories')) || []; }
-async function getVod(pl) { if (isM3U(pl)) return []; return (await api(pl, 'get_vod_streams')) || []; }
+async function getVod(pl) { if (isM3U(pl)) return []; return kidsFilter('films', (await api(pl, 'get_vod_streams')) || []); }
 async function getSeriesCats(pl) { if (isM3U(pl)) return []; return (await api(pl, 'get_series_categories')) || []; }
-async function getSeries(pl) { if (isM3U(pl)) return []; return (await api(pl, 'get_series')) || []; }
+async function getSeries(pl) { if (isM3U(pl)) return []; return kidsFilter('series', (await api(pl, 'get_series')) || []); }
 async function getVodInfo(pl, id) { return await api(pl, 'get_vod_info', { vod_id: id }); }
 async function getSeriesInfo(pl, id) { return await api(pl, 'get_series_info', { series_id: id }); }
 async function getShortEpg(pl, streamId) {
@@ -5065,7 +5114,7 @@ async function screenLive() {
       <div class="dockbar">
         <div class="chips">
           <button class="chip ${cat === 'all' ? 'on' : ''}" data-a="lcat" data-k="all">الكل</button>
-          ${(cats || []).map(c => `<button class="chip ${String(cat) === String(c.category_id) ? 'on' : ''}" data-a="lcat" data-k="${c.category_id}">${esc(c.category_name)}</button>`).join('')}
+          ${(cats || []).map(c => `<button class="chip ${String(cat) === String(c.category_id) ? 'on' : ''}" data-a="lcat" data-k="${c.category_id}">${kidsMarked('live', c.category_id) ? KIDS_LOCK_SVG + ' ' : ''}${esc(c.category_name)}</button>`).join('')}
         </div>
       </div>
       ${q ? `<div class="sub" style="margin:4px 0 9px">بحث: ${esc(q)} — ${filtered.length} ${countWord(filtered.length, 'قناة', 'قناتان', 'قنوات', 'قناة')}</div>` : `<div class="sub" style="margin:4px 0 9px">${filtered.length} ${countWord(filtered.length, 'قناة', 'قناتان', 'قنوات', 'قناة')}</div>`}
@@ -5195,7 +5244,7 @@ async function screenCatalog(kind) {
           <span class="cc">${allCount} ${isFilm ? countWord(allCount, 'فيلم', 'فيلمان', 'أفلام', 'فيلم') : countWord(allCount, 'مسلسل', 'مسلسلان', 'مسلسلات', 'مسلسل')}</span>
           <span class="cx">›</span></button>
         ${catRows.map(c => `<button class="catrow" data-a="catopen" data-k="${kind}" data-v="${c.id}" data-n="${esc(c.name)}">
-          <span class="cn" dir="${dirOf(c.name)}">${esc(c.name)}</span><span class="cc">${c.n}</span><span class="cx">›</span></button>`).join('')}
+          <span class="cn" dir="${dirOf(c.name)}">${esc(c.name)}</span><span class="cc">${kidsMarked(kind, c.id) ? KIDS_LOCK_SVG : c.n}</span><span class="cx">›</span></button>`).join('')}
       </div>
       <div style="height:8px"></div>`;
   } catch (e) {
@@ -5524,6 +5573,26 @@ async function screenSettings() {
           <span style="width:42px;height:24px;border-radius:99px;flex:none;position:relative;background:${S.settings.savePass === false ? '#26344f' : 'var(--grad)'}">
             <span style="position:absolute;top:3px;${S.settings.savePass === false ? 'left:3px' : 'right:3px'};width:18px;height:18px;border-radius:50%;background:#fff"></span>
           </span></button>
+      </div>
+
+      <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">قفل الأطفال</div>
+      <div style="background:#0e1728;border:1px solid #1e2b45;border-radius:16px;padding:4px 13px">
+${(kidsCfg() ? `        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-pick">
+          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>
+          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">اختار الأقسام المقفولة</div><div class="sub" style="font-size:10px;margin-top:3px">${(() => { const c = kidsCfg(); const n = ['live', 'films', 'series'].reduce((t, k) => t + ((c.cats[k] || []).length), 0); return n ? n + ' ' + countWord(n, 'قسم', 'قسمان', 'أقسام', 'قسم') + ' مقفول' : 'لسه مفيش أقسام مقفولة'; })()}</div></div></button>
+        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-lock">
+          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>
+          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">اقفل دلوقتي</div><div class="sub" style="font-size:10px;margin-top:3px">${kidsLocked() ? 'القفل شغّال' : 'مفتوح مؤقتاً لحد 10 دقايق'}</div></div></button>
+        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-new">
+          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>
+          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">غيّر الكود</div></div></button>
+        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-off">
+          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>
+          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">شيل القفل</div></div></button>
+` : `        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-new">
+          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>
+          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">اضبط كود قفل للأطفال</div><div class="sub" style="font-size:10px;margin-top:3px">كود من 4 أرقام يخبّي الأقسام اللي تختارها</div></div></button>
+`)}
       </div>
 
       <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">البيانات</div>
@@ -6373,11 +6442,13 @@ document.addEventListener('click', (ev) => {
     render();
   } else if (a === 'cat') { const s = S.ui[k] = S.ui[k] || {}; s.cat = v; s.limit = 60; render(); }
   else if (a === 'secopen') { go('catlist', { k: k, mode: v === 'recent' ? 'recent' : 'all' }); }
+  else if (a === 'catopen' && v && v !== 'all' && kidsHidden(k, v)) { kidsAsk('اكتب كود القفل', () => go('catlist', { k: k, mode: 'cat', cat: v, name: el.dataset.n || '' })); }
   else if (a === 'catopen') { if (!v || v === 'all') go('catlist', { k: k, mode: 'all' }); else go('catlist', { k: k, mode: 'cat', cat: v, name: el.dataset.n || '' }); }
   else if (a === 'catmore') { if (S.ui.catPage) S.ui.catPage.limit = (S.ui.catPage.limit || 60) + 60; render(); }
   else if (a === 'csort') { if (S.ui.catPage) S.ui.catPage.sort = v; render(); }
   else if (a === 'sort') { const s = S.ui[k] = S.ui[k] || {}; s.sort = v; render(); }
   else if (a === 'more') { const s = S.ui[k] = S.ui[k] || {}; s.limit = (s.limit || 60) + 60; render(); }
+  else if (a === 'lcat' && k !== 'all' && kidsHidden('live', k)) { kidsAsk('اكتب كود القفل', () => { S.ui.liveCat = k; render(); }); }
   else if (a === 'lcat') { S.ui.liveCat = k; render(); }
   else if (a === 'lmore') { S.ui.liveShown = (S.ui.liveShown || 0) + 80; render(); }
   else if (a === 'season') { S.ui.season = v; render(); }
@@ -6404,6 +6475,36 @@ document.addEventListener('click', (ev) => {
     const b = document.getElementById('ctl-msg');
     if (b) b.style.display = 'none';
     try { localStorage.setItem('ayt_ctl_msg', String(window.CONTROL.message || '')); } catch (e) {}
+  }
+  else if (a === 'kids-ok') {
+    const f = document.getElementById('kp-in'); const c = kidsCfg();
+    if (c && f && kidsHash(String(f.value || '').trim()) === c.h) {
+      window.__kOpen = Date.now() + 10 * 60 * 1000; const fn = window.__KP && window.__KP.then; window.__KP = null; closeSheet(); if (fn) fn();
+    } else { const e = document.getElementById('kp-err'); if (e) e.style.display = 'block'; }
+  }
+  else if (a === 'kids-set') {
+    const x = (document.getElementById('kp-a') || {}).value || '', y = (document.getElementById('kp-b') || {}).value || '';
+    const e = document.getElementById('kp-err');
+    const bad = !/^\d{4}$/.test(x) ? 'الكود لازم 4 أرقام' : (x !== y ? 'الكودين مش زي بعض' : '');
+    if (bad) { if (e) { e.textContent = bad; e.style.display = 'block'; } }
+    else {
+      const old = kidsCfg();
+      S.settings.kids = { h: kidsHash(x), cats: (old && old.cats) || { live: [], films: [], series: [] } };
+      window.__kOpen = Date.now() + 10 * 60 * 1000; saveState(); closeSheet(); toast('اتحفظ كود القفل'); render();
+    }
+  }
+  else if (a === 'kids-new') { if (kidsCfg() && kidsLocked()) kidsAsk('اكتب الكود الحالي', kidsSetSheet); else kidsSetSheet(); }
+  else if (a === 'kids-pick') { if (kidsLocked()) kidsAsk('اكتب كود القفل', kidsPickSheet); else kidsPickSheet(); }
+  else if (a === 'kids-tog') {
+    const c = kidsCfg(); if (c) {
+      const kk = el.dataset.k, vv = el.dataset.v; const arr = c.cats[kk] = c.cats[kk] || [];
+      const i = arr.indexOf(vv); if (i >= 0) arr.splice(i, 1); else arr.push(vv);
+      saveState(); kidsPickDraw();
+    }
+  }
+  else if (a === 'kids-lock') { window.__kOpen = 0; toast('القفل شغّال دلوقتي'); render(); }
+  else if (a === 'kids-off') {
+    kidsAsk('اكتب الكود عشان تشيل القفل', () => { delete S.settings.kids; saveState(); toast('اتشال قفل الأطفال'); render(); });
   }
   else if (a === 'ctltpin') {
     const f = document.getElementById('ctl-pin');
