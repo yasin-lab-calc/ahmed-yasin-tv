@@ -66,6 +66,9 @@ ul.feat{margin:6px 0 0;padding:0;list-style:none}
 ul.feat li{position:relative;padding-inline-start:22px;margin-bottom:7px;font-size:13.5px;font-weight:800;color:#dce7fb}
 ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--teal)}
 .card{scroll-margin-top:12px}
+.card.soon{opacity:.82;border-style:dashed}
+.dl{direction:ltr}
+.tag.s{background:#ffffff1a;color:#c8d6ee}
 </style>
 </head>
 <body>
@@ -82,152 +85,105 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 
 
 <div class="chips">
-  <a href="#about">عن التطبيق</a><a href="#samsung">سامسونج</a><a href="#lg">LG</a><a href="#tv">شاشات تانية</a><a href="#android">أندرويد</a><a href="#atv">أندرويد TV</a><a href="#iphone">آيفون</a><a href="#trouble">لو حصلت مشكلة</a>
+  <a href="#samsung">سامسونج</a><a href="#android">أندرويد (تلفزيون)</a><a href="#touch">موبايل وتابلت</a><a href="#iphone">آيفون</a><a href="#lg">LG</a><a href="#trouble">مشاكل التثبيت</a>
 </div>
-
 <div class="card" id="about">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></span>إيه هو التطبيق؟</div>
-  <div class="sub2">A.Yasin TV مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك إنت بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. التطبيق نفسه مفيهوش أي قنوات.</div>
-  <ul class="feat">
-    <li>بث مباشر وأفلام ومسلسلات، كل واحد في صفحة لوحده وبحث سريع.</li>
-    <li>المفضلة، وآخر حاجة اتفرجت عليها بتكمّل من مكانها.</li>
-    <li>دليل البرامج للقنوات اللي بتدعمه.</li>
-    <li>قفل بكود سري للأقسام اللي عايزها بعيد عن الأطفال.</li>
-    <li>مواقيت الصلاة والتاريخ الميلادي والهجري على الصفحة الرئيسية.</li>
-    <li>ربط الشاشة بالموبايل من قائمة التطبيق.</li>
-    <li>وضع أداء خفيف بيشتغل لوحده على الأجهزة الضعيفة.</li>
-  </ul>
+  <div class="sub2">A.Yasin TV مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. اختار جهازك من تحت وامشي على الخطوات.</div>
   <div class="note">بيانات الاشتراك بتتحفظ على جهازك بس، ومش بتتبعت لأي حد غير سيرفر الاشتراك بتاعك.</div>
 </div>
 
-<div class="card top">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span>التطبيق على الويب<span class="tag">يشتغل على الكل</span></div>
-  <div class="urlbox" id="appurl">https://yasin-lab-calc.github.io/ahmed-yasin-tv/</div>
-  <div class="row">
-    <a class="btn" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>افتح التطبيق</a>
-    <button class="btn ghost" id="copy1"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ الرابط</button>
-  </div>
-  <div class="note">بيانات الاشتراك بتتكتب جوه التطبيق على الجهاز نفسه، ومش بتتحفظ في أي مكان تاني.</div>
-</div>
-
 <div class="card" id="samsung">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>سامسونج (تلفزيون)<span class="tag b">تيزن</span></div>
-  <div class="sub2">أسرع طريقة: افتح متصفح الشاشة واكتب الرابط اللي فوق. لو المتصفح منع الاتصال بالسيرفر، ثبّت التطبيق بملف WGT. مش لازم كمبيوتر، تقدر تثبّته من موبايل أندرويد.</div>
-  <div class="k" style="margin-top:12px">التثبيت من موبايل أندرويد</div>
-  <ol class="steps">
-    <li>نزّل ملف WGT على الموبايل من الزرار اللي تحت.</li>
-    <li>نزّل تطبيق Apps2Samsung (مجاني ومفتوح المصدر) من صفحة الإصدارات، ملف android.apk، وثبّته.</li>
-    <li>وصّل الموبايل على نفس واي فاي التلفزيون. شوف IP الموبايل من إعدادات الواي فاي.</li>
-    <li>على التلفزيون: Home ← Apps ← اضغط <b>12345</b> ← شغّل Developer Mode ← في Host PC IP اكتب IP الموبايل ← OK.</li>
-    <li>اعمل ريستارت حقيقي للتلفزيون: اسحب الفيشة 30 ثانية (مش standby).</li>
-    <li>افتح Apps2Samsung، هيدوّر على التلفزيون، اختاره. لو في حاجة ناقصة هيقولك.</li>
-    <li>أول مرة هيطلب تسجيل دخول بحساب سامسونج مجاني عشان يعمل شهادة التوقيع. في خيار شهادة Tizen من غير حساب (Settings ← Installing ← Signing) بس بعض الشاشات بترفضها.</li>
-    <li>من تبويب Install اختار «Install a file» واختار ملف الـ WGT، واستنى لحد ما ينجح. سيب التطبيق مفتوح قدامك أثناء التثبيت.</li>
-    <li>التطبيق هيظهر في قائمة تطبيقات الشاشة.</li>
-  </ol>
-  <div class="note"><b>لو لغة التلفزيون عربي:</b> ساعات التلفزيون بيحفظ الـ IP معكوس (192.168.1.2 يظهر 2.1.168.192). لو التطبيق مش لاقي الشاشة، اقفل Developer Mode وشغّله تاني واكتب الـ IP بالعكس.</div>
-  <div class="row">
-    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v28/A.Yasin-TV-v18-full.wgt">
-      <svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل ملف WGT</a>
-    <a class="btn ghost" href="https://github.com/Apps2Samsung/Apps2Samsung/releases" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 5H5v14h14v-5"/></svg>Apps2Samsung</a>
-  </div>
-  <div class="k" style="margin-top:14px">أو من الكمبيوتر</div>
-  <div class="sub2">نفس الخطوات بالظبط، بس تنزّل Apps2Samsung على الكمبيوتر (ويندوز أو ماك) ويكون على نفس الواي فاي، وتكتب IP الكمبيوتر في Host PC IP.</div>
-  <div class="k" style="margin-top:14px">من آيفون</div>
-  <div class="sub2">التطبيق مش على App Store ومحتاج SideStore، وده يحتاج كمبيوتر مرة واحدة بكابل. فمن غير كمبيوتر خالص من الآيفون مش هينفع. استعمل متصفح الشاشة أو موبايل أندرويد.</div>
-  <div class="note">ملف WGT جواه التطبيق كامل وبصلاحية <b>access origin="*"</b> عشان يكلّم سيرفر الاشتراك من غير قيود المتصفح. الملف بيتوقّع تلقائي بشهادة تلفزيونك وقت التثبيت. الطريقة دي موثقة من مشروع Apps2Samsung ولسه متجرّبتش على شاشتك AU7000.</div>
-</div>
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>تلفزيون سامسونج (Tizen)<span class="tag b">ملف WGT</span></div>
+  <div class="sub2">فيه طريقتين. الأسهل إنك تضيف التطبيق كمصدر في Apps2Samsung. الطريقة التانية إنك تنزّل ملف WGT وتثبّته بنفسك.</div>
 
-<div class="card" id="a2s">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span>إضافة التطبيق كمصدر في Apps2Samsung<span class="tag b">مرة واحدة</span></div>
-  <div class="sub2">بدل ما تنزّل ملف WGT كل مرة، تضيف التطبيق نفسه كمصدر في Apps2Samsung، وبعد كده أي إصدار جديد ينزل من جوّه البرنامج على التلفزيون.</div>
+  <div class="k" style="margin-top:12px">الطريقة الأسهل: Apps2Samsung (مصدر التطبيق)</div>
   <ol class="steps">
-    <li>افتح Apps2Samsung على الموبايل أو الكمبيوتر.</li>
+    <li>جهّز التلفزيون مرة واحدة: Home ← Apps ← اضغط <b>12345</b> ← شغّل Developer Mode ← في Host PC IP اكتب IP الموبايل أو الكمبيوتر ← OK، وبعدها افصل الفيشة 30 ثانية.</li>
+    <li>افتح Apps2Samsung على الموبايل أو الكمبيوتر (على نفس واي فاي التلفزيون).</li>
     <li>من <b>Settings ← Installing ← Your sources</b> اضغط إضافة مصدر.</li>
-    <li>الصق رابط التطبيق على GitHub (الزرار اللي تحت بينسخه).</li>
-    <li>ارجع لتبويب Install، هتلاقي <b>A.Yasin TV</b> في القايمة، ثبّته على الشاشة.</li>
+    <li>الصق رابط المصدر (الزرار اللي تحت بينسخه).</li>
+    <li>ارجع لتبويب Install، هتلاقي <b>A.Yasin TV</b> في القايمة. اختاره وثبّته على الشاشة.</li>
   </ol>
   <div class="urlbox" id="a2surl">https://github.com/yasin-lab-calc/ahmed-yasin-tv</div>
   <div class="row">
-    <button class="btn ghost" id="copy3"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ رابط المصدر</button>
-    <a class="btn ghost" href="https://apps2samsung.com/" target="_blank" rel="noopener">صفحة Apps2Samsung</a>
+    <button class="btn" id="copy3"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ رابط المصدر</button>
+    <a class="btn ghost" href="https://github.com/Apps2Samsung/Apps2Samsung/releases" target="_blank" rel="noopener">تنزيل Apps2Samsung</a>
   </div>
-  <div class="note">الخطوات دي من الـ README الرسمي لمشروع Apps2Samsung: التطبيق لازم يكون في ريبو عام وعليه Release فيه ملف WGT، وده الحال عندنا. الطريقة دي لسه متجرّبتش على شاشتك AU7000.</div>
+
+  <div class="k" style="margin-top:16px">الطريقة التانية: ملف WGT</div>
+  <ol class="steps">
+    <li>نزّل ملف WGT من الزرار اللي تحت على الموبايل أو الكمبيوتر.</li>
+    <li>جهّز التلفزيون زي الخطوة الأولى فوق (Developer Mode وIP، وبعدين افصل الفيشة 30 ثانية).</li>
+    <li>افتح Apps2Samsung واختار التلفزيون من القايمة.</li>
+    <li>من تبويب Install اختار «Install a file» واختار ملف الـ WGT، واستنى لحد ما ينجح. سيب التطبيق مفتوح أثناء التثبيت.</li>
+    <li>التطبيق هيظهر في قائمة تطبيقات الشاشة.</li>
+  </ol>
+  <div class="row">
+    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v29/A.Yasin-TV-v18-full.wgt"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل ملف WGT</a>
+  </div>
+  <div class="note"><b>لو لغة التلفزيون عربي:</b> ساعات التلفزيون بيحفظ الـ IP معكوس (192.168.1.2 يظهر 2.1.168.192). لو Apps2Samsung مش لاقي الشاشة، اكتب الـ IP بالشكل اللي التلفزيون بيعرضه. وفي مشاكل التثبيت شوف آخر الصفحة.</div>
 </div>
 
 <div class="card" id="android">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>أندرويد (تابلت أو موبايل)<span class="tag">APK</span></div>
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>أندرويد: تلفزيون أو ريسيفر<span class="tag">APK</span></div>
   <ol class="steps">
-    <li>نزّل ملف التطبيق من الزرار اللي تحت.</li>
-    <li>افتح الملف من الإشعارات أو من مجلد «التنزيلات».</li>
+    <li>الملف ده لأجهزة أندرويد اللي بتتحكم فيها بالريموت: تلفزيون أندرويد أو ريسيفر أو بوكس.</li>
+    <li>نزّل تطبيق <b>Downloader</b> من متجر التطبيقات، افتحه، واكتب رابط الـ APK (الزرار اللي تحت بينسخه) في خانة العنوان، واختار Install.</li>
     <li>لو ظهر «التثبيت محظور»: اختار «الإعدادات» ← «السماح من هذا المصدر» ← ارجع وثبّت.</li>
     <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
   </ol>
+  <div class="urlbox" id="apkurl">https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v29/A.Yasin-TV-v18.apk</div>
   <div class="row">
-    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v28/A.Yasin-TV-v18.apk">
-      <svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل APK (v18)</a>
+    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v29/A.Yasin-TV-v18.apk"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل APK</a>
+    <button class="btn ghost" id="copy2"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ رابط الـ APK</button>
   </div>
+  <div class="note"><b>مهم:</b> لو هتستخدم مشغّل خارجي، لازم تثبّت تطبيق <b>VLC</b> على الجهاز من متجر التطبيقات.</div>
+  <div class="note">تطبيق Downloader مش موجود على شاشات سامسونج (تيزن)، فاستخدم قسم سامسونج فوق.</div>
 </div>
 
-<div class="card" id="atv">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="12" rx="2"/><path d="M8 20h8"/></svg></span>أندرويد TV (بوكس أو تلفزيون أندرويد)<span class="tag g">Downloader</span></div>
+<div class="card" id="touch">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>موبايل وتابلت (أندرويد)<span class="tag s">الويب دلوقتي</span></div>
+  <div class="sub2">دلوقتي استخدم رابط الويب في المتصفح، ومفيش حاجة تتنزّل. نسخة اللمس المخصوصة للموبايل والتابلت جاية قريبًا.</div>
   <ol class="steps">
-    <li>نزّل تطبيق Downloader من متجر التطبيقات على الجهاز.</li>
-    <li>افتح Downloader واكتب الكود اللي تحت في خانة العنوان.</li>
-    <li>اختار Install واستنى التحميل يخلص.</li>
+    <li>افتح رابط التطبيق في كروم (الزرار في قسم آيفون تحت).</li>
+    <li>من قايمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+    <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
   </ol>
-  <div class="sub2">الطريقة دي لأجهزة أندرويد TV بس — تطبيق Downloader مش موجود على شاشات سامسونج (تيزن).</div>
-  <div class="urlbox" id="shorturl">5786802</div>
-  <div class="sub2" style="margin-top:8px">اكتب الرقم ده في خانة العنوان جوه Downloader وهو هيفتح ملف التطبيق على طول.</div>
-  <div class="row">
-    <button class="btn ghost" id="copy2"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ الكود</button>
-  </div>
+  <div class="note">ملف الـ APK اللي فوق متعمل لأجهزة الريموت، مش للمس.</div>
 </div>
 
 <div class="card" id="iphone">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5.5h3"/></svg></span>آيفون / آيباد<span class="tag b">سفاري</span></div>
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>آيفون وآيباد<span class="tag b">متصفح</span></div>
+  <div class="sub2">مفيش حاجة تتنزّل. بتفتح رابط التطبيق في المتصفح وبس.</div>
   <ol class="steps">
-    <li>افتح الرابط في متصفح سفاري.</li>
-    <li>دوس على زرار المشاركة (المربع اللي فوقه سهم).</li>
-    <li>اختار «إضافة إلى الشاشة الرئيسية» ← «إضافة».</li>
-    <li>افتح التطبيق من الأيقونة الجديدة.</li>
+    <li>افتح الرابط ده في متصفح سفاري.</li>
+    <li>اختياري: دوس على زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».</li>
+    <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
   </ol>
+  <div class="urlbox" id="appurl">https://yasin-lab-calc.github.io/ahmed-yasin-tv/</div>
+  <div class="row">
+    <a class="btn" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>افتح التطبيق</a>
+    <button class="btn ghost" id="copy1"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ الرابط</button>
+  </div>
 </div>
 
-<div class="card" id="lg">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>LG (webOS)<span class="tag b">متصفح</span></div>
-  <div class="sub2">أسهل طريقة دلوقتي: متصفح الشاشة. حزمة تطبيق مخصوصة لـ LG لسه مش جاهزة.</div>
-  <ol class="steps">
-    <li>على الريموت دوس Home ← افتح تطبيق «Web Browser».</li>
-    <li>اكتب رابط التطبيق: <b dir="ltr">yasin-lab-calc.github.io/ahmed-yasin-tv</b></li>
-    <li>من قائمة المتصفح احفظ الصفحة في الإشارات المرجعية عشان تفتحها بسرعة.</li>
-  </ol>
-  <div class="note">لو المتصفح منع الاتصال بسيرفر الاشتراك، ده قيد من المتصفح نفسه وملوش حل من عندنا غير التطبيق المثبّت. بنجهّز حزمة LG لاحقاً.</div>
-</div>
-
-<div class="card" id="tv">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="12" rx="2"/><path d="M8 20h8"/></svg></span>أي شاشة تانية</div>
-  <ol class="steps">
-    <li>لو الشاشة أندرويد TV أو فيها بوكس أندرويد: اتبع خطوات «أندرويد TV» تحت.</li>
-    <li>لو الشاشة عادية: وصّل بوكس أندرويد أو Fire TV Stick في HDMI وثبّت التطبيق عليه.</li>
-    <li>لو الشاشة فيها متصفح: افتح الرابط فيه مباشرة.</li>
-  </ol>
+<div class="card soon" id="lg">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>LG (WebOS)<span class="tag s">قريبًا</span></div>
+  <div class="sub2">نسخة LG لسه مش جاهزة. هنضيفها هنا أول ما تتعمل.</div>
 </div>
 
 <div class="card" id="trouble">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></span>لو حصلت مشكلة في تثبيت سامسونج</div>
-  <div class="sub2"><b>«Could not read a valid TV DUID»</b> أو <b>«Connection reset by peer»</b>. معناها إن الاتصال بين الموبايل والتلفزيون اتقطع في النص، وغالباً السبب إن الرقم اللي في التلفزيون مش مطابق لرقم الموبايل.</div>
+  <div class="sub2"><b>«Could not read a valid TV DUID»</b> أو <b>«Connection reset by peer»</b>. معناها إن الاتصال بين الجهاز والتلفزيون اتقطع في النص، وغالبًا السبب إن الـ IP اتغيّر.</div>
   <ol class="steps">
-    <li>شوف IP الموبايل دلوقتي: إعدادات الواي فاي ← دوس على اسم الشبكة المتوصل بيها ← هتلاقي «عنوان IP» (شكله 192.168.1.7). الرقم ده ممكن يتغيّر لما الراوتر يوزّع عناوين جديدة، فشوفه كل مرة قبل التثبيت.</li>
-    <li>على التلفزيون: Apps ← 12345 ← Developer Mode ← اكتب نفس الرقم ده في Host PC IP ← OK.</li>
-    <li>اعمل ريستارت حقيقي للتلفزيون بعد أي تغيير في الرقم: زرار الباور مطوّل لحد ما يظهر اللوجو، أو افصل الكهربا 30 ثانية. standby مش كفاية.</li>
-    <li>ارجع لـ Apps2Samsung واضغط Check again (أو افتح التطبيق من الأول) وجرّب التثبيت تاني. خلّي الموبايل على نفس الواي فاي طول الوقت.</li>
+    <li>شوف IP الموبايل دلوقتي: إعدادات الواي فاي ← دوس على اسم الشبكة ← «عنوان IP» (شكله 192.168.1.7).</li>
+    <li>على التلفزيون: Apps ← 12345 ← Developer Mode ← اكتب نفس الرقم في Host PC IP ← OK.</li>
+    <li>اعمل ريستارت حقيقي للتلفزيون بعد أي تغيير في الرقم: افصل الكهربا 30 ثانية (مش standby).</li>
+    <li>ارجع لـ Apps2Samsung وجرّب التثبيت تاني. خلّي الموبايل على نفس الواي فاي طول الوقت.</li>
   </ol>
-  <div class="note"><b>ملاحظة:</b> خانة الـ IP في التلفزيون ممكن تتعرض معكوسة، مثلاً 192.168.1.7 تظهر 7.1.168.192، خصوصاً لو لغة التلفزيون عربي. لو كتبت الرقم عادي وبعد كده التطبيق مش لاقي التلفزيون، اقفل Developer Mode وشغّله تاني واكتب الرقم بالعكس.</div>
+  <div class="note"><b>ملاحظة:</b> خانة الـ IP في التلفزيون ممكن تتعرض معكوسة، مثلاً 192.168.1.7 تظهر 7.1.168.192، خصوصًا لو لغة التلفزيون عربي.</div>
 </div>
-
 <div class="foot">
   المالك والمطوّر والمصمم: <b>أحمد ياسين</b><br>
   A.Yasin TV
@@ -244,7 +200,7 @@ function fallback(txt){
   ta.select();try{document.execCommand('copy');say('اتنسخ ✓')}catch(e){say('انسخه بإيدك من فوق')}document.body.removeChild(ta);
 }
 document.getElementById('copy1').addEventListener('click',function(){copyText(document.getElementById('appurl').textContent.trim())});
-document.getElementById('copy2').addEventListener('click',function(){copyText(document.getElementById('shorturl').textContent.trim())});
+document.getElementById('copy2').addEventListener('click',function(){copyText(document.getElementById('apkurl').textContent.trim())});
 document.getElementById('copy3').addEventListener('click',function(){copyText(document.getElementById('a2surl').textContent.trim())});
 </script>
 </body>
