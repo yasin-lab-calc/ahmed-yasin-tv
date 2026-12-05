@@ -69,6 +69,12 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 .card.soon{opacity:.82;border-style:dashed}
 .dl{direction:ltr}
 .tag.s{background:#ffffff1a;color:#c8d6ee}
+.tbl{margin:10px 0 0;border:1px solid #22304f;border-radius:14px;overflow:hidden}
+.tbl .tr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #1b2740}
+.tbl .tr:first-child{border-top:0}
+.tbl .tr .d{flex:1;font-size:13px;font-weight:800;color:#dce7fb;line-height:1.5}
+.tbl .tr .f{background:#2ee6c51a;color:#2ee6c5;border:1px solid #2ee6c555;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:900;white-space:nowrap}
+.tbl .tr .f.no{background:#ffffff10;color:#9fb2d4;border-color:#2b3b58}
 </style>
 </head>
 <body>
@@ -85,12 +91,35 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 
 
 <div class="chips">
-  <a href="#samsung">سامسونج</a><a href="#android">أندرويد (تلفزيون)</a><a href="#touch">موبايل وتابلت</a><a href="#iphone">آيفون</a><a href="#lg">LG</a><a href="#other">شاشات تانية</a><a href="#trouble">مشاكل التثبيت</a>
+  <a href="#which">بأنهي ملف؟</a><a href="#knowos">نظام شاشتي</a><a href="#samsung">سامسونج</a><a href="#android">أندرويد (تلفزيون)</a><a href="#touch">موبايل وتابلت</a><a href="#iphone">آيفون</a><a href="#lg">LG</a><a href="#other">شاشات تانية</a><a href="#trouble">مشاكل التثبيت</a>
 </div>
 <div class="card" id="about">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></span>إيه هو التطبيق؟</div>
   <div class="sub2">A.Yasin TV مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. اختار جهازك من تحت وامشي على الخطوات.</div>
   <div class="note">بيانات الاشتراك بتتحفظ على جهازك بس، ومش بتتبعت لأي حد غير سيرفر الاشتراك بتاعك.</div>
+</div>
+
+<div class="card" id="which">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>شاشتك تشتغل بأنهي ملف؟</div>
+  <div class="sub2">بص على النوع بتاع جهازك، وخد الملف اللي قصاده.</div>
+  <div class="tbl">
+    <div class="tr"><span class="d">سامسونج (Tizen)</span><span class="f">WGT</span></div>
+    <div class="tr"><span class="d">LG بنظام webOS (2016 وطالع)</span><span class="f">IPK</span></div>
+    <div class="tr"><span class="d">أندرويد TV / جوجل TV / Fire TV / رسيفر أندرويد</span><span class="f">APK</span></div>
+    <div class="tr"><span class="d">آيفون وآيباد</span><span class="f no">من Safari: إضافة إلى الشاشة الرئيسية</span></div>
+    <div class="tr"><span class="d">موبايل وتابلت أندرويد</span><span class="f no">النسخة الويب</span></div>
+    <div class="tr"><span class="d">أي حاجة تانية (Roku، أو نظام زي شاشات توشيبا القديمة)</span><span class="f no">النسخة الويب</span></div>
+  </div>
+  <div class="note">الملفات كلها من نفس الإصدار، والفرق بس في طريقة التثبيت.</div>
+</div>
+
+<div class="card" id="knowos">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></span>إزاي أعرف نظام شاشتي؟</div>
+  <ol class="steps">
+    <li>لو في قايمة التطبيقات عندك <b>Google Play</b>، أو مكتوب على العلبة أو الشاشة <b>Android TV</b> → يبقى أندرويد.</li>
+    <li>لو مش متأكد: الإعدادات ← «حول» أو «معلومات التلفاز» ← هتلاقي الموديل ونظام التشغيل مكتوبين.</li>
+  </ol>
+  <div class="note"><b>مش عارف؟</b> ابعت موديل الشاشة (الاستيكر اللي ورا) وأنا أقولك تنزّل إيه.</div>
 </div>
 
 <div class="card" id="samsung">
@@ -123,6 +152,7 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
     <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v34/A.Yasin-TV-v22.wgt"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل ملف WGT</a>
   </div>
   <div class="note"><b>لو لغة التلفزيون عربي:</b> ساعات التلفزيون بيحفظ الـ IP معكوس (192.168.1.2 يظهر 2.1.168.192). لو Apps2Samsung مش لاقي الشاشة، اكتب الـ IP بالشكل اللي التلفزيون بيعرضه. وفي مشاكل التثبيت شوف آخر الصفحة.</div>
+  <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
 </div>
 
 <div class="card" id="android">
@@ -140,6 +170,7 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   </div>
   <div class="note"><b>مهم:</b> لو هتستخدم مشغّل خارجي، لازم تثبّت تطبيق <b>VLC</b> على الجهاز من متجر التطبيقات.</div>
   <div class="note">تطبيق Downloader مش موجود على شاشات سامسونج (تيزن)، فاستخدم قسم سامسونج فوق.</div>
+  <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
 </div>
 
 <div class="card" id="touch">
@@ -185,6 +216,8 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   </div>
   <div class="note"><b>مهم:</b> وضع المطوّر بيقفل لوحده بعد فترة (الجلسة بتنتهي)، ولما يقفل التطبيق بيتمسح من الشاشة. افتح تطبيق Developer Mode ودوس <b>Extend</b> من وقت للتاني، ولو اتمسح ثبّته تاني بنفس الخطوات.</div>
   <div class="note">التحكم بالريموت (الأسهم وOK ورجوع) متظبط لريموت LG، بس مش مجرّب على شاشة حقيقية.</div>
+  <div class="note"><b>مهم:</b> الملف ده لـ webOS من 2016 وطالع. الشاشات الأقدم (NetCast أو webOS 1/2) مش هتاخد الملف، استخدم النسخة الويب.</div>
+  <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
 </div>
 
 <div class="card" id="other">
@@ -192,7 +225,7 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   <div class="sub2">شاشتك مش سامسونج ولا LG؟ دي الحالتين اللي بتقابلنا:</div>
   <ol class="steps">
     <li><b>أندرويد TV أو جوجل TV أو Fire TV:</b> نفس ملف الأندرويد اللي فوق (APK)، وبنفس خطوات التثبيت.</li>
-    <li><b>Roku أو أي نظام مش أندرويد ومش webOS</b> — زي شاشات توشيبا اللي شغّالة بـ Roku: مفيش ملف بيتثبّت على الشاشة، افتح النسخة الويب من متصفح الشاشة نفسها، أو من الموبايل والتابلت.</li>
+    <li><b>Roku أو أي نظام مش أندرويد ومش webOS</b> — زي شاشات توشيبا اللي شغّالة بـ Roku: مفيش ملف بيتثبّت على الشاشة. الحل: افتح النسخة الويب من متصفح الشاشة نفسها، أو هات رسيفر أندرويد بسيط أو كروم كاست وثبّت عليه ملف الـ APK.</li>
   </ol>
   <div class="row">
     <a class="btn" href="#android"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>قسم الأندرويد (APK)</a>
