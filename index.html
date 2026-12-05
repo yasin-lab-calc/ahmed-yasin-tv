@@ -617,6 +617,13 @@ html.tv .qzrb{font-size:18px;padding:12px 22px}
 html.tv .qvy span{font-size:30px;line-height:1.95}
 html.tv .qzs2{font-size:16px}
 html.tv .qzb{font-size:30px}
+#fxeps .fxgl{overflow:auto}
+#fxeps{left:auto;right:26px;width:430px;top:60px;bottom:60px;border-radius:16px}
+#fxeps .fxh{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fxeps .fxr{font-size:20px;padding:12px 10px}
+#fxeps .fxr b{font-size:18px}
+.fxr.now{background:#16403b}
+.fxr b{font-weight:700;font-size:20px;color:#cfd9e6}
 html.tv .qzc span{font-size:17px}
 html.tv .qzb{font-size:27px}
 </style>
@@ -8747,7 +8754,7 @@ function openPlayer(opts) {
   PL.verLabel = "";
   const root = document.createElement("div");
   root.className = "plwrap";
-  root.innerHTML = '\n    <div class="stage">\n      <video playsinline webkit-playsinline preload="metadata" x-webkit-airplay="allow"></video>\n      <div class="ui" id="plui">\n        <div class="top">\n          <button class="ico" data-p="close" aria-label="\u0625\u063A\u0644\u0627\u0642">'.concat(plIcon("close"), '</button>\n          <div class="ttl" dir="').concat(dirOf(PL.title), '">').concat(esc(PL.title), "</div>\n          ").concat(extAvail() ? '<button class="ico" data-p="ext" aria-label="\u0627\u0641\u062A\u062D \u0641\u064A \u0645\u0634\u063A\u0651\u0644 \u062E\u0627\u0631\u062C\u064A">' + plIcon("ext") + "</button>" : "", "\n          ").concat(PL.live ? '<span class="livep"><span class="dot"></span> \u0645\u0628\u0627\u0634\u0631</span>' : "", '\n        </div>\n        <div class="mid">\n          ').concat(PL.live ? "" : '<button class="bigbtn small" data-p="rew">'.concat(plIcon("rew"), "</button>"), '\n          <button class="bigbtn" data-p="play">').concat(plIcon("play"), "</button>\n          ").concat(PL.live ? "" : '<button class="bigbtn small" data-p="fwd">'.concat(plIcon("fwd"), "</button>"), '\n        </div>\n        <div class="bottom">\n          ').concat(PL.live ? '\n          <div class="plrow" style="gap:8px">\n            <div class="seek" style="pointer-events:none"><div class="track"><div class="fill" style="width:100%"></div></div></div>\n            <span class="tm">\u0645\u0628\u0627\u0634\u0631</span>\n          </div>' : '\n          <div class="seek" id="plseek">\n            <div class="track"><div class="fill" id="plfill" style="width:0%"></div>\n              <div class="knob" id="plknob" style="right:0%"></div></div>\n            <div class="bubble" id="plbubble" style="display:none;left:50%">0:00</div>\n          </div>\n          <div class="plrow" style="justify-content:space-between;margin-top:2px">\n            <span class="tm" id="plcur">0:00</span>\n            <span class="tm" id="pldur">0:00</span>\n          </div>', '\n          <div class="plrow" style="justify-content:space-between;margin-top:6px">\n            <div style="display:flex;gap:8px">\n              <button class="ico" data-p="mute" aria-label="\u0627\u0644\u0635\u0648\u062A">').concat(plIcon("vol"), '</button>\n              <button class="ico" data-p="cast" id="plcast" aria-label="\u0628\u062B \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629">').concat(plIcon("cast"), '</button>\n              <button class="ico" data-p="subs" id="plsubbtn" aria-label="\u0627\u0644\u062A\u0631\u062C\u0645\u0629">').concat(plIcon("cc"), "</button>\n              ").concat(PL.live ? "" : '<button class="ico" data-p="goto" aria-label="\u0627\u0644\u0627\u0646\u062A\u0642\u0627\u0644 \u0625\u0644\u0649 \u0648\u0642\u062A">'.concat(plIcon("clock"), "</button>"), '\n              <button class="ico" data-p="quality" aria-label="\u0627\u0644\u062C\u0648\u062F\u0629">').concat(plIcon("gear"), "</button>\n              ").concat(PL.nextFn ? '<button class="ico" data-p="next" aria-label="\u0627\u0644\u062D\u0644\u0642\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629">'.concat(plIcon("next"), "</button>") : "", '\n            </div>\n            <button class="ico" data-p="full" aria-label="\u062A\u0643\u0628\u064A\u0631 \u0627\u0644\u0634\u0627\u0634\u0629">').concat(plIcon("full"), '</button>\n          </div>\n        </div>\n      </div>\n      <div class="plsub" id="plsub"></div>\n      <input type="file" id="plsubfile" accept=".srt,.vtt,.txt,text/plain,text/vtt" style="display:none">\n      <div class="plnote" id="plnote" style="display:none"></div>\n      <div id="plmenu" style="display:none"></div>\n      <div id="plerr" style="display:none;position:absolute;top:0;right:0;bottom:0;left:0;background:#000000e6;z-index:5;\n        display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;direction:rtl;text-align:center">\n        <div style="font-size:14px;font-weight:900;color:#ffb3b3">\u0627\u0644\u0645\u0634\u063A\u0644 \u0645\u0634 \u0642\u0627\u062F\u0631 \u064A\u0634\u063A\u0651\u0644 \u0627\u0644\u0645\u0644\u0641 \u062F\u0647</div>\n        <div id="plerrmsg" style="font-size:12px;color:#c8d6ee;line-height:1.7;max-width:420px"></div>\n        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">\n          <button class="btn sm" data-p="retry" style="width:auto">\u062C\u0631\u0651\u0628 \u0635\u064A\u063A\u0629 \u062A\u0627\u0646\u064A\u0629</button>\n          <button class="btn ghost sm" data-p="close" style="width:auto">\u0625\u063A\u0644\u0627\u0642</button>\n        </div>\n      </div>\n    </div>');
+  root.innerHTML = '\n    <div class="stage">\n      <video playsinline webkit-playsinline preload="metadata" x-webkit-airplay="allow"></video>\n      <div class="ui" id="plui">\n        <div class="top">\n          <button class="ico" data-p="close" aria-label="\u0625\u063A\u0644\u0627\u0642">'.concat(plIcon("close"), '</button>\n          <div class="ttl" dir="').concat(dirOf(PL.title), '">').concat(esc(PL.title), "</div>\n          ").concat(extAvail() ? '<button class="ico" data-p="ext" aria-label="\u0627\u0641\u062A\u062D \u0641\u064A \u0645\u0634\u063A\u0651\u0644 \u062E\u0627\u0631\u062C\u064A">' + plIcon("ext") + "</button>" : "", "\n          ").concat(PL.live ? '<span class="livep"><span class="dot"></span> \u0645\u0628\u0627\u0634\u0631</span>' : "", '\n        </div>\n        <div class="mid">\n          ').concat(PL.live ? "" : '<button class="bigbtn small" data-p="rew">'.concat(plIcon("rew"), "</button>"), '\n          <button class="bigbtn" data-p="play">').concat(plIcon("play"), "</button>\n          ").concat(PL.live ? "" : '<button class="bigbtn small" data-p="fwd">'.concat(plIcon("fwd"), "</button>"), '\n        </div>\n        <div class="bottom">\n          ').concat(PL.live ? '\n          <div class="plrow" style="gap:8px">\n            <div class="seek" style="pointer-events:none"><div class="track"><div class="fill" style="width:100%"></div></div></div>\n            <span class="tm">\u0645\u0628\u0627\u0634\u0631</span>\n          </div>' : '\n          <div class="seek" id="plseek">\n            <div class="track"><div class="fill" id="plfill" style="width:0%"></div>\n              <div class="knob" id="plknob" style="right:0%"></div></div>\n            <div class="bubble" id="plbubble" style="display:none;left:50%">0:00</div>\n          </div>\n          <div class="plrow" style="justify-content:space-between;margin-top:2px">\n            <span class="tm" id="plcur">0:00</span>\n            <span class="tm" id="pldur">0:00</span>\n          </div>', '\n          <div class="plrow" style="justify-content:space-between;margin-top:6px">\n            <div style="display:flex;gap:8px">\n              <button class="ico" data-p="mute" aria-label="\u0627\u0644\u0635\u0648\u062A">').concat(plIcon("vol"), '</button>\n              <button class="ico" data-p="cast" id="plcast" aria-label="\u0628\u062B \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629">').concat(plIcon("cast"), '</button>\n              <button class="ico" data-p="subs" id="plsubbtn" aria-label="\u0627\u0644\u062A\u0631\u062C\u0645\u0629">').concat(plIcon("cc"), "</button>\n              ").concat(PL.live ? "" : '<button class="ico" data-p="goto" aria-label="\u0627\u0644\u0627\u0646\u062A\u0642\u0627\u0644 \u0625\u0644\u0649 \u0648\u0642\u062A">'.concat(plIcon("clock"), "</button>"), '\n              <button class="ico" data-p="quality" aria-label="\u0627\u0644\u062C\u0648\u062F\u0629">').concat(plIcon("gear"), "</button>\n              ").concat(PL.nextFn ? '<button class="ico" data-p="next" aria-label="\u0627\u0644\u062D\u0644\u0642\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629">'.concat(plIcon("next"), "</button>") : "", "\n              ").concat(PL.item && PL.item.type === "episode" && S.ui.detailEps ? '<button class="ico" data-p="eps" style="width:auto;padding:0 12px;font-size:13px;font-weight:800">\u0627\u0644\u062D\u0644\u0642\u0627\u062A</button>' : "", '\n            </div>\n            <button class="ico" data-p="full" aria-label="\u062A\u0643\u0628\u064A\u0631 \u0627\u0644\u0634\u0627\u0634\u0629">').concat(plIcon("full"), '</button>\n          </div>\n        </div>\n      </div>\n      <div class="plsub" id="plsub"></div>\n      <input type="file" id="plsubfile" accept=".srt,.vtt,.txt,text/plain,text/vtt" style="display:none">\n      <div class="plnote" id="plnote" style="display:none"></div>\n      <div id="plmenu" style="display:none"></div>\n      <div id="plerr" style="display:none;position:absolute;top:0;right:0;bottom:0;left:0;background:#000000e6;z-index:5;\n        display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;direction:rtl;text-align:center">\n        <div style="font-size:14px;font-weight:900;color:#ffb3b3">\u0627\u0644\u0645\u0634\u063A\u0644 \u0645\u0634 \u0642\u0627\u062F\u0631 \u064A\u0634\u063A\u0651\u0644 \u0627\u0644\u0645\u0644\u0641 \u062F\u0647</div>\n        <div id="plerrmsg" style="font-size:12px;color:#c8d6ee;line-height:1.7;max-width:420px"></div>\n        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">\n          <button class="btn sm" data-p="retry" style="width:auto">\u062C\u0631\u0651\u0628 \u0635\u064A\u063A\u0629 \u062A\u0627\u0646\u064A\u0629</button>\n          <button class="btn ghost sm" data-p="close" style="width:auto">\u0625\u063A\u0644\u0627\u0642</button>\n        </div>\n      </div>\n    </div>');
   document.body.appendChild(root);
   try {
     if (IS_TV && PL.live) tvFsInit(root);
@@ -8827,7 +8834,13 @@ function openPlayer(opts) {
       if (f) f();
     } else if (a === "goto") gotoPanel();
     else if (a === "quality") qualityMenu();
-    else if (a === "retry") {
+    else if (a === "eps") {
+      try {
+        fsEpsOpen();
+      } catch (e) {
+        toast("\u0645\u0641\u064A\u0634 \u062D\u0644\u0642\u0627\u062A \u0644\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u062F\u0647");
+      }
+    } else if (a === "retry") {
       PL.root.querySelector("#plerr").style.display = "none";
       nextSource(true);
     }
@@ -12486,6 +12499,7 @@ function tvFsInit(root) {
   root.appendChild(FS.bar);
   FS.nav = null;
   FS.guide = null;
+  FS.eps = null;
   fsShowBar();
   clearInterval(FS.clk);
   FS.clk = setInterval(() => {
@@ -12509,6 +12523,7 @@ function fsClose() {
   FS.bar = null;
   FS.nav = null;
   FS.guide = null;
+  FS.eps = null;
   closePlayer();
   setTimeout(() => {
     try {
@@ -12559,6 +12574,137 @@ function fsAspectNext() {
   }
   toast("\u0646\u0633\u0628\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062F: " + names[nx]);
 }
+function fsEpsPaint(season) {
+  const d = S.ui.detailEps || {};
+  const list = (d.eps || {})[String(season)] || [];
+  const curId = String((PL.item || {}).id || "");
+  const box = document.getElementById("fxeps-list");
+  if (!box) return;
+  box.innerHTML = list.length ? list.map((e, i) => '<button class="fxr' + (String(e.id) === curId ? " now" : "") + '" data-i="' + i + '"><span>\u062D\u0644\u0642\u0629 ' + esc(String(e.episode_num || i + 1)) + "</span><b>" + esc(e.title || "") + "</b></button>").join("") : '<div class="sub" style="padding:12px">\u0645\u0641\u064A\u0634 \u062D\u0644\u0642\u0627\u062A \u0641\u064A \u0627\u0644\u0645\u0648\u0633\u0645 \u062F\u0647</div>';
+  FS.epsRows = list;
+  const on = box.querySelector(".fxr.now") || box.querySelector(".fxr");
+  if (on) {
+    try {
+      on.focus();
+    } catch (e) {
+    }
+    try {
+      on.scrollIntoView({ block: "center" });
+    } catch (e) {
+    }
+  }
+}
+function fsEpsHead() {
+  const d = S.ui.detailEps || {};
+  const h = FS.eps && FS.eps.querySelector(".fxh");
+  if (h) h.textContent = (d.item && d.item.name || "\u0627\u0644\u062D\u0644\u0642\u0627\u062A") + " \xB7 \u0627\u0644\u0645\u0648\u0633\u0645 " + FS.epsSeason;
+}
+function fsEpsOpen() {
+  if (FS.eps || !PL.root) return;
+  const d = S.ui.detailEps || null;
+  if (!d || !d.eps) {
+    toast("\u0645\u0641\u064A\u0634 \u062D\u0644\u0642\u0627\u062A \u0644\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u062F\u0647");
+    return;
+  }
+  const cur = PL.item || {};
+  let seasons = d.seasons && d.seasons.length ? d.seasons.slice() : Object.keys(d.eps || {});
+  if (!seasons.length) {
+    toast("\u0645\u0641\u064A\u0634 \u062D\u0644\u0642\u0627\u062A \u0644\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u062F\u0647");
+    return;
+  }
+  let season = String(cur.season || S.ui.season || seasons[0]);
+  if (!(d.eps || {})[season]) season = String(seasons[0]);
+  FS.epsSeason = season;
+  const el = document.createElement("div");
+  el.className = "fxg";
+  el.id = "fxeps";
+  el.tabIndex = 0;
+  el.innerHTML = '<div class="fxh"></div><div class="fxgl" id="fxeps-list"></div>';
+  PL.root.appendChild(el);
+  FS.eps = el;
+  fsEpsHead();
+  fsEpsPaint(season);
+  try {
+    el.focus();
+  } catch (e) {
+  }
+}
+function fsEpsClose() {
+  if (FS.eps) {
+    FS.eps.remove();
+    FS.eps = null;
+  }
+  try {
+    document.activeElement.blur();
+  } catch (e) {
+  }
+}
+document.addEventListener("keydown", (ev) => {
+  if (!FS.eps) return;
+  const k = ev.key, kc = ev.keyCode || 0;
+  const isBack = k === "Escape" || k === "GoBack" || k === "BrowserBack" || k === "Backspace" || kc === 10009 || kc === 461;
+  const dir = k === "ArrowUp" || kc === 38 ? "u" : k === "ArrowDown" || kc === 40 ? "d" : k === "ArrowLeft" || kc === 37 ? "l" : k === "ArrowRight" || kc === 39 ? "r" : "";
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  const bs = Array.prototype.slice.call(FS.eps.querySelectorAll(".fxr[data-i]"));
+  const i = bs.indexOf(document.activeElement);
+  if (isBack || dir === "l") {
+    fsEpsClose();
+    return;
+  }
+  if (dir === "d" && bs.length) {
+    const n = bs[Math.min(bs.length - 1, i + 1)];
+    try {
+      n.focus();
+    } catch (e) {
+    }
+    try {
+      n.scrollIntoView({ block: "nearest" });
+    } catch (e) {
+    }
+    return;
+  }
+  if (dir === "u" && bs.length) {
+    const n = bs[Math.max(0, i - 1)];
+    try {
+      n.focus();
+    } catch (e) {
+    }
+    try {
+      n.scrollIntoView({ block: "nearest" });
+    } catch (e) {
+    }
+    return;
+  }
+  if (dir === "r") {
+    const seasons = Object.keys((S.ui.detailEps || {}).eps || {});
+    if (seasons.length > 1) {
+      const j = seasons.indexOf(FS.epsSeason);
+      const nx = seasons[(j + 1) % seasons.length];
+      FS.epsSeason = nx;
+      fsEpsHead();
+      fsEpsPaint(nx);
+    }
+    return;
+  }
+  if ((k === "Enter" || kc === 13) && i >= 0) {
+    const row = (FS.epsRows || [])[Number(bs[i].getAttribute("data-i"))];
+    if (!row) return;
+    const id = row.id, se = FS.epsSeason, ep = row.episode_num;
+    fsEpsClose();
+    try {
+      closePlayer(true);
+    } catch (e) {
+    }
+    setTimeout(() => {
+      try {
+        playEpisode(id, se, ep);
+      } catch (e) {
+        toast("\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u0634\u063A\u0651\u0644 \u0627\u0644\u062D\u0644\u0642\u0629");
+      }
+    }, 120);
+  }
+}, true);
 function fsNavOpen() {
   if (FS.nav || !PL.root) return;
   const n = document.createElement("div");
