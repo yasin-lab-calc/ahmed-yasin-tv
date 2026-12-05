@@ -128,7 +128,7 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   </ol>
   <div class="note"><b>لو لغة التلفزيون عربي:</b> ساعات التلفزيون بيحفظ الـ IP معكوس (192.168.1.2 يظهر 2.1.168.192). لو التطبيق مش لاقي الشاشة، اقفل Developer Mode وشغّله تاني واكتب الـ IP بالعكس.</div>
   <div class="row">
-    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v25-wgt/A.Yasin-TV-v17-full.wgt">
+    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v26/A.Yasin-TV-v18-full.wgt">
       <svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل ملف WGT</a>
     <a class="btn ghost" href="https://github.com/Apps2Samsung/Apps2Samsung/releases" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 5H5v14h14v-5"/></svg>Apps2Samsung</a>
@@ -140,6 +140,23 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   <div class="note">ملف WGT جواه التطبيق كامل وبصلاحية <b>access origin="*"</b> عشان يكلّم سيرفر الاشتراك من غير قيود المتصفح. الملف بيتوقّع تلقائي بشهادة تلفزيونك وقت التثبيت. الطريقة دي موثقة من مشروع Apps2Samsung ولسه متجرّبتش على شاشتك AU7000.</div>
 </div>
 
+<div class="card" id="a2s">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span>إضافة التطبيق كمصدر في Apps2Samsung<span class="tag b">مرة واحدة</span></div>
+  <div class="sub2">بدل ما تنزّل ملف WGT كل مرة، تضيف التطبيق نفسه كمصدر في Apps2Samsung، وبعد كده أي إصدار جديد ينزل من جوّه البرنامج على التلفزيون.</div>
+  <ol class="steps">
+    <li>افتح Apps2Samsung على الموبايل أو الكمبيوتر.</li>
+    <li>من <b>Settings ← Installing ← Your sources</b> اضغط إضافة مصدر.</li>
+    <li>الصق رابط التطبيق على GitHub (الزرار اللي تحت بينسخه).</li>
+    <li>ارجع لتبويب Install، هتلاقي <b>A.Yasin TV</b> في القايمة، ثبّته على الشاشة.</li>
+  </ol>
+  <div class="urlbox" id="a2surl">https://github.com/yasin-lab-calc/ahmed-yasin-tv</div>
+  <div class="row">
+    <button class="btn ghost" id="copy3"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ رابط المصدر</button>
+    <a class="btn ghost" href="https://apps2samsung.com/" target="_blank" rel="noopener">صفحة Apps2Samsung</a>
+  </div>
+  <div class="note">الخطوات دي من الـ README الرسمي لمشروع Apps2Samsung: التطبيق لازم يكون في ريبو عام وعليه Release فيه ملف WGT، وده الحال عندنا. الطريقة دي لسه متجرّبتش على شاشتك AU7000.</div>
+</div>
+
 <div class="card" id="android">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>أندرويد (تابلت أو موبايل)<span class="tag">APK</span></div>
   <ol class="steps">
@@ -149,8 +166,8 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
     <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
   </ol>
   <div class="row">
-    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v14-app/1-A.Yasin-IPTV-v10.apk">
-      <svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل APK (v10)</a>
+    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v26/A.Yasin-TV-v18.apk">
+      <svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل APK (v18)</a>
   </div>
 </div>
 
@@ -228,6 +245,7 @@ function fallback(txt){
 }
 document.getElementById('copy1').addEventListener('click',function(){copyText(document.getElementById('appurl').textContent.trim())});
 document.getElementById('copy2').addEventListener('click',function(){copyText(document.getElementById('shorturl').textContent.trim())});
+document.getElementById('copy3').addEventListener('click',function(){copyText(document.getElementById('a2surl').textContent.trim())});
 </script>
 </body>
 </html>
