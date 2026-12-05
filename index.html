@@ -701,24 +701,23 @@ html.nofg [style*="display:flex"][style*="gap:44px"]>*+*{margin-inline-start:44p
 html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:44px"]>*+*{margin-inline-start:0;margin-top:44px}</style><style id="qrp-css">
 .qrp{display:none}
 html.tv .qrp{display:block;position:fixed;left:44px;top:50%;transform:translateY(-50%);width:340px;max-height:92vh;overflow:hidden;background:#0f1e33;border:1px solid #26344f;border-radius:20px;padding:16px 16px 14px;text-align:center;z-index:5}
-.qrtitle{font-size:17px;font-weight:900;margin-bottom:10px}
+.qrtitle{font-size:max(11.5px,.885vw);font-weight:900;margin-bottom:10px;line-height:1.35}
 .qrm{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
-.qrm .chip{flex:1}
+html.tv #qrp .qrm .chip{flex:1;font-size:max(10.5px,.78vw)!important;min-height:max(30px,2.7vw);padding:0 max(8px,.9vw);border-radius:14px;margin:0;white-space:nowrap}
 .qrbox{display:block;width:100%;background:#fff;border:0;border-radius:14px;padding:8px;margin:0 auto}
 .qrbox svg{display:block;width:100%;height:auto}
 .qrbox.big{width:min(70vh,520px)}
-.qrt{font-size:13px;color:#9fb2d4;margin-top:8px}
-.qrh{font-size:12px;color:#7f93b8;margin-top:2px}
-.qrs{text-align:right;margin:10px 0 0;padding:0;list-style:none;counter-reset:q;font-size:13.5px;line-height:1.7}
-.qrs li{position:relative;padding-inline-start:26px;margin-bottom:5px}
-.qrs li:before{counter-increment:q;content:counter(q);position:absolute;inset-inline-start:0;top:3px;width:19px;height:19px;border-radius:50%;background:#2ee6c5;color:#04202c;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
-.qrmsg{font-size:14px;line-height:1.8;margin:14px 0}
+.qrt{font-size:max(9px,.677vw);color:#9fb2d4;margin-top:8px;line-height:1.5}
+.qrh{font-size:max(8.5px,.625vw);color:#7f93b8;margin-top:2px;line-height:1.4}
+.qrs{text-align:right;margin:10px 0 0;padding:0;list-style:none;counter-reset:q;font-size:max(10px,.73vw);line-height:1.65}
+.qrs li{position:relative;padding-inline-start:max(18px,1.35vw);margin-bottom:5px}
+.qrs li:before{counter-increment:q;content:counter(q);position:absolute;inset-inline-start:0;top:.15em;width:max(14px,1vw);height:max(14px,1vw);border-radius:50%;background:#2ee6c5;color:#04202c;font-size:max(8px,.573vw);font-weight:900;display:flex;align-items:center;justify-content:center}
+.qrmsg{font-size:max(10px,.73vw);line-height:1.8;margin:14px 0}
 .qrbig{text-align:center}
-.qrbig .qrs{max-width:520px;margin-left:auto;margin-right:auto}
+.qrbig .qrs{max-width:520px;margin-left:auto;margin-right:auto;font-size:max(14px,1.05vw)}
+.qrbig .qrtitle{font-size:max(16px,1.15vw)}
 .qrp.qrn .qrm{flex-direction:column;gap:6px}
-.qrp.qrn .qrm .chip{width:100%;flex:none;font-size:14px;padding:7px 6px;white-space:nowrap}
-.qrp.qrn .qrs{font-size:12.5px;line-height:1.6}
-.qrp.qrn .qrtitle{font-size:15px}
+.qrp.qrn .qrm .chip{width:100%;flex:none;padding:7px 6px}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="aylg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#5b9dff"/></linearGradient><symbol id="aylogo" viewBox="0 0 512 512"><rect x="6" y="6" width="500" height="500" rx="106" fill="#10141b" stroke="#1c222d" stroke-width="12"/><rect x="64" y="104" width="384" height="256" rx="44" fill="none" stroke="#2ee6c5" stroke-width="30"/><path d="M226 168 L226 296 L334 232 Z" fill="#2ee6c5"/><rect x="176" y="404" width="160" height="28" rx="14" fill="#2ee6c5"/></symbol></defs></svg>
 <div id="app"></div>
