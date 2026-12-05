@@ -202,6 +202,19 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 <div class="card" id="lg">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>LG (WebOS)<span class="tag s">تجريبي</span></div>
   <div class="sub2">الملف ده حزمة IPK لشاشات LG بنظام webOS. لسه ماتجرّبش على شاشة LG حقيقية، فاعتبره نسخة تجريبية. التثبيت بيتم من الكمبيوتر عن طريق وضع المطوّر الرسمي من LG (مفيش متجر ولا فلاشة).</div>
+  <div class="note"><b>مهم:</b> LG مش بتسمح بتركيب تطبيق من برّه المتجر غير بوضع المطور (Developer Mode). مفيش طريقة تانية.</div>
+  <div class="sub2" style="margin-top:16px;color:#2ee6c5">الطريقة الأولى: من الموبايل (الأسهل)</div>
+  <ol class="steps">
+    <li>نزّل تطبيق <b>webOS Dev Manager</b> من جوجل بلاي (الزرار تحت)، وخلي الموبايل على نفس الواي فاي بتاع الشاشة.</li>
+    <li>على الشاشة: LG Content Store ← <b>Developer Mode</b> ← سجّل دخول بحساب LG Developer (مجاني) ← فعّل <b>Dev Mode Status</b> ← شغّل <b>Key Server</b>. هيظهرلك IP و Passphrase.</li>
+    <li>في التطبيق: <b>Add Device</b> ← اكتب الـ IP ← اكتب الـ Passphrase ← افتح <b>Apps</b> ← <b>Install</b> ← اختار ملف الـ IPK اللي نزّلته.</li>
+    <li>لو وضع المطوّر قرب يقفل، دوس <b>Extend</b> من التطبيق نفسه.</li>
+  </ol>
+  <div class="row">
+    <a class="btn" href="https://play.google.com/store/apps/details?id=org.webosbrew.devman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>webOS Dev Manager على جوجل بلاي</a>
+  </div>
+  <div class="note">التطبيق مش تبع LG. مجاني ومفتوح المصدر من مجتمع webOSbrew.</div>
+  <div class="sub2" style="margin-top:16px;color:#2ee6c5">الطريقة التانية: من الكمبيوتر (لو مش عندك موبايل أندرويد)</div>
   <ol class="steps">
     <li>على شاشة LG: افتح متجر LG Content Store، دوّر على <b>Developer Mode</b> ونزّله، وسجّل دخول بحساب موقع LG Developer (مجاني). فعّل <b>Dev Mode Status</b> وفعّل <b>Key Server</b>، والشاشة هتعمل ريستارت. اكتب الـ IP والـ Passphrase اللي بيظهروا في التطبيق.</li>
     <li>على الكمبيوتر (ويندوز أو ماك) والكمبيوتر على نفس الواي فاي: نزّل Node.js ثم نفّذ الأمر ده:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">npm install -g @webos-tools/cli</div></li>
