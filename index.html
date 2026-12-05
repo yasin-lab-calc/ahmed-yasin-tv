@@ -100,6 +100,11 @@ html.tv .tg{width:250px;flex:none;background:#090c11;border-right:2px solid #1c2
 html.tv .tg .gi{display:flex;justify-content:space-between;align-items:center;width:100%;height:64px;padding:0 18px;margin-bottom:10px;border-radius:14px;background:#10141b;border:3px solid #1c222d;color:#eef2f8;font-size:25px;font-weight:700}
 html.tv .tg .gi b{font-size:19px;color:#aab4c4;font-weight:700}
 html.tv .tg .gi.on{background:#16403b}
+html.tv .tg .gi.pkg{background:#131a26;border-color:#26303f}
+html.tv .tg .gi.pkg span{font-size:23px}
+html.tv .tg .gi.sub{height:56px;padding-right:32px;font-size:21px;background:#0d1219;border-color:#1a2230}
+html.tv .tg .gi.sub b{font-size:17px}
+html.tv .tg .gi.sub.on,html.tv .tg .gi.pkg.on{background:#16403b}
 html.tv .tl{width:600px;flex:none;background:#080b10;border-right:2px solid #1c222d;display:flex;flex-direction:column;direction:rtl}
 html.tv .tlh{height:84px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px}
 html.tv .tlh b{font-size:34px;font-weight:900;color:#eef2f8}
@@ -238,6 +243,58 @@ html.lite .hero2{background:linear-gradient(135deg,#15304d,#0e1830)!important}
 html.tv .hdrcard .hgreet{font-size:19px}
 html.tv .hdrcard .hclock{font-size:23px}
 html.tv .hdrcard .hdate{font-size:12px}
+.hdrcard .hsub{display:inline-block;margin-top:6px;padding:5px 12px;border-radius:10px;background:#101a2a;border:1px solid #1d2b42;font-size:12px;font-weight:800;color:#cfe6e2;white-space:nowrap}
+.hdrcard .hsub.warn{background:#2a1414;border-color:#5a2323;color:#ffb4b4}
+html.tv .hdrcard .hsub{font-size:19px;padding:8px 16px;margin-top:9px}
+.tvn .ni .nc{position:absolute;top:4px;left:6px;min-width:20px;height:20px;line-height:20px;padding:0 5px;border-radius:10px;background:#1b2740;color:#bfe9e3;font-size:12px;font-weight:900;text-align:center}
+html.tv .tvn .ni .nc{font-size:15px;height:24px;line-height:24px;min-width:24px}
+html.tv .tvn .ni{position:relative}
+.tcb.srt{font-size:15px;padding:0 10px;height:34px}
+.tlh #tcn{margin-right:14px}
+.tcb.srt.on{border-color:#2ee6c5;background:#16403b;color:#eafffb}
+html.tv .tcb.srt{font-size:19px;height:44px;padding:0 16px}
+.hmtv .hsub{display:inline-block;margin:0 0 18px;padding:8px 18px;border-radius:12px;background:#101a2a;border:1px solid #1d2b42;font-size:19px;font-weight:800;color:#cfe6e2}
+.hmtv .hsub.warn{background:#2a1414;border-color:#5a2323;color:#ffb4b4}
+.hmsec{margin-top:22px;width:100%;max-width:1600px}
+.hmst{font-size:22px;font-weight:900;color:#eef2f8;margin-bottom:12px;text-align:right}
+.hmcw{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;justify-content:center;margin-bottom:18px}
+.cc{position:relative;flex:none;width:212px}
+.ccm{display:block;width:212px;background:none;border:0;padding:0;text-align:right}
+.ccp{position:relative;width:212px;height:120px;border-radius:12px;overflow:hidden;background:#10141b;border:2px solid #1c222d}
+.ccp img{width:100%;height:100%;object-fit:cover;display:block}
+.ccp i{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:34px;font-weight:900;color:#2b3648}
+.ccb{position:absolute;left:0;right:0;bottom:0;height:5px;background:#0008}
+.ccb span{display:block;height:100%;background:#2ee6c5}
+.ccn{margin-top:7px;font-size:17px;font-weight:800;color:#eef2f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccs{font-size:14px;color:#9fb2d4;font-weight:700;margin-top:2px}
+.ccx{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;background:#0b1226dd;border:2px solid #33405a;color:#dbe7fa;font-size:15px;font-weight:900;line-height:26px;text-align:center;padding:0}
+.ccm:focus,.ccx:focus{outline:3px solid #2ee6c5;outline-offset:2px}
+#khint{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:none;align-items:center;justify-content:center;gap:26px;padding:10px 24px;background:#0a0f18;border-top:1px solid #1a2230;direction:rtl}
+#khint .kh{display:inline-flex;align-items:center;gap:8px;font-size:19px;font-weight:800;color:#c9d6e6}
+#khint .kh b{display:inline-block;min-width:34px;padding:3px 9px;border-radius:8px;background:#1b2740;color:#eef2f8;font-size:17px;font-weight:900;text-align:center}
+html.khon .tvl .tl,html.khon .tvl .tlw{padding-bottom:66px}
+html.khon .hmtv{padding-bottom:66px}
+.abtop{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.abapp svg{width:58px;height:58px;display:block}
+.abname{font-size:24px;font-weight:900;color:#eef2f8}
+html.tv .abapp svg{width:76px;height:76px}
+html.tv .abname{font-size:34px}
+.abox{background:#10141b;border:1px solid #1c222d;border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.abrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #172238;font-size:14px}
+.abrow:last-child{border-bottom:0}
+.abk{color:#9aa6ba;font-weight:800}
+.abv{color:#eef2f8;font-weight:800}
+.abh{font-size:16px;font-weight:900;color:#eef2f8;margin-bottom:12px}
+.ablogo{background:#0d253f;border-radius:10px;padding:12px 16px;display:inline-block;margin-bottom:12px}
+.ablogo svg{display:block;width:150px;height:auto}
+.abt{font-size:12.5px;color:#c9d6e6;line-height:1.8;font-weight:700;margin-top:6px}
+html.tv .abox{padding:20px 22px;margin-bottom:20px}
+html.tv .abrow{font-size:22px;padding:14px 0}
+html.tv .abh{font-size:24px}
+html.tv .ablogo svg{width:168px}
+html.tv .abt{font-size:19px}
+html.tv .ccm{width:212px}
+html.tv .ccx{width:34px;height:34px;font-size:17px;line-height:30px}
 .hero2{position:relative;border-radius:22px;overflow:hidden;border:1px solid #1b2740;margin-bottom:14px;display:flex;align-items:flex-end;min-height:300px}
 .hero2 .bd{position:absolute;top:-10%;right:-10%;bottom:-10%;left:-10%;width:120%;height:120%;object-fit:cover;filter:blur(15px) saturate(1.15) brightness(.6);transform:scale(1.06)}
 .hero2 .shade{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(180deg,#070b1800 4%,#070b1866 40%,#070b18e6 74%,#070b18 100%)}
@@ -534,6 +591,35 @@ body:has(.plwrap.mini) .content{padding-bottom:104px}
 .minibar .mbtn svg{width:14px;height:14px}
 
 </style>
+<style id="qcss">
+/* ===== Quran ===== */
+.qzw{padding:24px 32px 130px;direction:rtl}
+.qzt{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 12px}
+.qzh{font-size:26px;font-weight:800;color:#e8eef7}
+.qzs2{font-size:13px;color:#93a1b5}
+.qzg{display:grid;grid-template-columns:repeat(6,1fr)}
+.qzc{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:5px;padding:12px 6px;min-height:86px;background:#111722;border:2px solid #1c222d;border-radius:12px;color:#e8eef7;cursor:pointer;font-family:inherit}
+.qzc b{font-size:15px;color:#2ee6c8;font-weight:800}
+.qzc span{font-size:15px;font-weight:700;margin:4px 0 2px;text-align:center;line-height:1.5}
+.qzc i{font-size:11px;color:#8b98ab;font-style:normal}
+.qzc:focus,.qzc.on{outline:none;border-color:#2ee6c8;background:#16202b}
+.qzrec{display:flex;flex-wrap:wrap;margin:0 0 10px}
+.qzrb{margin:0 0 8px 10px;padding:10px 18px;border-radius:12px;background:#10141b;border:2px solid #1c222d;color:#cfd9e6;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+.qzrb.on{border-color:#2ee6c8;background:#16403b;color:#eaf6f3}
+.qzrb:focus{outline:none;border-color:#2ee6c8;background:#16403b}
+html.tv .qzrb{font-size:18px;padding:12px 22px}
+.qzb{text-align:center;font-size:24px;color:#cfd9e6;margin:6px 0 12px;line-height:1.9}
+.qza{max-height:calc(100vh - 260px);overflow:auto;padding:0 2px}
+.qvy{display:block;width:100%;text-align:right;background:#0f141d;border:2px solid #1c222d;border-radius:12px;margin:0 0 8px;padding:12px 16px;color:#e8eef7;font-family:inherit;cursor:pointer}
+.qvy b{display:inline-block;min-width:34px;font-size:13px;color:#2ee6c8;font-weight:800;margin-left:8px}
+.qvy span{font-size:23px;line-height:2.05}
+.qvy:focus,.qvy.on{outline:none;border-color:#2ee6c8;background:#16202b}
+html.tv .qvy span{font-size:30px;line-height:1.95}
+html.tv .qzs2{font-size:16px}
+html.tv .qzb{font-size:30px}
+html.tv .qzc span{font-size:17px}
+html.tv .qzb{font-size:27px}
+</style>
 <style id="aylower">
 .poster::before{content:"";display:block;padding-top:150%}
 .poster>img{position:absolute;top:0;left:0}
@@ -544,6 +630,11 @@ html.nofg .dnav button>*+*,html.nofg .dnav a>*+*{margin-inline-start:11px}
 html.nofg .ctlmsg>*+*{margin-inline-start:10px}
 html.nofg .hdrcard>*+*{margin-inline-start:12px}
 html.nofg .hdrcard .hnet>*+*{margin-inline-start:5px}
+html.nofg .hmcw>*+*{margin-inline-start:16px}
+html.nofg #khint>*+*{margin-inline-start:26px}
+html.nofg #khint .kh>*+*{margin-inline-start:8px}
+html.nofg .abtop>*+*{margin-inline-start:12px}
+html.nofg .abrow>*+*{margin-inline-start:12px}
 html.nofg .hero2 .hrow2>*+*{margin-inline-start:12px}
 html.nofg .hero2 .mline>*+*,html.nofg .dhead .mline>*+*{margin-inline-start:6px}
 html.nofg .mline .mi>*+*{margin-inline-start:6px}
@@ -593,8 +684,12 @@ html.nofg [style*="display:flex"][style*="gap:12px"]>*+*{margin-inline-start:12p
 html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:12px"]>*+*{margin-inline-start:0;margin-top:12px}
 html.nofg [style*="display:flex"][style*="gap:13px"]>*+*{margin-inline-start:13px}
 html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:13px"]>*+*{margin-inline-start:0;margin-top:13px}
+html.nofg [style*="display:flex"][style*="gap:16px"]>*+*{margin-inline-start:16px}
+html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:16px"]>*+*{margin-inline-start:0;margin-top:16px}
 html.nofg [style*="display:flex"][style*="gap:18px"]>*+*{margin-inline-start:18px}
 html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:18px"]>*+*{margin-inline-start:0;margin-top:18px}
+html.nofg [style*="display:flex"][style*="gap:26px"]>*+*{margin-inline-start:26px}
+html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:26px"]>*+*{margin-inline-start:0;margin-top:26px}
 html.nofg [style*="display:flex"][style*="gap:44px"]>*+*{margin-inline-start:44px}
 html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:44px"]>*+*{margin-inline-start:0;margin-top:44px}</style></head>
 <body><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="aylg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#5b9dff"/></linearGradient><symbol id="aylogo" viewBox="0 0 512 512"><rect x="6" y="6" width="500" height="500" rx="106" fill="#10141b" stroke="#1c222d" stroke-width="12"/><rect x="64" y="104" width="384" height="256" rx="44" fill="none" stroke="#2ee6c5" stroke-width="30"/><path d="M226 168 L226 296 L334 232 Z" fill="#2ee6c5"/><rect x="176" y="404" width="160" height="28" rx="14" fill="#2ee6c5"/></symbol></defs></svg>
@@ -12037,17 +12132,118 @@ function wireSubFile() {
     }
   });
 }
+const KH = { last: "" };
+function setHints(items) {
+  if (!IS_TV) return;
+  let el = document.getElementById("khint");
+  const key = JSON.stringify(items || []);
+  if (key === KH.last && el) return;
+  KH.last = key;
+  if (!items || !items.length) {
+    if (el) el.style.display = "none";
+    document.documentElement.classList.remove("khon");
+    return;
+  }
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "khint";
+    document.body.appendChild(el);
+  }
+  el.innerHTML = (items || []).map((i) => '<span class="kh"><b'.concat(i[2] ? ' style="background:' + i[2] + ';color:#08121a"' : "", ">").concat(esc(i[0]), "</b>").concat(esc(i[1]), "</span>")).join("");
+  el.style.display = "flex";
+  document.documentElement.classList.add("khon");
+}
+const CATN = { at: 0, pl: "", v: {} };
+async function catCounts(pl) {
+  if (!pl) return CATN.v;
+  if (CATN.pl === pl.id && CATN.at && Date.now() - CATN.at < 10 * 6e4) return CATN.v;
+  CATN.pl = pl.id;
+  const [lv, mv, sr] = await Promise.all([
+    api(pl, "get_live_streams", {}).catch(() => []),
+    api(pl, "get_vod_streams", {}).catch(() => []),
+    api(pl, "get_series", {}).catch(() => [])
+  ]);
+  const dl = (a, fn) => {
+    try {
+      return dedupeItems(normAll(a || [], fn)).length;
+    } catch (e) {
+      return (a || []).length;
+    }
+  };
+  CATN.v = { live: dl(lv, normLive), films: dl(mv, normMovie), series: dl(sr, normSeries) };
+  CATN.at = Date.now();
+  return CATN.v;
+}
+function railSetCounts() {
+  const v = CATN.v || {};
+  const set = (k, n) => {
+    if (n == null || isNaN(n)) return;
+    const b = document.querySelector('.tvn .ni[data-k="' + k + '"]');
+    if (!b) return;
+    let e = b.querySelector(".nc");
+    if (!e) {
+      e = document.createElement("b");
+      e.className = "nc";
+      b.appendChild(e);
+    }
+    e.textContent = n;
+  };
+  set("live", v.live);
+  set("films", v.films);
+  set("series", v.series);
+  try {
+    set("favs", (S.favs || []).length);
+  } catch (e) {
+  }
+}
+async function railCounts() {
+  railSetCounts();
+  if (!CATN.at) {
+    try {
+      await catCounts(active());
+    } catch (e) {
+    }
+    railSetCounts();
+  }
+}
 function tvRail(on) {
   return TABS.map((t) => '<button class="ni'.concat(t.k === on ? " on" : "", '" data-a="tab" data-k="').concat(t.k, '" aria-label="').concat(t.n, '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">').concat(t.ic, "</svg><span>").concat(t.n, "</span></button>")).join("") + '<button class="ni" data-a="search" data-k="'.concat(on === "series" ? "series" : on === "films" ? "films" : "home", '" aria-label="\u0628\u062D\u062B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>\u0628\u062D\u062B</span></button>') + '<button class="ni'.concat(on === "settings" ? " on" : "", '" data-a="tab" data-k="settings" aria-label="\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</span></button>');
+}
+function contCardHTML(x) {
+  const k = (x.type || "movie") + ":" + x.id;
+  const pct = Math.max(2, Math.min(100, Math.round(x.t / (x.d || 1) * 100)));
+  const img = x.img ? '<img src="'.concat(esc(absUrl(plBase(active()), x.img)), '" alt="" loading="lazy" onerror="this.style.display=\'none\'">') : "";
+  const act = x.type === "episode" && x.seriesId ? 'data-a="open" data-t="series" data-id="'.concat(esc(String(x.seriesId)), '"') : 'data-a="open" data-t="'.concat(esc(x.type || "movie"), '" data-id="').concat(esc(String(x.id)), '"');
+  const sub = "";
+  return '<div class="cc"><button class="ccm" '.concat(act, '><div class="ccp"><i>').concat(esc((x.name || "\u2022").trim().charAt(0)), "</i>").concat(img, '<div class="ccb"><span style="width:').concat(pct, '%"></span></div></div>\n    <div class="ccn" dir="').concat(dirOf(x.name), '">').concat(esc(x.name || ""), "</div>").concat(sub ? '<div class="ccs">'.concat(sub, "</div>") : "", '</button>\n    <button class="ccx" data-a="progdel" data-k="').concat(esc(k), '" aria-label="\u0625\u0632\u0627\u0644\u0629">\u2715</button></div>');
+}
+function contRowHTML() {
+  let l = [];
+  try {
+    l = continueList();
+  } catch (e) {
+  }
+  if (!l.length) return "";
+  return '<div class="hmsec"><div class="hmst">\u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629</div><div class="hmcw">'.concat(l.map(contCardHTML).join(""), "</div></div>");
 }
 function screenHomeTV() {
   const pl = active();
   const T = (k, n, svg) => '<button class="ht" data-a="tab" data-k="'.concat(k, '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">').concat(svg, "</svg><span>").concat(n, "</span></button>");
-  paint('<div class="hmtv"><div class="hmlogo"><span class="hmsv"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect x="6" y="6" width="500" height="500" rx="106" fill="#10141b" stroke="#1c222d" stroke-width="12"/><rect x="64" y="104" width="384" height="256" rx="44" fill="none" stroke="#2ee6c5" stroke-width="30"/><path d="M226 168 L226 296 L334 232 Z" fill="#2ee6c5"/><rect x="176" y="404" width="160" height="28" rx="14" fill="#2ee6c5"/></svg></span><b>A.Yasin <u>TV</u></b></div>\n    <div class="hmrow">'.concat(T("live", "\u0628\u062B \u0645\u0628\u0627\u0634\u0631", '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8"/>')).concat(T("films", "\u0623\u0641\u0644\u0627\u0645", '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>')).concat(T("series", "\u0645\u0633\u0644\u0633\u0644\u0627\u062A", '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'), '</div>\n    <div class="hmrow2"><button class="hs" data-a="search" data-k="home">\u0628\u062D\u062B</button><button class="hs" data-a="tab" data-k="favs">\u0627\u0644\u0645\u0641\u0636\u0644\u0629</button><button class="hs" data-a="plswap">\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062A\u0634\u063A\u064A\u0644</button><button class="hs" data-a="tab" data-k="settings">\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</button></div></div>'));
+  paint('<div class="hmtv"><div class="hmlogo"><span class="hmsv"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect x="6" y="6" width="500" height="500" rx="106" fill="#10141b" stroke="#1c222d" stroke-width="12"/><rect x="64" y="104" width="384" height="256" rx="44" fill="none" stroke="#2ee6c5" stroke-width="30"/><path d="M226 168 L226 296 L334 232 Z" fill="#2ee6c5"/><rect x="176" y="404" width="160" height="28" rx="14" fill="#2ee6c5"/></svg></span><b>A.Yasin <u>TV</u></b></div>\n    <div class="hsub" id="hdr-sub" style="display:none"></div>\n    <div class="hmrow">'.concat(T("live", "\u0628\u062B \u0645\u0628\u0627\u0634\u0631", '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8"/>')).concat(T("films", "\u0623\u0641\u0644\u0627\u0645", '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>')).concat(T("series", "\u0645\u0633\u0644\u0633\u0644\u0627\u062A", '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'), '</div>\n    <div class="hmrow2"><button class="hs" data-a="search" data-k="home">\u0628\u062D\u062B</button><button class="hs" data-a="tab" data-k="favs">\u0627\u0644\u0645\u0641\u0636\u0644\u0629</button><button class="hs" data-a="tab" data-k="quran">\u0627\u0644\u0642\u0631\u0622\u0646</button><button class="hs" data-a="plswap">\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062A\u0634\u063A\u064A\u0644</button><button class="hs" data-a="tab" data-k="settings">\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</button></div>\n    ').concat(contRowHTML(), "</div>"));
   setTimeout(() => {
     const f = document.querySelector(".ht");
     if (f) f.focus();
   }, 60);
+  setTimeout(() => {
+    try {
+      subLoad();
+    } catch (e) {
+    }
+  }, 0);
+  try {
+    setHints([["OK", "\u0641\u062A\u062D"], ["\u064A\u0645\u064A\u0646/\u0634\u0645\u0627\u0644", "\u062A\u0646\u0642\u0651\u0644"], ["\u0631\u062C\u0648\u0639", "\u062E\u0631\u0648\u062C"]]);
+  } catch (e) {
+  }
 }
 const TVC = { kind: "films", cat: "recent", page: 0, list: [], cats: [], seq: 0, per: 18 };
 function tvcApi(kind, cat) {
@@ -12101,6 +12297,10 @@ async function tvcLoad(cat) {
   const fn = TVC.kind === "films" ? normMovie : normSeries;
   let list = dedupeItems(normAll(kidsFilter(TVC.kind, raw), fn));
   if (cat === "recent") list = list.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 180);
+  const srt = TVC.sort || "new";
+  if (srt === "az") list = list.slice().sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"));
+  else if (srt === "rate") list = list.slice().sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+  else if (cat !== "recent") list = list.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
   TVC.list = list;
   tvcPaint();
   const c = document.getElementById("tcc");
@@ -12119,7 +12319,7 @@ async function screenCatalogTV(kind) {
   }
   TVC.kind = kind;
   TVC.list = [];
-  paint('<div class="tvl"><div class="tvn">'.concat(tvRail(kind), '</div><div class="tg" id="tcc"></div>\n    <div class="tl tlw"><div class="tlh"><b id="tch"></b><span id="tcn"></span><span style="flex:1"></span>\n      <button class="tcb" data-tv="ckind" data-k="films"').concat(kind === "films" ? ' disabled style="border-color:#2ee6c5"' : "", '>\u0623\u0641\u0644\u0627\u0645</button><button class="tcb" data-tv="ckind" data-k="series"').concat(kind === "series" ? ' disabled style="border-color:#2ee6c5"' : "", '>\u0645\u0633\u0644\u0633\u0644\u0627\u062A</button></div>\n      <div class="tcg" id="tcg"></div>\n      <div class="tcf"><button class="tcb" id="tcprev" data-tv="cpg" data-k="-1">\u0627\u0644\u0633\u0627\u0628\u0642</button><span id="tcpg">1 / 1</span><button class="tcb" id="tcnext" data-tv="cpg" data-k="1">\u0627\u0644\u062A\u0627\u0644\u064A</button></div></div></div>'));
+  paint('<div class="tvl"><div class="tvn">'.concat(tvRail(kind), '</div><div class="tg" id="tcc"></div>\n    <div class="tl tlw"><div class="tlh"><b id="tch"></b><span id="tcn"></span><span style="flex:1"></span>\n      <button class="tcb" data-tv="ckind" data-k="films"').concat(kind === "films" ? ' disabled style="border-color:#2ee6c5"' : "", '>\u0623\u0641\u0644\u0627\u0645</button><button class="tcb" data-tv="ckind" data-k="series"').concat(kind === "series" ? ' disabled style="border-color:#2ee6c5"' : "", '>\u0645\u0633\u0644\u0633\u0644\u0627\u062A</button><span style="width:14px"></span><button class="tcb srt').concat((TVC.sort || "new") === "new" ? " on" : "", '" data-tv="csort" data-k="new">\u0627\u0644\u0623\u062D\u062F\u062B</button><button class="tcb srt').concat((TVC.sort || "new") === "az" ? " on" : "", '" data-tv="csort" data-k="az">\u0623\u0628\u062C\u062F\u064A</button><button class="tcb srt').concat((TVC.sort || "new") === "rate" ? " on" : "", '" data-tv="csort" data-k="rate">\u0627\u0644\u0623\u0639\u0644\u0649 \u062A\u0642\u064A\u064A\u0645</button></div>\n      <div class="tcg" id="tcg"></div>\n      <div class="tcf"><button class="tcb" id="tcprev" data-tv="cpg" data-k="-1">\u0627\u0644\u0633\u0627\u0628\u0642</button><span id="tcpg">1 / 1</span><button class="tcb" id="tcnext" data-tv="cpg" data-k="1">\u0627\u0644\u062A\u0627\u0644\u064A</button></div></div></div>'));
   tvcCats();
   try {
     const c0 = await getVodCatsOnce(kind);
@@ -12132,6 +12332,10 @@ async function screenCatalogTV(kind) {
     const f = document.querySelector("#tcc .gi.on");
     if (f) f.focus();
   }, 60);
+  try {
+    setHints([["OK", "\u062A\u0641\u0627\u0635\u064A\u0644"], ["\u064A\u0645\u064A\u0646/\u0634\u0645\u0627\u0644", "\u062A\u0646\u0642\u0651\u0644"], ["\u0631\u062C\u0648\u0639", "\u0631\u062C\u0648\u0639"]]);
+  } catch (e) {
+  }
 }
 async function getVodCatsOnce(kind) {
   const pl = active();
@@ -12154,6 +12358,9 @@ document.addEventListener("click", (ev) => {
     TVC.cats = [];
     TVC.cat = "recent";
     go(el.getAttribute("data-k"), {}, { replace: true });
+  } else if (t === "csort") {
+    TVC.sort = el.getAttribute("data-k");
+    tvcLoad(TVC.cat);
   } else if (t === "cpg") {
     TVC.page = Math.max(0, TVC.page + Number(el.getAttribute("data-k")));
     tvcPaint();
@@ -12313,11 +12520,50 @@ function fsClose() {
     }
   }, 400);
 }
+const SLPT = { until: 0, t: null };
+function fsSleepNext() {
+  const opts = [0, 15, 30, 45, 60, 90];
+  const cur = SLPT.min || 0;
+  const i = opts.indexOf(cur);
+  const nx = opts[(i + 1) % opts.length];
+  SLPT.min = nx;
+  clearTimeout(SLPT.t);
+  SLPT.t = null;
+  SLPT.until = 0;
+  if (!nx) {
+    toast("\u0645\u0624\u0642\u062A \u0627\u0644\u0646\u0648\u0645 \u0627\u062A\u0644\u063A\u0649");
+    return;
+  }
+  SLPT.until = Date.now() + nx * 6e4;
+  SLPT.t = setTimeout(() => {
+    SLPT.min = 0;
+    SLPT.until = 0;
+    try {
+      if (PL.video) PL.video.pause();
+    } catch (e) {
+    }
+    toast("\u0645\u0624\u0642\u062A \u0627\u0644\u0646\u0648\u0645 \u062E\u0644\u0635: \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0627\u062A\u0648\u0642\u0641");
+    fsShowBar();
+  }, nx * 6e4);
+  toast("\u0645\u0624\u0642\u062A \u0627\u0644\u0646\u0648\u0645: " + nx + " \u062F\u0642\u064A\u0642\u0629");
+}
+function fsAspectNext() {
+  const seq = ["fit", "stretch", "original"];
+  const names = { fit: "\u0645\u0644\u0621 \u0627\u0644\u0634\u0627\u0634\u0629 \u0645\u0639 \u0627\u0644\u062D\u0641\u0627\u0638 \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u0628\u0629", stretch: "\u062A\u0645\u062F\u064A\u062F", original: "\u0627\u0644\u062D\u062C\u0645 \u0627\u0644\u0623\u0635\u0644\u064A" };
+  const cur = PL.aspect || "fit";
+  const nx = seq[(seq.indexOf(cur) + 1) % seq.length];
+  PL.aspect = nx;
+  try {
+    if (PL.video) PL.video.style.objectFit = nx === "stretch" ? "fill" : nx === "original" ? "none" : "contain";
+  } catch (e) {
+  }
+  toast("\u0646\u0633\u0628\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062F: " + names[nx]);
+}
 function fsNavOpen() {
   if (FS.nav || !PL.root) return;
   const n = document.createElement("div");
   n.className = "fxnav";
-  n.innerHTML = '<div class="fxh">\u0627\u0644\u0642\u0627\u0626\u0645\u0629</div>' + TABS.map((t) => '<button class="fxb" data-k="' + t.k + '">' + esc(t.n) + "</button>").join("") + '<button class="fxb" data-k="groups">\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A</button><button class="fxb" data-k="search">\u0628\u062D\u062B</button><button class="fxb" data-k="plswap">\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062A\u0634\u063A\u064A\u0644</button><button class="fxb" data-k="subs">\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0648\u0627\u0644\u0635\u0648\u062A</button><button class="fxb" data-k="settings">\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</button>';
+  n.innerHTML = '<div class="fxh">\u0627\u0644\u0642\u0627\u0626\u0645\u0629</div>' + TABS.map((t) => '<button class="fxb" data-k="' + t.k + '">' + esc(t.n) + "</button>").join("") + '<button class="fxb" data-k="groups">\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A</button><button class="fxb" data-k="search">\u0628\u062D\u062B</button><button class="fxb" data-k="plswap">\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062A\u0634\u063A\u064A\u0644</button><button class="fxb" data-k="subs">\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0648\u0627\u0644\u0635\u0648\u062A</button><button class="fxb" data-k="sleep">\u0645\u0624\u0642\u062A \u0627\u0644\u0646\u0648\u0645</button><button class="fxb" data-k="aspect">\u0646\u0633\u0628\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062F</button><button class="fxb" data-k="settings">\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</button>';
   PL.root.appendChild(n);
   FS.nav = n;
   const f = n.querySelector(".fxb");
@@ -12413,6 +12659,15 @@ document.addEventListener("keydown", (ev) => {
     }
     if (k === "Enter" || kc === 13) {
       const t = document.activeElement && document.activeElement.getAttribute("data-k");
+      if (t === "sleep") {
+        fsNavClose();
+        fsSleepNext();
+        return;
+      }
+      if (t === "aspect") {
+        fsAspectNext();
+        return;
+      }
       if (t === "subs") {
         fsNavClose();
         try {
@@ -12587,6 +12842,13 @@ function paint(html) {
     }
   }
   LAST_ROUTE = routeKey();
+  if (IS_TV) {
+    try {
+      KH.last = "__";
+      setHints([]);
+    } catch (e) {
+    }
+  }
   if (sameRoute) {
     const sc = app.querySelector(".screen");
     if (sc) sc.classList.add("noanim");
@@ -12595,6 +12857,12 @@ function paint(html) {
     const a = document.activeElement;
     if (!a || a === document.body || !document.contains(a)) tvFocusFirst();
   }, 90);
+  if (IS_TV) setTimeout(() => {
+    try {
+      railCounts();
+    } catch (e) {
+    }
+  }, 40);
   const c = app.querySelector(".content");
   const y = SCROLL[routeKey()] || 0;
   if (c && y) requestAnimationFrame(() => {
@@ -12851,10 +13119,50 @@ function netPill() {
   if (window.__NET_OK === 0) return { t: "\u0645\u0634 \u0645\u062A\u0635\u0644", bad: true };
   return { t: "\u0628\u064A\u062D\u0627\u0648\u0644 \u064A\u062A\u0635\u0644", bad: false };
 }
+const SUBI = { at: 0, txt: "", cls: "" };
+function subChip() {
+  if (!active()) return "";
+  const t = SUBI.txt;
+  return '<div class="hsub'.concat(SUBI.cls ? " " + SUBI.cls : "", '" id="hdr-sub"').concat(t ? "" : ' style="display:none"', ">").concat(esc(t || ""), "</div>");
+}
+async function subLoad(force) {
+  const pl = active();
+  if (!pl) return;
+  if (!force && SUBI.at && Date.now() - SUBI.at < 30 * 6e4) return;
+  try {
+    const info = await api(pl, null, null);
+    const u = info && info.user_info || {};
+    const e = u.exp_date ? new Date(toMs(u.exp_date)) : null;
+    if (!e || isNaN(e.getTime())) {
+      SUBI.txt = "";
+      SUBI.cls = "";
+    } else {
+      const d = Math.ceil((e.getTime() - Date.now()) / 864e5);
+      const ds = e.getFullYear() + "-" + ("0" + (e.getMonth() + 1)).slice(-2) + "-" + ("0" + e.getDate()).slice(-2);
+      SUBI.txt = "\u064A\u0646\u062A\u0647\u064A " + ds + " \xB7 " + (d >= 0 ? "\u0628\u0627\u0642\u064A " + d + " \u064A\u0648\u0645" : "\u062E\u0644\u0635 \u0645\u0646 " + Math.abs(d) + " \u064A\u0648\u0645");
+      SUBI.cls = d <= 7 ? "warn" : "";
+    }
+    SUBI.at = Date.now();
+  } catch (err) {
+    SUBI.txt = SUBI.txt || "";
+  }
+  const el = document.getElementById("hdr-sub");
+  if (el) {
+    el.textContent = SUBI.txt;
+    el.className = "hsub" + (SUBI.cls ? " " + SUBI.cls : "");
+    el.style.display = SUBI.txt ? "" : "none";
+  }
+}
 function headerBlock() {
   const d = /* @__PURE__ */ new Date();
   const n = netPill();
-  return '<div class="hdrcard">\n    <div class="hl">\n      <div class="hgreet" id="hdr-greet">'.concat(greetText(d), '</div>\n      <div class="hdate" id="hdr-date">').concat(greg(d.getTime()), " \xB7 ").concat(hijri(d.getTime()), '</div>\n    </div>\n    <div class="hr">\n      <div class="hclock" id="hdr-clock">').concat(clockStr(d), '</div>\n      <div class="hnet').concat(n.bad ? " bad" : "", '" id="hdr-net"><i></i>').concat(n.t, "</div>\n    </div></div>");
+  setTimeout(() => {
+    try {
+      subLoad();
+    } catch (e) {
+    }
+  }, 0);
+  return '<div class="hdrcard">\n    <div class="hl">\n      <div class="hgreet" id="hdr-greet">'.concat(greetText(d), '</div>\n      <div class="hdate" id="hdr-date">').concat(greg(d.getTime()), " \xB7 ").concat(hijri(d.getTime()), "</div>\n      ").concat(subChip(), '\n    </div>\n    <div class="hr">\n      <div class="hclock" id="hdr-clock">').concat(clockStr(d), '</div>\n      <div class="hnet').concat(n.bad ? " bad" : "", '" id="hdr-net"><i></i>').concat(n.t, "</div>\n    </div></div>");
 }
 function hdrTick() {
   const c = document.getElementById("hdr-clock");
@@ -13214,6 +13522,13 @@ function tvlFilter() {
         set[i] = 1;
       });
       l = l.filter((i) => set[i.id]);
+    } else if (c.indexOf("p:") === 0) {
+      const pk = pkgFind(c);
+      const set = {};
+      if (pk) pk.ids.forEach((id) => {
+        set[id] = 1;
+      });
+      l = l.filter((i) => set[String(i.cat)]);
     } else if (c !== "all") l = l.filter((i) => String(i.cat) === String(c));
   }
   TVL.filt = l;
@@ -13225,6 +13540,42 @@ function tvlRowHTML(c, idx) {
   const pl = TVL.pl, L = (c.name || "\u2022").trim().charAt(0);
   const img = c.img ? '<img src="'.concat(esc(absUrl(plBase(pl), c.img)), '" alt="" onload="this.previousSibling.style.display=\'none\'" onerror="this.style.display=\'none\'">') : "";
   return '<button class="tr" data-tv="row" data-id="'.concat(c.id, '"><span class="no">').concat(tvlNum(c, idx), '</span><span class="lg"><i>').concat(esc(L), "</i>").concat(img, '</span><span class="nm">').concat(esc(c.name), "</span>").concat(TVL.x.lock && TVL.x.lock[c.id] ? '<span class="lkm">\u0645\u0642\u0641\u0648\u0644\u0629</span>' : "", "</button>");
+}
+function pkgStem(n) {
+  const s = String(n || "").trim();
+  const cut = s.split(/[|:\/»•·]|\s[-–]\s/)[0].trim();
+  return (cut || s).replace(/[\s\-–:|]+$/, "").trim();
+}
+function pkgBuild(cats) {
+  const list = (cats || []).filter((c) => c && c.category_name);
+  const byStem = {};
+  list.forEach((c) => {
+    const st = pkgStem(c.category_name);
+    if (!st) return;
+    const k = st.toLowerCase().replace(/\s+/g, " ").trim();
+    if (!byStem[k]) byStem[k] = { name: st, ids: [] };
+    byStem[k].ids.push(String(c.category_id));
+  });
+  let pk = Object.keys(byStem).filter((k) => byStem[k].ids.length >= 2).map((k) => byStem[k]);
+  if (!pk.length) {
+    const byTok = {};
+    list.forEach((c) => {
+      const t = String(c.category_name).trim().split(/\s+/)[0];
+      if (!t || t.length < 3) return;
+      const k = t.toLowerCase();
+      if (!byTok[k]) byTok[k] = { name: t, ids: [] };
+      byTok[k].ids.push(String(c.category_id));
+    });
+    pk = Object.keys(byTok).filter((k) => byTok[k].ids.length >= 2).map((k) => byTok[k]);
+  }
+  pk.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  return pk;
+}
+function pkgFind(key) {
+  const k = String(key || "");
+  if (k.indexOf("p:") !== 0) return null;
+  const nm = k.slice(2);
+  return (TVL.pkgs || []).filter((p) => p.name === nm)[0] || null;
 }
 function tvlGroupsHTML() {
   const x = TVL.x, vis = TVL.list.filter((i) => !x.hide[i.id]);
@@ -13241,9 +13592,30 @@ function tvlGroupsHTML() {
     h += b("g:" + g, g, (x.grp[g] || []).length);
   });
   if (hidN) h += b("hid", "\u0627\u0644\u0645\u062E\u0641\u064A\u0629", hidN);
-  (TVL.cats || []).forEach((c) => {
-    const n = cnt[String(c.category_id)] || 0;
-    if (n || S.settings.showEmpty) h += b(c.category_id, c.category_name || "\u2014", n);
+  const cats = TVL.cats || [], pkgs = TVL.pkgs || [], exp = TVL.exp || {};
+  const inPkg = {};
+  pkgs.forEach((p) => p.ids.forEach((id) => {
+    inPkg[id] = 1;
+  }));
+  pkgs.forEach((p) => {
+    const n = p.ids.reduce((a, id) => a + (cnt[id] || 0), 0);
+    if (!n && !S.settings.showEmpty) return;
+    const key = "p:" + p.name, open = !!exp[p.name];
+    h += '<button class="gi pkg'.concat(String(TVL.cat) === key ? " on" : "", '" data-tv="pkg" data-k="').concat(esc(p.name), '"><span>').concat(open ? "\u25BE" : "\u25B8", " ").concat(esc(p.name), "</span><b>").concat(n, "</b></button>");
+    if (!open) return;
+    h += '<button class="gi sub'.concat(String(TVL.cat) === key ? " on" : "", '" data-tv="grp" data-k="').concat(esc(key), '"><span>\u0643\u0644 \u0642\u0646\u0648\u0627\u062A \u0627\u0644\u0628\u0627\u0642\u0629</span><b>').concat(n, "</b></button>");
+    p.ids.forEach((id) => {
+      const c = cats.filter((c2) => String(c2.category_id) === id)[0];
+      const m = cnt[id] || 0;
+      if (!m && !S.settings.showEmpty) return;
+      h += '<button class="gi sub'.concat(String(TVL.cat) === id ? " on" : "", '" data-tv="grp" data-k="').concat(esc(id), '"><span>').concat(esc(c ? c.category_name : "\u2014"), "</span><b>").concat(m, "</b></button>");
+    });
+  });
+  cats.forEach((c) => {
+    const id = String(c.category_id);
+    if (inPkg[id]) return;
+    const n = cnt[id] || 0;
+    if (n || S.settings.showEmpty) h += b(id, c.category_name || "\u2014", n);
   });
   return h;
 }
@@ -13571,6 +13943,8 @@ async function screenLiveTV() {
   TVL.opt = null;
   TVL.view = "main";
   TVL.sel = null;
+  TVL.exp = {};
+  TVL.pkgs = null;
   const railItems = TABS.map((t) => '<button class="ni'.concat(t.k === "live" ? " on" : "", '" data-a="tab" data-k="').concat(t.k, '" aria-label="').concat(t.n, '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">').concat(t.ic, "</svg><span>").concat(t.n, "</span></button>")).join("") + '<button class="ni" data-tv="grpfocus" aria-label="\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A</span></button><button class="ni" data-a="search" data-k="live" aria-label="\u0628\u062D\u062B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>\u0628\u062D\u062B</span></button><button class="ni" data-a="dgo" data-k="settings" aria-label="\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</span></button>';
   paint('<div class="tvl"><div class="tvn">'.concat(railItems, '</div><div class="tg" id="tvg"></div>\n    <div class="tl"><div class="tlh"><b>\u0627\u0644\u0645\u0628\u0627\u0634\u0631</b><span id="tvc"></span></div><div class="tlr" id="tvr">').concat(spinner("\u0628\u0646\u062D\u0645\u0651\u0644 \u0627\u0644\u0642\u0646\u0648\u0627\u062A\u2026"), '</div></div>\n    <div class="tp"><div class="tpv"><video id="tvpv" muted playsinline></video><div class="tps" id="tvps" style="display:none"></div><div class="tpo" id="tvo"></div></div><div class="tpi" id="tvi"></div></div></div>'));
   try {
@@ -13578,6 +13952,7 @@ async function screenLiveTV() {
     const chans = await getLive(pl);
     if (!document.getElementById("tvr")) return;
     TVL.cats = cats || [];
+    TVL.pkgs = pkgBuild(TVL.cats);
     TVL.list = normAll(chans || [], normLive);
     TVL.byId = {};
     TVL.list.forEach((c) => {
@@ -13586,6 +13961,10 @@ async function screenLiveTV() {
     tvlRender(false);
     const f = document.querySelector(".tr");
     if (f) f.focus();
+    try {
+      setHints([["OK", "\u0645\u0634\u0627\u0647\u062F\u0629"], ["\u064A\u0645\u064A\u0646", "\u062E\u064A\u0627\u0631\u0627\u062A \u0627\u0644\u0642\u0646\u0627\u0629"], ["\u0634\u0645\u0627\u0644", "\u0627\u0644\u0642\u0627\u0626\u0645\u0629"], ["CH \u25B2\u25BC", "\u062A\u0646\u0642\u064A\u0644"]]);
+    } catch (e) {
+    }
   } catch (e) {
     const r = document.getElementById("tvr");
     if (r) r.innerHTML = errCard(e, true);
@@ -13610,6 +13989,24 @@ document.addEventListener("click", (ev) => {
     if (c) {
       pvStop();
       lockGate(c.id, () => playLive(c.id, c.name));
+    }
+  } else if (t === "pkg") {
+    const nm = el.getAttribute("data-k");
+    TVL.exp = TVL.exp || {};
+    const was = !!TVL.exp[nm];
+    TVL.exp = {};
+    if (!was) TVL.exp[nm] = 1;
+    TVL.cat = "p:" + nm;
+    S.ui.liveCat = TVL.cat;
+    tvlRender(false);
+    const g = document.querySelector("#tvg .gi.pkg.on") || document.querySelector("#tvg .gi.on");
+    if (g) g.focus();
+    if (TVL.sel != null) {
+      clearTimeout(TVL.timer);
+      const sid = TVL.sel;
+      TVL.timer = setTimeout(() => {
+        if (TVL.sel === sid && document.getElementById("tvpv")) pvPlay(sid);
+      }, 900);
     }
   } else if (t === "grp") {
     TVL.cat = el.getAttribute("data-k");
@@ -13970,6 +14367,227 @@ function statusAr(s) {
 function avatarHTML(size) {
   return '<div style="width:'.concat(size, "px;height:").concat(size, 'px;border-radius:50%;background:var(--grad2);display:grid;place-items:center;flex:none">\n  <svg width="').concat(size * 0.5, '" height="').concat(size * 0.5, '" viewBox="0 0 24 24" fill="none" stroke="#2a0f26" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.6" r="3.5"/><path d="M4.8 20c1.4-3.5 4-5.3 7.2-5.3s5.8 1.8 7.2 5.3"/></svg></div>');
 }
+const TMDBLOGO = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 273.42 35.52"><defs><style>.cls-1{fill:url(#linear-gradient);}\n\n</style><linearGradient id="linear-gradient" y1="17.76" x2="273.42" y2="17.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><title>Asset 3</title><g id="Layer_2" data-name="Layer 2"><g id="Layer_1-2" data-name="Layer 1"><path class="cls-1" d="M191.85,35.37h63.9A17.67,17.67,0,0,0,273.42,17.7h0A17.67,17.67,0,0,0,255.75,0h-63.9A17.67,17.67,0,0,0,174.18,17.7h0A17.67,17.67,0,0,0,191.85,35.37ZM10.1,35.42h7.8V6.92H28V0H0v6.9H10.1Zm28.1,0H46V8.25h.1L55.05,35.4h6L70.3,8.25h.1V35.4h7.8V0H66.45l-8.2,23.1h-.1L50,0H38.2ZM89.14.12h11.7a33.56,33.56,0,0,1,8.08,1,18.52,18.52,0,0,1,6.67,3.08,15.09,15.09,0,0,1,4.53,5.52,18.5,18.5,0,0,1,1.67,8.25,16.91,16.91,0,0,1-1.62,7.58,16.3,16.3,0,0,1-4.38,5.5,19.24,19.24,0,0,1-6.35,3.37,24.53,24.53,0,0,1-7.55,1.15H89.14Zm7.8,28.2h4a21.66,21.66,0,0,0,5-.55A10.58,10.58,0,0,0,110,26a8.73,8.73,0,0,0,2.68-3.35,11.9,11.9,0,0,0,1-5.08,9.87,9.87,0,0,0-1-4.52,9.17,9.17,0,0,0-2.63-3.18A11.61,11.61,0,0,0,106.22,8a17.06,17.06,0,0,0-4.68-.63h-4.6ZM133.09.12h13.2a32.87,32.87,0,0,1,4.63.33,12.66,12.66,0,0,1,4.17,1.3,7.94,7.94,0,0,1,3,2.72,8.34,8.34,0,0,1,1.15,4.65,7.48,7.48,0,0,1-1.67,5,9.13,9.13,0,0,1-4.43,2.82V17a10.28,10.28,0,0,1,3.18,1,8.51,8.51,0,0,1,2.45,1.85,7.79,7.79,0,0,1,1.57,2.62,9.16,9.16,0,0,1,.55,3.2,8.52,8.52,0,0,1-1.2,4.68,9.32,9.32,0,0,1-3.1,3A13.38,13.38,0,0,1,152.32,35a22.5,22.5,0,0,1-4.73.5h-14.5Zm7.8,14.15h5.65a7.65,7.65,0,0,0,1.78-.2,4.78,4.78,0,0,0,1.57-.65,3.43,3.43,0,0,0,1.13-1.2,3.63,3.63,0,0,0,.42-1.8A3.3,3.3,0,0,0,151,8.6a3.42,3.42,0,0,0-1.23-1.13A6.07,6.07,0,0,0,148,6.9a9.9,9.9,0,0,0-1.85-.18h-5.3Zm0,14.65h7a8.27,8.27,0,0,0,1.83-.2,4.67,4.67,0,0,0,1.67-.7,3.93,3.93,0,0,0,1.23-1.3,3.8,3.8,0,0,0,.47-1.95,3.16,3.16,0,0,0-.62-2,4,4,0,0,0-1.58-1.18,8.23,8.23,0,0,0-2-.55,15.12,15.12,0,0,0-2.05-.15h-5.9Z"/></g></g></svg>';
+const QZ = { list: null, n: 0, ayahs: [], rec: "ar.alafasy", i: -1, au: null };
+const QZREC = [
+  { id: "ar.alafasy", n: "\u0645\u0634\u0627\u0631\u064A \u0627\u0644\u0639\u0641\u0627\u0633\u064A" },
+  { id: "ar.husary", n: "\u0645\u062D\u0645\u0648\u062F \u062E\u0644\u064A\u0644 \u0627\u0644\u062D\u0635\u0631\u064A" },
+  { id: "ar.minshawi", n: "\u0645\u062D\u0645\u062F \u0635\u062F\u064A\u0642 \u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064A" }
+];
+const BASM = "\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u064E\u0651\u0647\u0650 \u0671\u0644\u0631\u064E\u0651\u062D\u0652\u0645\u064E\u0670\u0646\u0650 \u0671\u0644\u0631\u064E\u0651\u062D\u0650\u064A\u0645\u0650";
+const QZDIA = /[\u064B-\u0652\u0670\u0640\u06D6-\u06ED\u08F0-\u08FF]/g;
+function qzNorm(x) {
+  return String(x || "").replace(QZDIA, "").replace(/\s+/g, " ").trim();
+}
+function qzStripBasmala(t) {
+  const nb = qzNorm(BASM);
+  let acc = "", cut = 0;
+  for (let i = 0; i < t.length; i++) {
+    if (QZDIA.test(t[i])) {
+      QZDIA.lastIndex = 0;
+      continue;
+    }
+    QZDIA.lastIndex = 0;
+    acc += t[i];
+    cut = i + 1;
+    if (qzNorm(acc).length >= nb.length) break;
+  }
+  return qzNorm(acc).indexOf(nb) === 0 ? t.slice(cut).trim() : t;
+}
+try {
+  const r0 = localStorage.getItem("qz.rec");
+  if (r0 && QZREC.some((x) => x.id === r0)) QZ.rec = r0;
+} catch (e) {
+}
+async function qzList() {
+  if (QZ.list) return QZ.list;
+  try {
+    const c = JSON.parse(localStorage.getItem("qz.list") || "null");
+    if (c && c.ts && Date.now() - c.ts < 7 * 864e5 && c.d && c.d.length === 114) {
+      QZ.list = c.d;
+      return QZ.list;
+    }
+  } catch (e) {
+  }
+  const r = await fetch("https://api.alquran.cloud/v1/surah");
+  const j = await r.json();
+  const d = (j.data || []).map((x) => ({ n: x.number, name: x.name, c: x.numberOfAyahs }));
+  if (d.length !== 114) throw new Error("bad");
+  QZ.list = d;
+  try {
+    localStorage.setItem("qz.list", JSON.stringify({ ts: Date.now(), d }));
+  } catch (e) {
+  }
+  return d;
+}
+function qzOpen(n) {
+  try {
+    if (QZ.au) QZ.au.pause();
+  } catch (e) {
+  }
+  go("quran", { n });
+}
+function qzRec(id) {
+  if (!QZREC.some((x) => x.id === id)) return;
+  QZ.rec = id;
+  try {
+    localStorage.setItem("qz.rec", id);
+  } catch (e) {
+  }
+  try {
+    if (QZ.au) QZ.au.pause();
+  } catch (e) {
+  }
+  qzReader(QZ.n || R.params && R.params.n);
+}
+function qzMark(i) {
+  const w = document.getElementById("qzal");
+  if (!w) return;
+  Array.prototype.forEach.call(w.querySelectorAll(".qvy"), (b, j) => {
+    const on = j === i;
+    b.classList.toggle("on", on);
+    if (on) {
+      try {
+        b.focus();
+      } catch (e) {
+      }
+      try {
+        b.scrollIntoView({ block: "center" });
+      } catch (e) {
+      }
+    }
+  });
+}
+function qzPlay(i) {
+  const a = QZ.ayahs[i];
+  if (!a || !a.audio) return;
+  if (!QZ.au) {
+    QZ.au = new Audio();
+    QZ.au.preload = "none";
+    QZ.au.addEventListener("ended", () => {
+      if (QZ.i + 1 < QZ.ayahs.length) qzPlay(QZ.i + 1);
+      else {
+        QZ.i = -1;
+        qzMark(-1);
+        const st2 = document.getElementById("qzst");
+        if (st2) st2.textContent = "\u062E\u0644\u0635\u062A \u0627\u0644\u0633\u0648\u0631\u0629";
+      }
+    });
+  }
+  const st = document.getElementById("qzst");
+  if (QZ.i === i && QZ.au && !QZ.au.paused) {
+    QZ.au.pause();
+    if (st) st.textContent = "\u0645\u062A\u0648\u0642\u0641 \xB7 \u0622\u064A\u0629 " + a.num;
+    return;
+  }
+  QZ.i = i;
+  qzMark(i);
+  if (QZ.au.src !== a.audio) QZ.au.src = a.audio;
+  const pr = QZ.au.play();
+  if (pr && pr.catch) pr.catch(() => {
+    if (st) st.textContent = "\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u0634\u063A\u0651\u0644 \u0627\u0644\u0635\u0648\u062A";
+  });
+  if (st) st.textContent = "\u0634\u063A\u0651\u0627\u0644 \xB7 \u0622\u064A\u0629 " + a.num + " \u0645\u0646 " + QZ.ayahs.length + " \xB7 " + (QZREC.filter((x) => x.id === QZ.rec)[0] || {}).n;
+}
+async function qzReader(n) {
+  n = Number(n) || 0;
+  if (!n) return qzGrid();
+  QZ.n = n;
+  QZ.ayahs = [];
+  QZ.i = -1;
+  const L = QZ.list || [];
+  const meta = L.filter((x) => x.n === n)[0] || { name: "\u0633\u0648\u0631\u0629 " + n, c: 0 };
+  paint('<div class="qzw">\n    <div class="qzt"><div class="qzh">'.concat(esc(meta.name), '</div><div class="qzs2" id="qzst">\u0628\u0646\u062D\u0645\u0651\u0644 \u0627\u0644\u0622\u064A\u0627\u062A\u2026</div></div>\n    <div class="qzrec">').concat(QZREC.map((r) => '<button class="qzrb'.concat(QZ.rec === r.id ? " on" : "", '" data-a="qzrec" data-k="').concat(r.id, '"><span>').concat(esc(r.n), "</span></button>")).join(""), '</div>\n    <div class="qza" id="qzal">').concat(spinner("\u0628\u0646\u062D\u0645\u0651\u0644 \u0627\u0644\u0622\u064A\u0627\u062A\u2026"), "</div></div>"));
+  if (IS_TV) {
+    try {
+      setHints([["OK", "\u062A\u0634\u063A\u064A\u0644/\u0625\u064A\u0642\u0627\u0641"], ["\u0623\u0639\u0644\u0649/\u0623\u0633\u0641\u0644", "\u0627\u0644\u0622\u064A\u0627\u062A"], ["\u0631\u062C\u0648\u0639", "\u0627\u0644\u0633\u0648\u0631"]]);
+    } catch (e) {
+    }
+  }
+  let j = null;
+  try {
+    const r = await fetch("https://api.alquran.cloud/v1/surah/" + n + "/editions/quran-uthmani," + QZ.rec);
+    j = await r.json();
+  } catch (e) {
+  }
+  const w = document.getElementById("qzal");
+  if (!w) return;
+  const ed = j && j.data || [];
+  const tx = ed[0] && ed[0].ayahs || [], au = ed[1] && ed[1].ayahs || [];
+  if (!tx.length) {
+    w.innerHTML = '<div class="tvempty">\u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A. \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A</div>';
+    const st0 = document.getElementById("qzst");
+    if (st0) st0.textContent = "\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062A\u062D\u0645\u064A\u0644";
+    return;
+  }
+  QZ.ayahs = tx.map((a, i) => ({
+    num: a.numberInSurah,
+    text: n !== 1 && n !== 9 && i === 0 ? qzStripBasmala(a.text) : a.text,
+    audio: au[i] && au[i].audio || ""
+  }));
+  const basm = n !== 1 && n !== 9 ? '<div class="qzb">' + esc(BASM) + "</div>" : "";
+  w.innerHTML = basm + QZ.ayahs.map((a, i) => '<button class="qvy" data-a="qza" data-k="'.concat(i, '"><b>').concat(a.num, "</b><span>").concat(esc(a.text), "</span></button>")).join("");
+  const st = document.getElementById("qzst");
+  if (st) st.textContent = QZ.ayahs.length + " \u0622\u064A\u0629 \xB7 \u0627\u0636\u063A\u0637 OK \u0644\u0644\u062A\u0634\u063A\u064A\u0644";
+  if (IS_TV) setTimeout(() => {
+    const f = w.querySelector(".qvy");
+    if (f) f.focus();
+  }, 60);
+}
+async function qzGrid() {
+  paint('<div class="qzw"><div class="qzt"><div class="qzh">\u0627\u0644\u0642\u0631\u0622\u0646 \u0627\u0644\u0643\u0631\u064A\u0645</div><div class="qzs2" id="qzst">\u0628\u0646\u062D\u0645\u0651\u0644 \u0627\u0644\u0633\u0648\u0631\u2026</div></div><div class="qzg" id="qzgl">'.concat(spinner("\u0628\u0646\u062D\u0645\u0651\u0644 \u0627\u0644\u0633\u0648\u0631\u2026"), "</div></div>"));
+  let d = [];
+  try {
+    d = await qzList();
+  } catch (e) {
+    const g0 = document.getElementById("qzgl");
+    if (g0) g0.innerHTML = '<div class="tvempty">\u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A. \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A</div>';
+    const s0 = document.getElementById("qzst");
+    if (s0) s0.textContent = "\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062A\u062D\u0645\u064A\u0644";
+    return;
+  }
+  const g = document.getElementById("qzgl");
+  if (!g) return;
+  g.innerHTML = d.map((x) => '<button class="qzc" data-a="qzs" data-k="'.concat(x.n, '"><b>').concat(x.n, "</b><span>").concat(esc(x.name), "</span><i>").concat(x.c, " \u0622\u064A\u0629</i></button>")).join("");
+  const st = document.getElementById("qzst");
+  if (st) st.textContent = "114 \u0633\u0648\u0631\u0629";
+  if (IS_TV) {
+    setTimeout(() => {
+      const f = g.querySelector(".qzc");
+      if (f) f.focus();
+    }, 60);
+    try {
+      setHints([["OK", "\u0641\u062A\u062D \u0627\u0644\u0633\u0648\u0631\u0629"], ["\u0627\u0644\u0623\u0633\u0647\u0645", "\u062A\u0646\u0642\u0651\u0644"], ["\u0631\u062C\u0648\u0639", "\u0631\u062C\u0648\u0639"]]);
+    } catch (e) {
+    }
+  }
+}
+async function screenQuran() {
+  const n = Number(R.params && R.params.n) || 0;
+  if (!n) {
+    try {
+      if (QZ.au) QZ.au.pause();
+    } catch (e) {
+    }
+    return qzGrid();
+  }
+  try {
+    if (!QZ.list) await qzList();
+  } catch (e) {
+  }
+  return qzReader(n);
+}
+function screenAbout() {
+  const rows = [["\u0627\u0644\u0627\u0633\u0645", "A.Yasin TV"], ["\u0627\u0644\u0625\u0635\u062F\u0627\u0631", "1.8.0"], ["\u0627\u0644\u0646\u0648\u0639", "\u0645\u0634\u063A\u0651\u0644 IPTV \u0644\u0644\u0642\u0646\u0648\u0627\u062A \u0648\u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062A"], ["\u0627\u0644\u062A\u0644\u0641\u0632\u064A\u0648\u0646", "Samsung Tizen 6.0 \xB7 Android 7+"]];
+  const row = (a, b) => '<div class="abrow"><div class="abk">'.concat(esc(a), '</div><div class="abv">').concat(esc(b), "</div></div>");
+  page("\u062D\u0648\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642", '<div class="abtop"><span class="abapp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect x="6" y="6" width="500" height="500" rx="106" fill="#10141b" stroke="#1c222d" stroke-width="12"/><rect x="64" y="104" width="384" height="256" rx="44" fill="none" stroke="#2ee6c5" stroke-width="30"/><path d="M226 168 L226 296 L334 232 Z" fill="#2ee6c5"/><rect x="176" y="404" width="160" height="28" rx="14" fill="#2ee6c5"/></svg></span><span class="abname">A.Yasin <u style="color:#2ee6c5">TV</u></span></div>\n    <div class="abox">'.concat(rows.map((r) => row(r[0], r[1])).join(""), '</div>\n    <div class="abox">\n      <div class="abh">\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062A</div>\n      <div class="ablogo">').concat(TMDBLOGO, '</div>\n      <div class="abt" dir="ltr" style="text-align:left">This program uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</div>\n      <div class="abt" dir="rtl">\u0627\u0644\u0642\u0635\u0629 \u0648\u0627\u0644\u062A\u0642\u064A\u064A\u0645 \u0648\u0627\u0644\u0635\u0648\u0631 \u0644\u0628\u0639\u0636 \u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062A \u0645\u0635\u062F\u0631\u0647\u0627 TMDB. \u0644\u0648 \u0645\u0641\u062A\u0627\u062D TMDB \u0645\u0634 \u0645\u062A\u0638\u0628\u0637 \u0641\u064A \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A\u060C \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0628\u064A\u0639\u0631\u0636 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0632\u0648\u0651\u062F \u0628\u0633.</div>\n    </div>'));
+  if (IS_TV) setTimeout(() => {
+    try {
+      setHints([["OK", "\u0631\u062C\u0648\u0639"]]);
+    } catch (e) {
+    }
+  }, 60);
+}
 async function screenSettings() {
   const pl = active();
   const a = S.acct || {};
@@ -13980,7 +14598,7 @@ async function screenSettings() {
     const c = kidsCfg();
     const n = ["live", "films", "series"].reduce((t, k) => t + (c.cats[k] || []).length, 0);
     return n ? n + " " + countWord(n, "\u0642\u0633\u0645", "\u0642\u0633\u0645\u0627\u0646", "\u0623\u0642\u0633\u0627\u0645", "\u0642\u0633\u0645") + " \u0645\u0642\u0641\u0648\u0644" : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0642\u0633\u0627\u0645 \u0645\u0642\u0641\u0648\u0644\u0629";
-  })(), '</div></div></button>\n        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-lock">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>\n          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">\u0627\u0642\u0641\u0644 \u062F\u0644\u0648\u0642\u062A\u064A</div><div class="sub" style="font-size:10px;margin-top:3px">').concat(kidsLocked() ? "\u0627\u0644\u0642\u0641\u0644 \u0634\u063A\u0651\u0627\u0644" : "\u0645\u0641\u062A\u0648\u062D \u0645\u0624\u0642\u062A\u0627\u064B \u0644\u062D\u062F 10 \u062F\u0642\u0627\u064A\u0642", '</div></div></button>\n        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-new">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>\n          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">\u063A\u064A\u0651\u0631 \u0627\u0644\u0643\u0648\u062F</div></div></button>\n        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-off">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>\n          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">\u0634\u064A\u0644 \u0627\u0644\u0642\u0641\u0644</div></div></button>\n') : '        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-new">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>\n          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">\u0627\u0636\u0628\u0637 \u0643\u0648\u062F \u0642\u0641\u0644 \u0644\u0644\u0623\u0637\u0641\u0627\u0644</div><div class="sub" style="font-size:10px;margin-top:3px">\u0643\u0648\u062F \u0645\u0646 4 \u0623\u0631\u0642\u0627\u0645 \u064A\u062E\u0628\u0651\u064A \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0627\u0644\u0644\u064A \u062A\u062E\u062A\u0627\u0631\u0647\u0627</div></div></button>\n', '\n      </div>\n\n      <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">\u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0648\u0627\u0644\u0642\u0646\u0648\u0627\u062A</div>\n      <div style="background:#0e1728;border:1px solid #1e2b45;border-radius:16px;padding:4px 13px">\n        <button style="width:100%;padding:12px 0;border-bottom:1px solid #172238;text-align:right;font-weight:800" data-tv="set-sub">\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643</button>\n        <button style="width:100%;padding:12px 0;border-bottom:1px solid #172238;text-align:right;font-weight:800" data-tv="set-reload">\u0625\u0639\u0627\u062F\u0629 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0642\u0627\u064A\u0645\u0629</button>\n        <button style="width:100%;padding:12px 0;border-bottom:1px solid #172238;text-align:right;font-weight:800" data-tv="set-hideempty">\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0627\u0644\u0641\u0627\u0636\u064A\u0629: <span id="set-he">').concat(S.settings.showEmpty ? "\u0645\u0642\u0641\u0648\u0644" : "\u0634\u063A\u0651\u0627\u0644", '</span></button>\n        <button style="width:100%;padding:12px 0;border-bottom:1px solid #172238;text-align:right;font-weight:800" data-tv="set-resetnum">\u0625\u0639\u0627\u062F\u0629 \u0636\u0628\u0637 \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0642\u0646\u0648\u0627\u062A</button>\n        <button style="width:100%;padding:12px 0;text-align:right;font-weight:800" data-tv="set-selftest">\u0641\u062D\u0635 \u062A\u0648\u0627\u0641\u0642 \u0627\u0644\u062C\u0647\u0627\u0632</button>\n      </div>\n\n      <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A</div>\n      <div style="background:#0e1728;border:1px solid #1e2b45;border-radius:16px;padding:4px 13px">\n        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #172238;text-align:right" data-a="backup-export">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none">\n            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><path d="M12 4v11M7.5 11l4.5 4 4.5-4M5 19h14"/></svg></div>\n          <div style="flex:1;font-size:12.5px;font-weight:700">\u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0645\u0646 \u0627\u0644\u0642\u0648\u0627\u0626\u0645 \u0648\u0627\u0644\u0645\u0641\u0636\u0644\u0629</div>\n          <div style="color:#3d4d6b">\u2039</div></button>\n        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="backup-import">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none">\n            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5b9dff" stroke-width="2"><path d="M12 20V9M7.5 13l4.5-4 4.5 4M5 5h14"/></svg></div>\n          <div style="flex:1;font-size:12.5px;font-weight:700">\u0627\u0633\u062A\u064A\u0631\u0627\u062F \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629</div>\n          <div style="color:#3d4d6b">\u2039</div></button>\n      </div>\n      <input type="file" id="imp-file" accept="application/json,.json" style="display:none">\n\n      <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">\u062A\u0634\u062E\u064A\u0635 \u0627\u0644\u0627\u062A\u0635\u0627\u0644</div>\n      <div style="background:#0e1728;border:1px solid #1e2b45;border-radius:16px;padding:11px 13px">\n        <div class="sub" style="font-size:10.5px">\u0627\u0644\u0635\u0641\u062D\u0629: <span class="ltr">').concat(esc(location.protocol + "//" + location.host), '</span></div>\n        <div class="sub" style="font-size:10.5px;margin-top:4px">\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645: <span class="ltr">').concat(esc(pl ? plBase(pl) : "-"), '</span></div>\n        <div class="sub" style="font-size:10.5px;margin-top:4px">\u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632: ').concat(storageOK() ? "\u0634\u063A\u0627\u0644" : "\u0645\u0642\u0641\u0648\u0644", "</div>\n        ").concat(pl && pl.base && pl.base !== normHost(pl.host) ? '<div class="sub" style="font-size:10.5px;margin-top:4px;color:#6ef0cd">\u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0627\u0633\u062A\u062E\u062F\u0645 \u0646\u0633\u062E\u0629 HTTPS \u0645\u0646 \u0627\u0644\u0633\u064A\u0631\u0641\u0631.</div>' : "", '\n      </div>\n\n      <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">\u0639\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642</div>\n      <div class="card" style="padding:9px 12px;display:flex;align-items:center;gap:10px">\n        <div style="width:36px;height:36px;border-radius:11px;background:var(--grad);display:grid;place-items:center;flex:none">\n          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5.4v13.2L19.4 12z" fill="#04202c"/></svg></div>\n        <div style="flex:1;min-width:0">\n          <div style="font-size:11.5px;font-weight:900">').concat(esc(APP_NAME), ' <span class="sub" style="font-size:9.5px">\xB7 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 ').concat(esc(APP_VER), " \xB7 ").concat(esc(STUDIO), '</span></div>\n          <div style="font-size:11px;font-weight:900;margin-top:3px">').concat(esc(OWNER_LINE), '</div>\n        </div>\n      </div>\n\n      <div style="height:12px"></div>\n      <button class="btn ghost" data-a="livediag">\u0641\u062D\u0635 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u0645\u0628\u0627\u0634\u0631\u0629</button>\n      <div id="livediag-out" style="margin-top:8px"></div>\n      <div style="height:8px"></div>\n      <button class="btn ghost" data-a="logout">\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062E\u0631\u0648\u062C</button>\n      <div style="height:8px"></div>\n      <button class="btn ghost" data-a="clear" style="color:#ff8a8a;border-color:#ff8a8a40">\u0645\u0633\u062D \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632</button>\n      <div class="sub center" style="font-size:10px;margin-top:14px">\u0627\u0644\u0625\u0635\u062F\u0627\u0631 ').concat(esc(APP_VER), "</div>\n    </div>\n    ").concat(tabbar(), "\n  </div>"));
+  })(), '</div></div></button>\n        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-lock">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>\n          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">\u0627\u0642\u0641\u0644 \u062F\u0644\u0648\u0642\u062A\u064A</div><div class="sub" style="font-size:10px;margin-top:3px">').concat(kidsLocked() ? "\u0627\u0644\u0642\u0641\u0644 \u0634\u063A\u0651\u0627\u0644" : "\u0645\u0641\u062A\u0648\u062D \u0645\u0624\u0642\u062A\u0627\u064B \u0644\u062D\u062F 10 \u062F\u0642\u0627\u064A\u0642", '</div></div></button>\n        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-new">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>\n          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">\u063A\u064A\u0651\u0631 \u0627\u0644\u0643\u0648\u062F</div></div></button>\n        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-off">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>\n          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">\u0634\u064A\u0644 \u0627\u0644\u0642\u0641\u0644</div></div></button>\n') : '        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="kids-new">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>\n          <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">\u0627\u0636\u0628\u0637 \u0643\u0648\u062F \u0642\u0641\u0644 \u0644\u0644\u0623\u0637\u0641\u0627\u0644</div><div class="sub" style="font-size:10px;margin-top:3px">\u0643\u0648\u062F \u0645\u0646 4 \u0623\u0631\u0642\u0627\u0645 \u064A\u062E\u0628\u0651\u064A \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0627\u0644\u0644\u064A \u062A\u062E\u062A\u0627\u0631\u0647\u0627</div></div></button>\n', '\n      </div>\n\n      <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">\u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0648\u0627\u0644\u0642\u0646\u0648\u0627\u062A</div>\n      <div style="background:#0e1728;border:1px solid #1e2b45;border-radius:16px;padding:4px 13px">\n        <button style="width:100%;padding:12px 0;border-bottom:1px solid #172238;text-align:right;font-weight:800" data-tv="set-sub">\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643</button>\n        <button style="width:100%;padding:12px 0;border-bottom:1px solid #172238;text-align:right;font-weight:800" data-a="dgo" data-k="about">\u062D\u0648\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642</button>\n        <button style="width:100%;padding:12px 0;border-bottom:1px solid #172238;text-align:right;font-weight:800" data-tv="set-reload">\u0625\u0639\u0627\u062F\u0629 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0642\u0627\u064A\u0645\u0629</button>\n        <button style="width:100%;padding:12px 0;border-bottom:1px solid #172238;text-align:right;font-weight:800" data-tv="set-hideempty">\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0627\u0644\u0641\u0627\u0636\u064A\u0629: <span id="set-he">').concat(S.settings.showEmpty ? "\u0645\u0642\u0641\u0648\u0644" : "\u0634\u063A\u0651\u0627\u0644", '</span></button>\n        <button style="width:100%;padding:12px 0;border-bottom:1px solid #172238;text-align:right;font-weight:800" data-tv="set-resetnum">\u0625\u0639\u0627\u062F\u0629 \u0636\u0628\u0637 \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0642\u0646\u0648\u0627\u062A</button>\n        <button style="width:100%;padding:12px 0;text-align:right;font-weight:800" data-tv="set-selftest">\u0641\u062D\u0635 \u062A\u0648\u0627\u0641\u0642 \u0627\u0644\u062C\u0647\u0627\u0632</button>\n      </div>\n\n      <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A</div>\n      <div style="background:#0e1728;border:1px solid #1e2b45;border-radius:16px;padding:4px 13px">\n        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #172238;text-align:right" data-a="backup-export">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none">\n            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2ee6c5" stroke-width="2"><path d="M12 4v11M7.5 11l4.5 4 4.5-4M5 19h14"/></svg></div>\n          <div style="flex:1;font-size:12.5px;font-weight:700">\u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0645\u0646 \u0627\u0644\u0642\u0648\u0627\u0626\u0645 \u0648\u0627\u0644\u0645\u0641\u0636\u0644\u0629</div>\n          <div style="color:#3d4d6b">\u2039</div></button>\n        <button style="width:100%;display:flex;align-items:center;gap:11px;padding:9px 0;text-align:right" data-a="backup-import">\n          <div style="width:30px;height:30px;border-radius:10px;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none">\n            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5b9dff" stroke-width="2"><path d="M12 20V9M7.5 13l4.5-4 4.5 4M5 5h14"/></svg></div>\n          <div style="flex:1;font-size:12.5px;font-weight:700">\u0627\u0633\u062A\u064A\u0631\u0627\u062F \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629</div>\n          <div style="color:#3d4d6b">\u2039</div></button>\n      </div>\n      <input type="file" id="imp-file" accept="application/json,.json" style="display:none">\n\n      <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">\u062A\u0634\u062E\u064A\u0635 \u0627\u0644\u0627\u062A\u0635\u0627\u0644</div>\n      <div style="background:#0e1728;border:1px solid #1e2b45;border-radius:16px;padding:11px 13px">\n        <div class="sub" style="font-size:10.5px">\u0627\u0644\u0635\u0641\u062D\u0629: <span class="ltr">').concat(esc(location.protocol + "//" + location.host), '</span></div>\n        <div class="sub" style="font-size:10.5px;margin-top:4px">\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645: <span class="ltr">').concat(esc(pl ? plBase(pl) : "-"), '</span></div>\n        <div class="sub" style="font-size:10.5px;margin-top:4px">\u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632: ').concat(storageOK() ? "\u0634\u063A\u0627\u0644" : "\u0645\u0642\u0641\u0648\u0644", "</div>\n        ").concat(pl && pl.base && pl.base !== normHost(pl.host) ? '<div class="sub" style="font-size:10.5px;margin-top:4px;color:#6ef0cd">\u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0627\u0633\u062A\u062E\u062F\u0645 \u0646\u0633\u062E\u0629 HTTPS \u0645\u0646 \u0627\u0644\u0633\u064A\u0631\u0641\u0631.</div>' : "", '\n      </div>\n\n      <div class="h2" style="margin-top:11px;margin-bottom:7px;font-size:15.5px">\u0639\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642</div>\n      <div class="card" style="padding:9px 12px;display:flex;align-items:center;gap:10px">\n        <div style="width:36px;height:36px;border-radius:11px;background:var(--grad);display:grid;place-items:center;flex:none">\n          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5.4v13.2L19.4 12z" fill="#04202c"/></svg></div>\n        <div style="flex:1;min-width:0">\n          <div style="font-size:11.5px;font-weight:900">').concat(esc(APP_NAME), ' <span class="sub" style="font-size:9.5px">\xB7 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 ').concat(esc(APP_VER), " \xB7 ").concat(esc(STUDIO), '</span></div>\n          <div style="font-size:11px;font-weight:900;margin-top:3px">').concat(esc(OWNER_LINE), '</div>\n        </div>\n      </div>\n\n      <div style="height:12px"></div>\n      <button class="btn ghost" data-a="livediag">\u0641\u062D\u0635 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u0645\u0628\u0627\u0634\u0631\u0629</button>\n      <div id="livediag-out" style="margin-top:8px"></div>\n      <div style="height:8px"></div>\n      <button class="btn ghost" data-a="logout">\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062E\u0631\u0648\u062C</button>\n      <div style="height:8px"></div>\n      <button class="btn ghost" data-a="clear" style="color:#ff8a8a;border-color:#ff8a8a40">\u0645\u0633\u062D \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632</button>\n      <div class="sub center" style="font-size:10px;margin-top:14px">\u0627\u0644\u0625\u0635\u062F\u0627\u0631 ').concat(esc(APP_VER), "</div>\n    </div>\n    ").concat(tabbar(), "\n  </div>"));
 }
 function screenLock(err) {
   paint('<div class="screen"><div class="content plain" style="padding-top:40px">\n    <div class="center" style="margin-bottom:20px">\n      <div style="width:76px;height:76px;border-radius:22px;background:var(--grad);display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 16px 40px #2ee6c540">\n        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#04202c" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7.5a4 4 0 018 0V10"/></svg></div>\n      <div class="h1" style="font-size:23px">\u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0645\u0642\u0641\u0648\u0644</div>\n      <div class="sub" style="margin-top:6px">\u0627\u0643\u062A\u0628 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0627\u0644\u0644\u064A \u062D\u0637\u062A\u0647\u0627 \u0639\u0634\u0627\u0646 \u062A\u0641\u062A\u062D \u0627\u0644\u062A\u0637\u0628\u064A\u0642</div>\n    </div>\n    <div class="card" style="padding:14px">\n      <span class="pw"><input class="input ltr" id="lock-pass" type="password" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022" autocapitalize="off" spellcheck="false">\n        <button class="eye" data-a="eye" data-for="lock-pass" aria-label="\u0625\u0638\u0647\u0627\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631">\n          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>\n        </button></span>\n      <div id="lock-msg">'.concat(err ? '<div class="err" style="margin-top:10px">' + esc(err) + "</div>" : "", '</div>\n      <button class="btn" data-a="unlock" style="margin-top:12px">\u0641\u062A\u062D</button>\n    </div>\n  </div></div>'));
@@ -14767,6 +15385,10 @@ function closeDrawer() {
   document.querySelectorAll(".dscrim,.drawer").forEach((e) => e.remove());
 }
 function render() {
+  try {
+    if (QZ.au && R.name !== "quran") QZ.au.pause();
+  } catch (e) {
+  }
   const n = R.name;
   if (n === "splash") return screenSplash();
   if (ctlLocked()) return screenCtlLocked();
@@ -14779,7 +15401,7 @@ function render() {
     return screenLock(S.ui.lockErr);
   }
   if (n === "login") return screenLogin(S.ui.loginErr);
-  if (!active() && n !== "login") {
+  if (!active() && n !== "login" && n !== "quran") {
     R = { name: "login", params: {} };
     return screenLogin();
   }
@@ -14791,6 +15413,8 @@ function render() {
   if (n === "detail") return screenDetail(R.params);
   if (n === "favs") return screenFavs();
   if (n === "settings") return screenSettings();
+  if (n === "about") return screenAbout();
+  if (n === "quran") return screenQuran();
   if (n === "people") return screenPeople();
   return screenHome();
 }
@@ -15112,6 +15736,12 @@ document.addEventListener("click", (ev) => {
   } else if (a === "dgo") {
     closeDrawer();
     go(k);
+  } else if (a === "qzs") {
+    qzOpen(Number(k));
+  } else if (a === "qza") {
+    qzPlay(Number(k));
+  } else if (a === "qzrec") {
+    qzRec(k);
   } else if (a === "back") backNav();
   else if (a === "retry") render();
   else if (a === "eye") {
@@ -15163,7 +15793,21 @@ document.addEventListener("click", (ev) => {
   else if (a === "pl-del") sheetConfirmDelete(id);
   else if (a === "pl-dodel") deletePlaylist(id);
   else if (a === "open") go("detail", { t, id: Number(id) });
-  else if (a === "play") {
+  else if (a === "progdel") {
+    const k2 = el.getAttribute("data-k");
+    try {
+      delete S.progress[k2];
+      saveState();
+    } catch (e) {
+    }
+    toast("\u0627\u062A\u0634\u0627\u0644\u062A \u0645\u0646 \u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629");
+    const w = el.closest(".hmsec");
+    if (w) {
+      const h = contRowHTML();
+      if (h) w.outerHTML = h;
+      else w.remove();
+    }
+  } else if (a === "play") {
     if (t === "movie") playMovie(Number(id));
     else playEpisode(id, el.dataset.season, el.dataset.ep);
   } else if (a === "playlive") playLive(Number(id));
