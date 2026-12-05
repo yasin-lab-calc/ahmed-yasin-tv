@@ -701,18 +701,18 @@ html.nofg [style*="display:flex"][style*="gap:44px"]>*+*{margin-inline-start:44p
 html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:44px"]>*+*{margin-inline-start:0;margin-top:44px}</style><style id="qrp-css">
 .qrp{display:none}
 html.tv .qrp{display:block;position:fixed;left:44px;top:50%;transform:translateY(-50%);width:340px;max-height:92vh;overflow:hidden;background:#0f1e33;border:1px solid #26344f;border-radius:20px;padding:16px 16px 14px;text-align:center;z-index:5}
-.qrtitle{font-size:max(11.5px,.885vw);font-weight:900;margin-bottom:10px;line-height:1.35}
+.qrtitle{font-size:max(14px,.885vw);font-weight:900;margin-bottom:10px;line-height:1.35}
 .qrm{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
-html.tv #qrp .qrm .chip{flex:1;font-size:max(10.5px,.78vw)!important;min-height:max(30px,2.7vw);padding:0 max(8px,.9vw);border-radius:14px;margin:0;white-space:nowrap}
+html.tv #qrp .qrm .chip{flex:1;font-size:max(13px,.78vw)!important;min-height:max(30px,2.7vw);padding:0 max(8px,.9vw);border-radius:14px;margin:0;white-space:nowrap}
 .qrbox{display:block;width:100%;background:#fff;border:0;border-radius:14px;padding:8px;margin:0 auto}
 .qrbox svg{display:block;width:100%;height:auto}
 .qrbox.big{width:min(70vh,520px)}
-.qrt{font-size:max(9px,.677vw);color:#9fb2d4;margin-top:8px;line-height:1.5}
-.qrh{font-size:max(8.5px,.625vw);color:#7f93b8;margin-top:2px;line-height:1.4}
-.qrs{text-align:right;margin:10px 0 0;padding:0;list-style:none;counter-reset:q;font-size:max(10px,.73vw);line-height:1.65}
+.qrt{font-size:max(12px,.677vw);color:#9fb2d4;margin-top:8px;line-height:1.5}
+.qrh{font-size:max(11px,.625vw);color:#7f93b8;margin-top:2px;line-height:1.4}
+.qrs{text-align:right;margin:10px 0 0;padding:0;list-style:none;counter-reset:q;font-size:max(13px,.73vw);line-height:1.65}
 .qrs li{position:relative;padding-inline-start:max(18px,1.35vw);margin-bottom:5px}
-.qrs li:before{counter-increment:q;content:counter(q);position:absolute;inset-inline-start:0;top:.15em;width:max(14px,1vw);height:max(14px,1vw);border-radius:50%;background:#2ee6c5;color:#04202c;font-size:max(8px,.573vw);font-weight:900;display:flex;align-items:center;justify-content:center}
-.qrmsg{font-size:max(10px,.73vw);line-height:1.8;margin:14px 0}
+.qrs li:before{counter-increment:q;content:counter(q);position:absolute;inset-inline-start:0;top:.15em;width:max(17px,1vw);height:max(17px,1vw);border-radius:50%;background:#2ee6c5;color:#04202c;font-size:max(10px,.573vw);font-weight:900;display:flex;align-items:center;justify-content:center}
+.qrmsg{font-size:max(13px,.73vw);line-height:1.8;margin:14px 0}
 .qrbig{text-align:center}
 .qrbig .qrs{max-width:520px;margin-left:auto;margin-right:auto;font-size:max(14px,1.05vw)}
 .qrbig .qrtitle{font-size:max(16px,1.15vw)}
@@ -13201,7 +13201,7 @@ function qrpFit() {
     if (!pr.width || !cr.width) return;
     if (pr.right <= cr.left - 8) return;
     const vw = window.innerWidth || 1280;
-    const pw = Math.max(210, Math.min(260, Math.round(vw * 0.2)));
+    const pw = Math.max(240, Math.min(300, Math.round(vw * 0.21)));
     const left = Math.max(14, Math.round(vw * 0.015));
     el.style.width = pw + "px";
     el.style.left = left + "px";
