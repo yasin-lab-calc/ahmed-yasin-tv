@@ -16429,5 +16429,265 @@ self.addEventListener("fetch", (e) => {
   }
 })();
 </script>
+<script>
+(function () {
+  "use strict";
+  try {
+    var API = "https://api.themoviedb.org/3";
+    var IMG = "https://image.tmdb.org/t/p/w342";
+    var CK = "aytv_tmdb_cache_v1";
+    var inflight = 0;
+
+    function key() {
+      try { return String((S.settings && S.settings.tmdbKey) || "").trim(); } catch (e) { return ""; }
+    }
+    function lget() { try { return JSON.parse(localStorage.getItem(CK) || "{}") || {}; } catch (e) { return {}; } }
+    function lset(c) {
+      try {
+        var ks = Object.keys(c);
+        if (ks.length > 300) {
+          ks.sort(function (a, b) { return (c[a].at || 0) - (c[b].at || 0); });
+          for (var i = 0; i < ks.length - 250; i++) delete c[ks[i]];
+        }
+        localStorage.setItem(CK, JSON.stringify(c));
+      } catch (e) {}
+    }
+    function j(url) {
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("tmdb " + r.status);
+        return r.json();
+      });
+    }
+    function clean(name) {
+      var s = String(name || "");
+      var year = "";
+      var m = s.match(/[\(\[]\s*((?:19|20)\d{2})\s*[\)\]]/);
+      if (m) year = m[1];
+      s = s.replace(/[\(\[][^\)\]]*[\)\]]/g, " ");
+      s = s.replace(/^\s*[A-Za-z]{2,4}\s*[|:\-]\s+/, "");
+      s = s.replace(/\b(4K|UHD|FHD|HD|SD|HDR|1080p|720p|2160p|WEB-?DL|BluRay|BRRip|HDRip|x264|x265|HEVC|AR|ARABIC|MULTI|SUB|DUB|S\d{1,2}\s*E\d{1,2})\b/gi, " ");
+      if (!year) { var y = s.match(/\s((?:19|20)\d{2})\s*$/); if (y) year = y[1]; }
+      s = s.replace(/\s+((?:19|20)\d{2})\s*$/, " ");
+      s = s.replace(/[_.]+/g, " ").replace(/\s+/g, " ").trim();
+      return { q: s, year: year };
+    }
+    function norm(s) {
+      return String(s || "").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[^a-z0-9\u0600-\u06FF]+/g, "");
+    }
+    function pick(results, q, year, tv) {
+      var nq = norm(q), best = null;
+      for (var i = 0; i < results.length && i < 8; i++) {
+        var r = results[i];
+        var t1 = norm(r.title || r.name), t2 = norm(r.original_title || r.original_name);
+        var ry = String((r.release_date || r.first_air_date || "")).slice(0, 4);
+        var eq = nq && (t1 === nq || t2 === nq);
+        var part = nq.length > 3 && ((t1 && (t1.indexOf(nq) >= 0 || nq.indexOf(t1) >= 0 && t1.length > 3)) || (t2 && (t2.indexOf(nq) >= 0 || nq.indexOf(t2) >= 0 && t2.length > 3)));
+        if (year && ry && Math.abs(Number(ry) - Number(year)) > 1 && !eq) continue;
+        if (eq || part) { best = r; break; }
+      }
+      return best;
+    }
+    function lookup(type, name) {
+      var kind = type === "movie" ? "movie" : "tv";
+      var c = clean(name);
+      if (!c.q) return Promise.resolve(null);
+      var ck = kind + ":" + norm(c.q) + ":" + c.year;
+      var cache = lget();
+      var hit = cache[ck];
+      if (hit && (hit.d || Date.now() - hit.at < 864e5)) return Promise.resolve(hit.d || null);
+      var k = encodeURIComponent(key());
+      var yq = c.year ? (kind === "movie" ? "&year=" : "&first_air_date_year=") + c.year : "";
+      var base = API + "/search/" + kind + "?api_key=" + k + "&query=" + encodeURIComponent(c.q);
+      return j(base + "&language=ar" + yq).then(function (r) {
+        var p = pick(r.results || [], c.q, c.year, kind === "tv");
+        if (p) return p;
+        return j(base + "&language=en-US" + yq).then(function (r2) { return pick(r2.results || [], c.q, c.year, kind === "tv"); });
+      }).then(function (p) {
+        if (!p) { cache[ck] = { at: Date.now(), d: null }; lset(cache); return null; }
+        var det = API + "/" + kind + "/" + p.id + "?api_key=" + k;
+        return j(det + "&language=ar").then(function (ar) {
+          if (ar.overview && ar.poster_path) return { ar: ar, en: null };
+          return j(det + "&language=en-US").then(function (en) { return { ar: ar, en: en }; }, function () { return { ar: ar, en: null }; });
+        });
+      }).then(function (x) {
+        if (!x) return null;
+        if (x.ar === undefined) return null;
+        var ar = x.ar, en = x.en || {};
+        var plot = ar.overview || en.overview || "";
+        var poster = ar.poster_path || en.poster_path || "";
+        var d = {
+          plot: plot,
+          plotLang: ar.overview ? "ar" : "en",
+          rating: ar.vote_average || en.vote_average || 0,
+          votes: ar.vote_count || en.vote_count || 0,
+          year: String(ar.release_date || ar.first_air_date || en.release_date || en.first_air_date || "").slice(0, 4),
+          poster: poster
+        };
+        cache[ck] = { at: Date.now(), d: d };
+        lset(cache);
+        return d;
+      }).catch(function () { return null; });
+    }
+
+    function apply(d, tvType) {
+      var head = document.querySelector(".dhead");
+      if (!head || !d) return;
+      var h2 = head.querySelector("h2");
+      if (d.poster) {
+        var po = head.querySelector("img.po");
+        var url = IMG + d.poster;
+        if (po) {
+          var old = po.getAttribute("src");
+          po.onerror = function () { if (old) { po.onerror = null; po.src = old; po.style.display = ""; } };
+          po.style.display = "";
+          po.src = url;
+        } else {
+          var im = document.createElement("img");
+          im.className = "po"; im.alt = ""; im.src = url;
+          im.onerror = function () { im.style.display = "none"; };
+          head.insertBefore(im, head.firstChild);
+        }
+      }
+      var ml = head.querySelector(".mline");
+      if (ml && (d.rating > 0 || d.year)) {
+        var bits = [];
+        if (d.rating > 0) bits.push("<b>\u2605 " + esc(String(Math.round(d.rating * 10) / 10)) + "</b>");
+        bits.push(tvType === "series" ? "\u0645\u0633\u0644\u0633\u0644" : "\u0641\u064A\u0644\u0645");
+        if (d.year) bits.push(esc(d.year));
+        var extra = ml.querySelectorAll(".mi");
+        var gen = "";
+        if (extra.length) {
+          var t = (extra[1] && extra[1].textContent) || "";
+          if (t && t !== "\u0645\u0633\u0644\u0633\u0644" && t !== "\u0641\u064A\u0644\u0645" && !/^\d{4}$/.test(t) && !/\d/.test(t)) gen = t;
+        }
+        if (gen) bits.splice(1, 0, esc(gen));
+        ml.innerHTML = bits.map(function (b, i) { return '<span class="mi">' + b + (i < bits.length - 1 ? '<i class="s"></i>' : "") + "</span>"; }).join("");
+      }
+      if (d.plot) {
+        var p = document.querySelector(".dsyn");
+        if (!p) {
+          p = document.createElement("p");
+          p.className = "dsyn";
+          head.parentNode.insertBefore(p, head.nextSibling);
+        }
+        p.setAttribute("dir", d.plotLang === "ar" ? "rtl" : "ltr");
+        p.style.textAlign = d.plotLang === "ar" ? "" : "left";
+        var pt = String(d.plot);
+        if (pt.length > 460) { pt = pt.slice(0, 460); var sp = pt.lastIndexOf(" "); if (sp > 300) pt = pt.slice(0, sp); pt += "\u2026"; }
+        p.textContent = pt;
+        var src = document.getElementById("tmdb-src");
+        if (!src) {
+          src = document.createElement("div");
+          src.id = "tmdb-src";
+          src.className = "sub";
+          src.style.cssText = "margin-top:6px;font-size:9.5px;opacity:.75";
+          src.textContent = "\u0627\u0644\u0642\u0635\u0629 \u0648\u0627\u0644\u062A\u0642\u064A\u064A\u0645 \u0648\u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u0646 TMDB";
+          p.parentNode.insertBefore(src, p.nextSibling);
+        }
+      }
+    }
+
+    function enhance(params) {
+      if (!key() || !params) return;
+      var item = null;
+      try { item = S.ui.detailItem; } catch (e) {}
+      var type = params.t === "movie" ? "movie" : params.t === "series" ? "series" : "";
+      if (!item || !item.name || !type) return;
+      var id = item.id;
+      lookup(type, item.name).then(function (d) {
+        try {
+          if (!d) return;
+          if (!S.ui.detailItem || S.ui.detailItem.id !== id) return;
+          apply(d, type);
+        } catch (e) {}
+      });
+    }
+
+    var oDetail = window.screenDetail;
+    if (typeof oDetail === "function") {
+      window.screenDetail = function (params) {
+        var r = oDetail.apply(this, arguments);
+        return Promise.resolve(r).then(function (v) {
+          try { enhance(params); } catch (e) {}
+          return v;
+        });
+      };
+    }
+
+    var oExp = window.exportBackup;
+    if (typeof oExp === "function") {
+      window.exportBackup = function () {
+        var k = S.settings.tmdbKey;
+        delete S.settings.tmdbKey;
+        try { return oExp.apply(this, arguments); } finally { if (k) S.settings.tmdbKey = k; }
+      };
+    }
+
+    function settingsCard() {
+      var on = !!key();
+      return '<button id="tmdb-card" class="card" data-a="tmdb-open" style="margin-top:10px;width:100%;padding:11px 13px;display:flex;align-items:center;gap:12px;text-align:right">' +
+        '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:900">\u0645\u0641\u062A\u0627\u062D TMDB</div>' +
+        '<div class="sub" style="font-size:10px;margin-top:3px">' + (on ? "\u0634\u063A\u0651\u0627\u0644 \u2014 \u0627\u0644\u0642\u0635\u0629 \u0648\u0627\u0644\u062A\u0642\u064A\u064A\u0645 \u0648\u0627\u0644\u0635\u0648\u0631\u0629 \u0628\u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644" : "\u0645\u0634 \u0645\u0641\u0639\u0651\u0644 \u2014 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0628\u064A\u0633\u062A\u062E\u062F\u0645 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0632\u0648\u0651\u062F") + '</div></div></button>';
+    }
+    var oSet = window.screenSettings;
+    if (typeof oSet === "function") {
+      window.screenSettings = function () {
+        var r = oSet.apply(this, arguments);
+        return Promise.resolve(r).then(function (v) {
+          try {
+            var c = document.querySelector(".screen .content");
+            if (c && !document.getElementById("tmdb-card")) {
+              var w = document.createElement("div");
+              w.innerHTML = settingsCard();
+              c.appendChild(w.firstChild);
+            }
+          } catch (e) {}
+          return v;
+        });
+      };
+    }
+
+    function msg(t, bad) {
+      var m = document.getElementById("tmdb-msg");
+      if (m) { m.innerHTML = '<div class="' + (bad ? "err" : "sub") + '" style="margin-top:8px">' + esc(t) + "</div>"; }
+    }
+    document.addEventListener("click", function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest("[data-a]") : null;
+      if (!el) return;
+      var a = el.getAttribute("data-a");
+      if (a === "tmdb-open") {
+        ev.stopPropagation();
+        sheet('<div style="font-size:15.5px;font-weight:900;margin-bottom:6px">\u0645\u0641\u062A\u0627\u062D TMDB</div>' +
+          '<div class="sub" style="font-size:10.5px;margin-bottom:8px">\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0628\u064A\u0641\u0636\u0644 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u0628\u0633\u060C \u0648\u0645\u0634 \u0628\u064A\u062A\u0635\u062F\u0651\u0631 \u0641\u064A \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629.</div>' +
+          '<label class="field"><span class="lbl">API Key</span><input class="input ltr" id="tmdb-in" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="' + (key() ? "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (\u0645\u062D\u0641\u0648\u0638)" : "") + '"></label>' +
+          '<div id="tmdb-msg"></div>' +
+          '<button class="btn" data-a="tmdb-save" style="margin-top:10px">\u062D\u0641\u0638 \u0648\u062A\u062C\u0631\u0628\u0629</button>' +
+          (key() ? '<button class="btn ghost" data-a="tmdb-clear" style="margin-top:8px">\u0645\u0633\u062D \u0627\u0644\u0645\u0641\u062A\u0627\u062D</button>' : ""));
+      } else if (a === "tmdb-save") {
+        ev.stopPropagation();
+        var inp = document.getElementById("tmdb-in");
+        var v = inp ? String(inp.value || "").replace(/\s+/g, "") : "";
+        if (!/^[A-Za-z0-9]{20,64}$/.test(v)) { msg("\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0634 \u0628\u0634\u0643\u0644 \u0635\u062D\u064A\u062D", true); return; }
+        msg("\u0628\u0646\u062C\u0631\u0651\u0628 \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u2026");
+        j(API + "/configuration?api_key=" + encodeURIComponent(v)).then(function () {
+          S.settings.tmdbKey = v;
+          saveState();
+          closeSheet();
+          toast("\u0645\u0641\u062A\u0627\u062D TMDB \u0627\u062A\u062D\u0641\u0638 \u0648\u0634\u063A\u0651\u0627\u0644");
+          render();
+        }, function () { msg("\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0634 \u0645\u0642\u0628\u0648\u0644 \u0645\u0646 TMDB \u0623\u0648 \u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644", true); });
+      } else if (a === "tmdb-clear") {
+        ev.stopPropagation();
+        delete S.settings.tmdbKey;
+        saveState();
+        try { localStorage.removeItem(CK); } catch (e) {}
+        closeSheet();
+        toast("\u0645\u0641\u062A\u0627\u062D TMDB \u0627\u062A\u0645\u0633\u062D");
+        render();
+      }
+    }, true);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
