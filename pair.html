@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1226">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>ربط التلفزيون · A.Yasin TV</title>
+<style>
+:root{--bg:#070d1c;--card:#0f1e33;--line:#26344f;--ink:#eaf1ff;--mut:#9fb2d4;--teal:#2ee6c5;--blue:#5b9dff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#12243c 0,#070d1c 55%) no-repeat,#070d1c;color:var(--ink);font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;font-weight:700;line-height:1.75;padding:22px 16px 40px;max-width:520px;margin:0 auto}
+h1{font-size:22px;margin:6px 0 4px;text-align:center}
+.sub{color:var(--mut);font-size:13.5px;text-align:center;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+input{width:100%;background:#0a1526;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;direction:ltr;text-align:left}
+input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.pw{position:relative}
+.pw button{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mut);font:inherit;font-size:12px;padding:8px;cursor:pointer}
+.btn{display:block;width:100%;margin-top:16px;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:900;color:#04202c;background:linear-gradient(135deg,#2ee6c5,#5b9dff);cursor:pointer}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:#ffffff14;color:var(--ink);margin-top:10px;font-size:14px}
+.msg{margin-top:14px;font-size:14px;text-align:center}
+.err{color:#ffb4b4}.ok{color:#8ff0cf;font-weight:900}
+.note{font-size:11.5px;color:var(--mut);text-align:center;margin-top:14px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<h1>ربط التلفزيون</h1>
+<p class="sub">اكتب بيانات الاشتراك هنا وهتتبعت للتلفزيون مشفّرة، والتلفزيون هيدخل لوحده.</p>
+<div class="card" id="form">
+  <label for="h">رابط السيرفر</label>
+  <input id="h" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="http://server:8080">
+  <label for="u">اسم المستخدم</label>
+  <input id="u" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="username">
+  <label for="p">كلمة السر</label>
+  <div class="pw"><input id="p" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="password"><button type="button" id="eye">إظهار</button></div>
+  <label for="n">اسم القائمة (اختياري)</label>
+  <input id="n" autocomplete="off" placeholder="" style="direction:rtl;text-align:right">
+  <button class="btn" id="go">إرسال للتلفزيون</button>
+  <div class="msg" id="msg"></div>
+</div>
+<button class="btn ghost hide" id="copy">انسخ رابط الصفحة (عشان تفتحها على جهاز تاني)</button>
+<div class="note">البيانات بتتشفّر على جهازك بمفتاح موجود في الرابط بس، ومبتتخزنش في أي مكان. الكود بيشتغل 10 دقايق ولمرة واحدة.</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var hash=location.hash.replace(/^#/,"");
+var parts=hash.split(".");
+var topic=parts[0]||"",keyB64=parts[1]||"";
+var validShape=/^[A-Za-z0-9_-]{22}$/.test(topic)&&/^[A-Za-z0-9_-]{22}$/.test(keyB64);
+var msg=$("msg"),go=$("go");
+function say(t,c){msg.className="msg "+(c||"");msg.textContent=t}
+function unb64u(t){t=String(t).replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var s=atob(t),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function b64u(buf){var s="";new Uint8Array(buf).forEach(function(b){s+=String.fromCharCode(b)});return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+$("eye").onclick=function(){var p=$("p");p.type=p.type==="password"?"text":"password";$("eye").textContent=p.type==="password"?"إظهار":"إخفاء"};
+if(!validShape){go.disabled=true;say("الرابط ناقص أو غلط. امسح الكود من شاشة التلفزيون تاني.","err")}
+else if(!(window.crypto&&crypto.subtle)){go.disabled=true;say("المتصفح ده مش بيدعم التشفير. افتح الرابط في كروم أو سفاري.","err")}
+if(validShape){$("copy").classList.remove("hide");$("copy").onclick=function(){var t=location.href,done=function(){say("اتنسخ ✓","ok")};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){say("انسخ الرابط من شريط العنوان","err")})}else{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){say("انسخ الرابط من شريط العنوان","err")}document.body.removeChild(ta)}}}
+async function waitReply(){
+  // poll the same topic for the TV's answer: up to 60s, every 3s
+  var seen={},end=Date.now()+60000;
+  while(Date.now()<end){
+    await sleep(3000);
+    try{
+      var r=await fetch("https://ntfy.sh/"+topic+"/json?poll=1&since=all",{cache:"no-store"});
+      if(!r.ok)continue;
+      var lines=(await r.text()).split("\n");
+      for(var i=0;i<lines.length;i++){
+        if(!lines[i])continue;var m;try{m=JSON.parse(lines[i])}catch(e){continue}
+        if(m.event!=="message"||seen[m.id])continue;seen[m.id]=1;
+        var b;try{b=JSON.parse(m.message)}catch(e){continue}
+        if(b&&b.f==="r")return b;
+      }
+    }catch(e){}
+  }
+  return null;
+}
+go.onclick=async function(){
+  var host=$("h").value.trim(),user=$("u").value.trim(),pass=$("p").value,name=$("n").value.trim();
+  if(!host||!user||!pass){say("لازم تكتب السيرفر واسم المستخدم وكلمة السر.","err");return}
+  go.disabled=true;say("بنبعت للتلفزيون…","");
+  try{
+    var key=await crypto.subtle.importKey("raw",unb64u(keyB64),"AES-GCM",false,["encrypt"]);
+    var iv=crypto.getRandomValues(new Uint8Array(12));
+    var pt=new TextEncoder().encode(JSON.stringify({name:name,host:host,user:user,pass:pass,ts:Date.now()}));
+    var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv,additionalData:new TextEncoder().encode(topic)},key,pt);
+    var body=JSON.stringify({f:"j",iv:b64u(iv),ct:b64u(ct)});
+    var r=await fetch("https://ntfy.sh/"+topic,{method:"POST",body:body});
+    if(!r.ok)throw new Error("post "+r.status);
+  }catch(e){go.disabled=false;say("مقدرتش أبعت. اتأكد من النت وجرّب تاني.","err");return}
+  $("p").value="";
+  say("اتبعتت. بنستنى التلفزيون يتأكد من السيرفر…","");
+  var res=await waitReply();
+  if(res&&res.ok){say("التلفزيون دخل ✔","ok");go.textContent="تمت"}
+  else if(res){say("التلفزيون مقدرش يتصل بالسيرفر بالبيانات دي. اتأكد منها وارجع امسح كود جديد.","err")}
+  else{say("اتبعتت. لو التلفزيون ما دخلش خلال دقيقة، اعمل كود جديد من الشاشة.","")}
+};
+})();
+</script>
+</body>
+</html>

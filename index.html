@@ -698,7 +698,24 @@ html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:18
 html.nofg [style*="display:flex"][style*="gap:26px"]>*+*{margin-inline-start:26px}
 html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:26px"]>*+*{margin-inline-start:0;margin-top:26px}
 html.nofg [style*="display:flex"][style*="gap:44px"]>*+*{margin-inline-start:44px}
-html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:44px"]>*+*{margin-inline-start:0;margin-top:44px}</style></head>
+html.nofg [style*="display:flex"][style*="flex-direction:column"][style*="gap:44px"]>*+*{margin-inline-start:0;margin-top:44px}</style><style id="qrp-css">
+.qrp{display:none}
+html.tv .qrp{display:block;position:fixed;left:44px;top:50%;transform:translateY(-50%);width:340px;max-height:92vh;overflow:hidden;background:#0f1e33;border:1px solid #26344f;border-radius:20px;padding:16px 16px 14px;text-align:center;z-index:5}
+.qrtitle{font-size:17px;font-weight:900;margin-bottom:10px}
+.qrm{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.qrm .chip{flex:1}
+.qrbox{display:block;width:100%;background:#fff;border:0;border-radius:14px;padding:8px;margin:0 auto}
+.qrbox svg{display:block;width:100%;height:auto}
+.qrbox.big{width:min(70vh,520px)}
+.qrt{font-size:13px;color:#9fb2d4;margin-top:8px}
+.qrh{font-size:12px;color:#7f93b8;margin-top:2px}
+.qrs{text-align:right;margin:10px 0 0;padding:0;list-style:none;counter-reset:q;font-size:13.5px;line-height:1.7}
+.qrs li{position:relative;padding-inline-start:26px;margin-bottom:5px}
+.qrs li:before{counter-increment:q;content:counter(q);position:absolute;inset-inline-start:0;top:3px;width:19px;height:19px;border-radius:50%;background:#2ee6c5;color:#04202c;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.qrmsg{font-size:14px;line-height:1.8;margin:14px 0}
+.qrbig{text-align:center}
+.qrbig .qrs{max-width:520px;margin-left:auto;margin-right:auto}
+</style></head>
 <body><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="aylg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#5b9dff"/></linearGradient><symbol id="aylogo" viewBox="0 0 512 512"><rect x="6" y="6" width="500" height="500" rx="106" fill="#10141b" stroke="#1c222d" stroke-width="12"/><rect x="64" y="104" width="384" height="256" rx="44" fill="none" stroke="#2ee6c5" stroke-width="30"/><path d="M226 168 L226 296 L334 232 Z" fill="#2ee6c5"/><rect x="176" y="404" width="160" height="28" rx="14" fill="#2ee6c5"/></symbol></defs></svg>
 <div id="app"></div>
 <script>window.__errs=[];window.addEventListener("error",e=>window.__errs.push(e.message));window.addEventListener("unhandledrejection",e=>window.__errs.push("rej:"+e.reason));</script>
@@ -12981,6 +12998,7 @@ function paint(html) {
   const app = document.getElementById("app");
   const sameRoute = LAST_ROUTE === routeKey();
   app.innerHTML = html;
+  try { qrpCheck(); } catch (e) {}
   if (document.documentElement.classList.contains("lite")) {
     const im = app.getElementsByTagName("img");
     for (let i = 0; i < im.length; i++) {
@@ -13079,9 +13097,204 @@ function isNew(ts) {
 function screenSplash() {
   paint('<div class="splash">\n    <div class="logo">\n      <svg width="96" height="96" viewBox="0 0 64 64"><use href="#aylogo"/></svg>\n    </div>\n    <div class="name" dir="ltr">A.Yasin <span>TV</span></div>\n    <div class="own">\u0627\u0644\u0645\u0627\u0644\u0643 \u0648\u0627\u0644\u0645\u0637\u0648\u0651\u0631 \u0648\u0627\u0644\u0645\u0635\u0645\u0645: <b>\u0623\u062D\u0645\u062F \u064A\u0627\u0633\u064A\u0646</b></div>\n    <div class="bar"><i></i></div>\n    <div class="foot">'.concat(esc(STUDIO), " \xB7 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 ").concat(esc(APP_VER), "</div>\n  </div>"));
 }
+
+/* ---- QR login (pair.html + ntfy polling) ---- */
+const QRP = { topic: "", key: null, url: "", svg: "", exp: 0, mode: "mobile", used: false, seen: {}, timer: null, ctl: null, state: "", gen: 0 };
+const QRP_EVERY = 5000, QRP_TTL = 10 * 60 * 1000;
+function qrpTv() { return document.documentElement.classList.contains("tv"); }
+function qrpVisible() { return !!document.getElementById("qrp") || !!document.getElementById("qrbig"); }
+function qrpStop(clear) {
+  clearTimeout(QRP.timer);
+  QRP.timer = null;
+  if (QRP.ctl) {
+    try { QRP.ctl.abort(); } catch (e) {}
+    QRP.ctl = null;
+  }
+  if (clear) {
+    QRP.key = null; QRP.topic = ""; QRP.url = ""; QRP.svg = ""; QRP.exp = 0; QRP.seen = {}; QRP.state = "";
+    QRP.gen++;
+  }
+}
+function qrpCheck() {
+  if ((QRP.topic || QRP.state) && !qrpVisible()) qrpStop(true);
+}
+function qrpBase() {
+  return /^https?:$/.test(location.protocol) && /github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/[^\/]*$/, "") : "https://yasin-lab-calc.github.io/ahmed-yasin-tv/";
+}
+async function qrpNew() {
+  qrpStop(true);
+  QRP.used = false;
+  const gen = ++QRP.gen;
+  if (!(window.crypto && crypto.subtle && crypto.getRandomValues && typeof fetch === "function")) {
+    QRP.state = "nosupport";
+    qrpPaint(true);
+    return;
+  }
+  const t = crypto.getRandomValues(new Uint8Array(16)), k = crypto.getRandomValues(new Uint8Array(16));
+  const topic = b64u(t);
+  let key;
+  try { key = await crypto.subtle.importKey("raw", k, "AES-GCM", false, ["decrypt"]); } catch (e) { QRP.state = "nosupport"; qrpPaint(true); return; }
+  if (gen !== QRP.gen) return;
+  QRP.topic = topic;
+  QRP.key = key;
+  QRP.url = qrpBase() + "pair.html#" + topic + "." + b64u(k);
+  try {
+    const q = qrcode(0, "M");
+    q.addData(QRP.url);
+    q.make();
+    QRP.svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  } catch (e) { QRP.svg = ""; }
+  QRP.exp = Date.now() + QRP_TTL;
+  QRP.state = QRP.svg ? "wait" : "err";
+  qrpPaint(true);
+  if (QRP.state === "wait") QRP.timer = setTimeout(() => qrpTick(QRP.gen), QRP_EVERY);
+}
+function qrpEnsure() {
+  if (!document.getElementById("qrp")) return;
+  if (!qrpTv()) return;
+  if (QRP.topic || QRP.state === "expired" || QRP.state === "failed") qrpPaint(true);
+  else qrpNew();
+}
+function qrpLeft() {
+  const s = Math.max(0, Math.round((QRP.exp - Date.now()) / 1e3));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function qrpSteps() {
+  return QRP.mode === "pc"
+    ? '<ol class="qrs"><li>\u0627\u0645\u0633\u062D \u0627\u0644\u0643\u0648\u062F \u0628\u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u0648\u0627\u0646\u0633\u062E \u0627\u0644\u0631\u0627\u0628\u0637 \u0627\u0644\u0644\u064A \u0647\u064A\u0641\u062A\u062D.</li><li>\u0627\u0628\u0639\u062A \u0627\u0644\u0631\u0627\u0628\u0637 \u0644\u0646\u0641\u0633\u0643 \u0648\u0627\u0641\u062A\u062D\u0647 \u0641\u064A \u0645\u062A\u0635\u0641\u062D \u0627\u0644\u0643\u0645\u0628\u064A\u0648\u062A\u0631.</li><li>\u0627\u0643\u062A\u0628 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0648\u0627\u0636\u063A\u0637 \u0625\u0631\u0633\u0627\u0644\u060C \u0648\u0627\u0644\u0634\u0627\u0634\u0629 \u0647\u062A\u062F\u062E\u0644 \u0644\u0648\u062D\u062F\u0647\u0627.</li></ol>'
+    : '<ol class="qrs"><li>\u0627\u0641\u062A\u062D \u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0648\u0648\u062C\u0651\u0647\u0647\u0627 \u0639\u0644\u0649 \u0627\u0644\u0643\u0648\u062F.</li><li>\u0627\u0641\u062A\u062D \u0627\u0644\u0631\u0627\u0628\u0637 \u0648\u0627\u0643\u062A\u0628 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643.</li><li>\u0627\u0636\u063A\u0637 \u0625\u0631\u0633\u0627\u0644\u060C \u0648\u0627\u0644\u0634\u0627\u0634\u0629 \u0647\u062A\u062F\u062E\u0644 \u0644\u0648\u062D\u062F\u0647\u0627.</li></ol>';
+}
+function qrpModes() {
+  const m = QRP.mode;
+  return '<div class="qrm"><button class="chip ' + (m === "mobile" ? "on" : "") + '" data-a="qr-mode" data-v="mobile">\u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644</button><button class="chip ' + (m === "pc" ? "on" : "") + '" data-a="qr-mode" data-v="pc">\u0645\u0646 \u0627\u0644\u0643\u0645\u0628\u064A\u0648\u062A\u0631</button></div>';
+}
+function qrpBody(big) {
+  const st = QRP.state;
+  if (st === "wait") {
+    return qrpModes() + '<button class="qrbox' + (big ? " big" : "") + '" data-a="' + (big ? "qr-close" : "qr-big") + '" aria-label="QR">' + QRP.svg + '</button>' +
+      '<div class="qrt" id="' + (big ? "qrt-b" : "qrt") + '">\u0627\u0644\u0643\u0648\u062F \u0634\u063A\u0627\u0644 \u0644\u0645\u062F\u0629 ' + qrpLeft() + '</div>' + (big ? "" : '<div class="qrh">\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0643\u0648\u062F \u0644\u062A\u0643\u0628\u064A\u0631\u0647</div>') + qrpSteps();
+  }
+  if (st === "checking") return '<div class="qrmsg"><span class="spin"></span> \u0648\u0635\u0644\u062A \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A\u060C \u0628\u0646\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u0633\u064A\u0631\u0641\u0631\u2026</div>';
+  if (st === "expired") return '<div class="qrmsg">\u0627\u0644\u0643\u0648\u062F \u062E\u0644\u0635 \u0648\u0642\u062A\u0647.</div><button class="btn" data-a="qr-refresh">\u062D\u062F\u0651\u062B \u0627\u0644\u0643\u0648\u062F</button>';
+  if (st === "failed") return '<div class="qrmsg">\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u062A\u0635\u0644 \u0628\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0628\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062F\u064A.</div><button class="btn" data-a="qr-refresh">\u062D\u062F\u0651\u062B \u0627\u0644\u0643\u0648\u062F</button>';
+  if (st === "nosupport") return '<div class="qrmsg">\u0627\u0644\u0631\u0628\u0637 \u0628\u0627\u0644\u0643\u0648\u062F \u0645\u0634 \u0645\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647. \u0627\u0643\u062A\u0628 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0646 \u0627\u0644\u0631\u064A\u0645\u0648\u062A.</div>';
+  if (st === "err") return '<div class="qrmsg">\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u0639\u0645\u0644 \u0627\u0644\u0643\u0648\u062F.</div><button class="btn" data-a="qr-refresh">\u062D\u062F\u0651\u062B \u0627\u0644\u0643\u0648\u062F</button>';
+  return '<div class="qrmsg"><span class="spin"></span></div>';
+}
+function qrpPaint(keepFocus) {
+  const el = document.getElementById("qrp");
+  const fv = (document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-a") === "qr-mode") ? document.activeElement.getAttribute("data-v") : "";
+  if (el) {
+    el.innerHTML = '<div class="qrtitle">\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u0627\u0644\u0640 QR</div>' + qrpBody(false);
+    if (fv) { const b = el.querySelector('[data-a="qr-mode"][data-v="' + fv + '"]'); if (b) try { b.focus(); } catch (e) {} }
+  }
+  const big = document.getElementById("qrbig");
+  if (big) {
+    big.innerHTML = '<div class="qrtitle" style="font-size:22px">\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u0627\u0644\u0640 QR</div>' + qrpBody(true);
+    if (fv) { const b = big.querySelector('[data-a="qr-mode"][data-v="' + fv + '"]'); if (b) try { b.focus(); } catch (e) {} }
+  }
+}
+async function qrpBig() {
+  if (QRP.state !== "wait") await qrpNew();
+  if (QRP.state !== "wait") return;
+  sheet('<div id="qrbig" class="qrbig"></div><button class="btn ghost" data-a="qr-close" style="margin-top:12px">\u0625\u063A\u0644\u0627\u0642</button>', true);
+  qrpPaint(true);
+}
+async function qrpTick(gen) {
+  if (gen !== QRP.gen || QRP.used || !QRP.key) return;
+  if (!qrpVisible()) { qrpStop(true); return; }
+  if (Date.now() >= QRP.exp) {
+    qrpStop(true);
+    QRP.state = "expired";
+    qrpPaint(true);
+    return;
+  }
+  const el = document.getElementById("qrt"), el2 = document.getElementById("qrt-b");
+  const tx = "\u0627\u0644\u0643\u0648\u062F \u0634\u063A\u0627\u0644 \u0644\u0645\u062F\u0629 " + qrpLeft();
+  if (el) el.textContent = tx;
+  if (el2) el2.textContent = tx;
+  const ctl = new AbortController();
+  QRP.ctl = ctl;
+  const to = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, 8000);
+  let txt = "";
+  try {
+    const r = await fetch("https://ntfy.sh/" + QRP.topic + "/json?poll=1&since=all", { signal: ctl.signal, cache: "no-store" });
+    txt = r.ok ? await r.text() : "";
+  } catch (e) { txt = ""; }
+  clearTimeout(to);
+  if (gen !== QRP.gen || QRP.used || !QRP.key) return;
+  QRP.ctl = null;
+  const lines = txt.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i]) continue;
+    let m, b;
+    try { m = JSON.parse(lines[i]); } catch (e) { continue; }
+    if (!m || m.event !== "message" || QRP.seen[m.id]) continue;
+    QRP.seen[m.id] = 1;
+    try { b = JSON.parse(m.message); } catch (e) { continue; }
+    if (!b || b.f !== "j" || !b.iv || !b.ct) continue;
+    let data;
+    try {
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(b.iv), additionalData: new TextEncoder().encode(QRP.topic) }, QRP.key, unb64u(b.ct));
+      data = JSON.parse(new TextDecoder().decode(pt));
+    } catch (e) { continue; }
+    if (!data || Math.abs(Date.now() - (data.ts || 0)) > 12 * 60 * 1e3) continue;
+    QRP.used = true;
+    qrpGot(data);
+    return;
+  }
+  if (gen === QRP.gen && !QRP.used) QRP.timer = setTimeout(() => qrpTick(gen), QRP_EVERY);
+}
+async function qrpReply(topic, ok, why) {
+  try { await fetch("https://ntfy.sh/" + topic, { method: "POST", body: JSON.stringify({ f: "r", ok: !!ok, why: why || "" }) }); } catch (e) {}
+}
+async function qrpGot(data) {
+  const topic = QRP.topic;
+  qrpStop(true);
+  QRP.used = true;
+  QRP.state = "checking";
+  qrpPaint(true);
+  const host = normHost(String(data.host || "")), user = String(data.user || "").trim(), pass = String(data.pass || "");
+  if (!host || !user || !pass) {
+    await qrpReply(topic, false, "empty");
+    toast("\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0646\u0627\u0642\u0635\u0629");
+    qrpStop(true);
+    QRP.state = "failed";
+    qrpPaint(true);
+    return;
+  }
+  const pl = { id: uid(), name: String(data.name || "").trim().slice(0, 30) || "\u0627\u0644\u062A\u0644\u0641\u0632\u064A\u0648\u0646", host, user, pass, createdAt: Date.now() };
+  try {
+    const r = await connectTest(pl);
+    S.playlists.push(pl);
+    S.activeId = pl.id;
+    S.acct = { status: r.status, exp: r.exp, maxConn: r.maxConn, movies: r.movies, series: r.series };
+    saveState();
+    await qrpReply(topic, true);
+    qrpStop(true);
+    closeSheet();
+    toast("\u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u062A\u0636\u0627\u0641\u062A \u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644");
+    R = { name: "home", params: {} };
+    STACK.length = 0;
+    render();
+  } catch (err) {
+    await qrpReply(topic, false, err && err.kind || "net");
+    toast("\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u062A\u0635\u0644 \u0628\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0628\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062F\u064A");
+    qrpStop(true);
+    QRP.state = "failed";
+    qrpPaint(true);
+  }
+}
+function qrAct(a, el) {
+  if (a === "qr-mode") { QRP.mode = el.getAttribute("data-v") === "pc" ? "pc" : "mobile"; qrpPaint(true); }
+  else if (a === "qr-big") qrpBig();
+  else if (a === "qr-close") { closeSheet(); setTimeout(qrpCheck, 0); }
+  else if (a === "qr-refresh") qrpNew();
+}
 function screenLogin(err) {
   const m3u = S.ui.ptype === "m3u";
-  paint('<div class="screen"><div class="content plain" style="padding-top:26px">\n    <div class="center" style="margin-bottom:22px">\n      <div class="lgo" style="width:96px;height:96px;margin:0 auto 12px"><svg width="96" height="96" viewBox="0 0 64 64"><use href="#aylogo"/></svg></div>\n      <div class="h1">'.concat(esc(APP_NAME), '</div>\n      <div class="sub" style="margin-top:6px">\u0642\u0646\u0648\u0627\u062A\u0643 \u0648\u0623\u0641\u0644\u0627\u0645\u0643 \u0648\u0645\u0633\u0644\u0633\u0644\u0627\u062A\u0643 \u0641\u064A \u0645\u0643\u0627\u0646 \u0648\u0627\u062D\u062F</div>\n    </div>\n    <div class="chips" id="l-tabs" style="margin-bottom:10px">\n      <button class="chip ').concat(m3u ? "" : "on", '" data-a="ptype" data-v="xtream">\u0633\u064A\u0631\u0641\u0631 Xtream</button>\n      <button class="chip ').concat(m3u ? "on" : "", '" data-a="ptype" data-v="m3u">\u0644\u064A\u0646\u0643 M3U</button>\n    </div>\n    <div class="card" style="padding:14px">\n      <div id="l-m3u" style="').concat(m3u ? "" : "display:none", '"><label class="field"><span class="lbl">\u0644\u064A\u0646\u0643 \u0642\u0627\u0626\u0645\u0629 M3U</span>\n        <input class="input ltr" id="f-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080/get.php?username=...&type=m3u_plus"></label></div>\n      <div id="l-xt" style="').concat(m3u ? "display:none" : "", '"><label class="field"><span class="lbl">\u0631\u0627\u0628\u0637 \u0627\u0644\u0633\u064A\u0631\u0641\u0631</span>\n        <input class="input ltr" id="f-host" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080"></label>\n      <label class="field"><span class="lbl">\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645</span>\n        <input class="input ltr" id="f-user" autocapitalize="off" spellcheck="false" placeholder="username"></label>\n      <label class="field"><span class="lbl">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</span>\n        <span class="pw"><input class="input ltr" id="f-pass" type="password" autocapitalize="off" spellcheck="false" placeholder="password">\n        <button class="eye" data-a="eye" data-for="f-pass" aria-label="\u0625\u0638\u0647\u0627\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631">\n          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>\n        </button></span></label></div>\n      <div id="l-msg">').concat(err ? errCard(err) : "", '</div>\n      <button class="btn" data-a="login" id="l-btn">').concat(m3u ? "\u062D\u0645\u0651\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629" : "\u062D\u0641\u0638 \u0648\u062F\u062E\u0648\u0644", '</button>\n      <div class="sub center" style="margin-top:10px;font-size:10.5px">\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0628\u062A\u062A\u0643\u062A\u0628 \u0647\u0646\u0627 \u0648\u0628\u062A\u062A\u062E\u0632\u0646 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0628\u0633</div>\n    </div>\n    <button class="btn ghost" data-a="join-open" style="margin-top:12px">\u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0628\u0643\u0648\u062F QR</button>\n  </div></div>'));
+  paint('<div class="screen"><div class="content plain" style="padding-top:26px">\n    <div class="center" style="margin-bottom:22px">\n      <div class="lgo" style="width:96px;height:96px;margin:0 auto 12px"><svg width="96" height="96" viewBox="0 0 64 64"><use href="#aylogo"/></svg></div>\n      <div class="h1">'.concat(esc(APP_NAME), '</div>\n      <div class="sub" style="margin-top:6px">\u0642\u0646\u0648\u0627\u062A\u0643 \u0648\u0623\u0641\u0644\u0627\u0645\u0643 \u0648\u0645\u0633\u0644\u0633\u0644\u0627\u062A\u0643 \u0641\u064A \u0645\u0643\u0627\u0646 \u0648\u0627\u062D\u062F</div>\n    </div>\n    <div class="chips" id="l-tabs" style="margin-bottom:10px">\n      <button class="chip ').concat(m3u ? "" : "on", '" data-a="ptype" data-v="xtream">\u0633\u064A\u0631\u0641\u0631 Xtream</button>\n      <button class="chip ').concat(m3u ? "on" : "", '" data-a="ptype" data-v="m3u">\u0644\u064A\u0646\u0643 M3U</button>\n    </div>\n    <div class="card" style="padding:14px">\n      <div id="l-m3u" style="').concat(m3u ? "" : "display:none", '"><label class="field"><span class="lbl">\u0644\u064A\u0646\u0643 \u0642\u0627\u0626\u0645\u0629 M3U</span>\n        <input class="input ltr" id="f-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080/get.php?username=...&type=m3u_plus"></label></div>\n      <div id="l-xt" style="').concat(m3u ? "display:none" : "", '"><label class="field"><span class="lbl">\u0631\u0627\u0628\u0637 \u0627\u0644\u0633\u064A\u0631\u0641\u0631</span>\n        <input class="input ltr" id="f-host" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080"></label>\n      <label class="field"><span class="lbl">\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645</span>\n        <input class="input ltr" id="f-user" autocapitalize="off" spellcheck="false" placeholder="username"></label>\n      <label class="field"><span class="lbl">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</span>\n        <span class="pw"><input class="input ltr" id="f-pass" type="password" autocapitalize="off" spellcheck="false" placeholder="password">\n        <button class="eye" data-a="eye" data-for="f-pass" aria-label="\u0625\u0638\u0647\u0627\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631">\n          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>\n        </button></span></label></div>\n      <div id="l-msg">').concat(err ? errCard(err) : "", '</div>\n      <button class="btn" data-a="login" id="l-btn">').concat(m3u ? "\u062D\u0645\u0651\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629" : "\u062D\u0641\u0638 \u0648\u062F\u062E\u0648\u0644", '</button>\n      <div class="sub center" style="margin-top:10px;font-size:10.5px">\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0628\u062A\u062A\u0643\u062A\u0628 \u0647\u0646\u0627 \u0648\u0628\u062A\u062A\u062E\u0632\u0646 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0628\u0633</div>\n    </div>\n    <div id="qrp" class="qrp"></div>\n    <button class="btn ghost" data-a="join-open" style="margin-top:12px">\u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0628\u0643\u0648\u062F QR</button>\n  </div></div>'));
+  qrpEnsure();
 }
 const PRAYER_CITIES = [
   ["\u0627\u0644\u0642\u0627\u0647\u0631\u0629", "Cairo"],
@@ -15134,6 +15347,7 @@ let SHEET = null;
 let SHEET_OPENER = null;
 function closeSheet() {
   if (SHEET && SHEET.parentNode) SHEET.parentNode.removeChild(SHEET);
+  try { setTimeout(qrpCheck, 0); } catch (e) {}
   const had = !!SHEET;
   SHEET = null;
   try {
@@ -16152,7 +16366,9 @@ document.addEventListener("click", (ev) => {
       S.ui.ctlErr = "\u0627\u0644\u0643\u0648\u062F \u063A\u0644\u0637\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A";
       render();
     }
-  } else if (a.startsWith("join-")) joinAct(a, el);
+  } else if (a.startsWith("qr-")) qrAct(a, el);
+  else if (a === "join-open") qrpBig();
+  else if (a.startsWith("join-")) joinAct(a, el);
   else if (a.startsWith("pair-")) pairAct(a, el);
   else if (a === "people") {
     go("people");
