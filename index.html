@@ -16587,11 +16587,33 @@ self.addEventListener("fetch", (e) => {
       }
     }
 
+    function tidyTitle(item) {
+      try {
+        var head = document.querySelector(".dhead");
+        var h2 = head && head.querySelector("h2");
+        if (!h2 || !item || !item.name) return;
+        var c = clean(item.name);
+        if (!c.q) return;
+        h2.textContent = c.q;
+        var ml = head.querySelector(".mline");
+        if (ml && c.year && ml.textContent.indexOf(c.year) < 0) {
+          var last = ml.querySelector(".mi:last-child");
+          if (last) { var dot = document.createElement("i"); dot.className = "s"; last.appendChild(dot); }
+          var sp = document.createElement("span");
+          sp.className = "mi";
+          sp.textContent = c.year;
+          ml.appendChild(sp);
+        }
+      } catch (e) {}
+    }
+
     function enhance(params) {
-      if (!key() || !params) return;
+      if (!params) return;
       var item = null;
       try { item = S.ui.detailItem; } catch (e) {}
       var type = params.t === "movie" ? "movie" : params.t === "series" ? "series" : "";
+      if (type) tidyTitle(item);
+      if (!key()) return;
       if (!item || !item.name || !type) return;
       var id = item.id;
       lookup(type, item.name).then(function (d) {
