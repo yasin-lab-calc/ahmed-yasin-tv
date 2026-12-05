@@ -75,6 +75,8 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 .tbl .tr .d{flex:1;font-size:13px;font-weight:800;color:#dce7fb;line-height:1.5}
 .tbl .tr .f{background:#2ee6c51a;color:#2ee6c5;border:1px solid #2ee6c555;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:900;white-space:nowrap}
 .tbl .tr .f.no{background:#ffffff10;color:#9fb2d4;border-color:#2b3b58}
+@media (max-width:560px){.row{flex-direction:column}.row .btn{flex:none;width:100%;min-width:0;font-size:12.5px;padding-inline:8px;gap:6px;white-space:nowrap}}
+@media (max-width:375px){.row .btn{white-space:normal;line-height:1.3;padding-block:6px}}
 </style>
 </head>
 <body>
@@ -91,7 +93,7 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 
 
 <div class="chips">
-  <a href="#which">بأنهي ملف؟</a><a href="#knowos">نظام شاشتي</a><a href="#samsung">سامسونج</a><a href="#android">أندرويد (تلفزيون)</a><a href="#touch">موبايل وتابلت</a><a href="#iphone">آيفون</a><a href="#lg">LG</a><a href="#other">شاشات تانية</a><a href="#trouble">مشاكل التثبيت</a>
+  <a href="#which">بأنهي ملف؟</a><a href="#knowos">نظام شاشتي</a><a href="#samsung">سامسونج</a><a href="#android">أندرويد (تلفزيون)</a><a href="#touch">موبايل وتابلت</a><a href="#iphone">آيفون</a><a href="#windows">ويندوز</a><a href="#lg">LG</a><a href="#other">شاشات تانية</a><a href="#trouble">مشاكل التثبيت</a>
 </div>
 <div class="card" id="about">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></span>إيه هو التطبيق؟</div>
@@ -149,11 +151,13 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
     <li>التطبيق هيظهر في قائمة تطبيقات الشاشة.</li>
   </ol>
   <div class="row">
-    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v39/A.Yasin-TV-v22.wgt"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل ملف WGT</a>
+    <a class="btn" data-asset="wgt" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/A.Yasin-TV-2.0.0.wgt"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق لتلفزيون سامسونج (ملف WGT)</a>
   </div>
   <div class="note"><b>لو لغة التلفزيون عربي:</b> ساعات التلفزيون بيحفظ الـ IP معكوس (192.168.1.2 يظهر 2.1.168.192). لو Apps2Samsung مش لاقي الشاشة، اكتب الـ IP بالشكل اللي التلفزيون بيعرضه. وفي مشاكل التثبيت شوف آخر الصفحة.</div>
   <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
 </div>
+
+<div class="sub2" id="relline" style="text-align:center;margin:8px 0">آخر إصدار: <b id="reltag">2.0.0</b></div>
 
 <div class="card" id="android">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>أندرويد: تلفزيون أو ريسيفر<span class="tag">APK</span></div>
@@ -163,7 +167,11 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
     <li>لو ظهر «التثبيت محظور»: اختار «الإعدادات» ← «السماح من هذا المصدر» ← ارجع وثبّت.</li>
     <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
   </ol>
-  <div class="note"><b>ملف APK بيتعمله بناء من جديد:</b> النسخة القديمة كانت فيها نفس المشكلة، فشيلناها. ملف أندرويد الجديد (إصدار 1.8.1) هيظهر هنا أول ما يخلص، ومش هياخد وقت طويل.</div>
+  <div class="urlbox" id="apkurl" data-asset="apk">https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v2.0.0/A.Yasin-TV-2.0.0.apk</div>
+  <div class="row">
+    <a class="btn" data-asset="apk" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v2.0.0/A.Yasin-TV-2.0.0.apk" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق لأندرويد TV (ملف APK)</a>
+    <button class="btn ghost" id="copy2"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ الرابط</button>
+  </div>
   <div class="note"><b>مهم:</b> لو هتستخدم مشغّل خارجي، لازم تثبّت تطبيق <b>VLC</b> على الجهاز من متجر التطبيقات.</div>
   <div class="note">تطبيق Downloader مش موجود على شاشات سامسونج (تيزن)، فاستخدم قسم سامسونج فوق.</div>
   <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
@@ -177,8 +185,9 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
     <li>افتح الملف، ولو ظهر «التثبيت محظور» اختار «السماح بالتثبيت من هذا المصدر».</li>
     <li>دوس تثبيت.</li>
   </ol>
-  <div class="note"><b>ملف التطبيق بيتعمله بناء من جديد:</b> النسخة القديمة اتشالت لحد ما نسخة 1.8.1 تخلص. تقدر تستخدم نسخة الويب من الزرار اللي تحت في الوقت ده.</div>
+  
   <div class="row">
+    <a class="btn" data-asset="touch" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v2.0.0/A.Yasin-TV-2.0.0.apk" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق للموبايل والتابلت (ملف APK)</a>
     <a class="btn ghost" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/index-touch.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>نسخة الويب</a>
   </div>
   <div class="note">لو عندك التطبيق قبل كده، هيتحدّث فوق القديم من غير ما تمسحه.</div>
@@ -196,6 +205,21 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   <div class="row">
     <a class="btn" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/index-touch.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>افتح التطبيق</a>
     <button class="btn ghost" id="copy1"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ الرابط</button>
+  </div>
+</div>
+
+<div class="card" id="windows">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>ويندوز<span class="tag">EXE</span></div>
+  <div class="sub2">ملفين: اختار اللي بيطابق نسخة الويندوز عندك. بيتثبّت كبرنامج عادي، تقدر تثبّته في شريط المهام وتفتحه زي أي تطبيق.</div>
+  <ol class="steps">
+    <li>مش عارف نسختك؟ دوس Windows + R، اكتب <b>winver</b> واضغط Enter.</li>
+    <li>ويندوز 7 / 8 / 8.1: نزّل الملف الأول. ويندوز 10 / 11: نزّل الملف التاني.</li>
+    <li>افتح الملف اللي نزل واتبع خطوات التثبيت. لو ظهرت شاشة تحذير من ويندوز، اختار «مزيد من المعلومات» ← «تشغيل على أي حال».</li>
+    <li>افتح A.Yasin TV من قائمة ابدأ، واكتب بيانات الاشتراك بتاعتك.</li>
+  </ol>
+  <div class="row">
+    <a class="btn" data-asset="win7" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.0.0/A.Yasin-TV-Setup-Windows7-8.exe" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل لويندوز 7 / 8 / 8.1</a>
+    <a class="btn" data-asset="win10" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.0.0/A.Yasin-TV-Setup-Windows10-11.exe" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل لويندوز 10 / 11</a>
   </div>
 </div>
 
@@ -219,12 +243,12 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
     <li>على شاشة LG: افتح متجر LG Content Store، دوّر على <b>Developer Mode</b> ونزّله، وسجّل دخول بحساب موقع LG Developer (مجاني). فعّل <b>Dev Mode Status</b> وفعّل <b>Key Server</b>، والشاشة هتعمل ريستارت. اكتب الـ IP والـ Passphrase اللي بيظهروا في التطبيق.</li>
     <li>على الكمبيوتر (ويندوز أو ماك) والكمبيوتر على نفس الواي فاي: نزّل Node.js ثم نفّذ الأمر ده:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">npm install -g @webos-tools/cli</div></li>
     <li>ضيف الشاشة (غيّر IP_TV لرقم الـ IP اللي في تطبيق Developer Mode):<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-setup-device --add tv --info "{'host':'IP_TV','port':'9922','username':'prisoner'}"</div>ثم هات المفتاح، واكتب الـ Passphrase لما يسأل:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-novacom --device tv --getkey</div></li>
-    <li>نزّل ملف الـ IPK من الزرار اللي تحت، وافتح الـ Terminal في المكان اللي نزل فيه الملف، ثم نفّذ:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-install --device tv com.yasinlab.aytv_1.8.0_all.ipk</div></li>
+    <li>نزّل ملف الـ IPK من الزرار اللي تحت، وافتح الـ Terminal في المكان اللي نزل فيه الملف، ثم نفّذ:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-install --device tv com.yasinlab.aytv_2.0.0_all.ipk</div></li>
     <li>شغّله من الأمر ده، أو افتح «A.Yasin TV» من قائمة التطبيقات في الشاشة:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-launch --device tv com.yasinlab.aytv</div></li>
   </ol>
-  <div class="urlbox" id="ipkurl">https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v39/com.yasinlab.aytv_1.8.2_all.ipk</div>
+  <div class="urlbox" id="ipkurl" data-asset="ipk">https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk</div>
   <div class="row">
-    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v39/com.yasinlab.aytv_1.8.2_all.ipk"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل IPK</a>
+    <a class="btn" data-asset="ipk" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق لتلفزيون LG (ملف IPK)</a>
     <button class="btn ghost" id="copy4"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ رابط الـ IPK</button>
   </div>
   <div class="note"><b>مهم:</b> وضع المطوّر بيقفل لوحده بعد فترة (الجلسة بتنتهي)، ولما يقفل التطبيق بيتمسح من الشاشة. افتح تطبيق Developer Mode ودوس <b>Extend</b> من وقت للتاني، ولو اتمسح ثبّته تاني بنفس الخطوات.</div>
@@ -264,6 +288,9 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 </div>
 <div class="toast" id="toast">اتنسخ ✓</div>
 <script>
+/* روابط التحميل (إصدار 2.0.0) */
+var REL={'apk': 'https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v2.0.0/A.Yasin-TV-2.0.0.apk', 'wgt': 'https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/A.Yasin-TV-2.0.0.wgt', 'ipk': 'https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk', 'win7': 'https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.0.0/A.Yasin-TV-Setup-Windows7-8.exe', 'win10': 'https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.0.0/A.Yasin-TV-Setup-Windows10-11.exe'};
+(function(){['apk','wgt','ipk','win7','win10'].forEach(function(k){[].forEach.call(document.querySelectorAll('[data-asset="'+k+'"]'),function(n){if(n.tagName==='A')n.href=REL[k];else n.textContent=REL[k];});});[].forEach.call(document.querySelectorAll('[data-asset="touch"]'),function(n){n.href=REL.apk;});})();
 function say(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.style.display='none';},1600);}
 function copyText(txt){
   if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(txt).then(function(){say('اتنسخ ✓')},function(){fallback(txt)});}
