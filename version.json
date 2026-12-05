@@ -1,27 +1,33 @@
 {
- "updated": "2026-12-05T19:07:00Z",
+ "updated": "2026-12-05T19:45:00Z",
  "platforms": {
   "android": {
    "version": "2.0.0",
    "versionCode": 200,
    "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده.",
    "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v2.0.0/A.Yasin-TV-2.0.0.apk",
-   "sha256": "249916e920367ba378ae9f63149ed468fbcc45bf4d1775c62ffab758fcc1bb8e"
+   "sha256": "34f15e970fc27376727c43a27e34a1b30baad5c32aa32fbf589e2d703e61b0cb",
+   "size": 4855572
   },
   "web": {
    "version": "2.0.0",
-   "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده."
+   "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده.",
+   "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/index-touch.html",
+   "sha256": "4263cca91cd194b272536c0af5b0cc912a782c8f6ffcbfcc9c4013a0b7381b79",
+   "size": 1241559
   },
   "windows": {
    "version": "2.0.0",
    "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده.",
    "win7": {
     "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.0.0/A.Yasin-TV-Setup-Windows7-8.exe",
-    "sha256": "c4d48a9b430b4630897a5c57a295b929c3078bc4bdbfa46277ecc872c154b6dc"
+    "sha256": "3bd8522e2f96f9d0a0281a1cdee87eb0f75cdf925eab3a527376ee7448881c09",
+    "size": 156044679
    },
    "win10": {
     "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.0.0/A.Yasin-TV-Setup-Windows10-11.exe",
-    "sha256": "0132dc743c21074f26f12f1147411ea46951f7a220c12a7050ef3708555aa5f3"
+    "sha256": "34380077778133aa0a16ec972ff4ee35454429b18dfaf43653a43545e3962b71",
+    "size": 145223426
    }
   },
   "tv": {
@@ -29,11 +35,13 @@
    "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده.",
    "lg": {
     "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk",
-    "sha256": "68a42f05b43838aef938a4007391eef9073c05d438748022c8d9f5f7486c30bb"
+    "sha256": "74532cb7c5fa2f6654469ee567ecf2821765345414a1a189ffc649ebb56a7e59",
+    "size": 410210
    },
    "samsung": {
     "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/A.Yasin-TV-2.0.0.wgt",
-    "sha256": "b6f2f046708756d82c7bee9049859f56b560b2405ea26f22921da19dd41c97c8"
+    "sha256": "aa176c3b490a7d74ee02a4f1b823fd666dd6cba36131ce5a9954b0e7f1d781bd",
+    "size": 402190
    }
   }
  }
