@@ -715,6 +715,10 @@ html.tv .qrp{display:block;position:fixed;left:44px;top:50%;transform:translateY
 .qrmsg{font-size:14px;line-height:1.8;margin:14px 0}
 .qrbig{text-align:center}
 .qrbig .qrs{max-width:520px;margin-left:auto;margin-right:auto}
+.qrp.qrn .qrm{flex-direction:column;gap:6px}
+.qrp.qrn .qrm .chip{width:100%;flex:none;font-size:14px;padding:7px 6px;white-space:nowrap}
+.qrp.qrn .qrs{font-size:12.5px;line-height:1.6}
+.qrp.qrn .qrtitle{font-size:15px}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="aylg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#5b9dff"/></linearGradient><symbol id="aylogo" viewBox="0 0 512 512"><rect x="6" y="6" width="500" height="500" rx="106" fill="#10141b" stroke="#1c222d" stroke-width="12"/><rect x="64" y="104" width="384" height="256" rx="44" fill="none" stroke="#2ee6c5" stroke-width="30"/><path d="M226 168 L226 296 L334 232 Z" fill="#2ee6c5"/><rect x="176" y="404" width="160" height="28" rx="14" fill="#2ee6c5"/></symbol></defs></svg>
 <div id="app"></div>
@@ -13181,6 +13185,36 @@ function qrpBody(big) {
   if (st === "err") return '<div class="qrmsg">\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u0639\u0645\u0644 \u0627\u0644\u0643\u0648\u062F.</div><button class="btn" data-a="qr-refresh">\u062D\u062F\u0651\u062B \u0627\u0644\u0643\u0648\u062F</button>';
   return '<div class="qrmsg"><span class="spin"></span></div>';
 }
+function qrpFit() {
+  try {
+    if (!qrpTv()) return;
+    const c = document.querySelector(".content.plain");
+    const el = document.getElementById("qrp");
+    if (!c || !el) return;
+    c.style.removeProperty("max-width");
+    c.style.removeProperty("margin-left");
+    c.style.removeProperty("margin-right");
+    el.style.width = "";
+    el.style.left = "";
+    el.classList.remove("qrn");
+    const cr = c.getBoundingClientRect();
+    const pr = el.getBoundingClientRect();
+    if (!pr.width || !cr.width) return;
+    if (pr.right <= cr.left - 8) return;
+    const vw = window.innerWidth || 1280;
+    const pw = Math.max(210, Math.min(260, Math.round(vw * 0.2)));
+    const left = Math.max(14, Math.round(vw * 0.015));
+    el.style.width = pw + "px";
+    el.style.left = left + "px";
+    el.classList.add("qrn");
+    const rm = Math.max(24, Math.round(vw * 0.04));
+    const wmax = Math.min(1080, vw - left - pw - 22 - rm);
+    c.style.setProperty("max-width", wmax + "px", "important");
+    c.style.setProperty("margin-left", "auto", "important");
+    c.style.setProperty("margin-right", rm + "px", "important");
+  } catch (e) {}
+}
+window.addEventListener("resize", function () { qrpFit(); });
 function qrpPaint(keepFocus) {
   const el = document.getElementById("qrp");
   const fv = (document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-a") === "qr-mode") ? document.activeElement.getAttribute("data-v") : "";
@@ -13193,6 +13227,7 @@ function qrpPaint(keepFocus) {
     big.innerHTML = '<div class="qrtitle" style="font-size:22px">\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u0627\u0644\u0640 QR</div>' + qrpBody(true);
     if (fv) { const b = big.querySelector('[data-a="qr-mode"][data-v="' + fv + '"]'); if (b) try { b.focus(); } catch (e) {} }
   }
+  qrpFit();
 }
 async function qrpBig() {
   if (QRP.state !== "wait") await qrpNew();
