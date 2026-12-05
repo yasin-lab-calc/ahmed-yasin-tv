@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%22500%22%20height%3D%22500%22%20rx%3D%22106%22%20fill%3D%22%2310141b%22%20stroke%3D%22%231c222d%22%20stroke-width%3D%2212%22/%3E%3Crect%20x%3D%2264%22%20y%3D%22104%22%20width%3D%22384%22%20height%3D%22256%22%20rx%3D%2244%22%20fill%3D%22none%22%20stroke%3D%22%232ee6c5%22%20stroke-width%3D%2230%22/%3E%3Cpath%20d%3D%22M226%20168%20L226%20296%20L334%20232%20Z%22%20fill%3D%22%232ee6c5%22/%3E%3Crect%20x%3D%22176%22%20y%3D%22404%22%20width%3D%22160%22%20height%3D%2228%22%20rx%3D%2214%22%20fill%3D%22%232ee6c5%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<title>شرح التطبيق والتركيب · A.Yasin TV</title>
+<style>
+:root{
+  --bg:#070d1c; --card:#0f1e33; --card2:#122a3f; --line:#26344f;
+  --ink:#eaf1ff; --mut:#9fb2d4; --teal:#2ee6c5; --blue:#5b9dff;
+  --grad:linear-gradient(135deg,#2ee6c5,#5b9dff);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 80% -10%,#12243c 0%,#070d1c 55%) no-repeat,#070d1c;
+  color:var(--ink);font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+  font-weight:700;line-height:1.75;padding:18px 14px 34px;max-width:760px;margin:0 auto;
+}
+a{color:inherit;text-decoration:none}
+.head{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.logo{width:52px;height:52px;border-radius:16px;background:var(--grad);display:grid;place-items:center;flex:none;box-shadow:0 10px 24px #0007}
+.logo svg{width:26px;height:26px}
+.head .t1{font-size:20px;font-weight:900;letter-spacing:.2px}
+.head .t2{font-size:12px;color:var(--mut);font-weight:800;margin-top:-2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 15px;margin-bottom:14px;box-shadow:0 14px 30px #0005}
+.card.top{background:linear-gradient(135deg,#0f2b3d,#132a3f);border-color:#2f5d6b}
+.k{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:900;margin-bottom:8px}
+.k .ico{width:30px;height:30px;border-radius:10px;background:#ffffff12;display:grid;place-items:center;flex:none}
+.k .ico svg{width:17px;height:17px;stroke:var(--teal);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.k .tag{margin-inline-start:auto;font-size:10px;font-weight:900;color:#04202c;background:var(--teal);border-radius:99px;padding:2px 9px}
+.k .tag.b{background:#5b9dff}
+.k .tag.g{background:#ffffff1a;color:#c8d6ee}
+.urlbox{direction:ltr;text-align:left;background:#0a1526;border:1px solid #24334f;border-radius:12px;padding:10px 12px;
+  font-size:13px;font-weight:800;color:#bfe9ff;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;gap:9px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:140px;min-height:46px;border:0;border-radius:14px;background:var(--grad);color:#04202c;
+  font-family:inherit;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.btn.ghost{background:#ffffff10;color:#dbe7fb;border:1px solid #2b3b58}
+.btn:active{transform:scale(.97)}
+.btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ol.steps{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{position:relative;padding-inline-start:34px;margin-bottom:9px;font-size:13.5px;font-weight:800;color:#dce7fb}
+ol.steps li:before{counter-increment:s;content:counter(s);position:absolute;inset-inline-start:0;top:2px;width:23px;height:23px;
+  border-radius:50%;background:#ffffff12;border:1px solid #2c3d5c;color:var(--teal);font-size:11.5px;font-weight:900;display:grid;place-items:center}
+.sub2{font-size:12.5px;color:#c3d3ef;font-weight:800;line-height:1.9;margin-top:6px}
+.note{background:#0d2136;border:1px solid #1f4a5e;border-radius:12px;padding:9px 11px;font-size:12px;color:#bcd0ee;font-weight:800;margin-top:10px}
+.note b{color:#8ff0e0}
+.foot{text-align:center;color:var(--mut);font-size:11.5px;font-weight:800;margin-top:20px;line-height:2}
+.foot b{color:#cfe0ff}
+.back{display:inline-flex;align-items:center;gap:6px;background:#ffffff10;border:1px solid #2b3b58;color:#dbe7fb;
+  border-radius:12px;padding:8px 13px;font-size:12.5px;font-weight:900}
+.back:active{transform:scale(.97)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:#0d1626;border:1px solid #2ee6c566;color:#eaf1ff;
+  font-size:12.5px;font-weight:900;padding:10px 16px;border-radius:12px;z-index:200;box-shadow:0 10px 30px #000a;display:none}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chips a{background:#ffffff10;border:1px solid #2b3b58;border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:900;color:#dbe7fb}
+.chips a:active{transform:scale(.96)}
+ul.feat{margin:6px 0 0;padding:0;list-style:none}
+ul.feat li{position:relative;padding-inline-start:22px;margin-bottom:7px;font-size:13.5px;font-weight:800;color:#dce7fb}
+ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.card{scroll-margin-top:12px}
+.card.soon{opacity:.82;border-style:dashed}
+.dl{direction:ltr}
+.tag.s{background:#ffffff1a;color:#c8d6ee}
+.tbl{margin:10px 0 0;border:1px solid #22304f;border-radius:14px;overflow:hidden}
+.tbl .tr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #1b2740}
+.tbl .tr:first-child{border-top:0}
+.tbl .tr .d{flex:1;font-size:13px;font-weight:800;color:#dce7fb;line-height:1.5}
+.tbl .tr .f{background:#2ee6c51a;color:#2ee6c5;border:1px solid #2ee6c555;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:900;white-space:nowrap}
+.tbl .tr .f.no{background:#ffffff10;color:#9fb2d4;border-color:#2b3b58}
+</style>
+</head>
+<body>
+<div class="head">
+  <a class="back" href="./">→ رجوع للتطبيق</a>
+</div>
+<div class="head">
+  <div class="logo" style="background:#10141b;box-shadow:0 0 0 1px #2ee6c566"><svg style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect x="6" y="6" width="500" height="500" rx="106" fill="#10141b" stroke="#1c222d" stroke-width="12"/><rect x="64" y="104" width="384" height="256" rx="44" fill="none" stroke="#2ee6c5" stroke-width="30"/><path d="M226 168 L226 296 L334 232 Z" fill="#2ee6c5"/><rect x="176" y="404" width="160" height="28" rx="14" fill="#2ee6c5"/></svg></div>
+  <div>
+    <div class="t1" dir="ltr">A.Yasin <span style="color:#2ee6c5">TV</span></div>
+    <div class="t2">شرح التطبيق وخطوات التركيب على كل جهاز</div>
+  </div>
+</div>
+
+
+<div class="chips">
+  <a href="#which">بأنهي ملف؟</a><a href="#knowos">نظام شاشتي</a><a href="#samsung">سامسونج</a><a href="#android">أندرويد (تلفزيون)</a><a href="#touch">موبايل وتابلت</a><a href="#iphone">آيفون</a><a href="#lg">LG</a><a href="#other">شاشات تانية</a><a href="#trouble">مشاكل التثبيت</a>
+</div>
+<div class="card" id="about">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></span>إيه هو التطبيق؟</div>
+  <div class="sub2">A.Yasin TV مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. اختار جهازك من تحت وامشي على الخطوات.</div>
+  <div class="note">بيانات الاشتراك بتتحفظ على جهازك بس، ومش بتتبعت لأي حد غير سيرفر الاشتراك بتاعك.</div>
+</div>
+
+<div class="card" id="which">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>شاشتك تشتغل بأنهي ملف؟</div>
+  <div class="sub2">بص على النوع بتاع جهازك، وخد الملف اللي قصاده.</div>
+  <div class="tbl">
+    <div class="tr"><span class="d">سامسونج (Tizen)</span><span class="f">WGT</span></div>
+    <div class="tr"><span class="d">LG بنظام webOS (2016 وطالع)</span><span class="f">IPK</span></div>
+    <div class="tr"><span class="d">أندرويد TV / جوجل TV / Fire TV / رسيفر أندرويد</span><span class="f">APK</span></div>
+    <div class="tr"><span class="d">آيفون وآيباد</span><span class="f no">من Safari: إضافة إلى الشاشة الرئيسية</span></div>
+    <div class="tr"><span class="d">موبايل وتابلت أندرويد</span><span class="f">APK</span></div>
+    <div class="tr"><span class="d">أي حاجة تانية (Roku، أو نظام زي شاشات توشيبا القديمة)</span><span class="f no">النسخة الويب</span></div>
+  </div>
+  <div class="note">الملفات كلها من نفس الإصدار، والفرق بس في طريقة التثبيت.</div>
+</div>
+
+<div class="card" id="knowos">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></span>إزاي أعرف نظام شاشتي؟</div>
+  <ol class="steps">
+    <li>لو في قايمة التطبيقات عندك <b>Google Play</b>، أو مكتوب على العلبة أو الشاشة <b>Android TV</b> → يبقى أندرويد.</li>
+    <li>لو مش متأكد: الإعدادات ← «حول» أو «معلومات التلفاز» ← هتلاقي الموديل ونظام التشغيل مكتوبين.</li>
+  </ol>
+  <div class="note"><b>مش عارف؟</b> ابعت موديل الشاشة (الاستيكر اللي ورا) وأنا أقولك تنزّل إيه.</div>
+</div>
+
+<div class="card" id="samsung">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>تلفزيون سامسونج (Tizen)<span class="tag b">ملف WGT</span></div>
+  <div class="sub2">فيه طريقتين. الأسهل إنك تضيف التطبيق كمصدر في Apps2Samsung. الطريقة التانية إنك تنزّل ملف WGT وتثبّته بنفسك.</div>
+
+  <div class="k" style="margin-top:12px">الطريقة الأسهل: Apps2Samsung (مصدر التطبيق)</div>
+  <ol class="steps">
+    <li>جهّز التلفزيون مرة واحدة: Home ← Apps ← اضغط <b>12345</b> ← شغّل Developer Mode ← في Host PC IP اكتب IP الموبايل أو الكمبيوتر ← OK، وبعدها افصل الفيشة 30 ثانية.</li>
+    <li>افتح Apps2Samsung على الموبايل أو الكمبيوتر (على نفس واي فاي التلفزيون).</li>
+    <li>من <b>Settings ← Installing ← Your sources</b> اضغط إضافة مصدر.</li>
+    <li>الصق رابط المصدر (الزرار اللي تحت بينسخه).</li>
+    <li>ارجع لتبويب Install، هتلاقي <b>A.Yasin TV</b> في القايمة. اختاره وثبّته على الشاشة.</li>
+  </ol>
+  <div class="urlbox" id="a2surl">https://github.com/yasin-lab-calc/ahmed-yasin-tv</div>
+  <div class="row">
+    <button class="btn" id="copy3"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ رابط المصدر</button>
+    <a class="btn ghost" href="https://github.com/Apps2Samsung/Apps2Samsung/releases" target="_blank" rel="noopener">تنزيل Apps2Samsung</a>
+  </div>
+
+  <div class="k" style="margin-top:16px">الطريقة التانية: ملف WGT</div>
+  <ol class="steps">
+    <li>نزّل ملف WGT من الزرار اللي تحت على الموبايل أو الكمبيوتر.</li>
+    <li>جهّز التلفزيون زي الخطوة الأولى فوق (Developer Mode وIP، وبعدين افصل الفيشة 30 ثانية).</li>
+    <li>افتح Apps2Samsung واختار التلفزيون من القايمة.</li>
+    <li>من تبويب Install اختار «Install a file» واختار ملف الـ WGT، واستنى لحد ما ينجح. سيب التطبيق مفتوح أثناء التثبيت.</li>
+    <li>التطبيق هيظهر في قائمة تطبيقات الشاشة.</li>
+  </ol>
+  <div class="row">
+    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v36/A.Yasin-TV-v22.wgt"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل ملف WGT</a>
+  </div>
+  <div class="note"><b>لو لغة التلفزيون عربي:</b> ساعات التلفزيون بيحفظ الـ IP معكوس (192.168.1.2 يظهر 2.1.168.192). لو Apps2Samsung مش لاقي الشاشة، اكتب الـ IP بالشكل اللي التلفزيون بيعرضه. وفي مشاكل التثبيت شوف آخر الصفحة.</div>
+  <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
+</div>
+
+<div class="card" id="android">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>أندرويد: تلفزيون أو ريسيفر<span class="tag">APK</span></div>
+  <ol class="steps">
+    <li>الملف ده لأجهزة أندرويد اللي بتتحكم فيها بالريموت: تلفزيون أندرويد أو ريسيفر أو بوكس.</li>
+    <li>نزّل تطبيق <b>Downloader</b> من متجر التطبيقات، افتحه، واكتب رابط الـ APK (الزرار اللي تحت بينسخه) في خانة العنوان، واختار Install.</li>
+    <li>لو ظهر «التثبيت محظور»: اختار «الإعدادات» ← «السماح من هذا المصدر» ← ارجع وثبّت.</li>
+    <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
+  </ol>
+  <div class="urlbox" id="apkurl">https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v36/A.Yasin-TV-v18.apk</div>
+  <div class="row">
+    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v36/A.Yasin-TV-v18.apk"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل APK</a>
+    <button class="btn ghost" id="copy2"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ رابط الـ APK</button>
+  </div>
+  <div class="note"><b>مهم:</b> لو هتستخدم مشغّل خارجي، لازم تثبّت تطبيق <b>VLC</b> على الجهاز من متجر التطبيقات.</div>
+  <div class="note">تطبيق Downloader مش موجود على شاشات سامسونج (تيزن)، فاستخدم قسم سامسونج فوق.</div>
+  <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
+</div>
+
+<div class="card" id="touch">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>موبايل وتابلت (أندرويد)<span class="tag">APK</span></div>
+  <div class="sub2">نسخة مخصوصة للموبايل والتابلت. أو استخدم النسخة الويب من المتصفح لو مش عايز تنزّل حاجة.</div>
+  <ol class="steps">
+    <li>نزّل ملف التطبيق من الزرار اللي تحت.</li>
+    <li>افتح الملف، ولو ظهر «التثبيت محظور» اختار «السماح بالتثبيت من هذا المصدر».</li>
+    <li>دوس تثبيت.</li>
+  </ol>
+  <div class="row">
+    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v36/A.Yasin-TV-touch.apk"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق</a>
+    <a class="btn ghost" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/index-touch.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>نسخة الويب</a>
+  </div>
+  <div class="note">لو عندك التطبيق قبل كده، هيتحدّث فوق القديم من غير ما تمسحه.</div>
+</div>
+
+<div class="card" id="iphone">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>آيفون وآيباد<span class="tag b">متصفح</span></div>
+  <div class="sub2">مفيش حاجة تتنزّل. بتفتح رابط التطبيق في المتصفح وبس.</div>
+  <ol class="steps">
+    <li>افتح الرابط ده في متصفح سفاري.</li>
+    <li>اختياري: دوس على زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».</li>
+    <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
+  </ol>
+  <div class="urlbox" id="appurl">https://yasin-lab-calc.github.io/ahmed-yasin-tv/index-touch.html</div>
+  <div class="row">
+    <a class="btn" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/index-touch.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>افتح التطبيق</a>
+    <button class="btn ghost" id="copy1"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ الرابط</button>
+  </div>
+</div>
+
+<div class="card" id="lg">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>LG (WebOS)<span class="tag s">تجريبي</span></div>
+  <div class="sub2">الملف ده حزمة IPK لشاشات LG بنظام webOS. لسه ماتجرّبش على شاشة LG حقيقية، فاعتبره نسخة تجريبية. التثبيت بيتم من الكمبيوتر عن طريق وضع المطوّر الرسمي من LG (مفيش متجر ولا فلاشة).</div>
+  <div class="note"><b>مهم:</b> LG مش بتسمح بتركيب تطبيق من برّه المتجر غير بوضع المطور (Developer Mode). مفيش طريقة تانية.</div>
+  <div class="sub2" style="margin-top:16px;color:#2ee6c5">الطريقة الأولى: من الموبايل (الأسهل)</div>
+  <ol class="steps">
+    <li>نزّل تطبيق <b>webOS Dev Manager</b> من جوجل بلاي (الزرار تحت)، وخلي الموبايل على نفس الواي فاي بتاع الشاشة.</li>
+    <li>على الشاشة: LG Content Store ← <b>Developer Mode</b> ← سجّل دخول بحساب LG Developer (مجاني) ← فعّل <b>Dev Mode Status</b> ← شغّل <b>Key Server</b>. هيظهرلك IP و Passphrase.</li>
+    <li>في التطبيق: <b>Add Device</b> ← اكتب الـ IP ← اكتب الـ Passphrase ← افتح <b>Apps</b> ← <b>Install</b> ← اختار ملف الـ IPK اللي نزّلته.</li>
+    <li>لو وضع المطوّر قرب يقفل، دوس <b>Extend</b> من التطبيق نفسه.</li>
+  </ol>
+  <div class="row">
+    <a class="btn" href="https://play.google.com/store/apps/details?id=org.webosbrew.devman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>webOS Dev Manager على جوجل بلاي</a>
+  </div>
+  <div class="note">التطبيق مش تبع LG. مجاني ومفتوح المصدر من مجتمع webOSbrew.</div>
+  <div class="sub2" style="margin-top:16px;color:#2ee6c5">الطريقة التانية: من الكمبيوتر (لو مش عندك موبايل أندرويد)</div>
+  <ol class="steps">
+    <li>على شاشة LG: افتح متجر LG Content Store، دوّر على <b>Developer Mode</b> ونزّله، وسجّل دخول بحساب موقع LG Developer (مجاني). فعّل <b>Dev Mode Status</b> وفعّل <b>Key Server</b>، والشاشة هتعمل ريستارت. اكتب الـ IP والـ Passphrase اللي بيظهروا في التطبيق.</li>
+    <li>على الكمبيوتر (ويندوز أو ماك) والكمبيوتر على نفس الواي فاي: نزّل Node.js ثم نفّذ الأمر ده:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">npm install -g @webos-tools/cli</div></li>
+    <li>ضيف الشاشة (غيّر IP_TV لرقم الـ IP اللي في تطبيق Developer Mode):<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-setup-device --add tv --info "{'host':'IP_TV','port':'9922','username':'prisoner'}"</div>ثم هات المفتاح، واكتب الـ Passphrase لما يسأل:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-novacom --device tv --getkey</div></li>
+    <li>نزّل ملف الـ IPK من الزرار اللي تحت، وافتح الـ Terminal في المكان اللي نزل فيه الملف، ثم نفّذ:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-install --device tv com.yasinlab.aytv_1.8.0_all.ipk</div></li>
+    <li>شغّله من الأمر ده، أو افتح «A.Yasin TV» من قائمة التطبيقات في الشاشة:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-launch --device tv com.yasinlab.aytv</div></li>
+  </ol>
+  <div class="urlbox" id="ipkurl">https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v36/com.yasinlab.aytv_1.8.0_all.ipk</div>
+  <div class="row">
+    <a class="btn" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v36/com.yasinlab.aytv_1.8.0_all.ipk"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>نزّل IPK</a>
+    <button class="btn ghost" id="copy4"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ رابط الـ IPK</button>
+  </div>
+  <div class="note"><b>مهم:</b> وضع المطوّر بيقفل لوحده بعد فترة (الجلسة بتنتهي)، ولما يقفل التطبيق بيتمسح من الشاشة. افتح تطبيق Developer Mode ودوس <b>Extend</b> من وقت للتاني، ولو اتمسح ثبّته تاني بنفس الخطوات.</div>
+  <div class="note">التحكم بالريموت (الأسهم وOK ورجوع) متظبط لريموت LG، بس مش مجرّب على شاشة حقيقية.</div>
+  <div class="note"><b>مهم:</b> الملف ده لـ webOS من 2016 وطالع. الشاشات الأقدم (NetCast أو webOS 1/2) مش هتاخد الملف، استخدم النسخة الويب.</div>
+  <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
+</div>
+
+<div class="card" id="other">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>شاشات تانية</div>
+  <div class="sub2">شاشتك مش سامسونج ولا LG؟ دي الحالتين اللي بتقابلنا:</div>
+  <ol class="steps">
+    <li><b>أندرويد TV أو جوجل TV أو Fire TV:</b> نفس ملف الأندرويد اللي فوق (APK)، وبنفس خطوات التثبيت.</li>
+    <li><b>Roku أو أي نظام مش أندرويد ومش webOS</b> — زي شاشات توشيبا اللي شغّالة بـ Roku: مفيش ملف بيتثبّت على الشاشة. الحل: افتح النسخة الويب من متصفح الشاشة نفسها، أو هات رسيفر أندرويد بسيط أو كروم كاست وثبّت عليه ملف الـ APK.</li>
+  </ol>
+  <div class="row">
+    <a class="btn" href="#android"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>قسم الأندرويد (APK)</a>
+    <a class="btn ghost" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>افتح النسخة الويب</a>
+  </div>
+  <div class="note"><b>مش متأكد من شاشتك؟</b> ابعت موديلها (الاستيكر اللي ورا الشاشة) وأنا أقولك تنزّل إيه.</div>
+</div>
+
+<div class="card" id="trouble">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></span>لو حصلت مشكلة في تثبيت سامسونج</div>
+  <div class="sub2"><b>«Could not read a valid TV DUID»</b> أو <b>«Connection reset by peer»</b>. معناها إن الاتصال بين الجهاز والتلفزيون اتقطع في النص، وغالبًا السبب إن الـ IP اتغيّر.</div>
+  <ol class="steps">
+    <li>شوف IP الموبايل دلوقتي: إعدادات الواي فاي ← دوس على اسم الشبكة ← «عنوان IP» (شكله 192.168.1.7).</li>
+    <li>على التلفزيون: Apps ← 12345 ← Developer Mode ← اكتب نفس الرقم في Host PC IP ← OK.</li>
+    <li>اعمل ريستارت حقيقي للتلفزيون بعد أي تغيير في الرقم: افصل الكهربا 30 ثانية (مش standby).</li>
+    <li>ارجع لـ Apps2Samsung وجرّب التثبيت تاني. خلّي الموبايل على نفس الواي فاي طول الوقت.</li>
+  </ol>
+  <div class="note"><b>ملاحظة:</b> خانة الـ IP في التلفزيون ممكن تتعرض معكوسة، مثلاً 192.168.1.7 تظهر 7.1.168.192، خصوصًا لو لغة التلفزيون عربي.</div>
+</div>
+<div class="foot">
+  المالك والمطوّر والمصمم: <b>أحمد ياسين</b><br>
+  A.Yasin TV
+</div>
+<div class="toast" id="toast">اتنسخ ✓</div>
+<script>
+function say(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.style.display='none';},1600);}
+function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(txt).then(function(){say('اتنسخ ✓')},function(){fallback(txt)});}
+  fallback(txt);
+}
+function fallback(txt){
+  var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
+  ta.select();try{document.execCommand('copy');say('اتنسخ ✓')}catch(e){say('انسخه بإيدك من فوق')}document.body.removeChild(ta);
+}
+document.getElementById('copy1').addEventListener('click',function(){copyText(document.getElementById('appurl').textContent.trim())});
+document.getElementById('copy2').addEventListener('click',function(){copyText(document.getElementById('apkurl').textContent.trim())});
+document.getElementById('copy3').addEventListener('click',function(){copyText(document.getElementById('a2surl').textContent.trim())});
+document.getElementById('copy4').addEventListener('click',function(){copyText(document.getElementById('ipkurl').textContent.trim())});
+</script>
+</body>
+</html>
