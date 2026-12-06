@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T19:45:00Z",
+ "updated": "2026-12-06T14:48:36Z",
  "platforms": {
   "android": {
    "version": "2.0.0",
@@ -10,11 +10,12 @@
    "size": 4855572
   },
   "web": {
-   "version": "2.0.0",
-   "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده.",
-   "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/index-touch.html",
-   "sha256": "4263cca91cd194b272536c0af5b0cc912a782c8f6ffcbfcc9c4013a0b7381b79",
-   "size": 1241559
+   "version": "3.1.0",
+   "code": 310,
+   "notes": "",
+   "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
+   "sha256": "f5e14ce012714c0c5600cdb3229b8f9ede30e925983a8b56b16f81d6ada2132c",
+   "size": 1662125
   },
   "windows": {
    "version": "2.0.0",
