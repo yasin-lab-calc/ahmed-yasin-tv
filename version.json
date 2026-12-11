@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-11T20:09:28Z",
+  "updated": "2026-12-11T20:14:11Z",
   "platforms": {
     "android": {
-      "versionCode": 1736,
-      "version": "1736",
+      "versionCode": 1737,
+      "version": "1737",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk",
-      "sha256": "14c8e413845e613ce779adcccdaf20c561460d31bf8a7f02866b70c59d4a196d",
-      "size": 23698505,
+      "sha256": "36caae3d7e71e7555dc6ebb2f74ef9f1ea3585e79cf4771eedf100a67a1976aa",
+      "size": 23698654,
       "notes": "العنوان اللي بيتسلّم للفيلم بقى لكل نوع عنوانه، والعنوان اللي جاي من نوع تاني بيترفض، فالمشغّل مش هيرفض الفيلم بخطأ 3003؛ والشاشة الرئيسية والسكرول بقوا بيشتغلوا أخف فمش هيتلجلجوا."
     },
     "web": {
