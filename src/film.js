@@ -186,7 +186,9 @@
     var v = { stream_id: info.stream_id || mv.stream_id || id,
       container_extension: info.container_extension || mv.container_extension || '',
       direct_source: info.direct_source || mv.direct_source || '' };
-    var cands = (window.AYData && window.AYData.vodCandidates) ? window.AYData.vodCandidates(pl, v) : [v.direct_source];
+    /* never the panel's direct_source as a fallback: an empty list makes the
+       player build the address from the id instead of handing over a page path */
+    var cands = (window.AYData && window.AYData.vodCandidates) ? window.AYData.vodCandidates(pl, v) : [];
     var resolved = '', resolving = false, waiters = [];
     function resolveSrc(done) {
       if (resolved) { done(resolved); return; }

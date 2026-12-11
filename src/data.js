@@ -188,7 +188,11 @@
     var s = String(u), m = s.match(/^https?:\/\/[^\/]+(\/[^?#]*)/i), p = m ? m[1] : s;
     if (kind === 'movie') return /\/movie\//i.test(p);
     if (kind === 'series') return /\/series\//i.test(p);
-    if (kind === 'live') return /\/live\//i.test(p);
+    /* live needs the same proof as a film: user, password, id. His panel puts
+       host/live/<user> in direct_source, which has the word live in it and
+       nothing else, so a bare path test let it through and the player got a
+       page address instead of a stream. */
+    if (kind === 'live') return /^https?:\/\/[^\/]+\/live\/[^\/?#]+\/[^\/?#]+\/[^\/?#]+(\.[a-z0-9]{2,5})?([?#]|$)/i.test(s);
     return true;
   }
 
@@ -207,6 +211,18 @@
       encodeURIComponent(cred(pl)) + '/' + ch.stream_id + ext;
   }
   var liveUrl = liveAddress;
+
+  /* the same address from the channel id alone, for a player that arrived
+     without one: the shape is fixed by the panel's interface switch */
+  function liveById(pl, id) {
+    if (!pl || !id) return '';
+    var ext = '.m3u8';
+    try {
+      if (window.AYShell && window.AYShell.setting && window.AYShell.setting('streamIface', 'm3u8') === 'ts') ext = '.ts';
+    } catch (e) {}
+    return hostOf(pl) + '/live/' + encodeURIComponent(pl.user) + '/' +
+      encodeURIComponent(cred(pl)) + '/' + encodeURIComponent(id) + ext;
+  }
 
   /* the film's own address on the panel: /movie/user/pass/id.ext, with the
      server's direct link when it sends one */
@@ -619,6 +635,7 @@
     api: api,
     hostOf: hostOf,
     liveUrl: liveUrl,
+    liveById: liveById,
     streamList: streamList,
     vodByCats: vodByCats,
     seriesByCats: seriesByCats,

@@ -285,6 +285,35 @@
     else go({ ok: true, status: '', type: '' });
   }
 
+  /* A film or an episode address has to be a real one: host, then /movie/ or
+     /series/, then the user, the password, the id and an extension. His panel
+     writes a page-shaped path into direct_source (/live/<user>, /movie/<user>)
+     and anything that carried it here handed the player a path with no stream
+     behind it, which is the 3003 "none of the extractors could read it". A
+     live channel gets the same test: /live/<user> alone is a page too. An
+     incomplete address is dropped and the id is used instead. */
+  function completeAddress(u) {
+    var s = String(u || '');
+    var film = /^https?:\/\/[^\/]+\/(movie|series)\/[^\/?#]+\/[^\/?#]+\/[^\/?#]+\.[a-z0-9]{2,5}([?#]|$)/i;
+    var live = /^https?:\/\/[^\/]+\/live\/[^\/?#]+\/[^\/?#]+\/[^\/?#]+(\.[a-z0-9]{2,5})?([?#]|$)/i;
+    if (/\/(movie|series)\//i.test(s)) return film.test(s);
+    if (/\/live\//i.test(s)) return live.test(s);          /* a live channel needs its own proof */
+    return true;                                           /* not a panel path: leave it alone */
+  }
+
+  if (q.src && !q.off && !completeAddress(q.src)) {
+    diagSet('url', 'عنوان ناقص اترفض');
+    logPlay('incomplete', q.src, '', 'the address has no user, password, id or extension');
+    q.src = '';
+    /* a live channel travels with its own id, so the address can be built
+       again instead of ending on an error card */
+    if (q.live && q.id && window.AYData && window.AYData.liveById) {
+      var lpl = window.AYStore ? window.AYStore.active() : null;
+      var lb = lpl ? window.AYData.liveById(lpl, q.id) : '';
+      if (lb) { q.src = lb; logPlay('live-rebuilt', lb, '', ''); }
+    }
+  }
+
   if (q.src && !q.off) {
     attempt.url = q.src;
     handOver(q.src);

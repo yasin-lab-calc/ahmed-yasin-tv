@@ -129,7 +129,7 @@
     var base = 'player.html?title=' + encodeURIComponent(ch.name) +
       '&poster=' + encodeURIComponent(ch.stream_icon);
     if (ch.status === 'off') { location.href = base + '&off=1'; return; }
-    location.href = base + '&src=' + encodeURIComponent(window.AYData.liveUrl(pl, ch)) + '&live=1';
+    location.href = base + '&src=' + encodeURIComponent(window.AYData.liveUrl(pl, ch)) + '&live=1&id=' + encodeURIComponent(ch.stream_id);
   }
 
   function toggleFav(btn) {

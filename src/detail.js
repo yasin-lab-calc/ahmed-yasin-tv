@@ -61,11 +61,20 @@
     return out;
   }
 
+  /* an episode row only carries an address when the panel sent a real one:
+     host, /series/, the user, the password, the id and an extension. Anything
+     else (his panel sends host/series/<user>) is left empty and the player
+     builds the address from the id. */
+  function epSrc(e) {
+    var s = String((e && e.direct_source) || '');
+    return /^https?:\/\/[^\/]+\/series\/[^\/?#]+\/[^\/?#]+\/[^\/?#]+\.[a-z0-9]{2,5}([?#]|$)/i.test(s) ? s : '';
+  }
+
   function renderEpisodes() {
     var eps = episodesOf(state.season), h = '', i;
     for (i = 0; i < eps.length; i++) {
       var e = eps[i];
-      h += '<button class="dt-ep" type="button" data-src="' + (e.direct_source || '') + '" data-title="' +
+      h += '<button class="dt-ep" type="button" data-src="' + epSrc(e) + '" data-title="' +
         encodeURIComponent((state.data.info && state.data.info.name ? state.data.info.name + ' — ' : '') + 'الحلقة ' + (e.episode_num || i + 1)) + '">' +
         '<span class="dt-ep-num">' + arNum(e.episode_num || i + 1) + '</span>' +
         '<span class="dt-ep-txt"><span class="dt-ep-t">' + ar(e.title || ('الحلقة ' + (i + 1))) + '</span>' +
@@ -131,12 +140,15 @@
      wins. A season list without extensions used to send an empty address. */
   function epAddress(ep, done) {
     var pl = window.AYStore && window.AYStore.active ? window.AYStore.active() : null;
-    if (!pl || !window.AYData || !window.AYData.epResolve) { done(ep.direct_source || ''); return; }
+    /* the panel's direct_source is never the fallback: for his panel it is a
+       page-shaped path (/live/<user>), and handing it over is what produced
+       3003. No address is better: the player builds one from the id. */
+    if (!pl || !window.AYData || !window.AYData.epResolve) { done(''); return; }
     var done2 = false;
-    var cap = setTimeout(function () { if (!done2) { done2 = true; done(ep.direct_source || ''); } }, 3000);
+    var cap = setTimeout(function () { if (!done2) { done2 = true; done(''); } }, 3000);
     window.AYData.epResolve(pl, ep, function (u) {
       if (done2) return;
-      done2 = true; clearTimeout(cap); done(u || ep.direct_source || '');
+      done2 = true; clearTimeout(cap); done(u || '');
     });
   }
 
@@ -157,7 +169,14 @@
         '&poster=' + encodeURIComponent(($('#dt-back-img') || {}).src || '') +
         (src ? '&src=' + encodeURIComponent(src) : '');
     };
-    if (!ep) { go(t.getAttribute('data-src')); return; }
+    if (!ep) {
+      /* a row without an episode record: its data-src is the panel's own link,
+         which for his panel is a page-shaped path, not a stream address */
+      var raw = t.getAttribute('data-src') || '';
+      if (/^https?:\/\/[^\/]+\/series\/[^\/?#]+\/[^\/?#]+\/[^\/?#]+\.[a-z0-9]{2,5}/i.test(raw)) { go(raw); return; }
+      go('');
+      return;
+    }
     epAddress(ep, go);
   });
 

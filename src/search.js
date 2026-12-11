@@ -132,7 +132,7 @@
         for (k = 0; k < state.vod.length; k++) if (String(state.vod[k].id) === t.getAttribute('data-vod')) v = state.vod[k];
         if (v) {
           location.href = 'player.html?title=' + encodeURIComponent(v.name) + '&poster=' + encodeURIComponent(v.cover) +
-            (v.direct ? '&src=' + encodeURIComponent(v.direct) : '');
+            '';   /* a film's direct_source is not an address: the player builds one */
         }
         return;
       }

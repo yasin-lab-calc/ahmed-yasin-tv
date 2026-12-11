@@ -242,7 +242,7 @@
     location.href = 'player.html?id=' + encodeURIComponent(it.id) +
       '&title=' + encodeURIComponent(it.name) +
       '&poster=' + encodeURIComponent(it.poster) +
-      (it.direct ? '&src=' + encodeURIComponent(it.direct) : '') +
+      /* no direct link for a film: it is not an address, the player builds one */
       (r ? '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0) : '');
   }
 
@@ -634,7 +634,7 @@
     location.href = 'player.html?id=' + encodeURIComponent(it.id) +
       '&title=' + encodeURIComponent(it.name) +
       '&poster=' + encodeURIComponent(it.poster || '') +
-      (it.direct ? '&src=' + encodeURIComponent(it.direct) : '') +
+      /* no direct link for a film: it is not an address, the player builds one */
       (r ? '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0) : '');
   }
 
@@ -650,7 +650,7 @@
     location.href = 'player.html?id=' + encodeURIComponent(it.stream_id) +
       '&title=' + encodeURIComponent(it.name) +
       '&poster=' + encodeURIComponent(it.stream_icon) +
-      (it.direct_source ? '&src=' + encodeURIComponent(it.direct_source) : '') +
+      /* no direct link for a film: see openHero */
       (r ? '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0) : '');
   }
 
