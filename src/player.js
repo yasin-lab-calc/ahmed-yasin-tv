@@ -190,21 +190,14 @@
      the engine that took the stream, what the bridge answered, what the stream
      address itself answers, and the host and extension. */
   var diagBits = { engine: '—', bridge: '—', http: '—', ext: '—', host: '—', note: '' };
+  /* No strip on the screen. The facts it used to print are still collected
+     here and still travel in «تصدير تقرير مشكلة», but the player shows the
+     picture and the controls and nothing else: a line of technical text over
+     the film is not something he should ever see. */
   function diagPaint() {
     var el = document.getElementById('pdiag');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'pdiag';
-      el.setAttribute('dir', 'ltr');
-      /* first in the body, so it takes its own line and never covers the
-         player's own top bar */
-      document.body.insertBefore(el, document.body.firstChild);
-    }
-    el.innerHTML = '<bdi>' + (window.AY_BUILD || 'dev') + '</bdi> · <bdi>' + diagBits.engine + '</bdi> · <bdi>playLocal=' + diagBits.bridge +
-      '</bdi> · <bdi>HTTP ' + diagBits.http + '</bdi> · <bdi>' + diagBits.host + '</bdi> · <bdi>' +
-      diagBits.ext + '</bdi>' + (diagBits.note ? ' · <bdi>' + diagBits.note + '</bdi>' : '');
-    /* the player's own top bar steps down by exactly the strip's height */
-    document.documentElement.style.setProperty('--diag-h', (el.offsetHeight || 0) + 'px');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    document.documentElement.style.setProperty('--diag-h', '0px');
   }
   function diagSet(k, v) { diagBits[k] = String(v); diagPaint(); }
 
