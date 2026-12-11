@@ -308,3 +308,11 @@ body.is-off .center, body.is-off .handle, body.is-off #pbar { opacity: 0.25; poi
   font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#D2E3F6;
   background:rgba(6,16,31,.92);border-bottom:1px solid #34597B;
   text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- subtitles: the size and the place come from the settings screen ---- */
+video::cue{background:rgba(0,0,0,.55);color:#fff;font-weight:600;line-height:1.35}
+body[data-subsize="sm"] video::cue{font-size:70%}
+body[data-subsize="md"] video::cue{font-size:100%}
+body[data-subsize="lg"] video::cue{font-size:150%}
+body[data-subpos="top"] video::-webkit-media-text-track-container{transform:translateY(-52%)}
+body[data-subpos="top"] video::cue{background:rgba(0,0,0,.55)}

@@ -89,6 +89,33 @@
     };
   }
 
+  /* the panel's own subtitle file, if it sent one: the player attaches it and
+     the settings screen decides the size, the place and the language */
+  function subParam(info) {
+    var want = 'ar';
+    try {
+      var st = JSON.parse(localStorage.getItem('aytv.settings.v1') || '{}');
+      if (st.subLang) want = String(st.subLang);
+    } catch (e) {}
+    var list = info && info.subtitles, i, pick = '', any = '', it, u, lg;
+    if (typeof list === 'string' && /^https?:/i.test(list)) {
+      return '&sub=' + encodeURIComponent(list) + '&subLang=' + want;
+    }
+    if (list && list.length) {
+      for (i = 0; i < list.length; i++) {
+        it = list[i] || {};
+        u = it.url || it.src || it.sub_url || '';
+        if (!u) continue;
+        if (!any) any = u;
+        lg = String(it.language || it.lang || it.language_name || '').toLowerCase();
+        if (!pick && lg.indexOf(want) === 0) pick = u;
+      }
+    }
+    u = pick || any;
+    return u ? '&sub=' + encodeURIComponent(u) + '&subLang=' + want : '';
+  }
+
+
   function render(d) {
     LOADING = false;
     var info = d.info || {}, mv = d.movie_data || {};
@@ -213,7 +240,8 @@
           location.href = 'player.html?id=' + encodeURIComponent(id) + '&t=' + at + '&title=' + encodeURIComponent(info.name || '') +
             (src ? '&src=' + encodeURIComponent(src) : '') +
             (dur ? '&dur=' + dur : '') +
-            (from ? '&pos=' + Math.floor(from) : '');
+            (from ? '&pos=' + Math.floor(from) : '') +
+            subParam(info);
         });
       };
       if (pos > 5 && window.AYShell.resumePrompt) window.AYShell.resumePrompt(pos, function () { go(pos); }, function () { go(0); });
@@ -226,7 +254,7 @@
       while (t && t !== this && !t.getAttribute('data-more') && !t.getAttribute('data-seg')) t = t.parentNode;
       if (!t || t === this) return;
       if (t.getAttribute('data-more')) { location.href = 'film.html?id=' + encodeURIComponent(t.getAttribute('data-more')); return; }
-      location.href = 'player.html?id=' + encodeURIComponent(id) + '&title=' + encodeURIComponent(info.name || '');
+      location.href = 'player.html?id=' + encodeURIComponent(id) + '&title=' + encodeURIComponent(info.name || '') + subParam(info);
     });
   }
 

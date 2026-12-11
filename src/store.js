@@ -4,6 +4,21 @@
 (function (g) {
   'use strict';
 
+  /* The lock is real. When a PIN is set, every page sends the device to the
+     lock screen first and nothing on the page runs until it lets you in. The
+     one page exempt is the lock screen itself. */
+  (function () {
+    try {
+      var L = null;
+      try { L = JSON.parse(localStorage.getItem('aytv.lock.v1') || 'null'); } catch (e) { L = null; }
+      if (!L || !L.on || !L.h) return;
+      if (sessionStorage.getItem('aytv.lock.open') === '1') return;
+      var page = (location.pathname.split('/').pop() || 'index.html');
+      if (page === 'lock.html') return;
+      location.replace('lock.html?next=' + encodeURIComponent(page + location.search));
+    } catch (e) {}
+  })();
+
   var LS = 'aytv.store.v1';
   var DEVKEY = 'aytv.devkey.v1';
   var CODE = 'aytv.devcode.v1';

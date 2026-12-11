@@ -228,11 +228,12 @@
       { t: 'وضع ليلي للمصحف', k: 'qNight', type: 'sw', def: 'on' }
     ],
     sound: [
-      { t: 'الأذان', s: 'يعمل مع دخول الوقت', k: 'wAdhan', soon: 1, type: 'sw', def: 'on' },
-      { t: 'المؤذن', k: 'wMuezzin', soon: 1, def: 'makkah', o: [{ k: 'makkah', t: 'الحرم المكي' }, { k: 'madinah', t: 'المدينة' }, { k: 'aqsa', t: 'الأقصى' }] },
+      { t: 'الأذان', s: 'يشتغل لوحده مع دخول الوقت', k: 'wAdhan', type: 'sw', def: 'on' },
+      { t: 'المؤذن', s: 'تسعة ملفات مرفقة مع التطبيق', k: 'wMuezzin', def: 'm09', o: muezzinOpts() },
+      { t: 'مستوى صوت الأذان', k: 'wVol', def: 'm', o: [{ k: 'l', t: 'منخفض' }, { k: 'm', t: 'متوسط' }, { k: 'h', t: 'عالي' }] },
+      { t: 'اسمع الأذان', s: 'يشغّل المؤذن المختار للتجربة', type: 'btn', act: 'preview' },
       { t: 'صوت التلاوة', k: 'wVoice', soon: 1, def: 'husary', o: [{ k: 'husary', t: 'الحصري' }, { k: 'minshawi', t: 'المنشاوي' }, { k: 'basit', t: 'عبد الباسط' }] },
-      { t: 'تلاوة بعد الأذان', s: 'دقيقتين تلاوة', k: 'wAfter', soon: 1, type: 'sw', def: 'off' },
-      { t: 'مستوى صوت الأذان', k: 'wVol', soon: 1, def: 'm', o: [{ k: 'l', t: 'منخفض' }, { k: 'm', t: 'متوسط' }, { k: 'h', t: 'عالي' }] }
+      { t: 'تلاوة بعد الأذان', s: 'دقيقتين تلاوة', k: 'wAfter', soon: 1, type: 'sw', def: 'off' }
     ],
     net: [
       { t: 'التحميل على الواي فاي فقط', s: 'لا يستهلك باقة الهاتف', k: 'wWifi', soon: 1, type: 'sw', def: 'on' },
@@ -240,6 +241,14 @@
       { t: 'المحمّل من التلاوات', s: 'لا توجد تلاوات محمّلة بعد', k: 'wSize', soon: 1, type: 'info', v: '—' }
     ]
   };
+
+  /* the nine recordings live in src/adhan.js, next to the code that plays them:
+     one list, so a name on this page is always a file that exists */
+  function muezzinOpts() {
+    var m = (window.AYAdhan && window.AYAdhan.MUEZZINS) || [], out = [], i;
+    for (i = 0; i < m.length; i++) out.push({ k: m[i].k, t: m[i].t });
+    return out;
+  }
 
   function renderOpts(which) {
     var defs = OPTS[which], st = settings(), h = '', i, j;
@@ -251,6 +260,13 @@
           (soon ? '<span class="st-soon">غير جاهز بعد</span>' : '') +
           (d.s ? '<span class="w-set-s">' + d.s + '</span>' : '') + '</span>' +
           '<span class="st-sw' + (!soon && cur === 'on' ? ' is-on' : '') + '"></span></button></div>';
+        continue;
+      }
+      if (d.type === 'btn') {
+        h += '<div class="w-set"><button class="w-set-row" type="button" data-act="' + d.act + '">' +
+          '<span class="w-set-txt"><span class="w-set-t">' + d.t + '</span>' +
+          (d.s ? '<span class="w-set-s">' + d.s + '</span>' : '') + '</span>' +
+          '<span class="w-play">' + ic('<path d="M8 5.5v13l11-6.5z"/>', 16) + '</span></button></div>';
         continue;
       }
       if (d.type === 'info') {
@@ -315,10 +331,16 @@
   var optBody = $('#w-main');
   if (optBody) on(optBody, 'click', function (e) {
     var t = e.target;
-    while (t && t !== optBody && !t.getAttribute('data-opt') && !t.getAttribute('data-sw')) t = t.parentNode;
+    while (t && t !== optBody && !t.getAttribute('data-opt') && !t.getAttribute('data-sw') && !t.getAttribute('data-act')) t = t.parentNode;
     if (!t || t === optBody) return;
     var st = settings(), which = PAGE;
     if (t.getAttribute('data-soon')) { window.AYShell.toast('غير جاهز بعد'); return; }
+    var act = t.getAttribute('data-act');
+    if (act) {
+      if (!window.AYAdhan) { window.AYShell.toast('الأذان غير متاح في هذه النسخة'); return; }
+      if (act === 'preview') { window.AYAdhan.preview(st.wMuezzin || 'm09'); return; }
+      return;
+    }
     if (t.getAttribute('data-sw')) {
       var k = t.getAttribute('data-sw');
       st[k] = (st[k] === 'on' || (!st[k] && (OPTS[which] || []).some(function (d) { return d.k === k && d.def === 'on'; }))) ? 'off' : 'on';
@@ -326,6 +348,13 @@
       return;
     }
     st[t.getAttribute('data-opt')] = t.getAttribute('data-val');
-    saveSettings(st); renderOpts(which); window.AYShell.toast('تم الحفظ');
+    saveSettings(st); renderOpts(which);
+    if (t.getAttribute('data-opt') === 'wMuezzin' && window.AYAdhan) {
+      var mm = window.AYAdhan.MUEZZINS, nm = '', q;
+      for (q = 0; q < mm.length; q++) if (mm[q].k === st.wMuezzin) nm = mm[q].t;
+      window.AYShell.toast('المؤذن: ' + nm);
+      return;
+    }
+    window.AYShell.toast('تم الحفظ');
   });
 })();

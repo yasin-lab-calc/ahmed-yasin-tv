@@ -52,7 +52,7 @@
       { t: 'إعادة تحميل القائمة', s: 'تحديث القنوات والأفلام من السيرفر', ic: IC.refresh, type: 'action', act: 'reload' },
       { t: 'البدء بـ', ic: IC.play, type: 'seg', k: 'startAt', v: 'home',
         opts: [{ v: 'home', l: 'الرئيسية' }, { v: 'live', l: 'مباشر' }, { v: 'films', l: 'أفلام' }, { v: 'series', l: 'مسلسلات' }] },
-      { t: 'اللغة', ic: IC.globe, type: 'seg', k: 'lang', v: 'ar',
+      { t: 'اللغة', s: 'لغة واجهة التطبيق', ic: IC.globe, type: 'seg', k: 'lang', v: 'ar',
         opts: [{ v: 'ar', l: 'العربية' }, { v: 'en', l: 'English' }] },
       { t: 'إظهار الرئيسية', s: 'الشاشة الرئيسية تبان في القائمة', ic: IC.home, type: 'switch', k: 'showHome', v: true },
       { t: 'عناصر «أضيف حديثًا»', ic: IC.clock, type: 'seg', k: 'recent', v: '14',
@@ -61,10 +61,6 @@
     ] },
 
     appearance: { title: 'المظهر', sub: 'الثيم والخط والأقسام الظاهرة', rows: [
-      { t: 'الثيم', ic: IC.brush, type: 'seg', k: 'theme', v: 'dark',
-        opts: [{ v: 'dark', l: 'غامق' }, { v: 'black', l: 'أسود تام' }] },
-      { t: 'حجم الخط', s: 'يُطبَّق على كل الشاشات', ic: IC.type, type: 'seg', k: 'fontSize', v: 'md',
-        opts: [{ v: 'sm', l: 'صغير' }, { v: 'md', l: 'عادي' }, { v: 'lg', l: 'كبير' }] },
       { t: 'أسماء محتوى أكبر', s: 'خط أكبر لأسماء القنوات والأفلام', ic: IC.type, type: 'switch', k: 'bigNames', v: false },
       { t: 'الأقسام في الشريط', s: 'إخفاء قسم من غير ما يتمسح', ic: IC.grid, type: 'go', go: 'sections' }
     ] },
@@ -81,8 +77,6 @@
 
     guide: { title: 'الدليل', sub: 'إعدادات الجدول والتحديث', rows: [
       { t: 'تحديث الجدول', ic: IC.refresh, type: 'action', act: 'epg' },
-      { t: 'مصدر الدليل', s: 'من السيرفر أو ملف على الجهاز', ic: IC.guide, type: 'seg', k: 'epgSrc', v: 'server',
-        opts: [{ v: 'server', l: 'السيرفر' }, { v: 'file', l: 'ملف محلي' }] },
       { t: 'عدد الساعات', ic: IC.clock, type: 'seg', k: 'epgHours', v: '6',
         opts: [{ v: '3', l: '3' }, { v: '6', l: '6' }, { v: '12', l: '12' }] },
       { t: 'علّم البرنامج الشغال', s: 'البرنامج الحالي يظهر بلون مميز في الجدول', ic: IC.grid, type: 'switch', k: 'liveBadge', v: true }
@@ -97,8 +91,8 @@
     ] },
 
     playback: { title: 'التشغيل', sub: 'المشغّل والجودة والصورة', rows: [
-      { t: 'شغّل تلقائيًا', s: 'أول قناة تبدأ عند فتح المشغّل', ic: IC.play, type: 'switch', k: 'autoplay', v: true },
-      { t: 'الجودة', ic: IC.cast, type: 'seg', k: 'quality', v: 'auto',
+      { t: 'شغّل تلقائيًا', s: 'يبدأ التشغيل لوحده عند الفتح', ic: IC.play, type: 'switch', k: 'autoplay', v: true },
+      { t: 'الجودة', s: 'أعلى أو أوطى جودة متاحة من السيرفر', ic: IC.cast, type: 'seg', k: 'quality', v: 'auto',
         opts: [{ v: 'auto', l: 'تلقائي' }, { v: 'high', l: 'عالي' }, { v: 'low', l: 'توفير' }] },
       { t: 'طريقة عرض الصورة', ic: IC.grid, type: 'seg', k: 'aspect', v: 'fit',
         opts: [{ v: 'fit', l: 'ملء' }, { v: 'stretch', l: 'تمديد' }, { v: 'orig', l: 'الأصلي' }] },
@@ -107,30 +101,28 @@
         opts: [{ v: 'm3u8', l: 'HLS' }, { v: 'ts', l: 'MPEGTS' }] }
     ] },
 
-    subs: { title: 'الترجمة', sub: 'الترجمة وحجمها', rows: [
-      { t: 'الترجمة', ic: IC.type, type: 'switch', k: 'subs', v: false },
+    subs: { title: 'الترجمة', sub: 'الترجمة وحجمها ومكانها', rows: [
+      { t: 'الترجمة', s: 'تظهر لما العمل يكون فيه ملف ترجمة من السيرفر', ic: IC.type, type: 'switch', k: 'subs', v: true },
       { t: 'حجم الترجمة', ic: IC.type, type: 'seg', k: 'subSize', v: 'md',
         opts: [{ v: 'sm', l: 'صغير' }, { v: 'md', l: 'عادي' }, { v: 'lg', l: 'كبير' }] },
       { t: 'مكان الترجمة', ic: IC.grid, type: 'seg', k: 'subPos', v: 'bottom',
-        opts: [{ v: 'bottom', l: 'تحت' }, { v: 'top', l: 'فوق' }] }
+        opts: [{ v: 'bottom', l: 'تحت' }, { v: 'top', l: 'فوق' }] },
+      { t: 'لغة الترجمة', ic: IC.globe, type: 'seg', k: 'subLang', v: 'ar',
+        opts: [{ v: 'ar', l: 'عربي' }, { v: 'en', l: 'English' }] }
     ] },
 
     remote: { title: 'جهاز التحكم', sub: 'الريموت والأزرار', rows: [
-      { t: 'ريموت التليفزيون', s: 'أسهم للتنقل وOK للاختيار', ic: IC.cast, type: 'switch', k: 'tvRemote', v: true },
-      { t: 'فوّكس واضح', s: 'إطار حوالين العنصر المختار', ic: IC.grid, type: 'switch', k: 'tvFocus', v: true },
-      { t: 'زرار الرجوع', s: 'يعود إلى الشاشة السابقة بنفس موضع التمرير', ic: IC.back, type: 'switch', k: 'backMemory', v: true }
     ] },
 
     parental: { title: 'الرقابة الأبوية', sub: 'القفل وكلمة السر', rows: [
-      { t: 'قفل بكلمة سر', s: 'القفل بيحمي المحتوى فعليًا', ic: IC.lock, type: 'switch', k: 'pinLock', soon: 1, v: false },
-      { t: 'تغيير كلمة السر', ic: IC.lock, type: 'action', act: 'pin', soon: 1 },
-      { t: 'الأقسام المقفولة', s: 'أقسام تطلب كلمة السر قبل الفتح', ic: IC.grid, type: 'go', go: 'sections', soon: 1 }
+      { t: 'قفل بكلمة سر', s: 'بيحمي المحتوى بكود من ٤ أرقام', ic: IC.lock, type: 'action', act: 'pinlock' },
+      { t: 'تغيير كلمة السر', ic: IC.lock, type: 'action', act: 'pin' },
+      { t: 'الأقسام المقفولة', s: 'أقسام تطلب الكود قبل الفتح', ic: IC.grid, type: 'info', mark: 'مش شغال بعد' },
     ] },
 
     backup: { title: 'النسخ الاحتياطي', sub: 'تصدير واستعادة الإعدادات', rows: [
       { t: 'تصدير الإعدادات', s: 'ملف يحتوي على كل الإعدادات والقوائم', ic: IC.save, type: 'action', act: 'export' },
       { t: 'استعادة من ملف', ic: IC.save, type: 'action', act: 'import' },
-      { t: 'نسخة تلقائية', s: 'نسخة على الجهاز كل أسبوع', ic: IC.clock, type: 'switch', k: 'autoBackup', v: true }
     ] },
 
     about: { title: 'حول التطبيق', sub: 'الإصدار والتواصل', rows: [
@@ -142,14 +134,11 @@
 
     advanced: { title: 'متقدم', sub: 'الجهاز والفحص والتسجيل', rows: [
       { t: 'معلومات الجهاز والأداء', ic: IC.info, type: 'info' },
-      { t: 'دقة البث', ic: IC.cast, type: 'seg', k: 'streamRes', v: 'auto',
-        opts: [{ v: 'auto', l: 'تلقائي' }, { v: '1080', l: '1080' }, { v: '720', l: '720' }] },
       { t: 'فحص سرعة الاتصال', ic: IC.refresh, type: 'action', act: 'speed' },
       { t: 'فحص القنوات المباشرة', ic: IC.refresh, type: 'action', act: 'checklive' },
       { t: 'سجل الأخطاء', ic: IC.list, type: 'go', go: 'logs' },
       { t: 'تصدير تقرير مشكلة', ic: IC.save, type: 'action', act: 'report' },
       { t: 'مسح الكاش', s: 'بيمسح الملفات المؤقتة بس', ic: IC.refresh, type: 'action', act: 'cache' },
-      { t: 'وضع التصحيح', ic: IC.gear, type: 'switch', k: 'debug', v: false },
       { t: 'معلومات الشبكة', ic: IC.globe, type: 'go', go: 'net' },
       { t: 'تسجيل الخروج', s: 'تبقى القوائم والمفضلة محفوظة', ic: IC.lock, type: 'action', act: 'logout', danger: true }
     ] },
@@ -187,10 +176,12 @@
      actually reads are live; everything else wears the same chip as an
      unfinished screen. */
   var WIRED = { vodSort: 1, showRate: 1, chSort: 1, recent: 1,
+    lang: 1, autoplay: 1, quality: 1, resume: 1, subs: 1, subSize: 1, subPos: 1, subLang: 1,
     showNums: 1, numFmt: 1, hideOff: 1, streamIface: 1, aspect: 1, epgHours: 1,
     qFont: 1, qBg: 1, qNight: 1, qAyahNums: 1,
     startAt: 1, showHome: 1, bigNames: 1, liveBadge: 1 };
-  var WIRED_ACT = { wa: 1, tel: 1, reload: 1, logout: 1, cache: 1 };
+  var WIRED_ACT = { wa: 1, tel: 1, reload: 1, logout: 1, cache: 1, pinlock: 1, pin: 1,
+    export: 1, import: 1, report: 1, speed: 1, checklive: 1, epg: 1 };
   function actLive(act) {
     if (!act) return false;
     if (act.indexOf('go:') === 0) return true;
@@ -207,6 +198,16 @@
 
   function rowHTML(r) {
     var h = '', i, key = r.k || '';
+    /* the lock row says what the lock is doing right now, not what it could do */
+    if (r.act === 'pinlock') {
+      var lk = null;
+      try { lk = JSON.parse(localStorage.getItem('aytv.lock.v1') || 'null'); } catch (e) { lk = null; }
+      var on = !!(lk && lk.on && lk.h), copy = {}, kk;
+      for (kk in r) if (r.hasOwnProperty(kk)) copy[kk] = r[kk];
+      copy.t = on ? 'قفل بكلمة سر · مفعّل' : 'قفل بكلمة سر';
+      copy.s = on ? 'الكود مطلوب عند كل فتح — اضغط لتغييره أو إيقافه' : 'اضغط لضبط كود من ٤ أرقام';
+      r = copy;
+    }
     var isSwitch = r.type === 'switch', isSeg = r.type === 'seg';
     var tag = (r.type === 'go' || r.type === 'action') ? 'button' : 'div';
     var live = r.soon ? false : ((isSwitch || isSeg) ? keyLive(key) : actLive(r.act || ('go:' + r.go)));
@@ -217,7 +218,7 @@
       (isSwitch ? ' data-k="' + key + '"' : '') + soon + '>' +
       '<span class="st-row-ic">' + svg(r.ic || IC.info) + '</span>' +
       '<span class="st-row-txt"><span class="st-row-t">' + r.t +
-      (live ? '' : '<span class="st-soon">غير جاهز بعد</span>') + '</span>' +
+      (r.mark ? '<span class="st-soon">' + r.mark + '</span>' : (live ? '' : '<span class="st-soon">غير جاهز بعد</span>')) + '</span>' +
       (r.s ? '<span class="st-row-s">' + r.s + '</span>' : '') + '</span>';
 
     if (isSwitch) {
@@ -281,6 +282,91 @@
     window.AYData.series(pl, function (err, list) { out.series = err ? null : (list || []).length; done(); });
   }
 
+  /* ---- the rows that do real work ---- */
+  function dl(name, text) {
+    try {
+      var b = new Blob([text], { type: 'application/json' });
+      var u = URL.createObjectURL(b), a = document.createElement('a');
+      a.href = u; a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(u); if (a.parentNode) a.parentNode.removeChild(a); }, 1200);
+      return true;
+    } catch (e) { return false; }
+  }
+  function savedKeys() {
+    var out = {}, i, k;
+    for (i = 0; i < localStorage.length; i++) {
+      k = localStorage.key(i);
+      if (k && k.indexOf('aytv.') === 0 && k !== 'aytv.devkey.v1') out[k] = localStorage.getItem(k);
+    }
+    return out;
+  }
+  function doExport() {
+    var data = { app: 'Yasin Play', kind: 'settings', ts: new Date().toISOString(), keys: savedKeys() };
+    window.AYShell.toast(dl('yasin-play-settings-' + Date.now() + '.json', JSON.stringify(data, null, 1))
+      ? 'تم تصدير الإعدادات' : 'التصدير مش متاح على الجهاز ده');
+  }
+  function doImport() {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json,application/json';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var o = null;
+        try { o = JSON.parse(String(rd.result)); } catch (e) { o = null; }
+        if (!o || !o.keys) { window.AYShell.toast('الملف مش ملف إعدادات'); return; }
+        var n = 0, k;
+        for (k in o.keys) {
+          if (!o.keys.hasOwnProperty(k) || k.indexOf('aytv.') !== 0) continue;
+          try { localStorage.setItem(k, o.keys[k]); n++; } catch (e) {}
+        }
+        window.AYShell.toast(n ? 'تم استرجاع ' + n + ' إعداد' : 'الملف فاضي');
+        if (n) setTimeout(function () { location.reload(); }, 900);
+      };
+      rd.readAsText(f);
+    };
+    inp.click();
+  }
+  function doReport() {
+    var pl = window.AYStore ? window.AYStore.active() : null;
+    var rep = {
+      app: 'Yasin Play', kind: 'report', ts: new Date().toISOString(),
+      build: (window.AY_BUILD || ''), ua: navigator.userAgent,
+      screen: { w: screen.width, h: screen.height, dpr: window.devicePixelRatio || 1 },
+      host: pl ? pl.host : '', user: pl ? pl.user : '', type: pl ? pl.type : '',
+      settings: (function () { try { return JSON.parse(localStorage.getItem('aytv.settings.v1') || '{}'); } catch (e) { return {}; } })(),
+      lock: (function () { try { var l = JSON.parse(localStorage.getItem('aytv.lock.v1') || 'null'); return l ? { on: !!l.on } : null; } catch (e) { return null; } })(),
+      exit: (function () { try { return (window.AYExit && window.AYExit.log) ? window.AYExit.log() : null; } catch (e) { return null; } })()
+    };
+    window.AYShell.toast(dl('yasin-play-report-' + Date.now() + '.json', JSON.stringify(rep, null, 1))
+      ? 'تم تصدير التقرير' : 'التصدير مش متاح على الجهاز ده');
+  }
+  function doSpeed() {
+    var pl = window.AYStore ? window.AYStore.active() : null;
+    if (!pl || !window.AYData || !window.AYData.api) { window.AYShell.toast('محتاج قائمة أول'); return; }
+    window.AYShell.toast('بجرب الاتصال...');
+    var t0 = Date.now();
+    window.AYData.api(pl, 'get_live_categories', function (err) {
+      var ms = Date.now() - t0;
+      window.AYShell.toast(err ? 'الاتصال فشل بعد ' + ms + ' مللي' : 'السيرفر رد في ' + ms + ' مللي');
+    }, { priority: true, budget: 'play', tries: 1 });
+  }
+  function doCheckLive() {
+    var pl = window.AYStore ? window.AYStore.active() : null;
+    if (!pl || !window.AYData || !window.AYData.live) { window.AYShell.toast('محتاج قائمة أول'); return; }
+    window.AYShell.toast('بفحص القنوات...');
+    window.AYData.live(pl, function (err, list) {
+      window.AYShell.toast(err ? 'الفحص فشل' : 'القنوات: ' + ((list || []).length));
+    });
+  }
+  function doEpg() {
+    try { localStorage.removeItem('aytv.epg.v1'); } catch (e) {}
+    window.AYShell.toast('تم تحديث الجدول');
+    setTimeout(function () { location.reload(); }, 700);
+  }
+
   on($('#st-body'), 'click', function (e) {
     var t = e.target;
     /* an unfinished control says so and changes nothing */
@@ -342,6 +428,19 @@
       } else cleaned();
       return;
     }
+    if (act === 'export') { doExport(); return; }
+    if (act === 'import') { doImport(); return; }
+    if (act === 'report') { doReport(); return; }
+    if (act === 'speed') { doSpeed(); return; }
+    if (act === 'checklive') { doCheckLive(); return; }
+    if (act === 'epg') { doEpg(); return; }
+    if (act === 'pinlock') {
+      var lk0 = null;
+      try { lk0 = JSON.parse(localStorage.getItem('aytv.lock.v1') || 'null'); } catch (e) { lk0 = null; }
+      location.href = (lk0 && lk0.on && lk0.h) ? 'lock.html?off=1' : 'lock.html?set=1';
+      return;
+    }
+    if (act === 'pin') { location.href = 'lock.html?set=1&change=1'; return; }
     if (act === 'wa') { location.href = 'https://wa.me/201067345171'; return; }
     if (act === 'tel') { location.href = 'tel:+201067345171'; return; }
     window.AYShell.toast('غير جاهز بعد');

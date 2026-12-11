@@ -24,25 +24,75 @@
   }
 
   /* ---------- lock ---------- */
+  /* The PIN is stored as a salted hash on the device. Three ways in: plain
+     entry (?next=), setting a code (?set=1, and ?change=1 when one already
+     exists), and turning the lock off (?off=1). Setting and turning off both
+     go through the current code first, so the lock cannot be removed by
+     whoever is holding the phone. */
+  function lockGet() { try { return JSON.parse(localStorage.getItem('aytv.lock.v1') || 'null'); } catch (e) { return null; } }
+  function lockPut(o) { try { localStorage.setItem('aytv.lock.v1', JSON.stringify(o)); } catch (e) {} }
+  function hashPin(code, salt) {
+    var str = String(salt) + '|' + String(code), h = 0x811c9dc5, i, j;
+    for (j = 0; j < 4000; j++) {
+      for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+      str = String(h);
+    }
+    return String(h);
+  }
+  function qv(name) {
+    var m = String(location.search).match(new RegExp('[?&]' + name + '=([^&]*)'));
+    return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+  }
+
   if (PAGE === 'lock') {
-    var pin = '';
-    var DOTS = $('#lk-dots'), MSG = $('#lk-msg');
+    var pin = '', step = '', first = '';
+    var DOTS = $('#lk-dots'), MSG = $('#lk-msg'), TT = $('.lk-t');
+    var wantSet = qv('set') === '1', wantOff = qv('off') === '1', change = qv('change') === '1';
+    var next = qv('next') || 'home.html';
+    var L = lockGet(), have = !!(L && L.on && L.h);
+
+    if (!have && !wantSet) { location.replace(next); return; }
+    step = (wantSet || wantOff) ? (have ? 'verify' : 'new') : 'verify';
+
     function paint() {
       var h = '', i;
       for (i = 0; i < 4; i++) h += '<span class="lk-dot' + (i < pin.length ? ' is-on' : '') + '"></span>';
       DOTS.innerHTML = h;
+      if (TT) TT.textContent = step === 'new'
+        ? (first ? 'أعد الكود نفسه' : 'اختر كودًا من ٤ أرقام')
+        : (wantSet || wantOff ? 'أدخل الكود الحالي' : 'أدخل كود الدخول');
+    }
+    function wrong() { MSG.textContent = 'الكود غير صحيح، حاول مرة أخرى'; pin = ''; paint(); }
+    function unlock() { try { sessionStorage.setItem('aytv.lock.open', '1'); } catch (e) {} }
+    function finish(code) {
+      if (step === 'new') {
+        if (!first) { first = code; pin = ''; MSG.textContent = 'أعد الكود نفسه'; paint(); return; }
+        if (first !== code) { first = ''; pin = ''; MSG.textContent = 'الكودين مش زي بعض، ابدأ من جديد'; paint(); return; }
+        var salt = String(Date.now()) + Math.random().toString(36).slice(2, 8);
+        lockPut({ on: 1, salt: salt, h: hashPin(code, salt), ts: Date.now() });
+        unlock();
+        MSG.textContent = 'تم ضبط القفل';
+        setTimeout(function () { location.replace('settings.html'); }, 500);
+        return;
+      }
+      if (hashPin(code, (L && L.salt) || '') !== ((L && L.h) || 'x')) { wrong(); return; }
+      if (wantOff) {
+        lockPut({ on: 0 });
+        try { sessionStorage.removeItem('aytv.lock.open'); } catch (e) {}
+        MSG.textContent = 'اتقفل القفل';
+        setTimeout(function () { location.replace('settings.html'); }, 400);
+        return;
+      }
+      if (wantSet || change) { step = 'new'; first = ''; pin = ''; MSG.textContent = ''; paint(); return; }
+      unlock();
+      location.replace(next);
     }
     function tap(n) {
       if (pin.length >= 4) return;
       pin += String(n);
       paint();
       MSG.textContent = '';
-      if (pin.length === 4) {
-        setTimeout(function () {
-          if (pin === '1234') { location.replace('home.html'); }
-          else { MSG.textContent = 'الكود غير صحيح، حاول مرة أخرى'; pin = ''; paint(); }
-        }, 220);
-      }
+      if (pin.length === 4) { var code = pin; setTimeout(function () { finish(code); }, 180); }
     }
     var keys = '', i;
     for (i = 1; i <= 9; i++) keys += '<button class="lk-key" type="button" data-k="' + i + '">' + arNum(i) + '</button>';
@@ -57,7 +107,7 @@
       if (!t || t === this) return;
       var k = t.getAttribute('data-k');
       if (k === 'del') { pin = pin.slice(0, -1); paint(); return; }
-      if (k === 'forgot') { MSG.textContent = 'اطلب من المالك كودًا جديدًا'; return; }
+      if (k === 'forgot') { MSG.textContent = 'مفيش استرجاع: امسح بيانات التطبيق من إعدادات الجهاز'; return; }
       tap(k);
     });
     return;

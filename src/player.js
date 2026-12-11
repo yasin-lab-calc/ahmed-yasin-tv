@@ -19,12 +19,57 @@
   var attempt = { url: '', status: '' };
 
   var POS_KEY = 'aytv.pos.v1';
+
+  /* The settings screens write these; the player is what has to obey them, so
+     it reads them once at start. A switch stored as a string ("false") counts
+     as off just like a real false. */
+  function stg(k, d) {
+    try {
+      var o = JSON.parse(localStorage.getItem('aytv.settings.v1') || '{}');
+      return (o[k] === undefined || o[k] === null || o[k] === '') ? d : o[k];
+    } catch (e) { return d; }
+  }
+  function stgOn(k, d) {
+    var v = stg(k, d);
+    return !(v === false || v === 'false' || v === 0 || v === '0' || v === 'off');
+  }
+  var RESUME = stgOn('resume', true);
+  var AUTOPLAY = stgOn('autoplay', true);
+  var QUALITY = String(stg('quality', 'auto'));
+  var SUBS = stgOn('subs', true);
+  var SUBSIZE = String(stg('subSize', 'md'));
+  var SUBPOS = String(stg('subPos', 'bottom'));
+  var SUBLANG = String(stg('subLang', 'ar'));
+
+  /* a master playlist is the only place a real quality choice exists: pick the
+     highest or the lowest variant the server lists, and leave everything else
+     alone */
+  function pickVariant(url, want, cb) {
+    if (!want || want === 'auto' || !/\.m3u8(\?|$)/i.test(String(url))) { cb(url); return; }
+    fetch(url).then(function (r) { return r.text(); }).then(function (t) {
+      var lines = String(t).split('\n'), best = '', bestBw = -1, worst = '', worstBw = -1, i, j, bw, m, next;
+      for (i = 0; i < lines.length; i++) {
+        if (!/^#EXT-X-STREAM-INF/i.test(lines[i])) continue;
+        m = lines[i].match(/BANDWIDTH=(\d+)/i);
+        bw = m ? Number(m[1]) : 0;
+        j = i + 1;
+        while (j < lines.length && (!lines[j].trim() || lines[j].charAt(0) === '#')) j++;
+        next = String(lines[j] || '').trim();
+        if (!next) continue;
+        var abs = /^https?:/i.test(next) ? next : String(url).replace(/[^\/]*$/, '') + next;
+        if (bw > bestBw) { bestBw = bw; best = abs; }
+        if (worstBw < 0 || bw < worstBw) { worstBw = bw; worst = abs; }
+      }
+      var out = want === 'high' ? (best || url) : (worst || url);
+      cb(out);
+    }).catch(function () { cb(url); });
+  }
   var PID = q.id || '';
   var savedAt = 0;
 
   /* one resume point per work: the exact second, plus how long it runs */
   function savePos(force) {
-    if (!PID) return;
+    if (!PID || !RESUME) return;
     var now = Date.now();
     if (!force && now - savedAt < 3000) return;
     savedAt = now;
@@ -43,7 +88,7 @@
 
   var state = {
     dur: Number(q.dur) || 0,                    // 0 means the panel did not say
-    pos: Number(q.pos) || 0,
+    pos: RESUME ? (Number(q.pos) || 0) : 0,     /* "كمّل من مكانك" off: start at zero */
     playing: false,
     vol: 80,
     hideAt: 0
@@ -242,6 +287,7 @@
 
   window.AYPlayEnded = function (posMs, durMs, err) {
     hideWaiting();
+    if (!RESUME) return;
     try {
       var id = String(q.id || '');
       if (!id) return;
@@ -260,7 +306,16 @@
     return /\.(mp4|m4v|webm)(\?|$)/i.test(String(u));
   }
 
-  function handOver(url) {
+  function handOver(url, picked) {
+    /* a master playlist is the only place a real choice exists: pick the
+       variant the setting asks for, once, then hand that one over */
+    if (!picked && QUALITY && QUALITY !== 'auto' && /\.m3u8(\?|$)/i.test(String(url))) {
+      pickVariant(url, QUALITY, function (u) {
+        if (u && u !== url) logPlay('quality', u, '', 'variant for ' + QUALITY);
+        handOver(u || url, true);
+      });
+      return;
+    }
     probeStream(url);
     var go = function (info) {
       attempt.status = String(info.status || '');
@@ -361,37 +416,63 @@
     var firstFrame = function () {
       var po = $('#poster');
       if (po && po.style.display !== 'none') { po.style.display = 'none'; }
+      clearFailures();
     };
     vid.addEventListener('loadeddata', firstFrame, false);
     vid.addEventListener('playing', firstFrame, false);
     vid.addEventListener('canplay', firstFrame, false);
     vid.addEventListener('loadedmetadata', function () {
       if (isFinite(vid.duration) && vid.duration > 0) { state.dur = vid.duration; paint(); }
+      /* "شغّل تلقائيًا" off means the picture waits for him to press play */
+      if (!AUTOPLAY && vid && !vid.paused) { try { vid.pause(); } catch (e) {} state.playing = false; paint(); }
     });
+    /* src/subs.js owns the subtitle tracks; the player only tells it, through
+       the page, which size and place the settings screen asked for */
+    try {
+      document.body.setAttribute('data-subsize', SUBSIZE);
+      document.body.setAttribute('data-subpos', SUBPOS);
+      document.body.setAttribute('data-subs', SUBS ? '1' : '0');
+    } catch (e) {}
+    /* one tap means the picture plays: nothing ever set state.playing, so a
+       finished load sat there behind a big play button until he pressed it */
+    var started = false;
+    vid.addEventListener('canplay', function () {
+      if (started || !AUTOPLAY) return;
+      started = true;
+      if (!state.playing) { state.playing = true; paint(); }
+      apply();
+    }, false);
     vid.addEventListener('timeupdate', function () {
       state.pos = vid.currentTime; paint(); savePos(false);
     });
     vid.addEventListener('ended', function () { state.playing = false; paint(); });
-    /* honest fallback: not every browser plays HLS natively */
-    if (/\.m3u8(\?|$)/.test(String(vid.src))) {
-      if (!vid.canPlayType('application/vnd.apple.mpegurl') && !vid.canPlayType('application/x-mpegURL')) showHlsWarn();
-    }
+    /* No banner from a capability guess. canPlayType() says nothing about
+       this device's own player (his WebView plays HLS through ExoPlayer), so
+       the guess put a warning over a film that was playing. The banner is
+       raised from the error path below, only when an HLS address really
+       failed, and clearFailures() takes it away the moment a frame arrives. */
     vid.addEventListener('error', function () {
+      /* a real failure on an HLS address is the one case the MPEGTS offer
+         helps; anything else is a decode problem and gets the honest card */
+      if (/\.m3u8(\?|$)/i.test(String(vid.currentSrc || vid.src || ''))) {
+        showHlsWarn();
+        return;
+      }
       showPlayErr('تعذّر فك ترميز هذا الملف داخل التطبيق',
         'النوع: ' + (vid.currentSrc || vid.src || '').split('.').pop().split('?')[0]);
     });
   }
 
+  /* No banner while the player starts. A warning over the picture before the
+     first frame is a message he should never see: if the hand-off really does
+     not start, the error card says so after the wait, and that is the only
+     thing that ever appears. */
   function showWaiting() {
-    if (document.querySelector('.play-wait')) return;
-    var w = document.createElement('div');
-    w.className = 'play-wait';
-    w.innerHTML = '<b>جارٍ التشغيل في المشغّل…</b><span>إن لم يبدأ خلال 12 ثانية سنقول لك لماذا.</span>';
-    document.body.appendChild(w);
     clearTimeout(nativeWatch);
     nativeWatch = setTimeout(function () {
-      if (!NATIVE || document.querySelector('.play-err')) return;
-      showPlayErr('المشغّل قبل الرابط ولم يبدأ التشغيل');
+      if (!NATIVE || document.querySelector('.play-err') || state.playing) return;
+      showPlayErr('المشغّل قبل الرابط ولم يبدأ التشغيل',
+        'انتظرنا ١٢ ثانية بعد تسليم الرابط ولم يبدأ أي فريم.');
     }, 12000);
   }
   function hideWaiting() {
@@ -486,6 +567,25 @@
       document.head.appendChild(st);
     }
     st.textContent = '#video video,#video .poster{object-fit:' + fit + '}';
+  }
+
+  /* After a retry that worked, the screen has to be the picture and the
+     controls: no warning banner, no error card, and no error line left in the
+     diagnostic strip from the attempt that failed. The facts that describe the
+     stream (build, engine, bridge, host, extension) stay. */
+  function clearFailures() {
+    var w = document.querySelector('.hls-warn');
+    if (w && w.parentNode) w.parentNode.removeChild(w);
+    var e = document.querySelector('.play-err');
+    if (e && e.parentNode) e.parentNode.removeChild(e);
+    var dirty = false, k;
+    var errish = { note: 1, url: 1, type: 1 };
+    for (k in diagBits) {
+      if (!diagBits.hasOwnProperty(k)) continue;
+      if (errish[k] && diagBits[k]) { diagBits[k] = ''; dirty = true; }
+      else if (/ERROR|error|فشل|خطأ/.test(String(diagBits[k] || ''))) { diagBits[k] = ''; dirty = true; }
+    }
+    if (dirty) diagPaint();
   }
 
   function showHlsWarn() {

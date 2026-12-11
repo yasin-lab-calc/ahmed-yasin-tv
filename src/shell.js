@@ -301,7 +301,9 @@
     var b = document.getElementById('btn-pl');
     if (!c || !b) return;
     var r = b.getBoundingClientRect();
-    var w = Math.min(280, window.innerWidth - 24);
+    /* narrow enough to sit under the button it belongs to: a 280px sheet on a
+       390px phone had to be clamped to the right edge, far from its button */
+    var w = Math.min(248, window.innerWidth - 24);
     c.style.width = w + 'px';
     var left = r.left;
     if (left + w > window.innerWidth - 8) left = window.innerWidth - w - 8;
@@ -537,9 +539,22 @@
 
   function on(el, ev, fn) { if (el) el.addEventListener(ev, fn, false); }
 
+  /* The adhan is not a screen. The prayer time arrives wherever the app
+     happens to be open, so every screen pulls the same module in; the sound
+     page loads it itself and this is then a no-op. */
+  function loadAdhan() {
+    if (window.AYAdhan || document.getElementById('ay-adhan-js')) return;
+    var s = document.createElement('script');
+    s.id = 'ay-adhan-js';
+    s.src = 'src/adhan.js';
+    s.async = true;
+    (document.body || document.head).appendChild(s);
+  }
+
   g.AYShell = {
     init: function (key) {
       active = key || 'home';
+      loadAdhan();
       /* «أسماء محتوى أكبر» is one class on the body; the CSS does the rest */
       if (stg('bigNames', false)) document.body.classList.add('big-names');
       /* the footer carries the build: the commit it was cut from and the minute,

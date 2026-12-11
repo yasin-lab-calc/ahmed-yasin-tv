@@ -59,7 +59,9 @@
   function cardHTML(ch, idx) {
     var id = String(ch.stream_id);
     var off = ch.status === 'off';
-    return '<article class="ch' + (off ? ' is-off' : '') + '" data-id="' + id + '" data-cat="' + String(ch.category_id || '') + '">' +
+    /* the whole card opens the channel, not only the picture: a tap on the
+       name used to do nothing at all */
+    return '<article class="ch' + (off ? ' is-off' : '') + '" data-id="' + id + '" data-open="' + id + '" data-cat="' + String(ch.category_id || '') + '">' +
       '<div class="ch-tile" data-open="' + id + '" role="button" tabindex="0" aria-label="' + ch.name + '">' +
         (ch.hd ? '<span class="ch-hd">HD</span>' : '') +
         '<img referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" src="' + ch.stream_icon + '" onerror="this.style.display=\'none\'">' +
