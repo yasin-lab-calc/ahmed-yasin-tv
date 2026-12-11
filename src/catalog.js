@@ -31,6 +31,41 @@
     }
   })();
 
+  /* Two shapes for the sort control, drawn for review on the same build:
+       ?sortui=a   a small «ترتيب» button beside the title, menu under it
+       ?sortui=b   a text line «مرتّب: الأحدث ‹» above the categories
+     The old sort row was a second chip row next to the categories: the same
+     shape for two different jobs. The sorting itself is unchanged: the same
+     three buttons and the same handler, only the trigger differs. */
+  var SORTUI = (String(location.search).match(/[?&]sortui=(a|b)/) || [])[1] || 'a';
+  var SORT_LABEL = { 'new': 'الأحدث', name: 'الأبجدي', rate: 'التقييم' };
+  var sortShape = (function () {
+    var pick = $('#sort-pick'), line = $('#sort-line'), bar = $('#cat-sort');
+    if (!bar) return { label: function () {}, close: function () {} };
+    bar.classList.add('is-pop');
+    if (SORTUI === 'b') { if (pick) pick.style.display = 'none'; }
+    else if (line) line.style.display = 'none';
+    function label() {
+      var v = $('#sort-line-v');
+      if (v) v.textContent = SORT_LABEL[state.sort] || '';
+    }
+    function toggle(force) {
+      var open = typeof force === 'boolean' ? force : !bar.classList.contains('is-on');
+      bar.classList.toggle('is-on', open);
+      if (pick) pick.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (line) line.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function hit(el, t) { return !!(el && t && (el === t || el.contains(t))); }
+    on(pick, 'click', function (e) { e.stopPropagation(); toggle(); });
+    on(line, 'click', function (e) { e.stopPropagation(); toggle(); });
+    on(document, 'click', function (e) {
+      if (hit(bar, e.target) || hit(pick, e.target) || hit(line, e.target)) return;
+      toggle(false);
+    });
+    label();
+    return { label: label, close: function () { toggle(false); } };
+  })();
+
   /* a year may arrive as 2021, as Arabic-Indic digits, or inside a date: read
      the digits whatever their script, so ordering by year is not silently
      thrown away on a panel that writes them in Arabic */
@@ -323,6 +358,8 @@
     if (!t || t === this) return;
     state.sort = t.getAttribute('data-sort');
     $$('.cat-sort-btn').forEach(function (c) { c.classList.toggle('is-on', c === t); });
+    sortShape.label();
+    sortShape.close();
     render();
   });
 
@@ -495,10 +532,14 @@
 
   function appendCards(items) {
     if (!items.length) return;
-    /* the list arrives in the panel's own order. When the chosen order is not
-       that one, the screen has to show the order it says it is showing: sort
-       what has arrived and paint it, instead of appending as it lands. */
-    if (state.sort !== 'new') { render(); document.body.setAttribute('data-loaded', '1'); return; }
+    /* Every order is a real order, including «الأحدث». The panel does not send
+       its rows newest-first, so painting them as they land put whatever batch
+       arrived first at the top of a screen that says «الأحدث» - and the same
+       screen came out in a different order on the next open. Sort what has
+       arrived and paint that. */
+    render();
+    document.body.setAttribute('data-loaded', '1');
+    return;
     winSet(state.all);
     document.body.setAttribute('data-loaded', '1');
     document.body.setAttribute('data-count', String(state.all.length));

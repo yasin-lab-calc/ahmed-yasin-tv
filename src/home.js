@@ -74,7 +74,9 @@
     var h = '', r;
     for (r = 0; r < ROWS; r++) {
       h += '<section class="row"><div class="row-head">' +
-        '<h3 class="row-title">' + STAR + '<span class="row-name"></span></h3>' +
+        /* no star glyph in the row header: the star already means a rating
+           inside the cards, and a second, decorative meaning is noise */
+        '<h3 class="row-title"><span class="row-name"></span></h3>' +
         '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
         '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div></section>';
@@ -193,7 +195,12 @@
   /* every row arrow opens that row as its own screen */
   function setMore(sec, url) {
     var b = sec ? sec.querySelector('.row-more') : null;
-    if (b) b.setAttribute('data-href', url);
+    if (!b) return;
+    /* a row with nowhere to go shows no «عرض»: a visible button that answers
+       nothing is worse than no button */
+    if (!url) { b.style.display = 'none'; b.removeAttribute('data-href'); return; }
+    b.style.display = '';
+    b.setAttribute('data-href', url);
   }
 
   function firstLetter(n) {
@@ -695,8 +702,26 @@
     }
   });
 
+  /* «عرض» on a row header is a real link: setMore() only wrote the address on
+     the button and nothing ever listened for the tap, so the button did
+     nothing at all */
+  on($('#rows'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this && !(t.getAttribute && t.getAttribute('data-href'))) t = t.parentNode;
+    if (!t || t === this) return;
+    var href = t.getAttribute('data-href');
+    if (href) { e.preventDefault(); location.href = href; }
+  });
+
   on($('#hero-play'), 'click', openHero);
-  on($('#hero-alt'), 'click', openHero);
+  /* the second button used to be a "+" labelled «خيارات» that only played the
+     same film: it now opens the work's own page, so the two buttons do two
+     different things */
+  on($('#hero-alt'), 'click', function () {
+    var it = state.active;
+    if (!it) return;
+    location.href = (it.kind === 'series' ? 'detail.html?id=' : 'film.html?id=') + encodeURIComponent(it.id);
+  });
 
   window.AYShell.init('home');
   buildShell();

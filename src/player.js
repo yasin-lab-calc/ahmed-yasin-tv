@@ -415,7 +415,10 @@
        is gone for good: a rebuffer must not put it back over the picture */
     var firstFrame = function () {
       var po = $('#poster');
-      if (po && po.style.display !== 'none') { po.style.display = 'none'; }
+      /* gone, not merely hidden: a still image left in the tree can be painted
+         again by a later layout, which is how a poster came back over a film
+         that was already playing */
+      if (po && po.parentNode) po.parentNode.removeChild(po);
       clearFailures();
     };
     vid.addEventListener('loadeddata', firstFrame, false);
@@ -444,6 +447,8 @@
     }, false);
     vid.addEventListener('timeupdate', function () {
       state.pos = vid.currentTime; paint(); savePos(false);
+      /* a second guard: if a frame is playing, no poster may be on top of it */
+      if (vid.currentTime > 0.2) firstFrame();
     });
     vid.addEventListener('ended', function () { state.playing = false; paint(); });
     /* No banner from a capability guess. canPlayType() says nothing about

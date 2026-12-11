@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play — الأفلام</title>
-<link rel="stylesheet" href="src/tokens.css?v=213187b"><link rel="stylesheet" href="src/palette-aqua.css?v=213187b">
-<link rel="stylesheet" href="src/app.css?v=213187b">
-<link rel="stylesheet" href="src/chrome.css?v=213187b">
-<link rel="stylesheet" href="src/catalog.css?v=213187b">
+<link rel="stylesheet" href="src/tokens.css?v=885ef69"><link rel="stylesheet" href="src/palette-aqua.css?v=885ef69">
+<link rel="stylesheet" href="src/app.css?v=885ef69">
+<link rel="stylesheet" href="src/chrome.css?v=885ef69">
+<link rel="stylesheet" href="src/catalog.css?v=885ef69">
 </head>
 <body data-catalog="films">
 
@@ -40,15 +40,22 @@
   <main class="scroll" id="scroll">
     <div class="cat-head">
       <h1 class="cat-title">الأفلام</h1>
+      <button class="sort-pick" id="sort-pick" type="button" aria-haspopup="true" aria-expanded="false">ترتيب
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+      </button>
+      <div class="cat-sort" id="cat-sort">
+        <span class="cat-sort-lbl">ترتيب</span>
+        <button class="cat-sort-btn is-on" type="button" data-sort="new">الأحدث</button>
+        <button class="cat-sort-btn" type="button" data-sort="name">الأبجدي</button>
+        <button class="cat-sort-btn" type="button" data-sort="rate">التقييم</button>
+      </div>
       <p class="cat-count" id="cat-count">—</p>
     </div>
 
-    <div class="cat-sort" id="cat-sort">
-      <span class="cat-sort-lbl">ترتيب</span>
-      <button class="cat-sort-btn is-on" type="button" data-sort="new">الأحدث</button>
-      <button class="cat-sort-btn" type="button" data-sort="name">الأبجدي</button>
-      <button class="cat-sort-btn" type="button" data-sort="rate">التقييم</button>
-    </div>
+    <button class="sort-line" id="sort-line" type="button" aria-haspopup="true" aria-expanded="false">مرتّب: <span id="sort-line-v">الأحدث</span>
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+
 
     <div class="cat-chips" id="cat-chips"></div>
     <div class="cat-grid" id="cat-grid"></div>
@@ -56,11 +63,11 @@
 
 </div>
 
-<script src="src/exitlog.js?v=213187b"></script>
-<script src="src/perf.js?v=213187b"></script>
-<script src="src/store.js?v=213187b"></script>
-<script src="src/data.js?v=213187b"></script>
-<script src="src/shell.js?v=213187b"></script>
-<script src="src/catalog.js?v=213187b"></script>
+<script src="src/exitlog.js?v=885ef69"></script>
+<script src="src/perf.js?v=885ef69"></script>
+<script src="src/store.js?v=885ef69"></script>
+<script src="src/data.js?v=885ef69"></script>
+<script src="src/shell.js?v=885ef69"></script>
+<script src="src/catalog.js?v=885ef69"></script>
 </body>
 </html>

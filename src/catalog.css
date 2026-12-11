@@ -1,7 +1,35 @@
 /* Catalogue screens (films, series): header with the count, sort row, genre
    chips, and a poster grid. The chrome is shared, see chrome.css. */
 
-.cat-head { padding: 6px var(--pad) 0; }
+.cat-head { padding: 6px var(--pad) 0; position: relative; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+/* the sort control, two shapes drawn for review:
+   .sort-pick a small button beside the title, .sort-line a text line above the
+   categories. Only one is shown; both open the same small menu. */
+.sort-pick, .sort-line {
+  display: inline-flex; align-items: center; gap: 5px;
+  font: inherit; font-size: 12px; color: var(--meta);
+  background: transparent; border: 0; padding: 0; cursor: pointer;
+}
+.sort-pick {
+  margin-inline-start: auto; height: 26px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 999px;
+}
+.sort-pick[aria-expanded="true"], .sort-line[aria-expanded="true"] { color: var(--gold); border-color: var(--accent-a50); }
+.sort-line { padding: 8px var(--pad) 0; }
+.sort-line svg { opacity: 0.8; }
+/* the old row is now a menu, not a second chip row */
+#cat-sort.is-pop {
+  position: absolute; top: 100%; inset-inline-end: var(--pad);
+  z-index: 30; display: none;
+  flex-direction: column; align-items: stretch; gap: 4px;
+  padding: 6px; min-width: 132px;
+  background: var(--card); border: 1px solid var(--line-2);
+  border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.45);
+}
+#cat-sort.is-pop.is-on { display: flex; }
+#cat-sort.is-pop .cat-sort-lbl { padding: 4px 8px 2px; }
+#cat-sort.is-pop .cat-sort-btn { height: 32px; justify-content: flex-start; text-align: start; border-color: transparent; }
+#cat-sort.is-pop .cat-sort-btn.is-on { border-color: var(--accent-a50); }
 .cat-title { margin: 0; height: 27px; line-height: 27px; font-size: 20px; font-weight: 800; }
 .cat-count { margin: 0; height: 17px; line-height: 17px; font-size: 12px; color: var(--meta); }
 
@@ -26,13 +54,18 @@
 .cat-chips {
   display: flex; gap: 8px;
   overflow-x: auto; overflow-y: hidden;
-  padding: 10px var(--pad) 2px;
+  padding: 12px var(--pad) 10px;
   scrollbar-width: none;
+  /* the same sticky category row as the channels screen: one behaviour for the
+     same control on every page */
+  position: sticky; top: 0; z-index: 6;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 .cat-chips::-webkit-scrollbar { display: none; }
 .cat-chip {
   flex: 0 0 auto;
-  height: 30px; padding: 0 13px;
+  height: 32px; padding: 0 14px;
   border-radius: 999px;
   background: var(--card);
   border: 1px solid var(--line);
@@ -70,10 +103,14 @@
 }
 .pc-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pc-name {
-  margin-top: 7px; height: 34px;
-  font-size: 13px; line-height: 17px; font-weight: 500;
+  /* one caption size across the app: the home cards, the channel cards and
+     these all read at 12.5px on a 32px box */
+  margin-top: 6px; height: 32px;
+  font-size: 12.5px; line-height: 16px; font-weight: 500;
   color: var(--fg);
   overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  word-break: break-word;
 }
 .pc-meta {
   margin-top: 2px; height: 15px; line-height: 15px;

@@ -42,8 +42,13 @@
 .lv-cats {
   display: flex; gap: 8px;
   overflow-x: auto; overflow-y: hidden;
-  padding: 12px var(--pad) 2px;
+  padding: 12px var(--pad) 10px;
   scrollbar-width: none;
+  /* the categories stay under the header while the grid scrolls: the control
+     he reaches for mid-list never scrolls out of reach */
+  position: sticky; top: 0; z-index: 6;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 .lv-cats::-webkit-scrollbar { display: none; }
 .lv-cat {
@@ -100,17 +105,20 @@
   font-size: 9.5px; font-weight: 700; line-height: 17px; letter-spacing: 0.4px;
 }
 .ch-fav {
-  position: absolute; top: 4px; right: 4px;
-  width: 27px; height: 27px; border-radius: 50%;
+  position: absolute; top: 6px; right: 6px;
+  width: 24px; height: 24px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--bg-a55);
-  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.78);
 }
 .ch-fav.is-on { color: var(--gold); }
 .ch-name {
   margin-top: 6px; height: 17px; line-height: 17px;
-  font-size: 13px; font-weight: 500; color: var(--fg);
-  text-align: center;
+  /* the same caption type as the film cards: 12.5px, reading from the start
+     edge of the tile instead of centred under it */
+  font-size: 12.5px; font-weight: 500; color: var(--fg);
+  text-align: start; padding-inline: 2px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 

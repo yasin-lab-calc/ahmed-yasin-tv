@@ -148,6 +148,10 @@
   height: 32px; margin-top: 6px;
   font-size: 11.5px; line-height: 16px;
   overflow: hidden; color: var(--fg);
+  /* two lines at most, with a real ellipsis: a cut word in the middle of the
+     line reads as a broken card, not as a long title */
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  word-break: break-word;
 }
 
 /* resume card: progress line at the foot of the poster, remaining time on it */
