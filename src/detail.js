@@ -165,7 +165,7 @@
         'الحلقة ' + (list[i].episode_num || i + 1)) === title) { ep = list[i]; break; }
     }
     var go = function (src) {
-      location.href = 'player.html?title=' + title +
+      location.href = 'player.html?title=' + title + '&ep=1' +
         '&poster=' + encodeURIComponent(($('#dt-back-img') || {}).src || '') +
         (src ? '&src=' + encodeURIComponent(src) : '');
     };
@@ -185,7 +185,7 @@
     if (!first) return;
     var go = function (from) {
       epAddress(first, function (src) {
-        location.href = 'player.html?id=' + encodeURIComponent(first.id || '') +
+        location.href = 'player.html?id=' + encodeURIComponent(first.id || '') + '&ep=1' +
           '&title=' + encodeURIComponent(((state.data.info || {}).name || '') + ' — الحلقة ' + (first.episode_num || 1)) +
           '&poster=' + encodeURIComponent(((state.data.info || {}).cover) || '') +
           (src ? '&src=' + encodeURIComponent(src) : '') +

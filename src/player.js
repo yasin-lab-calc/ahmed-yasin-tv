@@ -272,10 +272,14 @@
      progress signal there is, because the native player has no ticker */
   /* the shell calls these when its player starts or fails; a wrapper that does
      not call them still works, it just waits for the watchdog above */
-  window.AYPlayStarted = function () { NATIVE = true; hideWaiting(); };
+  window.AYPlayStarted = function () { NATIVE = true; hideWaiting(); clearTimeout(candWatch); clearFailures(); };
   window.AYPlayError = function (msg) {
     diagSet('note', 'المشغّل: ' + String(msg || 'بلا رسالة'));
-    showPlayErr('المشغّل لم يبدأ التشغيل', String(msg || 'بلا رسالة من المشغّل'));
+    TRIED.push({ u: attempt.url || '', why: 'المشغّل: ' + String(msg || 'بلا رسالة').slice(0, 70) });
+    NATIVE = false;
+    /* a failure is a step, not a screen: the next address goes over in silence */
+    if (QI < QUEUE.length) { tryNext(); return; }
+    showFinalErr();
   };
 
   window.AYPlayEnded = function (posMs, durMs, err) {
@@ -299,38 +303,120 @@
     return /\.(mp4|m4v|webm)(\?|$)/i.test(String(u));
   }
 
-  function handOver(url, picked) {
+  /* ---------- the attempt queue ----------
+     One address is not an answer. A film's extension, an episode's, and a
+     channel's own path are all things a panel states loosely, so the player
+     holds the addresses worth trying and moves down the list by itself.
+
+     On a device with the shell bridge the address goes to ExoPlayer untouched:
+     the page's own probe is not a verdict on what the native player can read
+     (that guess is what painted an error card for every candidate and filled
+     his screen with messages before a film that played). A candidate that
+     fails is replaced by the next one in silence. The card appears once, after
+     the last one, with every answer collected. */
+  var QUEUE = [], QI = 0, TRIED = [], candWatch = 0;
+
+  function hasBridge() {
+    return !!(window.AYNative && typeof window.AYNative.playLocal === 'function');
+  }
+
+  function extrasFor(first) {
+    var pl = window.AYStore ? window.AYStore.active() : null;
+    var out = [], list = [], i;
+    if (!pl || !q.id || !window.AYData) return out;
+    try {
+      if (q.live) {
+        /* the same channel as the other interface: the setting decides which
+           one is asked for first, not which one is the only one */
+        var alt = String(first).replace(/\.(m3u8|ts)(\?|$)/i, function (m, e, t) {
+          return (e.toLowerCase() === 'm3u8' ? '.ts' : '.m3u8') + t;
+        });
+        if (alt !== first) list.push(alt);
+        if (window.AYData.liveUrl) list.push(window.AYData.liveUrl(pl, { stream_id: q.id, id: q.id }));
+      } else if (q.ep && window.AYData.epCandidates) {
+        list = list.concat(window.AYData.epCandidates(pl, { id: q.id, container_extension: q.ext || '' }));
+      } else if (window.AYData.vodCandidates) {
+        list = list.concat(window.AYData.vodCandidates(pl, { stream_id: q.id, container_extension: q.ext || '' }));
+      }
+    } catch (e) {}
+    for (i = 0; i < list.length; i++) {
+      if (list[i] && list[i] !== first && out.indexOf(list[i]) < 0) out.push(list[i]);
+    }
+    return out;
+  }
+
+  function startQueue(first) {
+    QUEUE = first ? [first].concat(extrasFor(first)) : [];
+    QI = 0; TRIED = [];
+    if (!QUEUE.length) { showFinalErr(); return; }
     /* a master playlist is the only place a real choice exists: pick the
-       variant the setting asks for, once, then hand that one over */
-    if (!picked && QUALITY && QUALITY !== 'auto' && /\.m3u8(\?|$)/i.test(String(url))) {
-      pickVariant(url, QUALITY, function (u) {
-        if (u && u !== url) logPlay('quality', u, '', 'variant for ' + QUALITY);
-        handOver(u || url, true);
+       variant the setting asks for, once, then start on that one */
+    if (QUALITY && QUALITY !== 'auto' && /\.m3u8(\?|$)/i.test(String(first))) {
+      pickVariant(first, QUALITY, function (u) {
+        if (u && u !== first) { logPlay('quality', u, '', 'variant for ' + QUALITY); QUEUE[0] = u; }
+        tryNext();
       });
       return;
     }
-    probeStream(url);
-    var go = function (info) {
-      attempt.status = String(info.status || '');
-      if (info.type) diagSet('type', info.type);
-      if (!info.ok) {
-        showPlayErr('العنوان ردّ بحاجة مش قابلة للتشغيل',
-          'السبب: <bdi dir="ltr">' + info.why + '</bdi>' + (info.type ? ' · النوع: <bdi dir="ltr">' + info.type + '</bdi>' : ''));
-        return;
-      }
-      if (handToNative(url, q.title, q.pos)) {
+    tryNext();
+  }
+
+  function tryNext() {
+    clearTimeout(candWatch);
+    if (QI >= QUEUE.length) { showFinalErr(); return; }
+    var url = QUEUE[QI++];
+    attempt.url = url;
+    if (hasBridge()) {
+      if (handToNative(url, q.title, state.pos)) {
         NATIVE = true;
         document.body.setAttribute('data-native', '1');
         showWaiting();
-      } else if (browserFriendly(url) && bridgeRaw === 'no-bridge') {
-        q.src = url;
-        startLocal();
-      } else {
-        showPlayErr('المشغّل رفض تشغيل هذا الرابط');
+        /* the shell may accept the address and still never draw a frame: the
+           wait is per candidate, not for the whole list */
+        candWatch = setTimeout(function () {
+          if (!state.playing && !document.querySelector('.play-err')) { NATIVE = false; tryNext(); }
+        }, 7000);
+        return;
       }
+      TRIED.push({ u: url, why: 'المشغّل رفض: ' + (bridgeRaw || '—') });
+      tryNext();
+      return;
+    }
+    /* no bridge: the browser element is the player, and an address has to be a
+       video before it is worth handing to it */
+    var go = function (info) {
+      attempt.status = String((info && info.status) || '');
+      if (info && info.type) diagSet('type', info.type);
+      if (info && !info.ok) { TRIED.push({ u: url, why: info.why || 'لا يصلح' }); tryNext(); return; }
+      if (browserFriendly(url)) { q.src = url; startLocal(); return; }
+      TRIED.push({ u: url, why: 'ليس ملف فيديو للمتصفح' });
+      tryNext();
     };
     if (window.AYData && window.AYData.checkPlayable) window.AYData.checkPlayable(url, go);
     else go({ ok: true, status: '', type: '' });
+  }
+
+  /* one card, after every candidate: what was tried, in order, and the answer
+     each one gave */
+  function shortWhy(w) {
+    var s = String(w || '');
+    if (/3003|PARSING_CONTAINER/i.test(s)) return 'ExoPlayer 3003 (المحتوى غير مقروء)';
+    if (/404/.test(s)) return '404 (الملف غير موجود)';
+    if (/403/.test(s)) return '403 (مرفوض)';
+    if (/401/.test(s)) return '401 (بيانات الدخول)';
+    return s.length > 46 ? s.slice(0, 46) + '…' : s;
+  }
+
+  function showFinalErr() {
+    var lines = '', i;
+    for (i = 0; i < TRIED.length; i++) {
+      /* one line per address: its last segment (the extension is what matters)
+         and the short reason it failed */
+      var seg = String(TRIED[i].u || '').split('?')[0].split('/').pop() || '—';
+      lines += '<span class="pe-att" dir="ltr">' + seg + ' — ' + shortWhy(TRIED[i].why) + '</span>';
+    }
+    showPlayErr('جُرّبت ' + loc(TRIED.length) + ' عناوين لهذا العمل وكلها فشلت',
+      lines || 'لا يوجد عنوان لهذا العمل.');
   }
 
   /* A film or an episode address has to be a real one: host, then /movie/ or
@@ -364,14 +450,21 @@
 
   if (q.src && !q.off) {
     attempt.url = q.src;
-    handOver(q.src);
+    startQueue(q.src);
   } else if (!q.off) {
     /* No address in the URL. A film or an episode opened by id alone (a
        resume card, a search hit with no direct link) gets its own address
        built from the panel and verified before anything is handed over: the
        player never asks the shell to guess a path from an id. */
     var pl0 = window.AYStore ? window.AYStore.active() : null;
-    if (q.id && pl0 && window.AYData && window.AYData.vodById) {
+    /* an episode id lives under /series/, a film id under /movie/: asking for a
+       film address for an episode id answers 404 on every episode */
+    if (q.id && q.ep && pl0 && window.AYData && window.AYData.epCandidates) {
+      var ec = [];
+      try { ec = window.AYData.epCandidates(pl0, { id: q.id, container_extension: q.ext || '' }); } catch (e) { ec = []; }
+      if (ec.length) { startQueue(ec[0]); }
+      else showPlayErr('لا يوجد رابط تشغيل لهذه الحلقة', 'البانل ما رجّعش عنوانًا للحلقة <bdi dir="ltr">' + String(q.id) + '</bdi>.');
+    } else if (q.id && pl0 && window.AYData && window.AYData.vodById) {
       diagSet('engine', 'جارٍ بناء العنوان');
       showWaiting();
       window.AYData.vodById(pl0, q.id, function (url, it) {
@@ -381,7 +474,7 @@
         }
         q.src = url;
         attempt.url = url;
-        handOver(url);
+        startQueue(url);
       });
     } else {
       /* no address and no id: say it instead of drawing a clock over the poster */
@@ -450,6 +543,15 @@
        raised from the error path below, only when an HLS address really
        failed, and clearFailures() takes it away the moment a frame arrives. */
     vid.addEventListener('error', function () {
+      /* a container the element cannot read is not the end of the list: the
+         next address is tried with nothing painted on the screen */
+      if (QI < QUEUE.length) {
+        TRIED.push({ u: vid.currentSrc || vid.src || '', why: 'المتصفح لم يقرأ الملف' });
+        try { if (vid && vid.parentNode) vid.parentNode.removeChild(vid); } catch (e) {}
+        vid = null;
+        tryNext();
+        return;
+      }
       /* a real failure on an HLS address is the one case the MPEGTS offer
          helps; anything else is a decode problem and gets the honest card */
       if (/\.m3u8(\?|$)/i.test(String(vid.currentSrc || vid.src || ''))) {
@@ -469,6 +571,9 @@
     clearTimeout(nativeWatch);
     nativeWatch = setTimeout(function () {
       if (!NATIVE || document.querySelector('.play-err') || state.playing) return;
+      /* the shell took the address and drew nothing: the next one goes over in
+         silence, and only the last one becomes a card */
+      if (QI < QUEUE.length) { NATIVE = false; tryNext(); return; }
       showPlayErr('المشغّل قبل الرابط ولم يبدأ التشغيل',
         'انتظرنا ١٢ ثانية بعد تسليم الرابط ولم يبدأ أي فريم.');
     }, 12000);
@@ -526,9 +631,9 @@
       /* the address that was actually built and checked, not the one in the
          page address: arriving with an id alone meant the retry handed the
          player an empty string and lost the address it was retrying */
-      var url = attempt.url || q.src;
-      if (handToNative(url, q.title, state.pos)) { NATIVE = true; showWaiting(); }
-      else showPlayErr('المشغّل رفض تشغيل هذا الرابط');
+      /* the retry walks the whole list again from the top, not the one address
+         that just failed */
+      startQueue(QUEUE[0] || attempt.url || q.src);
     };
     var inapp = document.createElement('button');
     inapp.type = 'button'; inapp.className = 'pe-btn pe-ghost'; inapp.textContent = 'تشغيل داخل التطبيق';
@@ -715,6 +820,47 @@
   on($('#btn-subs'), 'click', function () { openSheet('subs'); });
   on($('#btn-audio'), 'click', function () { openSheet('audio'); });
   on($('#btn-set'), 'click', function () { openSheet('qual'); });
+
+  /* The controls at the top of the screen. They were drawn and never
+     connected: he pressed all three and nothing happened, which is exactly
+     what he reported. */
+  on($('#btn-rotate'), 'click', function () {
+    document.body.classList.toggle('is-rot');
+    showUI();
+    if (window.AYShell && window.AYShell.toast) {
+      window.AYShell.toast(document.body.classList.contains('is-rot') ? 'الصورة مدوّرة' : 'الصورة في وضعها');
+    }
+  });
+  on($('#btn-pip'), 'click', function () {
+    showUI();
+    var say = function (m) { if (window.AYShell && window.AYShell.toast) window.AYShell.toast(m); };
+    if (!vid) { say('التصغير يعمل داخل التطبيق فقط'); return; }
+    try {
+      if (document.pictureInPictureElement) { document.exitPictureInPicture(); return; }
+      if (vid.requestPictureInPicture) {
+        var pr = vid.requestPictureInPicture();
+        if (pr && pr.catch) pr.catch(function () { say('التصغير غير مدعوم على هذا الجهاز'); });
+        return;
+      }
+      say('التصغير غير مدعوم على هذا الجهاز');
+    } catch (e) { say('التصغير غير مدعوم على هذا الجهاز'); }
+  });
+  /* the page this stream came from: the film or channel screen, then the
+     browser's own history, then home. Never a dead button. */
+  on($('#btn-page'), 'click', function () {
+    var back = q.page || '';
+    if (!back) {
+      if (q.live) back = 'live.html';
+      else if (q.ep) back = 'series.html';
+      else if (q.id) back = 'film.html?id=' + encodeURIComponent(q.id);
+    }
+    if (back) { location.href = back; return; }
+    if (window.history.length > 1) window.history.back();
+    else location.href = 'home.html';
+  });
+  /* «تخطي» has no destination it can honour from a single stream address:
+     a button that does nothing is worse than no button, so it is not shown */
+  if ($('#btn-skip')) $('#btn-skip').hidden = true;
   /* the bar's back control: to the film or channel page we came from */
   on($('#btn-menu'), 'click', function () {
     if (window.history.length > 1) window.history.back();
