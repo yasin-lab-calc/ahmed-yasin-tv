@@ -1,0 +1,498 @@
+/* Yasin Play - login screen.
+   ES5 on purpose (old Android WebViews). No layout is created or measured in
+   JS: every element exists in the HTML from the first frame with a fixed
+   height, so nothing moves when the keyboard opens or content arrives. */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var on = function (el, ev, fn) { if (el) el.addEventListener(ev, fn, false); };
+
+  var STR = {
+    ar: {
+      owner: 'Ahmed Yasin',
+      tabs: ['Xtream', 'M3U', 'من هاتفك', 'تلفاز آخر'],
+      nameOpt: 'اسم القائمة (اختياري)',
+      host: 'رابط السيرفر',
+      hostHint: 'مثال: <bdi dir="ltr">http://example.com:8080</bdi>',
+      user: 'اسم المستخدم',
+      pass: 'كلمة المرور',
+      m3uUrl: 'رابط M3U / M3U8',
+      xmltv: 'تفعيل XMLTV',
+      epg: 'رابط دليل البرامج (XMLTV)',
+      tvCode: 'رمز التلفاز (9 حروف)',
+      cancel: 'إلغاء',
+      go: 'دخول',
+      refresh: 'تحديث الرمز',
+      link: 'ربط',
+      steps: [
+        'افتح الكاميرا أو قارئ الرمز على هاتفك.',
+        'صوّر الرمز الظاهر على الشاشة.',
+        'اكتب بيانات الاشتراك في الصفحة التي ستُفتح.',
+        'اضغط «حفظ وتصدير إلى الشاشة».'
+      ],
+      eHost: 'اكتب رابط السيرفر',
+      eHostBad: 'عنوان السيرفر غير صحيح. اكتبه بالشكل http://example.com:8080',
+      ePortHint: 'لو سيرفرك على منفذ معين، اكتبه بعد النقطتين، مثال: <bdi dir="ltr">:8080</bdi>',
+      eServer: 'السيرفر ردّ بخطأ. تحقّق من العنوان والمنفذ ثم حاول مرة أخرى.',
+      eUser: 'اكتب اسم المستخدم',
+      ePass: 'اكتب كلمة المرور',
+      eM3u: 'اكتب رابط M3U',
+      eTv: 'رمز التلفاز 9 حروف',
+      eSelf: 'هذا رمز هذا الجهاز.',
+      ePair: 'الربط بين تلفازين يحتاج سيرفر الربط.',
+      connecting: 'جارٍ الاتصال بالسيرفر…',
+      ok: 'تم. حُفظت القائمة على الجهاز.',
+      eAuth: 'بيانات الدخول غير صحيحة. تحقّق من السيرفر واسم المستخدم وكلمة المرور.',
+      eNet: 'لا يوجد اتصال بالسيرفر. تحقّق من الرابط والشبكة.',
+      eM3uEmpty: 'لم يُرجع الرابط أي قنوات.',
+      note: 'تُحفظ بياناتك على جهازك، ولا تُرسل إلا إلى سيرفرك.',
+      brandLine: 'مشغّل IPTV ببيانات اشتراكك على جميع أجهزتك.',
+      cleared: 'تم المسح.'
+    },
+    en: {
+      owner: 'Ahmed Yasin',
+      tabs: ['Xtream', 'M3U', 'From your phone', 'Another TV'],
+      nameOpt: 'Playlist name (optional)',
+      host: 'Server URL',
+      hostHint: 'Example: <bdi dir="ltr">http://example.com:8080</bdi>',
+      user: 'Username',
+      pass: 'Password',
+      m3uUrl: 'M3U / M3U8 URL',
+      xmltv: 'Enable XMLTV',
+      epg: 'EPG (XMLTV) URL',
+      tvCode: 'TV code (9 letters)',
+      cancel: 'Cancel',
+      go: 'Sign in',
+      refresh: 'Refresh code',
+      link: 'Link',
+      steps: [
+        'Open the camera or a QR reader on your phone.',
+        'Point it at the code on this screen.',
+        'Fill in your subscription on the page that opens.',
+        'Tap "Save and send to screen".'
+      ],
+      eHost: 'Enter the server URL',
+      eHostBad: 'The server address is not valid. Use the form http://example.com:8080',
+      ePortHint: 'If your server runs on a port, type it after the colon, for example <bdi dir="ltr">:8080</bdi>',
+      eServer: 'The server answered with an error. Check the address and port, then try again.',
+      eUser: 'Enter the username',
+      ePass: 'Enter the password',
+      eM3u: 'Enter the M3U URL',
+      eTv: 'The TV code is 9 letters',
+      eSelf: 'That is this device\'s own code.',
+      ePair: 'TV-to-TV linking needs the pairing relay.',
+      connecting: 'Connecting to the server…',
+      ok: 'Done. The playlist is saved on this device.',
+      eAuth: 'Wrong details. Check the server, username and password.',
+      eNet: 'No connection to the server. Check the URL and the network.',
+      eM3uEmpty: 'That URL came back with no channels.',
+      note: 'Your details stay on this device and go only to your own server.',
+      brandLine: 'An IPTV player for your own subscription, on all your devices.',
+      cleared: 'Cleared.'
+    }
+  };
+
+  /* ?add=1 opens this form to add a second playlist from the playlists panel;
+     cancel then returns to the app instead of clearing the form */
+  var ADD = /[?&]add=1/.test(location.search);
+  var lang = 'ar';
+  var tab = 'xtream';
+  var busy = false;
+
+  function t(k) { return STR[lang][k]; }
+
+  var PANEL = { xtream: 'p-xtream', m3u: 'p-m3u', phone: 'p-phone', tv: 'p-tv' };
+  var STATUS = { xtream: 'st-xtream', m3u: 'st-m3u', phone: 'st-phone', tv: 'st-tv' };
+
+  /* ---------- language ---------- */
+  function applyLang() {
+    var s = STR[lang];
+    document.documentElement.lang = lang;
+    document.body.className = lang === 'en' ? 'is-en' : '';
+    $('#owner').textContent = s.owner;
+    $('#lang').textContent = lang === 'ar' ? 'EN' : 'ع';
+    $$('.tab').forEach(function (b, i) { b.textContent = s.tabs[i]; });
+    $('#l-x-name').textContent = s.nameOpt;
+    $('#l-m-name').textContent = s.nameOpt;
+    $('#l-x-host').textContent = s.host;
+    $('#h-x-host').innerHTML = s.hostHint;
+    $('#l-x-user').textContent = s.user;
+    $('#l-x-pass').textContent = s.pass;
+    $('#l-m-url').textContent = s.m3uUrl;
+    $('#l-m-xmltv').textContent = s.xmltv;
+    $('#l-m-epg').textContent = s.epg;
+    $('#l-t-code').textContent = s.tvCode;
+    $('#btn-cancel').textContent = s.cancel;
+    var labels = { xtream: s.go, m3u: s.go, phone: s.refresh, tv: s.link };
+    $('#btn-go').textContent = labels[tab];
+    $$('.steps li').forEach(function (li, i) { li.textContent = s.steps[i]; });
+    $('#note').textContent = s.note;
+    $('#foot-line').textContent = s.brandLine;
+    if (lang === 'en') document.body.dir = 'ltr'; else document.body.dir = 'rtl';
+  }
+
+  /* ---------- tabs ---------- */
+  function setTab(name) {
+    tab = name;
+    Object.keys(PANEL).forEach(function (k) {
+      var p = document.getElementById(PANEL[k]);
+      var b = document.querySelector('.tab[data-tab="' + k + '"]');
+      var on_ = k === name;
+      if (p) { p.hidden = !on_; p.className = 'card panel' + (on_ ? ' is-on' : ''); }
+      if (b) {
+        b.className = 'tab' + (on_ ? ' is-on' : '');
+        b.setAttribute('aria-selected', on_ ? 'true' : 'false');
+        b.tabIndex = on_ ? 0 : -1;
+      }
+    });
+    $('#btn-go').textContent = { xtream: t('go'), m3u: t('go'), phone: t('refresh'), tv: t('link') }[name];
+    var panel = $('#panels');
+    if (panel) panel.scrollTop = 0;
+    if (name === 'phone' || name === 'tv') drawCodes();
+  }
+
+  var LOGKEY = 'aytv.log.v1';
+  function logEvent(ev, data) {
+    try {
+      var raw = localStorage.getItem(LOGKEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!(arr instanceof Array)) arr = [];
+      arr.push({ t: new Date().toISOString(), ev: ev, d: data || null });
+      while (arr.length > 40) arr.shift();
+      localStorage.setItem(LOGKEY, JSON.stringify(arr));
+    } catch (e) {}
+    try { if (window.console) console.info('[aytv]', ev, data); } catch (e) {}
+  }
+  window.AYLog = { read: function () { try { return JSON.parse(localStorage.getItem(LOGKEY) || '[]'); } catch (e) { return []; } },
+                   clear: function () { try { localStorage.removeItem(LOGKEY); } catch (e) {} } };
+
+  function setStatus(kind, text) {
+    var el = document.getElementById(STATUS[tab]);
+    if (!el) return;
+    el.innerHTML = text || '';
+    el.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  /* ---------- helpers ---------- */
+  /* Arabic-Indic digits and a full-width colon are common on an Arabic keyboard:
+     turn them into ASCII so "host:8080" works. The port is never stripped. */
+  var AR_D = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+  var FA_D = '\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9';
+  function asciiDigits(v) {
+    return String(v).replace(/[\u0660-\u0669]/g, function (d) { return String(AR_D.indexOf(d)); })
+                    .replace(/[\u06f0-\u06f9]/g, function (d) { return String(FA_D.indexOf(d)); })
+                    .replace(/[\uff1a\ufe55]/g, ':');
+  }
+
+  var HOST_RE = /^https?:\/\/(?:\[[0-9a-f:.]+\]|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*)(?::(\d{1,5}))?(?:\/[\x21-\x7e]*)?$/i;
+
+  function normServer(v) {
+    v = asciiDigits(v || '').trim().replace(/\s+/g, '');
+    if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'http://' + v;
+    return v.replace(/\/+$/, '');
+  }
+
+  function hostProblem(host) {
+    if (!HOST_RE.test(host)) return 'shape';
+    var m = host.match(/^https?:\/\/[^\/]*?:(\d{1,5})(?:\/|$)/i);
+    if (m && (parseInt(m[1], 10) < 1 || parseInt(m[1], 10) > 65535)) return 'port';
+    return '';
+  }
+
+  function req(url, cb) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 15000;
+    xhr.onload = function () {
+      if (xhr.status >= 200 && xhr.status < 300) cb(null, xhr.responseText);
+      else cb({ status: xhr.status }, null);
+    };
+    xhr.onerror = function () { cb({ status: 0 }, null); };
+    xhr.ontimeout = function () { cb({ status: 0 }, null); };
+    xhr.send();
+  }
+
+  function setBusy(b) {
+    busy = b;
+    $('#btn-go').disabled = b;
+    $('#btn-cancel').disabled = b;
+  }
+
+  /* ---------- QR ----------
+     The QR always carries a real, openable link to the pairing page, never the
+     bare code. The APK supplies the address through window.YasinPair.url; a
+     plain browser falls back to the address this page was served from. */
+  function pairBase() {
+    var b = '';
+    var B = window.YasinPair;
+    try {
+      if (B) {
+        if (typeof B.url === 'function') b = B.url() || '';
+        else if (typeof B.url === 'string') b = B.url;
+        if (!b && typeof B.link === 'string') b = B.link;
+        else if (!b && typeof B.link === 'function') b = B.link() || '';
+      }
+    } catch (e) { b = ''; }
+    if (!b && /^https?:$/.test(location.protocol)) {
+      b = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'pair/';
+    }
+    return String(b || '').replace(/\/+$/, '') + '/';
+  }
+
+  function drawCodes() {
+    var code = window.AYStore ? window.AYStore.deviceCode() : 'ABCDEFGHJ';
+    var bridge = !!(window.YasinPair && (window.YasinPair.url || window.YasinPair.link));
+    var base = pairBase();
+    var link = base ? base + '?code=' + encodeURIComponent(code) : '';
+    var note = '';
+    if (!link) {
+      note = 'الربط المباشر يحتاج نسخة التطبيق على نفس شبكة الواي فاي. استخدم المسار اليدوي الآن.';
+    } else if (!bridge) {
+      note = 'الربط المباشر يحتاج نسخة التطبيق على نفس شبكة الواي فاي. يمكنك كتابة العنوان الظاهر في متصفح الهاتف، أو استخدام المسار اليدوي.';
+    }
+    ['phone', 'tv'].forEach(function (id) {
+      var box = document.getElementById('qr-' + id);
+      var lnk = document.getElementById('link-' + id);
+      var nt = document.getElementById('note-' + id);
+      if (lnk) lnk.textContent = link;
+      if (nt) nt.textContent = note;
+      if (!box) return;
+      if (!link) { box.innerHTML = ''; box.style.display = 'none'; return; }
+      box.style.display = '';
+      if (!window.qrcode) return;
+      try {
+        var qr = window.qrcode(0, 'M');
+        qr.addData(link);
+        qr.make();
+        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      } catch (e) {}
+    });
+  }
+
+  /* ---------- submit ---------- */
+  function submitXtream() {
+    var hostRaw = $('#x-host').value || '';
+    var host = normServer(hostRaw);
+    var user = ($('#x-user').value || '').trim();
+    var pass = $('#x-pass').value || '';
+    var name = ($('#x-name').value || '').trim();
+    /* keep the exact text the field held: if a keyboard ever eats the digits after
+       the colon again, the log shows what actually arrived. No password is logged. */
+    logEvent('login.try', { raw: hostRaw, len: hostRaw.length, norm: host });
+    if (!host) { setStatus('err', t('eHost')); $('#x-host').focus(); return; }
+    var bad = hostProblem(host);
+    if (bad) { setStatus('err', bad === 'port' ? t('ePort') : t('eHostBad')); $('#x-host').focus(); return; }
+    if (!user) { setStatus('err', t('eUser')); $('#x-user').focus(); return; }
+    if (!pass) { setStatus('err', t('ePass')); $('#x-pass').focus(); return; }
+
+    setBusy(true);
+    setStatus('busy', t('connecting'));
+    var url = host + '/player_api.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass);
+    req(url, function (err, body) {
+      if (err) {
+        setBusy(false);
+        logEvent('login.fail', { raw: hostRaw, norm: host, status: err.status || 0 });
+        var noPort = !/:\d{1,5}(?:\/|$)/.test(host);
+        setStatus('err', err.status ? t('eServer') : (noPort ? t('ePortHint') : t('eNet')));
+        return;
+      }
+      var j = null;
+      try { j = JSON.parse(body); } catch (e) {}
+      if (!j || !j.user_info || String(j.user_info.auth) !== '1') {
+        setBusy(false);
+        setStatus('err', t('eAuth'));
+        return;
+      }
+      window.AYStore.save({ type: 'xtream', name: name || host.replace(/^https?:\/\//, ''), host: host, user: user, pass: pass, exp: String(j.user_info.exp_date || ''), since: String(j.user_info.created_at || '') });
+      setBusy(false);
+      setStatus('ok', t('ok'));
+      signedIn();
+    });
+  }
+
+  function submitM3u() {
+    var url = ($('#m-url').value || '').trim();
+    var name = ($('#m-name').value || '').trim();
+    var epg = ($('#m-epg').value || '').trim();
+    if (!/^https?:\/\//i.test(url)) { setStatus('err', t('eM3u')); $('#m-url').focus(); return; }
+    setBusy(true);
+    setStatus('busy', t('connecting'));
+    req(url, function (err, body) {
+      if (err) { setBusy(false); setStatus('err', t('eNet')); return; }
+      var n = (body.match(/#EXTINF/gi) || []).length;
+      if (!n) { setBusy(false); setStatus('err', t('eM3uEmpty')); return; }
+      window.AYStore.save({ type: 'm3u', name: name || 'M3U', host: url, user: '', pass: '', epg: epg });
+      setBusy(false);
+      setStatus('ok', t('ok') + ' (' + n + ')');
+      signedIn();
+    });
+  }
+
+  function submitTv() {
+    var v = ($('#t-code').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    $('#t-code').value = v;
+    if (v.length !== 9) { setStatus('err', t('eTv')); $('#t-code').focus(); return; }
+    if (v === window.AYStore.deviceCode()) { setStatus('err', t('eSelf')); return; }
+    setStatus('err', t('ePair'));
+  }
+
+  function signedIn() {
+    document.body.setAttribute('data-state', 'signed-in');
+    if (typeof window.AYOnSignedIn === 'function') window.AYOnSignedIn(window.AYStore.active());
+    /* the login page leaves no history entry behind */
+    location.replace('home.html');
+  }
+
+  function submit() {
+    if (busy) return;
+    if (tab === 'xtream') submitXtream();
+    else if (tab === 'm3u') submitM3u();
+    else if (tab === 'tv') submitTv();
+    else drawCodes();
+  }
+
+  function cancel() {
+    if (ADD) { location.replace('home.html'); return; }
+    if (tab === 'xtream') {
+      ['x-name', 'x-host', 'x-user', 'x-pass'].forEach(function (id) { $('#' + id).value = ''; });
+    } else if (tab === 'm3u') {
+      ['m-name', 'm-url', 'm-epg'].forEach(function (id) { $('#' + id).value = ''; });
+      setXmltv(false);
+    } else if (tab === 'tv') {
+      $('#t-code').value = '';
+      setStatus('', '');
+      setTab('xtream');
+      return;
+    } else if (tab === 'phone') {
+      setTab('xtream');
+      return;
+    }
+    setStatus('', '');
+  }
+
+  /* ---------- XMLTV switch ---------- */
+  function setXmltv(on_) {
+    var sw = $('#m-xmltv');
+    sw.setAttribute('aria-checked', on_ ? 'true' : 'false');
+    $('#m-epg-field').hidden = !on_;
+  }
+
+  /* ---------- wiring ---------- */
+  $$('.tab').forEach(function (b) {
+    on(b, 'click', function () { setTab(b.getAttribute('data-tab')); });
+    on(b, 'keydown', function (e) {
+      var keys = { ArrowLeft: -1, ArrowRight: 1 };
+      if (!(e.key in keys)) return;
+      var tabs = $$('.tab');
+      var i = tabs.indexOf(b) + (document.body.dir === 'ltr' ? keys[e.key] : -keys[e.key]);
+      var n = tabs[(i + tabs.length) % tabs.length];
+      setTab(n.getAttribute('data-tab'));
+      n.focus();
+    });
+  });
+
+  on($('#lang'), 'click', function () { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); });
+  on($('#btn-go'), 'click', submit);
+  on($('#btn-cancel'), 'click', cancel);
+  on($('#m-xmltv'), 'click', function () {
+    setXmltv($('#m-xmltv').getAttribute('aria-checked') !== 'true');
+  });
+  $$('.input').forEach(function (i) {
+    on(i, 'keydown', function (e) { if (e.key === 'Enter') submit(); });
+  });
+  on($('#t-code'), 'input', function () {
+    var v = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 9);
+    if (this.value !== v) this.value = v;
+  });
+
+  /* ---------- CLS meter (load phase only) ---------- */
+  window.__cls = 0;
+  window.__clsLoad = 0;
+  try {
+    new PerformanceObserver(function (list) {
+      list.getEntries().forEach(function (e) {
+        if (!e.hadRecentInput) window.__cls += e.value;
+      });
+    }).observe({ type: 'layout-shift', buffered: true });
+  } catch (e) {}
+
+  /* ---------- probe used by the measuring harness ---------- */
+  window.__probe = function () {
+    var R = function (el) {
+      if (!el) return null;
+      var r = el.getBoundingClientRect();
+      return { x: +r.left.toFixed(2), y: +r.top.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2), b: +r.bottom.toFixed(2), r: +r.right.toFixed(2) };
+    };
+    var fields = [];
+    $$('.card.is-on .field').forEach(function (f, i) {
+      var l = f.querySelector('label'), inp = f.querySelector('input');
+      var lr = l ? l.getBoundingClientRect() : null;
+      var ir = inp ? inp.getBoundingClientRect() : null;
+      fields.push({
+        i: i,
+        label: lr ? { y: +lr.top.toFixed(2), b: +lr.bottom.toFixed(2) } : null,
+        input: ir ? { y: +ir.top.toFixed(2), b: +ir.bottom.toFixed(2) } : null,
+        gap: lr && ir ? +(ir.top - lr.bottom).toFixed(2) : null,
+        overlap: !!(lr && ir && ir.top < lr.bottom - 0.5)
+      });
+    });
+    var panel = $('#panels');
+    var c = $('#btn-cancel').getBoundingClientRect();
+    var g = $('#btn-go').getBoundingClientRect();
+    return {
+      vw: window.innerWidth,
+      vh: window.innerHeight,
+      docScrollW: document.documentElement.scrollWidth,
+      bodyScrollH: document.body.scrollHeight,
+      tab: tab,
+      lang: lang,
+      rects: {
+        brand: R($('#brand')),
+        tabs: R($('.tabs')),
+        panels: R(panel),
+        card: R($('.card.is-on')),
+        status: R(document.getElementById(STATUS[tab])),
+        note: R($('#note')),
+        actions: R($('.actions')),
+        cancel: R($('#btn-cancel')),
+        go: R($('#btn-go'))
+      },
+      fields: fields,
+      panel: panel ? { top: +panel.scrollTop.toFixed(2), h: panel.clientHeight, sh: panel.scrollHeight } : null,
+      actionsRow: {
+        sameRow: Math.abs(c.top - g.top) < 1,
+        noOverlap: c.right <= g.left + 0.5 || g.right <= c.left + 0.5,
+        insideViewport: Math.round(Math.max(c.bottom, g.bottom)) <= window.innerHeight
+      },
+      focusId: (document.activeElement && document.activeElement.id) || '',
+      cls: +window.__cls.toFixed(4)
+    };
+  };
+
+  /* ---------- boot ---------- */
+  if (/[?&]layout=top\b/.test(location.search)) document.body.setAttribute('data-layout', 'top');
+  /* the tablet group is centered inside the panel box. The height is read from
+     the live box, so with the keyboard open the group simply sits at the top of
+     the smaller box instead of being clipped. */
+  var panelsEl = $('#panels');
+  function syncPanelH() {
+    if (!panelsEl) return;
+    if (window.innerWidth < 900) {
+      document.documentElement.style.removeProperty('--panel-h');
+      return;
+    }
+    document.documentElement.style.setProperty('--panel-h', panelsEl.clientHeight + 'px');
+  }
+  syncPanelH();
+  on(window, 'resize', syncPanelH);
+  on(window, 'orientationchange', syncPanelH);
+  if (window.visualViewport) on(window.visualViewport, 'resize', syncPanelH);
+
+  applyLang();
+  setTab('xtream');
+  drawCodes();
+  setTimeout(function () { window.__clsLoad = +window.__cls.toFixed(4); }, 900);
+})();

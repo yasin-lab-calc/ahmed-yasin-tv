@@ -1,0 +1,389 @@
+/* ---------- reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+button {
+  font: inherit; color: inherit; border: 0; background: none;
+  padding: 0; margin: 0; cursor: pointer; touch-action: manipulation;
+}
+input { font: inherit; color: inherit; }
+
+/* ---------- app frame ----------
+   position:fixed + inset:0 locks the frame to the visible layout viewport.
+   Every row has a fixed height and the content is pinned to the top, so the
+   keyboard can only change the height of the panel row, never the position of
+   anything inside it. */
+.app {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--h-note) var(--h-act);
+  row-gap: var(--gap-r);
+  width: 100%;
+  max-width: 1060px;
+  margin-inline: auto;
+  padding: calc(var(--pad) + env(safe-area-inset-top, 0px)) var(--pad)
+    calc(var(--pad) + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+
+.lang {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  height: 30px; padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-a60);
+  color: var(--meta);
+  font-size: 12px; font-weight: 600; line-height: 28px;
+}
+
+/* ---------- panels ---------- */
+.panels {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  row-gap: 11px;
+}
+.login-col { display: grid; row-gap: 10px; min-width: 0; }
+
+/* ---------- brand block ---------- */
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.brand-mark {
+  flex: 0 0 auto;
+  width: 30px; height: 30px;
+  color: var(--gold);
+}
+.brand-mark svg { display: block; width: 100%; height: 100%; }
+.brand-lines { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.brand-name {
+  font-size: 15.5px; font-weight: 700; line-height: 1.15; letter-spacing: 0.2px;
+  color: var(--gold);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.brand-sub {
+  font-size: 10px; line-height: 1.2; color: var(--meta);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.brand-feats { display: none; }
+
+/* the brand fills the empty space under the form. It is a fixed backdrop:
+   it takes no part in the layout, so it can never push or move anything. */
+.brand-foot {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--h-act) + var(--h-note) + (var(--gap-r) * 3) + env(safe-area-inset-bottom, 0px));
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  pointer-events: none;
+  padding: 0 var(--pad);
+}
+.foot-mark { width: min(44vw, 168px); height: auto; color: var(--gold); opacity: 0.06; }
+@media (max-height: 620px) {
+  .brand-foot { display: none; }
+}
+.foot-line {
+  margin: 0;
+  font-size: 12px;
+  color: var(--meta);
+  text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* tablet and up: brand on one side, the login column on the other */
+@media (min-width: 900px) {
+  .login-grid {
+    grid-template-columns: max-content minmax(0, 420px);
+    justify-content: center;
+    column-gap: 56px;
+    align-items: center;
+    align-content: safe center;
+    /* --panel-h is measured once at load. Keeping it fixed means the keyboard
+       can shrink the window without ever moving this box. */
+    min-height: var(--panel-h, 0px);
+    padding-top: 0;
+  }
+  .brand-block {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding-inline-end: 8px;
+  }
+  .brand-mark { width: 86px; height: 86px; }
+  .brand-lines { gap: 4px; }
+  .brand-name { font-size: 38px; letter-spacing: 0.4px; }
+  .brand-sub { font-size: 16px; }
+  .lang { margin-inline-start: 0; }
+  .brand-feats {
+    display: grid; gap: 9px;
+    margin: 10px 0 0; padding: 0;
+    list-style: none;
+  }
+  .brand-feats li {
+    position: relative;
+    padding-inline-start: 20px;
+    font-size: 13.5px; line-height: 1.4;
+    color: var(--meta);
+  }
+  .brand-feats li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0; top: 5px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-2);
+  }
+  .foot-line { display: none; }
+  .foot-mark { width: 130px; height: 130px; opacity: 0.12; }
+}
+
+/* ---------- tabs ---------- */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  height: var(--h-tabs);
+  padding: 4px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.tab {
+  display: grid; place-items: center;
+  height: calc(var(--h-tabs) - 10px);
+  padding: 0 2px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px; font-weight: 600;
+  color: var(--meta);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: color 0.12s ease;
+}
+.tab.is-on {
+  color: var(--bg);
+  background: linear-gradient(180deg, var(--gold), var(--gold-2));
+  box-shadow: 0 2px 10px var(--accent-a18);
+}
+
+/* ---------- card ---------- */
+.card {
+  display: block;
+  padding: var(--card-pad);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+/* ---------- fields ----------
+   label row and input row are separate grid tracks with an explicit gap:
+   a label can never sit on top of its input. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: var(--fgap);
+}
+.field-wide { grid-column: 1 / -1; }      /* server URL: always one full line */
+.field-half { grid-column: 1 / -1; }      /* phone: one per line */
+@media (min-width: 700px) {
+  .field-half { grid-column: auto; }      /* tablet and up: side by side */
+}
+/* the optional playlist name is the last line and a size down */
+.field-opt { grid-template-rows: var(--lbl-h) 40px; }
+.field-opt > label { font-size: 11.5px; color: var(--dim); }
+.field-opt .input { height: 40px; font-size: 15px; }
+.field {
+  display: grid;
+  grid-template-rows: var(--lbl-h) var(--in-h);
+  row-gap: var(--lbl-gap);
+  min-width: 0;
+}
+
+
+/* one-line example under the server address */
+.hint {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--dim);
+}
+.hint bdi { color: var(--meta); }
+.field > label {
+  height: var(--lbl-h);
+  line-height: var(--lbl-h);
+  font-size: 12.5px;
+  color: var(--meta);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.input {
+  display: block;
+  width: 100%;
+  height: var(--in-h);
+  padding: 0 13px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-2);
+  background: var(--card-2);
+  color: var(--fg);
+  font-size: 16px;            /* 16px stops iOS zoom-on-focus */
+  outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.input::placeholder { color: var(--dim); }
+.input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+.input[dir="ltr"] { text-align: left; }
+
+.field-switch {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+  height: calc(var(--lbl-h) + var(--lbl-gap) + var(--in-h));
+  align-self: end;
+  min-width: 0;
+}
+.switch-label { font-size: 13px; color: var(--fg); white-space: nowrap; }
+.switch {
+  flex: 0 0 auto;
+  width: 46px; height: 26px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--line-2);
+  display: grid; align-items: center;
+  padding: 0 3px;
+  justify-items: start;
+}
+.switch .knob {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--meta);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+.switch[aria-checked="true"] { border-color: var(--gold); background: var(--gold-soft); }
+.switch[aria-checked="true"] .knob { background: var(--gold); transform: translateX(-18px); }
+
+/* ---------- status: space reserved from the first frame ---------- */
+.status {
+  height: var(--status-h);
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: var(--status-h);
+  color: var(--meta);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.status.err { color: var(--err); }
+.status.ok { color: var(--ok); }
+.status.busy { color: var(--gold); }
+
+/* ---------- note line: sits right above the buttons ---------- */
+.note-line {
+  height: var(--h-note);
+  line-height: var(--h-note);
+  margin: 0;
+  font-size: 11px;
+  color: var(--meta);
+  text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---------- actions: always one row, never stacked ---------- */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  height: var(--h-act);
+}
+.btn {
+  display: grid; place-items: center;
+  height: var(--h-act);
+  border-radius: var(--r-md);
+  font-size: 15px; font-weight: 700;
+  transition: transform 0.08s ease, opacity 0.15s ease;
+}
+.btn:active { transform: scale(0.985); }
+.btn.gold {
+  background: linear-gradient(180deg, var(--gold), var(--gold-2));
+  color: var(--bg);
+  box-shadow: 0 6px 18px var(--accent-a16);
+}
+.btn.ghost {
+  background: var(--card);
+  border: 1px solid var(--line-2);
+  color: var(--fg);
+}
+.btn[disabled] { opacity: 0.5; }
+
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- login screen polish ---------- */
+.brand-mark { position: relative; }
+.brand-sub { color: var(--meta); letter-spacing: 0.2px; }
+.card { box-shadow: 0 14px 34px rgba(3, 9, 18, 0.45); }
+.tabs { box-shadow: inset 0 1px 0 var(--accent-a7); }
+.tab.is-on {
+  background: var(--accent);
+  color: #06101F;
+  box-shadow: 0 2px 12px var(--accent-a30);
+}
+.tab:not(.is-on):hover { color: var(--fg-2); }
+.input { padding: 0 14px; }
+.input::placeholder { color: var(--dim); opacity: 0.85; }
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-a16); }
+.btn.gold { background: var(--accent); color: #06101F; box-shadow: 0 8px 22px var(--accent-a30); }
+.btn.ghost { background: transparent; border-color: var(--line-2); color: var(--meta); }
+.btn.ghost:active { color: var(--fg); }
+@keyframes loginIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.brand-block, .login-col { animation: loginIn 0.42s cubic-bezier(0.22, 0.7, 0.3, 1) both; }
+.login-col { animation-delay: 0.07s; }
+@media (prefers-reduced-motion: reduce) {
+  .brand-block, .login-col { animation: none; }
+}
+@media (min-width: 900px) {
+  .brand-mark::before {
+    content: "";
+    position: absolute; top: -85%; right: -85%; bottom: -85%; left: -85%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--accent-a10), var(--accent-a3) 55%, var(--accent-a0) 78%);
+    pointer-events: none;
+  }
+  .brand-block { align-items: center; text-align: center; gap: 8px; }
+  .brand-lines { align-items: center; }
+  .brand-lines::after {
+    content: "";
+    width: 88px; height: 1px; margin-top: 14px;
+    background: linear-gradient(90deg, var(--accent-a0), var(--accent-a45), var(--accent-a0));
+  }
+  .brand-name { line-height: 1.08; }
+  .brand-sub { font-size: 16px; }
+  .brand-feats { justify-content: center; justify-items: start; margin-top: 4px; }
+  .brand-feats li { font-size: 13px; line-height: 1.35; }
+  .brand-feats li::before { width: 6px; height: 6px; border: 0; background: var(--accent); top: 7px; }
+}
+
+/* the installed shell injects its own tabs strip as a fourth grid child and
+   squeezes the body; it is not part of this app, so it never shows */
+html body .ay-tabs-wrap{display:none!important}

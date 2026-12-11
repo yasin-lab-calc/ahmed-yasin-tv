@@ -1,0 +1,207 @@
+/* EPG screen: a video preview of the channel on air, the device clock, source
+   chips, and the guide itself - channels down, time across, both scroll freely. */
+
+.g-wrap {
+  display: flex; flex-direction: column;
+  min-height: 0; min-width: 0; height: 100%;
+  width: 100%; overflow: hidden;
+  padding: 4px 0 0;
+}
+
+/* ---------- preview ---------- */
+.g-prev {
+  position: relative;
+  margin: 0 var(--pad);
+  height: min(24dvh, 190px);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.g-prev video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.g-logo {
+  position: absolute; top: 10px; left: 10px;
+  width: 44px; height: 30px; border-radius: 8px;
+  background: var(--fg);
+  display: grid; place-items: center;
+  overflow: hidden;
+}
+.g-logo img { width: 78%; height: 74%; object-fit: contain; }
+.g-epg-badge {
+  position: absolute; top: 10px; right: 10px;
+  height: 22px; padding: 0 9px;
+  border-radius: 6px;
+  background: var(--bg-a78);
+  color: var(--gold);
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; line-height: 22px;
+}
+.g-pause {
+  position: absolute; bottom: 10px; left: 10px;
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--bg-a66);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--fg);
+  backdrop-filter: blur(6px);
+}
+
+/* ---------- clock + tag ---------- */
+.g-meta {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px var(--pad) 0;
+  flex: 0 0 auto;
+}
+.g-clock {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--fg-2);
+  white-space: nowrap; flex: 1 1 auto; min-width: 0;
+  overflow: hidden;
+}
+.g-clock i { color: var(--line-2); font-style: normal; }
+.g-tag {
+  flex: 0 0 auto;
+  height: 20px; padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-a40);
+  color: var(--gold);
+  font-size: 10.5px; font-weight: 700; line-height: 18px;
+}
+
+/* ---------- source chips ---------- */
+.g-chips {
+  display: flex; gap: 8px;
+  overflow-x: auto; overflow-y: hidden;
+  padding: 10px var(--pad) 8px;
+  flex: 0 0 auto;
+  scrollbar-width: none;
+}
+.g-chips::-webkit-scrollbar { display: none; }
+.g-chip {
+  flex: 0 0 auto;
+  height: 28px; padding: 0 12px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--meta);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.g-chip.is-on {
+  background: var(--accent-a14);
+  border-color: var(--accent-a45);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* ---------- the guide ---------- */
+.g-epg {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow: auto;
+  direction: ltr;                       /* time runs left to right, like a clock */
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.g-epg::-webkit-scrollbar { width: 0; height: 0; }
+.g-inner { position: relative; width: max-content; min-width: 100%; }
+
+.g-ruler {
+  position: sticky; top: 0; z-index: 4;
+  display: flex;
+  height: 30px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+}
+.g-ruler .g-corner {
+  position: sticky; left: 0; z-index: 5;
+  flex: 0 0 auto;
+  width: 138px; height: 30px;
+  display: grid; place-items: center;
+  background: var(--bg-2);
+  border-right: 1px solid var(--line);
+  color: var(--meta);
+  font-size: 10px; letter-spacing: 0.6px;
+}
+.g-ruler .g-tick {
+  flex: 0 0 auto;
+  height: 30px;
+  padding-left: 7px;
+  display: flex; align-items: center;
+  color: var(--meta);
+  font-size: 11px;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.g-row { display: flex; height: 58px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.g-ch {
+  position: sticky; left: 0; z-index: 3;
+  flex: 0 0 auto;
+  width: 138px;
+  overflow: hidden;
+  display: flex; align-items: center; gap: 5px;
+  padding: 0 6px;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  direction: rtl;
+}
+.g-ch-num {
+  flex: 0 0 auto;
+  width: 28px;
+  text-align: center;
+  font-size: 11px; color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+.g-ch-logo {
+  flex: 0 0 auto;
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--fg);
+  display: grid; place-items: center;
+  overflow: hidden;
+}
+.g-ch-logo img { width: 80%; height: 76%; object-fit: contain; }
+.g-ch-name {
+  min-width: 0;
+  font-size: 10.5px; color: var(--fg-2); letter-spacing: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.g-cells { position: relative; flex: 0 0 auto; }
+
+.g-prog {
+  position: absolute; top: 6px;
+  height: 46px;
+  border-radius: 8px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: start;
+  direction: rtl;
+  overflow: hidden;
+}
+.g-prog b { display: block; font-size: 11.5px; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-prog i { display: block; margin-top: 3px; font-size: 10px; color: var(--meta); font-style: normal; direction: ltr; text-align: right; }
+.g-prog.is-now { background: var(--accent-a13); border-color: var(--accent-a42); }
+.g-prog.is-now b { color: var(--gold); }
+
+.g-rows { padding-bottom: 46px; }
+
+.g-now {
+  position: absolute; top: 0; bottom: 0; width: 2px;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--accent-a60);
+  z-index: 6;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .g-prev { height: min(26dvh, 230px); margin: 0 var(--pad); }
+  .g-row { height: 64px; }
+  .g-ch { width: 152px; }
+  .g-ruler .g-corner { width: 152px; }
+  .g-ch-name { font-size: 12px; }
+  .g-prog { height: 52px; }
+  .g-prog b { font-size: 12.5px; }
+}

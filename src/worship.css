@@ -1,0 +1,128 @@
+/* Worship: hub cards, prayer times, Quran list, Quran radio. */
+.w-head { padding: 6px var(--pad) 0; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; }
+.w-title { grid-column: 2; margin: 0; font-size: 20px; font-weight: 800; }
+.w-sub { grid-column: 2; margin: 0; font-size: 12px; color: var(--meta); }
+.w-back { grid-row: 1 / span 2; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 32px; padding: 0 10px 0 11px; border-radius: 999px; border: 1px solid var(--line-2);
+  background: var(--surface-1); color: var(--fg); font: inherit; font-size: 12.5px; cursor: pointer; }
+.w-back:active { background: var(--line); transform: scale(.97); }
+
+/* next prayer card */
+.w-next { margin: 14px var(--pad) 0; padding: 16px; border-radius: 16px; background: var(--surface-1); border: 1px solid var(--line);
+  display: grid; gap: 4px; }
+.w-next-k { font-size: 11px; color: var(--meta); }
+.w-next-name { font-size: 20px; font-weight: 800; color: var(--fg); }
+.w-next-time { font-size: 26px; font-weight: 800; color: var(--fg); font-variant-numeric: tabular-nums; }
+.w-next-left { font-size: 12px; color: var(--meta); }
+
+/* entry cards */
+.w-cards { margin: 14px var(--pad) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 700px) { .w-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .w-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.w-card { display: grid; gap: 4px; padding: 13px 12px; border-radius: 14px; background: var(--surface-1);
+  border: 1px solid var(--line); text-align: start; color: inherit; font: inherit; cursor: pointer; }
+.w-card:active { background: var(--surface-3); transform: scale(.985); }
+.w-card-ic { width: 32px; height: 32px; border-radius: 10px; background: var(--surface-3); display: grid; place-items: center; color: var(--fg-2); }
+.w-card-t { font-size: 13px; color: var(--fg); font-weight: 600; }
+.w-card-s { font-size: 11px; color: var(--meta); }
+
+/* prayer times */
+.w-city { margin: 12px var(--pad) 0; font-size: 12px; color: var(--meta); }
+.w-prays { margin: 8px var(--pad) 0; display: grid; gap: 1px; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 16px; overflow: hidden; }
+.w-pray { display: flex; align-items: center; gap: 10px; padding: 13px 14px; background: var(--surface-1); }
+.w-pray-t { flex: 1 1 auto; font-size: 14px; color: var(--fg); }
+.w-pray-at { font-size: 14px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.w-pray.is-next { background: var(--surface-2); }
+.w-pray.is-next .w-pray-t { font-weight: 800; }
+.w-pray-chip { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: var(--fg); color: var(--surface-1); font-weight: 700; }
+.w-left { margin: 10px var(--pad) 0; font-size: 12px; color: var(--meta); }
+
+/* quran + radio rows */
+.w-list { margin: 12px var(--pad) 0; display: grid; gap: 1px; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 16px; overflow: hidden; }
+.w-row { display: flex; align-items: center; gap: 11px; padding: 12px 14px; background: var(--surface-1);
+  border: 0; width: 100%; text-align: start; color: inherit; font: inherit; cursor: pointer; }
+.w-row:active { background: var(--surface-3); }
+.w-num { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; background: var(--surface-3); color: var(--fg-2);
+  display: grid; place-items: center; font-size: 11.5px; }
+.w-row-txt { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.w-row-t { font-size: 13.5px; color: var(--fg); }
+.w-row-s { font-size: 11px; color: var(--meta); }
+.w-play { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 999px; background: var(--surface-3); color: var(--fg);
+  display: grid; place-items: center; }
+.w-station .w-play { background: var(--fg); color: var(--surface-1); }
+.w-eq { flex: 0 0 auto; display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; width: 18px; }
+.w-eq i { display: block; width: 3px; background: var(--fg); border-radius: 2px; animation: w-eq 1s infinite ease-in-out; }
+.w-eq i:nth-child(1) { height: 60%; animation-delay: 0s; }
+.w-eq i:nth-child(2) { height: 100%; animation-delay: .18s; }
+.w-eq i:nth-child(3) { height: 45%; animation-delay: .34s; }
+@keyframes w-eq { 0%, 100% { transform: scaleY(.55); } 50% { transform: scaleY(1); } }
+.w-station:not(.is-on) .w-eq { display: none; }
+.w-note { margin: 14px var(--pad) 0; font-size: 11.5px; color: var(--meta); }
+#w-main { padding-bottom: calc(var(--h-dock) + 26px); }
+
+.w-set { margin: 16px var(--pad) 0; display: grid; gap: 1px; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 14px; overflow: hidden; }
+.w-set-row { display: flex; align-items: center; gap: 11px; padding: 12px 14px;
+  background: var(--surface-1); border: 0; width: 100%; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.w-set-row:active { background: var(--surface-3); }
+.w-set-s { font-size: 11px; color: var(--meta); }
+
+.w-city { display: flex; gap: 6px; flex-wrap: wrap; }
+.w-chip { border: 1px solid var(--line-2); background: var(--surface-1); color: var(--fg-3); font: inherit; font-size: 11.5px;
+  padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+.w-chip.is-on { background: var(--fg); color: var(--surface-1); border-color: var(--fg); font-weight: 700; }
+.w-chip:active { background: var(--line-3); color: var(--fg); }
+
+/* the worship settings block spans the whole card grid */
+.w-cards .w-set { grid-column: 1 / -1; margin: 6px 0 0; }
+
+.w-set-ic { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; background: var(--surface-3);
+  display: grid; place-items: center; color: var(--fg-2); }
+.w-set-txt { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.w-set-t { font-size: 13.5px; color: var(--fg); }
+.w-set-arrow { flex: 0 0 auto; color: var(--dim); display: inline-flex; }
+.w-pray-ap { font-size: 11.5px; color: var(--meta); }
+
+/* worship settings: option groups */
+.w-opt { margin: 16px var(--pad) 0; }
+.w-opt-h { font-size: 11.5px; color: var(--meta); margin: 0 4px 8px; }
+.w-opt-c { display: flex; gap: 8px; }
+.w-opt-c .w-chip { flex: 1 1 0; text-align: center; padding: 10px 8px; font-size: 12.5px; }
+.w-opt-v { flex: 0 0 auto; font-size: 12.5px; color: var(--meta); }
+
+/* an unfinished screen says so where the thing is, not in a toast that has
+   gone by the time anyone reads it */
+.w-soon{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;
+  font-size:10.5px;line-height:1.7;color:#A8BDD4;background:#1A2F45;border:1px solid #34597B;
+  vertical-align:middle}
+.w-notice{margin:10px var(--pad) 0;padding:8px 11px;border-radius:10px;
+  background:#1A2F45;border:1px solid #34597B;color:#D2E3F6;font-size:12px;line-height:1.7}
+
+/* Quran list: the search sits above the list and never re-renders with it */
+.w-search { position: relative; margin: 12px var(--pad) 0; }
+.w-search input { width: 100%; height: 44px; padding: 0 14px 0 40px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface-1); color: var(--fg);
+  font: 13px/1.4 inherit; -webkit-appearance: none; appearance: none; }
+.w-search input::placeholder { color: var(--meta); }
+.w-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59,158,255,.18); }
+.w-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.w-search-ic { position: absolute; inset-inline-end: 13px; top: 50%; transform: translateY(-50%);
+  color: var(--meta); pointer-events: none; display: flex; }
+.w-count { margin: 8px var(--pad) 0; font-size: 11.5px; color: var(--meta); }
+.w-count:empty { display: none; }
+.w-row-arrow { flex: 0 0 auto; color: var(--meta); display: flex; }
+.q-credit-top { margin: 6px var(--pad) 0; text-align: start; font-size: 11px; }
+.big-names .w-row-t { font-size: 15px; }
+
+/* a control that does nothing must not look pressable: no fill, no accent,
+   a dead track, and the reason on its own line */
+.w-opt.is-soon .w-opt-h { color: var(--meta); }
+.w-opt.is-soon .w-chip { color: var(--meta); border-color: var(--line); background: transparent;
+  opacity: .5; font-weight: 400; }
+.w-opt.is-soon .w-chip:active { background: transparent; color: var(--meta); }
+.w-set-row.is-soon { cursor: default; }
+.w-set-row.is-soon .st-sw { background: transparent; border: 1px solid var(--line-3); opacity: .5; }
+.w-set-row.is-soon .st-sw::after { background: var(--line-3); }
+.w-set-row.is-soon:active { background: var(--surface-1); }

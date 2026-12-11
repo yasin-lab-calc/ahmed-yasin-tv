@@ -1,0 +1,37 @@
+:root {
+  /* ---- colour lives in src/palette-*.css; these are the slot names ---- */
+  --card: var(--surface-1);
+  --card-2: var(--surface-2);
+  --gold: var(--accent);
+  --gold-2: var(--accent-2);
+  --gold-soft: var(--accent-soft);
+
+  /* ---- shape ---- */
+  --r-lg: 16px;
+  --r-md: 12px;
+  --r-sm: 9px;
+
+  /* ---- type ---- */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic",
+    "Noto Sans Arabic", "Droid Arabic Naskh", Tahoma, Arial, sans-serif;
+
+  /* ---- metrics: one fixed set for every viewport height.
+         Nothing here changes when the keyboard opens, so nothing reflows. ---- */
+  --maxw: 620px;
+  --pad: 15px;
+  --gap-r: 8px;
+  --h-tabs: 40px;
+  --h-act: 46px;
+  --lbl-h: 16px;
+  --lbl-gap: 4px;
+  --in-h: 46px;
+  --fgap: 10px;
+  --card-pad: 12px;
+  --status-h: 15px;
+  --h-note: 18px;
+
+  /* home */
+  --h-top: 52px;
+  --h-dock: 76px;
+  --card-w: 132px;
+}

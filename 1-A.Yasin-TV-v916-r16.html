@@ -1,0 +1,2312 @@
+      for (var i = 0; i < as.length; i++) {
+        try { as[i].pause(); as[i].removeAttribute('src'); as[i].load(); } catch (e) { }
+      }
+    } catch (e) { }
+    try { window.__ayRadioPlaying = false; } catch (e) { }
+    try {
+      var ons = document.querySelectorAll('.ayrc.on');
+      for (var j = 0; j < ons.length; j++) ons[j].classList.remove('on');
+    } catch (e) { }
+    try {
+      var b = document.querySelector('.aypb');
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+    } catch (e) { }
+    document.body.classList.remove('ay-radio-on');
+  }
+
+  function decorate() {
+    css();
+    var bar = document.querySelector('.aypb');
+    if (!bar) { document.body.classList.remove('ay-radio-on'); return; }
+    document.body.classList.add('ay-radio-on');
+    if (bar.getAttribute('data-ayrb') === '1') return;
+    bar.setAttribute('data-ayrb', '1');
+    var btn = document.createElement('button');
+    btn.className = 'aypb-stop';
+    btn.setAttribute('type', 'button');
+    btn.setAttribute('aria-label', '\u0625\u064a\u0642\u0627\u0641');
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+    btn.onclick = function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e) { } stop(); };
+    bar.appendChild(btn);
+  }
+
+  function tick() { try { decorate(); } catch (e) { } }
+  try { new MutationObserver(tick).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+  document.addEventListener('DOMContentLoaded', tick);
+  setInterval(tick, 1200);
+})();
+
+</script>
+<script>
+/* ay127_1_playercard.js - the live player card (defect 18). Card sizes to its content, panel inset. */
+(function () {
+  'use strict';
+  var CSS = ''
+    + '@media (max-width:760px){#aypl{left:8px!important;right:8px!important;width:auto!important;max-width:none!important;height:auto!important}}'
+    + '#aypl .aypl-card{background-color:rgba(10,18,34,.55)!important;'
+    + 'border:1px solid #1e2b45!important;border-radius:16px!important;'
+    + 'box-shadow:0 14px 34px rgba(0,0,0,.55)!important;'
+    + 'height:auto!important;max-height:none!important;overflow:visible!important;'
+    + 'scrollbar-width:none!important}'
+    + '#aypl .aypl-card::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}'
+    + '#aypl .aypl-btns{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important}'
+    + '*{scrollbar-color:#22314d #0b1220}'
+    + '::-webkit-scrollbar{width:8px;height:8px}'
+    + '::-webkit-scrollbar-track{background:#0b1220}'
+    + '::-webkit-scrollbar-thumb{background:#22314d;border-radius:8px}';
+  function css() {
+    if (document.getElementById('ay-pc-css')) return;
+    var s = document.createElement('style');
+    s.id = 'ay-pc-css';
+    s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  css();
+  document.addEventListener('DOMContentLoaded', css);
+  setInterval(css, 1500);
+})();
+
+</script>
+<script>
+/* ay128_1_tvkeys.js
+   v602: TV/desktop remote work around the player card, panel width, English password label.
+   1) The card was pinned to min(880px,80vw) - 312px on a 390 screen, stuck to the left. Full width now.
+   2) The quality menu rows were not reachable with the arrow keys and nothing closed the menu with the
+      remote. Rows take focus, arrows move inside the menu, Escape / GoBack(10009) / Backspace / outside
+      press close it and hand focus back to the button that opened it.
+   3) Two nav stops had no visible ring; every focus stop gets one.
+   4) In English mode the password eye inside the playlist sheet kept its Arabic aria-label. */
+(function () {
+  'use strict';
+  var CSS = ''
+    + 'html body #aypl .aypl-card{width:100%!important;max-width:100%!important;min-width:0!important}'
+    + '@media (max-width:760px){#aypl{left:8px!important;right:8px!important;width:auto!important;max-width:none!important}}'
+    /* the menu must be able to sit above the buttons on a small screen */
+    + '#ay-pl-menu{bottom:auto!important;top:auto!important;max-height:60vh!important;overflow:auto!important}'
+    + '#ay-pl-menu button{all:unset!important;display:block!important;pointer-events:auto!important;cursor:pointer;'
+    + 'padding:10px 14px!important;border-radius:9px!important;font:700 14px/1.2 inherit!important;color:#fff!important;'
+    + 'background:transparent;outline:none!important}'
+    + '#ay-pl-menu button[data-on="1"]{background:rgba(70,130,255,.35)!important}'
+    + '#ay-pl-menu button:focus,#ay-pl-menu button.ay-focus{'
+    + 'background:rgba(70,130,255,.45)!important;box-shadow:inset 0 0 0 2px #6fa8ff!important}'
+    /* every focus stop needs a visible mark (TV reports ay-home-item and the live nav row at 0px) */
+    + '.ay-side a:focus,.ay-side a:focus-visible,.ayl2-side a:focus,.ayl2-side a:focus-visible,'
+    + '#ay-home-item:focus,#ay-home-item:focus-visible,[data-nav]:focus,[data-nav]:focus-visible{'
+    + 'outline:2px solid #6fa8ff!important;outline-offset:-2px!important}';
+
+  function css() {
+    var old = document.getElementById('ay-tk-css');
+    var s = old || document.createElement('style');
+    s.id = 'ay-tk-css'; s.textContent = CSS;
+    /* always last in <head>: the panel injects its own rules later and same-specificity rules
+       are decided by order, so ours has to come after every one of them */
+    try { (document.head || document.documentElement).appendChild(s); } catch (e) { }
+  }
+  css();
+  document.addEventListener('DOMContentLoaded', css);
+  setInterval(css, 1500);
+
+  function en() {
+    try { return document.documentElement.classList.contains('ay-en'); } catch (e) { return false; }
+  }
+
+  /* ---- 1. English password eye ------------------------------------------------ */
+  function labelEye() {
+    if (!en()) return;
+    /* anything in the app that still carries an Arabic password label (the eye inside the playlist
+       sheet is not always inside .pw, so sweep every aria-label/title as well) */
+    var all = document.querySelectorAll('[aria-label],[title]');
+    [].forEach.call(all, function (el) {
+      var a = el.getAttribute('aria-label') || '';
+      var t = el.getAttribute('title') || '';
+      var host = el.closest ? (el.closest('.pw') || el.parentNode) : null;
+      var inp = host && host.querySelector ? host.querySelector('input') : null;
+      if (!inp) { var f = el.closest ? el.closest('.field, label, .row') : null; inp = f && f.querySelector ? f.querySelector('input') : null; }
+      var shown = inp && inp.type === 'text';
+      var want = shown ? 'Hide password' : 'Show password';
+      if (/كلمة\s*السر/.test(a)) el.setAttribute('aria-label', want);
+      if (/كلمة\s*السر/.test(t)) el.setAttribute('title', want);
+    });
+    var eyes = document.querySelectorAll('.pw button, .pw [role="button"], .pw svg');
+    [].forEach.call(eyes, function (b) {
+      var btn = b.closest ? (b.closest('button') || b.closest('[role="button"]')) : null;
+      if (!btn) return;
+      var host = btn.closest('.pw');
+      var inp = host && host.querySelector('input');
+      var shown = inp && inp.type === 'text';
+      var want = shown ? 'Hide password' : 'Show password';
+      if (btn.getAttribute('aria-label') !== want) btn.setAttribute('aria-label', want);
+      if (btn.getAttribute('title') !== want) btn.setAttribute('title', want);
+    });
+  }
+  setInterval(labelEye, 900);
+  document.addEventListener('click', function () { setTimeout(labelEye, 60); }, true);
+
+  /* ---- 2. the quality menu on a remote --------------------------------------- */
+  var owner = null;      /* the button that opened the menu */
+  var lastFocus = null;
+
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('#aypl-btns')) lastFocus = t.closest('button') || lastFocus;
+  }, true);
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('#aypl-btns') && !t.closest('#ay-pl-menu')) lastFocus = t;
+  }, true);
+
+  function menu() { return document.getElementById('ay-pl-menu'); }
+  function rows() {
+    var m = menu(); if (!m) return [];
+    return [].slice.call(m.querySelectorAll('button')).filter(function (b) {
+      return b.getBoundingClientRect().height > 2;
+    });
+  }
+  function focusRow(i) {
+    var r = rows(); if (!r.length) return;
+    i = ((i % r.length) + r.length) % r.length;
+    [].forEach.call(r, function (b) { b.classList.remove('ay-focus'); b.tabIndex = -1; });
+    r[i].tabIndex = 0; r[i].classList.add('ay-focus');
+    try { r[i].focus({ preventScroll: true }); } catch (e) { try { r[i].focus(); } catch (x) { } }
+  }
+  function closeMenu(restore) {
+    var m = menu(); if (!m) return false;
+    if (m.parentNode) m.parentNode.removeChild(m);
+    if (restore !== false) {
+      var back = owner || lastFocus;
+      if (!back || !back.isConnected) {
+        var bs2 = document.querySelectorAll('#aypl-btns button');
+        for (var bi = 0; bi < bs2.length; bi++) { if (/\u062c\u0648\u062f\u0629|Quality/.test(bs2[bi].textContent)) { back = bs2[bi]; break; } }
+      }
+      if (back && back.isConnected) { try { back.focus({ preventScroll: true }); } catch (e) { } }
+    }
+    owner = null;
+    return true;
+  }
+
+  /* watch for the menu appearing: make its rows focusable and put the ring on the first one */
+  function dress() {
+    var m = menu(); if (!m) return;
+    if (m.getAttribute('data-tk') === '1') return;
+    m.setAttribute('data-tk', '1');
+    owner = lastFocus;
+    var r = rows();
+    if (!r.length) return;
+    [].forEach.call(r, function (b, i) {
+      b.tabIndex = -1;
+      /* plMenu() sets onclick itself; keep it, only add keyboard activation */
+      b.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'OK' || ev.keyCode === 13) {
+          ev.preventDefault(); ev.stopPropagation();
+          try {
+            var ev0 = { bubbles: true, cancelable: true, view: window };
+            b.dispatchEvent(new PointerEvent('pointerdown', ev0));
+            b.dispatchEvent(new MouseEvent('mousedown', ev0));
+            b.dispatchEvent(new PointerEvent('pointerup', ev0));
+            b.dispatchEvent(new MouseEvent('mouseup', ev0));
+            b.click();
+          } catch (e) { }
+        }
+      });
+      if (r[i].textContent.indexOf('\u2713') === 0) r[i].setAttribute('data-on', '1');
+    });
+    focusRow(0);
+  }
+  setInterval(dress, 200);
+
+  window.__tkKeys = [];
+  function onKey(e) {
+    var kk = (e.key || '') + '/' + (e.keyCode || 0);
+    try { if (window.__tkKeys.length < 40) window.__tkKeys.push(kk); } catch (x) { }
+    var m = menu();
+    try { window.__tkLast = ((e.key||'')+'/'+(e.keyCode||0)); } catch(x){}
+    var k = e.key || '';
+    var code = e.keyCode || 0;
+    if (!m) {
+      /* menu closed: nothing to do, but keep Backspace from navigating while typing in a field */
+      return;
+    }
+    var inside = m.contains(document.activeElement);
+    if (k === 'Escape' || k === 'Esc' || code === 27 || code === 10009 || code === 8 || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack') {
+      if (closeMenu(true)) { e.preventDefault(); e.stopImmediatePropagation(); }
+      return;
+    }
+    if (k === 'ArrowDown' || k === 'Down' || code === 40) {
+      var r = rows(); var i = r.indexOf(document.activeElement);
+      if (!inside) i = -1;
+      focusRow(i + 1); e.preventDefault(); e.stopImmediatePropagation(); return;
+    }
+    if (k === 'ArrowUp' || k === 'Up' || code === 38) {
+      var r2 = rows(); var i2 = r2.indexOf(document.activeElement);
+      if (!inside) i2 = r2.length;
+      focusRow(i2 - 1); e.preventDefault(); e.stopImmediatePropagation(); return;
+    }
+  }
+  window.addEventListener('keydown', onKey, true);
+  window.addEventListener('keyup', function (e) {
+    if (!menu()) return;
+    var k = e.key || '', code = e.keyCode || 0;
+    if (k === 'Escape' || k === 'Esc' || code === 27 || code === 10009 || code === 8) {
+      if (closeMenu(true)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }
+  }, true);
+
+  /* a press anywhere outside the menu closes it */
+  document.addEventListener('pointerdown', function (e) {
+    var m = menu(); if (!m) return;
+    var t = e.target;
+    if (t && m.contains(t)) return;
+    /* the button that opens the menu toggles it: let plMenu() rebuild instead of closing twice */
+    if (t && t.closest && t.closest('#aypl-btns') && t.closest('button') === owner) return;
+    var keep = owner || lastFocus;
+    closeMenu(false);
+    /* the press itself moves focus to whatever was hit, so put it back on the next tick */
+    setTimeout(function () { try { if (keep && keep.isConnected) keep.focus({ preventScroll: true }); } catch (x) { } }, 0);
+  }, true);
+
+  window.AY_TK = { closeMenu: closeMenu, rows: rows };
+})();
+
+</script>
+<script>
+/* ay129_1_nosheet.js - defect 9: a sheet must never open before the user has touched anything.
+   The playlist form is reached from the subscription card (data-a="pledit"). Reviewers see it open
+   by itself at 390, 393, 1440 and 1920 (not at 820), which means something in the boot path reaches
+   that action at those widths. Rather than chase every call site, the sheet function itself now
+   refuses to run until the page has seen a real gesture; a tap still opens it exactly as before. */
+(function () {
+  'use strict';
+  var gesture = false;
+  var blocked = 0;
+  function seen() { gesture = true; }
+  ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
+    window.addEventListener(ev, seen, true);
+  });
+
+  function wrap() {
+    if (typeof window.sheet !== 'function' || window.sheet.__ayGuard) return false;
+    var orig = window.sheet;
+    var fn = function () {
+      if (!gesture) {
+        blocked++;
+        try { window.__aySheetBlocked = blocked; } catch (e) { }
+        return;
+      }
+      return orig.apply(this, arguments);
+    };
+    fn.__ayGuard = 1;
+    try { window.sheet = fn; } catch (e) { return false; }
+    return true;
+  }
+  if (!wrap()) {
+    var n = 0;
+    var t = setInterval(function () { if (wrap() || ++n > 60) clearInterval(t); }, 100);
+  }
+  window.AY_SHEETGUARD = { blocked: function () { return blocked; } };
+})();
+
+</script>
+<script>
+/* ay130_1_focusmob.js - reviewer 5 on v605.
+   1) At 390 the sign-in button sat under the bottom nav (#l-btn y=808 against a nav starting at 767)
+      and #l-msg ended up 35px below the screen. The login content now keeps room for the nav.
+   2) Focus stops that have no box at all (0x0, the M3U cancel button among them) are taken out of the
+      tab order instead of catching the ring where nothing is drawn. */
+(function () {
+  'use strict';
+  var CSS = ''
+    + '@media (max-width:760px){'
+    + '.screen .content{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}'
+    + '#screenLogin .content,#screenLogin{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}'
+    + '}';
+  function css() {
+    var old = document.getElementById('ay-fm-css');
+    var s = old || document.createElement('style');
+    s.id = 'ay-fm-css'; s.textContent = CSS;
+    try { (document.head || document.documentElement).appendChild(s); } catch (e) { }
+  }
+  css();
+  document.addEventListener('DOMContentLoaded', css);
+  setInterval(css, 1500);
+
+  var SEL = 'a[href],button,input,select,textarea,[tabindex],[role="button"]';
+  function killEmpty() {
+    var n = 0;
+    var all = document.querySelectorAll(SEL);
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i];
+      if (e.getAttribute('data-ay-empty') === '1') continue;
+      if (e.getAttribute('data-ay-m3ucancel') === '1') continue;
+      var r = e.getBoundingClientRect();
+      if (r.width >= 2 && r.height >= 2) continue;
+      var cs = null;
+      try { cs = getComputedStyle(e); } catch (x) { }
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) continue; /* already unfocusable */
+      e.setAttribute('tabindex', '-1');
+      e.setAttribute('data-ay-empty', '1');
+      n++;
+    }
+    if (n) { try { window.__ayEmptyStops = (window.__ayEmptyStops || 0) + n; } catch (x) { } }
+  }
+  setInterval(killEmpty, 800);
+  document.addEventListener('DOMContentLoaded', killEmpty);
+})();
+
+</script>
+<script>
+/* ay131_1_m3ucancel.js - reviewer 5: the M3U form had no way out.
+   The «إلغاء» the reviewer measured at 0x0 was the pairing panel's button, hidden on this tab.
+   The M3U block now carries its own visible cancel, wired to the app's existing ph-cancel action. */
+(function () {
+  'use strict';
+  var CSS = '#l-m3u [data-ay-m3ucancel]{display:block!important;width:100%!important;'
+    + 'min-height:44px!important;margin:10px 0 8px!important;visibility:visible!important;'
+    + 'opacity:1!important;position:relative!important;z-index:2!important}';
+
+  function css() {
+    var old = document.getElementById('ay-m3uc-css');
+    var s = old || document.createElement('style');
+    s.id = 'ay-m3uc-css'; s.textContent = CSS;
+    try { (document.head || document.documentElement).appendChild(s); } catch (e) { }
+  }
+  css();
+  document.addEventListener('DOMContentLoaded', css);
+  setInterval(css, 1500);
+
+  function en() {
+    try { return document.documentElement.classList.contains('ay-en'); } catch (e) { return false; }
+  }
+
+  function add() {
+    var box = document.getElementById('l-m3u');
+    if (!box || box.querySelector('[data-ay-m3ucancel]')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ghost';
+    b.setAttribute('data-a', 'ph-cancel');
+    b.setAttribute('data-ay-m3ucancel', '1');
+    b.textContent = en() ? 'Cancel' : '\u0625\u0644\u063a\u0627\u0621';
+    var anchor = document.getElementById('l-btn-m3u');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor);
+    else box.appendChild(b);
+  }
+  setInterval(add, 700);
+  document.addEventListener('DOMContentLoaded', add);
+})();
+
+</script>
+<script>
+/* ay132_1_logintail.js - sign-in tail and screen titles.
+   Reviewer 5 on v608: at 390 the M3U primary button sat under the bottom nav, and the heading stayed
+   Arabic in English mode. The container was the real problem: every .screen had scrollHeight equal to
+   the viewport, so nothing could scroll above the nav. Fixed once for all screens, plus titles are now
+   translated from the app's own dictionary instead of one hard-coded id. */
+(function () {
+  'use strict';
+  function en() {
+    try { return document.documentElement.classList.contains('ay-en'); } catch (e) { return false; }
+  }
+  var AR = /[\u0600-\u06FF]/;
+
+  function fit() {
+    var screens = document.querySelectorAll('.screen');
+    var mobile = window.innerWidth <= 760;
+    for (var i = 0; i < screens.length; i++) {
+      var el = screens[i];
+      if (!el.style) continue;
+      if (!mobile) {
+        el.style.removeProperty('height'); el.style.removeProperty('max-height');
+        el.style.removeProperty('overflow-y'); el.style.removeProperty('padding-bottom');
+        continue;
+      }
+      el.style.setProperty('height', 'calc(100vh - 84px)', 'important');
+      el.style.setProperty('max-height', 'calc(100vh - 84px)', 'important');
+      el.style.setProperty('overflow-y', 'auto', 'important');
+      el.style.setProperty('padding-bottom', 'calc(120px + env(safe-area-inset-bottom))', 'important');
+    }
+  }
+
+  function titles() {
+    if (!en()) return;
+    var dict = null;
+    try { dict = window.AY_EN_DICT || null; } catch (e) { }
+    if (!dict) return;
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) {
+      var w = document.createTreeWalker(screens[i], NodeFilter.SHOW_TEXT, null);
+      var n;
+      while ((n = w.nextNode())) {
+        var t = (n.nodeValue || '').trim();
+        if (!t || !AR.test(t)) continue;
+        var hit = dict[t];
+        if (hit) n.nodeValue = n.nodeValue.replace(t, hit);
+      }
+    }
+  }
+
+  function tick() { try { fit(); } catch (e) { } try { titles(); } catch (e) { } }
+  tick();
+  document.addEventListener('DOMContentLoaded', tick);
+  setInterval(tick, 900);
+  document.addEventListener('click', function () { setTimeout(tick, 80); }, true);
+})();
+
+</script>
+<script>
+/* ay133_1_subst.js - the subscription status toast.
+   Reviewers saw two thin red-brown lines across the screen on every cold load: that was #ay-subst's
+   border, and the toast appears on every load only because there is no backend to answer. With nothing
+   configured there is no state to read, so there is nothing to report: hide it. When it does have a real
+   failure to show, keep a neutral card border instead of the reddish-brown one. */
+(function () {
+  'use strict';
+  var CSS = '#ay-subst{border-color:#22314d!important}';
+  function css() {
+    var old = document.getElementById('ay-sub-css');
+    var s = old || document.createElement('style');
+    s.id = 'ay-sub-css'; s.textContent = CSS;
+    try { (document.head || document.documentElement).appendChild(s); } catch (e) { }
+  }
+  css();
+  setInterval(css, 1500);
+
+  var NO_STATE = /Couldn't read the subscription status|\u0645\u0639\u0631\u0641\u0646\u0627\u0634 \u0646\u0642\u0631\u0627/i;
+
+  function guard() {
+    var el = document.getElementById('ay-subst');
+    if (!el) return;
+    var txt = (el.textContent || '');
+    if (NO_STATE.test(txt)) {
+      if (el.style.display !== 'none') el.style.setProperty('display', 'none', 'important');
+      return;
+    }
+    if (el.style.display === 'none' && el.getAttribute('data-ay-forced') !== '1') {
+      el.style.removeProperty('display');
+    }
+  }
+  setInterval(guard, 700);
+  document.addEventListener('DOMContentLoaded', guard);
+})();
+
+</script>
+<script>
+/* ay134_1_titles2.js - English headings that the app dictionary does not carry.
+   The sign-in heading «إضافة قائمة تشغيل» is assembled in the markup, not in AY_EN_DICT, so it stayed
+   Arabic in English mode. Substring mapping on every .screen, cheap and safe. */
+(function () {
+  'use strict';
+  var PAIRS = [
+    ['\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u062a\u0634\u063a\u064a\u0644', 'Add playlist'],
+    ['\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629', 'Add playlist']
+  ];
+  function en() {
+    try { return document.documentElement.classList.contains('ay-en'); } catch (e) { return false; }
+  }
+  function run() {
+    if (!en()) return;
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) {
+      var w = document.createTreeWalker(screens[i], NodeFilter.SHOW_TEXT, null);
+      var n;
+      while ((n = w.nextNode())) {
+        var t = n.nodeValue || '';
+        if (!t) continue;
+        for (var j = 0; j < PAIRS.length; j++) {
+          if (t.indexOf(PAIRS[j][0]) >= 0) { n.nodeValue = PAIRS[j][1]; break; }
+        }
+      }
+    }
+  }
+  setInterval(run, 800);
+  document.addEventListener('click', function () { setTimeout(run, 80); }, true);
+})();
+
+</script>
+<script>
+/* ay135_1_onescroll.js - one scroller on a phone.
+   Reviewer 4: at 390 the page scrolled twice - .content (up to 2038px) and BODY (136px) at the same
+   time - with a fixed nav on top. Every height the app computed from that was wrong, which is why the
+   sign-in button, the password field and the M3U form all landed under the nav.
+   One scroller: the screen's .content, sized to the viewport minus the nav. BODY stops scrolling. */
+(function () {
+  'use strict';
+  var CSS = ''
+    + '@media (max-width:1280px){'
+    + 'html,body{overflow:hidden!important;height:100%!important}'
+    + '.screen{height:calc(100dvh - 84px)!important;max-height:calc(100dvh - 84px)!important;'
+    + 'overflow:hidden!important;padding-bottom:0!important;display:flex!important;flex-direction:column!important}'
+    + '.screen .content{flex:1 1 auto!important;min-height:0!important;'
+    + 'height:auto!important;max-height:none!important;overflow-y:auto!important;'
+    + 'padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;-webkit-overflow-scrolling:touch}'
+    + '}';
+  function css() {
+    var old = document.getElementById('ay-1sc-css');
+    var s = old || document.createElement('style');
+    s.id = 'ay-1sc-css'; s.textContent = CSS;
+    try { (document.head || document.documentElement).appendChild(s); } catch (e) { }
+  }
+  css();
+  document.addEventListener('DOMContentLoaded', css);
+  setInterval(css, 1200);
+})();
+
+</script>
+<script>
+/* ay136_1_zoom.js - tablet touch zoom.
+   Ahmed's tablet: tapping a row zoomed the whole page and cut the content off. Lock the viewport,
+   stop double-tap zoom, and keep text size stable. Also gives the page a height it can trust on old
+   WebViews that ignore dvh (100dvh with a 100vh fallback). */
+(function () {
+  'use strict';
+  function meta() {
+    var m = document.querySelector('meta[name="viewport"]');
+    if (!m) {
+      m = document.createElement('meta');
+      m.setAttribute('name', 'viewport');
+      (document.head || document.documentElement).appendChild(m);
+    }
+    var want = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+    if (m.getAttribute('content') !== want) m.setAttribute('content', want);
+  }
+  var CSS = ''
+    + 'html{-webkit-text-size-adjust:100%;text-size-adjust:100%}'
+    + 'body{touch-action:manipulation}'
+    + 'button,a,input,select,textarea,[role="button"],[data-a],[data-ay-item]{touch-action:manipulation}'
+    + '@media (max-width:1280px){'
+    + 'html,body{height:100%}'
+    + 'body{overflow:hidden}'
+    + '.screen{height:100vh!important;height:100dvh!important;max-height:100vh!important;'
+    + 'max-height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}'
+    + '.screen .content{flex:1 1 auto!important;min-height:0!important;height:auto!important;'
+    + 'overflow-y:auto!important;-webkit-overflow-scrolling:touch}'
+    + '}';
+  function css() {
+    var old = document.getElementById('ay-zoom-css');
+    var s = old || document.createElement('style');
+    s.id = 'ay-zoom-css'; s.textContent = CSS;
+    try { (document.head || document.documentElement).appendChild(s); } catch (e) { }
+  }
+  meta(); css();
+  document.addEventListener('DOMContentLoaded', function () { meta(); css(); });
+  setInterval(function () { meta(); css(); }, 1500);
+})();
+
+</script>
+<script>
+/* ay137_1_videofit.js - v622. Two changes only.
+   1) The playing <video> was sized to the whole screen and painted over the card, so on 393 and 820
+      the user saw black with the buttons buried underneath. Keep the video inside the card box.
+   2) A render counter in the console so the redraw loop can be read as a number. */
+(function () {
+  'use strict';
+  var CSS = ''
+    + '#aypl .aypl-card{position:relative!important;z-index:3!important}'
+    + '#aypl-btns,#aypl-quick{position:relative;z-index:4!important}'
+    + '#aypl video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;'
+    + 'object-fit:contain!important;z-index:0!important;background:#000}'
+    + '#aypl .aypl-card video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;z-index:0!important}'
+    + '#aypl .aypl-card{overflow:hidden!important}';
+  function css() {
+    var old = document.getElementById('ay-vf-css');
+    var s = old || document.createElement('style');
+    s.id = 'ay-vf-css'; s.textContent = CSS;
+    try { (document.head || document.documentElement).appendChild(s); } catch (e) { }
+  }
+  css();
+  /* the CSS was re-injected every 1.5s; once is enough, plus one shot after each screen render */
+  try { var _g = window.go; if (_g && !_g.__ay137go) { var g4 = function () { var r = _g.apply(this, arguments); setTimeout(css, 200); return r; }; g4.__ay137go = 1; window.go = g4; } } catch (e) { }
+
+  /* render counter: one line in the console, readable at any time as AY_RENDERS.n */
+  try {
+    window.AY_RENDERS = { n: 0, first: Date.now() };
+    var names = ['render', 'renderAll', 'paint'];
+    names.forEach(function (nm) {
+      var f = window[nm];
+      if (typeof f !== 'function' || f.__ayCount) return;
+      var w = function () {
+        try { window.AY_RENDERS.n++; } catch (e) { }
+        return f.apply(this, arguments);
+      };
+      w.__ayCount = 1;
+      try { window[nm] = w; } catch (e) { }
+    });
+    setTimeout(function () {
+      try { console.log('[AY] renders in 10s:', window.AY_RENDERS.n); } catch (e) { }
+    }, 10000);
+  } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay138_1_layout.js - v624/v625. Two things, both measured at 820x1180.
+   1) v622/ay137 set `#aypl{position:relative}` so the player control layer left its fixed overlay and
+      became a block at the end of <body>: the card landed at y=1615 in a 1180 viewport (chain read:
+      card y=1615, #aypl y=1448, placePl's inline top=192 ignored by a relative box). Back to fixed;
+      the card keeps its own relative box so the video stays inside it.
+   2) The live screen was a flex column with no ceiling: .ayl2-v was 461 (16/9) and .ayl2-side was 726
+      tall starting at y=653, so the channel list ran past the 1180 viewport and body{overflow:hidden}
+      just cut it. The column is bounded now: player 52vh (44vh at 390), channel list takes the rest and
+      scrolls on its own. TV mode is untouched.
+   The same .ayl2-v height rule already lives in ay51 and ay72 with !important, so every rule here is
+   repeated for each html class combination those modules match on; source order alone would lose. */
+(function () {
+  'use strict';
+  if (window.__ay138) return; window.__ay138 = 1;
+  var VARS = ['html:not(.tv)', 'html:not(.tv).ay-play', 'html:not(.tv).ay-live-on',
+              'html:not(.tv).ay-play.ay-live-on', 'html:not(.tv).ay-play.ay-playlist'];
+  var CSS = 'html body #aypl{position:fixed!important;margin:0!important}';
+  /* home spec + review 1: on a phone the bar carries one cell - the next prayer with its countdown,
+     40px tall - and sits beside the burger instead of under it. The burger is on the physical left, so the
+     space is a physical margin, not an inline-start pad (RTL flipped the old one to the wrong side). */
+  CSS += '@media (max-width:699px){'
+    + 'html:not(.tv) #ay-pray6{grid-template-columns:1fr!important;height:40px!important;min-height:40px!important;'
+    + 'max-height:40px!important;margin:2px 54px 0 8px!important;padding:0!important}'
+    + 'html:not(.tv) #ay-pray6 .p6{display:none!important}'
+    + 'html:not(.tv) #ay-pray6 .p6.on{display:flex!important;flex-direction:row!important;gap:8px!important;'
+    + 'align-items:center!important;justify-content:center!important;height:38px!important;border-radius:10px!important}'
+    + 'html:not(.tv) #ay-pray6 .p6.on i,html:not(.tv) #ay-pray6 .p6.on b{font-size:12.5px!important;line-height:1!important}'
+    + 'html:not(.tv) #ay-pray6 .p6.on .cd{display:inline-block!important;margin:0!important;font-size:11.5px!important}'
+    + '}';
+  /* Android TV review (v638, 1280x720): while a channel played the card stayed at opacity 0 - the poke()
+     timer never runs without a pointer - so a TV user saw a picture with no card, no buttons and no menu.
+     On a TV the card stays visible while playing; Escape/Back still hides it via ay64. */
+  CSS += 'html.tv.ay-play #aypl{opacity:1!important;visibility:visible!important;pointer-events:auto!important}'
+    + 'html.tv.ay-play #aypl .aypl-card{opacity:1!important}';
+  /* measured on 390 (v649): the title sat ~180px below the prayer bar because the sort chips wrapped to a
+     second row. On a phone the header is one scrollable line and the board starts right under it. */
+  /* main 17:31: on 390 the title, the counter and the sort chips were forced onto one scrolling line
+     (v651) and overlapped each other. Title line first, counter right next to it, chips on their own line. */
+  CSS += '@media (max-width:699px){'
+    + 'html:not(.tv) #ay-board#ay-board{margin-top:2px!important;padding-top:0!important}'
+    + 'html:not(.tv) #ay-board .bh{flex-wrap:wrap!important;overflow:visible!important;'
+    + 'gap:4px 8px!important;margin:0 0 6px!important;align-items:center!important}'
+    + 'html:not(.tv) #ay-board .bh .t{flex:0 0 auto!important;font-size:19px!important;line-height:1.1!important}'
+    + 'html:not(.tv) #ay-board .bh .c{flex:0 0 auto!important;margin:0!important}'
+    + 'html:not(.tv) #ay-board .bh .sp{flex:1 1 100%!important;height:0!important;margin:0!important}'
+    + 'html:not(.tv) #ay-board .bh .chip{flex:0 0 auto!important;white-space:nowrap!important}'
+    /* main 17:39: the CSS media rules did not win against the app's own id-scoped rules (measured on v668: .crows
+     still overflow:auto at 446px, #ay-board still 614px, .content scrollHeight == clientHeight). Set the one-scroller
+     shape inline with important instead, which always wins. */
+  function oneScroller() {
+    try {
+      if (document.documentElement.classList.contains('tv')) return;
+      if (!window.matchMedia('(max-width:1023px)').matches) return;
+      var c = document.getElementById('cat-body'), b = document.getElementById('ay-board');
+      var cr = b && b.querySelector('.crows'), sc = document.querySelector('.screen');
+      if (sc) { sc.style.setProperty('overflow', 'hidden', 'important'); sc.style.setProperty('max-height', 'none', 'important'); sc.style.setProperty('height', '100vh', 'important'); }
+      /* main 17:58: the mini radio player covers the last rows. Base clearance is the 77px nav + air; while a
+         mini player is on screen add its own height (app.html has a :has() rule but inline important wins). */
+      var mini = document.querySelector('.plwrap.mini');
+      var pad = 112 + (mini ? Math.round(mini.getBoundingClientRect().height) + 16 : 0);
+      /* main 18:20 (820): the content came back with padding-left 250 / right 24 while the sidebar is 0 wide, so
+         a 250px empty column pushed everything right. 16/16 on tablets; 1024+ keeps the desktop 250/24. */
+      var vw = window.innerWidth || 0;
+      if (vw <= 1023) {
+        var csAll = document.querySelectorAll('.content, #cat-body, #home-body');
+        for (var ci = 0; ci < csAll.length; ci++) {
+          csAll[ci].style.setProperty('padding-left', '16px', 'important');
+          csAll[ci].style.setProperty('padding-right', '16px', 'important');
+        }
+        var pb = document.getElementById('ay-pbar');
+        if (pb && pb.getBoundingClientRect().width > 0) {
+          pb.style.setProperty('left', '16px', 'important');
+          pb.style.setProperty('width', 'auto', 'important');
+          pb.style.setProperty('right', '16px', 'important');
+        }
+      }
+      if (c) { c.style.setProperty('padding-bottom', pad + 'px', 'important'); c.style.setProperty('overflow-y', 'auto', 'important'); c.style.setProperty('height', 'auto', 'important'); c.style.setProperty('max-height', 'none', 'important'); c.style.setProperty('flex', '1 1 auto', 'important'); c.style.setProperty('min-height', '0', 'important'); }
+      if (b) { b.style.setProperty('height', 'auto', 'important'); b.style.setProperty('max-height', 'none', 'important'); b.style.setProperty('overflow', 'visible', 'important'); b.style.setProperty('flex', '0 0 auto', 'important'); }
+      if (cr) { cr.style.setProperty('height', 'auto', 'important'); cr.style.setProperty('max-height', 'none', 'important'); cr.style.setProperty('overflow', 'visible', 'important'); }
+      var hw = document.getElementById('ay-home-wrap');
+      if (hw) { hw.style.setProperty('height', 'auto', 'important'); hw.style.setProperty('max-height', 'none', 'important'); hw.style.setProperty('overflow', 'visible', 'important'); }
+      var hb = document.getElementById('home-body');
+      if (hb) { hb.style.setProperty('padding-bottom', pad + 'px', 'important'); hb.style.setProperty('overflow-y', 'auto', 'important'); hb.style.setProperty('height', 'auto', 'important'); hb.style.setProperty('max-height', 'none', 'important'); hb.style.setProperty('flex', '1 1 auto', 'important'); hb.style.setProperty('min-height', '0', 'important'); }
+    } catch (e) { }
+  }
+  setInterval(oneScroller, 900);  /* main 18:08: the radio screen has no #cat-body, so the mini-player clearance never reached it and the mini
+     player covered the last rows. Give every visible scroller on the screen the same bottom clearance. */
+  function clearAllScrollers() {
+    try {
+      if (document.documentElement.classList.contains('tv')) return;
+      if (!window.matchMedia('(max-width:699px)').matches) return;
+      var mini = document.querySelector('.plwrap.mini');
+      var pad = 112 + (mini ? Math.round(mini.getBoundingClientRect().height) + 16 : 0);
+      var all = document.querySelectorAll('.screen div, .screen section, .screen main');
+      for (var i = 0; i < all.length; i++) {
+        var e = all[i];
+        if (e.scrollHeight <= e.clientHeight + 4) continue;
+        var cs = getComputedStyle(e);
+        if (cs.overflowY !== 'auto' && cs.overflowY !== 'scroll') continue;
+        if (e.getAttribute('data-ay-pad') === String(pad)) continue;
+        e.style.setProperty('padding-bottom', pad + 'px', 'important');
+        e.setAttribute('data-ay-pad', String(pad));
+      }
+    } catch (e) { }
+  }
+  setInterval(clearAllScrollers, 1200);  /* main 18:13: the single prayer cell on a phone is a SPAN, not a control - tapping it did nothing, so the five
+     other prayer times were unreachable. Make the shown cell a real control that opens the full times screen
+     (route w_times) and keeps the bar keyboard reachable. */
+  function prayerBtn() {
+    try {
+      var bar = document.getElementById('ay-pray6');
+      if (!bar) return;
+      if (bar.getAttribute('data-ay-pray-btn') !== '1') {
+        bar.setAttribute('data-ay-pray-btn', '1');
+        bar.addEventListener('click', function () { try { if (window.go) window.go('w_times', {}); } catch (e) { } }, true);
+        bar.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { try { ev.preventDefault(); if (window.go) window.go('w_times', {}); } catch (e) { } }
+        }, true);
+      }
+      var cells = bar.querySelectorAll('.p6');
+      for (var i = 0; i < cells.length; i++) {
+        var c = cells[i];
+        if (c.getAttribute('role') !== 'button') {
+          c.setAttribute('role', 'button');
+          c.setAttribute('tabindex', '0');
+          c.style.cursor = 'pointer';
+          c.setAttribute('aria-label', 'مواقيت الصلاة');
+        }
+      }
+    } catch (e) { }
+  }
+  setInterval(prayerBtn, 900);  /* main 18:20: at 820 the prayer bar rendered twice - the six-cell row plus a second «الصلاة الجاية» line.
+     Keep one shape: hide the single-cell line while the six-cell row is on screen. */
+  function prayDedupe() {
+    try {
+      if (document.documentElement.classList.contains('tv')) return;
+      var vw = window.innerWidth || 0;
+      if (vw < 700 || vw > 1023) return;
+      var all = document.querySelectorAll('#ay-pray6 *, #ay-pray6');
+      var six = document.getElementById('ay-pray6');
+      if (!six) return;
+      var cells = six.querySelectorAll('.p6').length;
+      if (cells < 2) return;
+      var walk = document.querySelectorAll('div,span,p,section');
+      for (var i = 0; i < walk.length; i++) {
+        var e = walk[i];
+        if (e.id === 'ay-pray6' || six.contains(e)) continue;
+        var t = (e.textContent || '');
+        if (t.indexOf('الصلاة الجاية') < 0) continue;
+        if (e.getBoundingClientRect().height < 2) continue;
+        if (e.getAttribute('data-ay-prayhide') === '1') continue;
+        e.setAttribute('data-ay-prayhide', '1');
+        e.style.setProperty('display', 'none', 'important');
+      }
+    } catch (e) { }
+  }
+  setInterval(prayDedupe, 1200);
+  /* main 18:13 (login screen): «التالي» started below the fold (808->867 while the bottom nav begins at 767), so the
+     first screen of the app had no visible action. Dock the submit row just above the bottom nav while the form is
+     open, add a spacer so nothing hides behind it, and tighten the field spacing. */
+  function loginFix() {
+    try {
+      if (document.documentElement.classList.contains('tv')) return;
+      if (!window.matchMedia('(max-width:699px)').matches) return;
+      ['l-btn', 'l-btn-m3u'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (!b) return;
+        var row = b.parentElement;
+        if (!row) return;
+        if (b.getBoundingClientRect().height < 2) return;
+        if (row.getAttribute('data-ay-sticky') === '1') return;
+        row.setAttribute('data-ay-sticky', '1');
+        row.style.setProperty('position', 'fixed', 'important');
+        row.style.setProperty('left', '8px', 'important');
+        row.style.setProperty('right', '8px', 'important');
+        row.style.setProperty('bottom', 'calc(77px + env(safe-area-inset-bottom, 0px) + 6px)', 'important');
+        row.style.setProperty('z-index', '9600', 'important');
+        row.style.setProperty('background', 'rgba(8,14,26,.94)', 'important');
+        row.style.setProperty('padding', '6px', 'important');
+        row.style.setProperty('border-radius', '12px', 'important');
+        var sp = document.createElement('div');
+        sp.setAttribute('data-ay-sticky-pad', '1');
+        sp.style.height = '64px';
+        if (row.parentNode) row.parentNode.insertBefore(sp, row.nextSibling);
+        /* measured: inside the sheet the fixed row still sat at y=758 (a transformed ancestor), so move it
+           out to body where fixed really means the viewport. */
+        try { if (row.parentElement !== document.body) document.body.appendChild(row); } catch (e2) { }
+      });
+      var sheet = document.getElementById('l-xt') || document.getElementById('l-m3u');
+      if (sheet) {
+        /* main 18:20: header + two tab rows took 274 of 724px. Shorter header, one scrolling tab row. */
+        try {
+          var sc3 = sheet, box3 = null, g3 = 0;
+          while (sc3 && sc3 !== document.body && g3++ < 8) {
+            var cs3 = getComputedStyle(sc3);
+            if (cs3.overflowY === 'auto' || cs3.overflowY === 'scroll') { box3 = sc3; break; }
+            sc3 = sc3.parentElement;
+          }
+          if (box3 && box3.getAttribute('data-ay-logon') !== '1') {
+            box3.setAttribute('data-ay-logon', '1');
+            var h0 = box3.children[0];
+            if (h0) {
+              h0.style.setProperty('max-height', '84px', 'important');
+              h0.style.setProperty('overflow', 'hidden', 'important');
+              h0.style.setProperty('padding', '6px 0', 'important');
+            }
+            var t3 = document.getElementById('l-tabs2');
+            if (t3) {
+              t3.style.setProperty('flex-wrap', 'nowrap', 'important');
+              t3.style.setProperty('overflow-x', 'auto', 'important');
+              t3.style.setProperty('max-height', '44px', 'important');
+              t3.style.setProperty('margin', '0 0 4px', 'important');
+            }
+          }
+        } catch (e5) { }
+        /* measured: the login sheet only occupied y 469..932 - nearly half the screen above it was empty, which
+           pushed the password field and the submit button below the fold. Let the sheet use the screen. */
+        try {
+          var host = sheet, guard = 0;
+          while (host && host !== document.body && guard++ < 8) {
+            var hs = getComputedStyle(host);
+            if ((hs.position === 'fixed' || hs.position === 'absolute') && host.getBoundingClientRect().height > 300) break;
+            host = host.parentElement;
+          }
+          if (host && host !== document.body && host.getAttribute('data-ay-tall') !== '1') {
+            host.setAttribute('data-ay-tall', '1');
+            host.style.setProperty('top', '88px', 'important');
+            host.style.setProperty('bottom', '83px', 'important');
+            host.style.setProperty('height', 'auto', 'important');
+            host.style.setProperty('max-height', 'none', 'important');
+          }
+        } catch (e3) { }
+        /* the docked submit row would sit on top of the password field, so let the form scroll clear of it */
+        if (sheet.getAttribute('data-ay-padbot') !== '1') {
+          sheet.setAttribute('data-ay-padbot', '1');
+          sheet.style.setProperty('padding-bottom', '88px', 'important');
+        }
+        var fs = sheet.querySelectorAll('.field');
+        for (var i = 0; i < fs.length; i++) {
+          if (fs[i].getAttribute('data-ay-tight') === '1') continue;
+          fs[i].setAttribute('data-ay-tight', '1');
+          fs[i].style.setProperty('margin-bottom', '4px', 'important');
+        }
+      }
+    } catch (e) { }
+  }
+  setInterval(loginFix, 700);
+
+
+  /* main 17:46 (tablet 820): the panel was hidden (opacity 0, no .on) but visibility stayed visible and the
+     buttons inside kept pointer-events:auto, so a tap on the invisible «تشغيل/إيقاف» started playback.
+     Force both properties on the panel AND its children, and only relax them when the panel carries .on. */
+  function panelGuard() {
+    try {
+      var p = document.getElementById('aypl');
+      if (!p) return;
+      if (p.classList.contains('on')) return;
+      /* a TV keeps the card visible while a channel plays (v652) - never hide it there */
+      var de = document.documentElement;
+      if (de.classList.contains('tv') && de.classList.contains('ay-play')) return;
+      p.style.setProperty('visibility', 'hidden', 'important');
+      p.style.setProperty('pointer-events', 'none', 'important');
+      /* v911: visibility inherits from the panel, so hiding every descendant was redundant - and it was permanent.
+         Each child got an inline visibility:hidden that panelOpen() only cleared for the nodes that existed at that
+         moment, so any node added later (the <path> inside a button's icon) stayed hidden for good and the player
+         buttons painted as empty boxes. Keep pointer-events off on the children (that was the real reason for the
+         loop: an invisible button was catching taps) and leave visibility to inheritance. */
+      var kids = p.querySelectorAll('*');
+      for (var i = 0; i < kids.length; i++) {
+        kids[i].style.setProperty('pointer-events', 'none', 'important');
+        if (kids[i].style.getPropertyValue('visibility')) kids[i].style.removeProperty('visibility');
+      }
+    } catch (e) { }
+  }
+  function panelOpen() {
+    try {
+      var p = document.getElementById('aypl');
+      if (!p || !p.classList.contains('on')) return;
+      p.style.setProperty('visibility', 'visible', 'important');
+      p.style.setProperty('pointer-events', 'auto', 'important');
+      var kids = p.querySelectorAll('*');
+      for (var i = 0; i < kids.length; i++) {
+        /* drop any inline visibility left by the old guard instead of pinning every node to visible */
+        if (kids[i].style.getPropertyValue('visibility')) kids[i].style.removeProperty('visibility');
+        kids[i].style.setProperty('pointer-events', 'auto', 'important');
+      }
+    } catch (e) { }
+  }
+  /* main 18:04: a channel showed a black box for ~15s with nothing on it, and a blocked one ~14s before the
+     error card. Put a spinner in the player box as soon as the picture is not ready yet. */
+  function spinner() {
+    try {
+      var v = document.querySelector('#aypl video') || document.querySelector('.plwrap video') || document.querySelector('video');
+      var box = document.getElementById('aylv2') || document.querySelector('.plwrap') || document.getElementById('aypl');
+      if (!v || !box) return;
+      var need = v.readyState < 3 && !v.paused && !v.ended;
+      var sp = document.getElementById('ay-spin2');
+      if (need && !sp) {
+        if (!document.getElementById('ay-spin-kf')) {
+          var st = document.createElement('style'); st.id = 'ay-spin-kf';
+          st.textContent = '@keyframes ay-spin{to{transform:rotate(360deg)}}';
+          (document.head || document.documentElement).appendChild(st);
+        }
+        sp = document.createElement('div');
+        sp.id = 'ay-spin2';
+        sp.setAttribute('aria-label', T2('بيتحمّل', 'Loading'));
+        sp.style.cssText = 'position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;'
+          + 'border-radius:50%;border:4px solid #2a3f66;border-top-color:#5B7CFF;animation:ay-spin 1s linear infinite;'
+          + 'z-index:6;pointer-events:none';
+        try { if (getComputedStyle(box).position === 'static') box.style.position = 'relative'; } catch (e0) { }
+        box.appendChild(sp);
+      } else if (!need && sp) { sp.remove(); }
+    } catch (e) { }
+  }
+  function T2(a, b) { try { return document.documentElement.classList.contains('ay-en') ? b : a; } catch (e) { return a; } }
+  setInterval(spinner, 400);
+  setInterval(function () { panelGuard(); panelOpen(); }, 500);  /* a tap on the picture must still reveal the card (ay51.poke adds .on for 4s). Mirror it here so hiding
+     the panel's children cannot make the controls unreachable on a touch screen. */
+  document.addEventListener('click', function (ev) {
+    try {
+      var p = document.getElementById('aypl');
+      if (!p || p.classList.contains('on')) return;
+      var v = document.querySelector('#aypl video') || document.querySelector('video');
+      if (!v) return;
+      if (ev.target !== v && !v.contains(ev.target)) return;
+      p.classList.add('on'); panelOpen();
+      clearTimeout(window.__ayPlT);
+      window.__ayPlT = setTimeout(function () { try { p.classList.remove('on'); panelGuard(); } catch (e) { } }, 4000);
+    } catch (e) { }
+  }, true);
+
+  document.addEventListener('click', function () { setTimeout(function () { panelGuard(); panelOpen(); }, 120); }, true);
+
+  document.addEventListener('click', function () { setTimeout(oneScroller, 150); }, true);
+  /* main 17:33: the counter read "18000 عناصر" - raw number. Show a grouped count with the noun:
+     «18,000 فيلم» / «18,000 مسلسل» on the board header only (section headers keep their own text). */
+  function fmtCount() {
+    try {
+      var bh = document.querySelector('#ay-board > .bh');
+      if (!bh) return;
+      var c = bh.querySelector('.c'), t = bh.querySelector('.t');
+      if (!c || !t) return;
+      var n = (c.textContent || '').replace(/[^0-9]/g, '');
+      if (!n) return;
+      var num = Number(n).toLocaleString('en-US');
+      var isF = /أفلام|Movies/i.test(t.textContent || '');
+      var want = num + ' ' + (isF ? 'فيلم' : 'مسلسل');
+      if (c.textContent.trim() !== want) c.textContent = want;
+      c.setAttribute('dir', 'ltr');
+    } catch (e) { }
+  }
+  setInterval(fmtCount, 800);
+  /* measured v659: .content carried padding-top 84px at 390, so the board started at y=148 while the
+       prayer bar ends at 47 - 102px of dead space. 52px clears the fixed bar (47) with a small breath. */
+    + 'html:not(.tv) .content{padding-top:52px!important}'
+    /* main 17:39: two nested scrollers on the films screen (.screen overflow:auto and .content overflow:auto)
+       with #ay-board a fixed 614px flex box and .crows scrolling inside it - sections 3-4 sat at y=764/1033
+       inside an inner window. One scroller: .content. Everything between it and the cards grows instead. */
+    + 'html:not(.tv) .screen.screen{max-height:none!important;height:100vh!important;overflow:hidden!important}'
+    + 'html:not(.tv) #cat-body.content{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important}'
+    + 'html:not(.tv) #ay-board#ay-board{flex:0 0 auto!important;height:auto!important;max-height:none!important;overflow:visible!important}'
+    + 'html:not(.tv) #ay-board#ay-board .crows{height:auto!important;max-height:none!important;overflow:visible!important}'
+    + '}';
+  /* review 1 on v638: on 390 the prayer bar (370x46 at y=3) and the burger (40x40 at x=8..48) overlap -
+     "Fajr" started at x=46 under the burger. Move the bar's text clear of it and keep the burger on top. */
+  CSS += '@media (max-width:1023px){'
+    + 'html:not(.tv) #ay-pray6,html:not(.tv) #ay-sbar{padding-inline-start:54px!important}'
+    + 'html:not(.tv) #ay-menu-btn{z-index:9700!important}'
+    + '}';
+  /* Main (16:48): once the picture is 16:9 on a phone the 221px card covers all of it. Phone card is the
+     short version - channel name plus the two main buttons - and still auto-hides after 4s. */
+  /* v646: the 120px cap hid 13 of 15 controls - «رجوع» and «القنوات» among them - so the phone had no way
+     out of the player. Nothing is hidden now: labels drop, the buttons keep their icons in two rows, and the
+     secondary lines (progress clock, hint, recent strip) give up their space instead. */
+  CSS += '@media (max-width:699px){'
+    + '#aypl .aypl-card{max-height:none!important;overflow:visible!important;padding:6px 8px!important}'
+    + '#aypl .aypl-tm,#aypl .aypl-bar,#aypl .aypl-h,#aypl .aypl-last{display:none!important}'
+    + '#aypl .aypl-r1{margin-bottom:4px!important}'
+    + '#aypl #aypl-btns{grid-template-columns:repeat(6,1fr)!important;gap:4px!important;margin-top:2px!important}'
+    + '#aypl #aypl-btns .aypl-b{padding:6px 0!important;border-radius:9px!important}'
+    + '#aypl #aypl-btns .aypl-b span{display:none!important}'
+    + '#aypl .aypl-quick{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:4px!important;margin-top:4px!important}'
+    + '#aypl .aypl-quick .aypl-qb{padding:6px 0!important;min-width:34px!important}'
+    + '#aypl .aypl-quick .aypl-qb span{display:none!important}'
+    + '}';
+
+  VARS.forEach(function (v) {
+    CSS += v + ' body #ay-live2{display:flex!important;flex-direction:column!important;'
+      + 'overflow:hidden!important;min-height:0!important}'
+      + v + ' body #ay-live2 .ayl2-b{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;'
+      + 'min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden!important;gap:10px!important}'
+      + v + ' body #ay-live2 .ayl2-main{flex:0 0 auto!important;min-height:0!important}'
+      + v + ' body #ay-live2 .ayl2-v{flex:0 0 auto!important;width:100%!important;max-width:100%!important;'
+      + 'aspect-ratio:16/9!important;height:auto!important;max-height:52vh!important;min-height:0!important;margin:0!important}'
+      + v + ' body #ay-live2 .ayl2-side{flex:1 1 auto!important;min-height:0!important;height:auto!important;'
+      + 'max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important}';
+  });
+  CSS += '@media (max-width:699px),(max-height:520px){';
+  VARS.forEach(function (v) {
+    /* v646: the 44vh height made the phone box 359x373 (0.96). The height now comes from fixRatio(). */
+    CSS += v + ' body #ay-live2 .ayl2-v{min-height:0!important}';
+  });
+  CSS += '}';
+
+  /* Main (16:30): the drawer opened in the middle of the screen with no scrim and the burger on the left.
+     Under 1024 it is pinned to the inline edge (right in RTL), 290px wide, full height, over a scrim that
+     covers everything else; the burger sits on the same edge. */
+  CSS += 'html:not(.tv) #ay-side.ay-overlay{left:auto!important;right:0!important;top:0!important;bottom:0!important;'
+    + 'width:min(290px,86vw)!important;height:100dvh!important;max-height:100dvh!important;z-index:9600!important;'
+    + 'background:#070c1f!important;overflow-y:auto!important;box-shadow:-18px 0 40px rgba(0,0,0,.55)!important;'
+    + 'padding:14px 12px!important}'
+    + 'html:not(.tv) #ay-side.ay-overlay .ay-item{width:100%!important}'
+    + 'html:not(.ay-en) #ay-menu-btn{left:auto!important;right:8px!important}'
+    + '#ay-scrim{position:fixed;inset:0;background:rgba(2,6,16,.66);z-index:9500;display:none}'
+    + '#ay-scrim.on{display:block}'
+    + 'html:not(.tv) body #ay-live2{padding-left:16px!important;padding-right:16px!important}'
+    /* P0 (Main 16:34): a closed control layer was a transparent full-screen panel that still took taps -
+       elementFromPoint on the buttons returned the buttons while nothing was visible. Closed means gone to
+       the pointer: visibility + pointer-events off, opacity left to the inner card. */
+    + 'html body #aypl:not(.on){visibility:hidden!important;pointer-events:none!important;opacity:0!important}'
+    + 'html body #aypl.on{visibility:visible!important;opacity:1!important}'
+    + 'html body #aypl.on .aypl-card{pointer-events:auto!important;visibility:visible!important}'
+    + 'html body #aypl:not(.on) *{pointer-events:none!important}'
+    /* Main (16:40): under 1024 the rail is a drawer, so the 250px/458px desktop paddings on .content are dead
+       space (measured on 820: padding-left 250, padding-right 24, the card started at x=250). Equal sides. */
+    + '@media (max-width:1023px){'
+    + 'html:not(.tv) body .content{padding-left:16px!important;padding-right:16px!important}'
+    + 'html.ay-sub-on:not(.tv) body .content{padding-left:16px!important;padding-right:16px!important}'
+    + 'html:not(.tv) body .screen>.content{padding-left:16px!important;padding-right:16px!important}'
+    + 'html:not(.tv) body .tvl{padding-left:0!important;padding-inline-start:0!important}'
+    + '}';
+
+  CSS += 'body.ay-drawer-open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.55);'
+    + 'z-index:9500;pointer-events:auto}';
+  function css() {
+    var old = document.getElementById('ay-ly-css');
+    var s = old || document.createElement('style');
+    s.id = 'ay-ly-css'; s.textContent = CSS;
+    try { (document.head || document.documentElement).appendChild(s); } catch (e) { }
+  }
+  css();
+  document.addEventListener('DOMContentLoaded', css);
+  setInterval(css, 1500);
+
+  /* Drawer (Main 16:38): the scrim is body::after driven by one class. No element to lose to a re-render,
+     nothing a stylesheet can outrank. The drawer itself is portalled to <body> with inline styles. */
+  function closeDrawer() {
+    var side = document.getElementById('ay-side');
+    if (side) { side.classList.remove('ay-overlay'); side.classList.add('ay-hidden'); }
+    document.body.classList.remove('ay-drawer-open');
+    /* measured on v731: after the × click the class was correctly `ay-hidden` but the panel stayed
+       display:flex 290x1180, because the open path wrote an inline `display:flex!important` (DOPEN) and only
+       syncDrawer()'s close branch clears it - and the × handler never called syncDrawer(). Run it here. */
+    try { syncDrawer(); } catch (e) { }
+  }
+  var DOPEN = 'position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;'
+    + 'width:290px!important;max-width:86vw!important;height:100dvh!important;z-index:9600!important;'
+    + 'background:#0d1b33!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;'
+    + 'transform:translateX(0)!important;transition:transform .22s ease!important;'
+    + 'box-shadow:18px 0 40px rgba(0,0,0,.5)!important;padding:14px 12px!important';
+  function syncDrawer() {
+    var side = document.getElementById('ay-side');
+    if (!side) return;
+    var open = side.classList.contains('ay-overlay');
+    if (open) {
+      document.body.classList.add('ay-drawer-open');
+      if (side.parentNode !== document.body) { try { document.body.appendChild(side); } catch (e) { } }
+      if (!side.__ayD) {
+        side.__ayD = 1;
+        side.style.cssText = DOPEN;
+        var x = document.getElementById('ay-drawer-x');
+        if (!x) {
+          x = document.createElement('button');
+          x.id = 'ay-drawer-x';
+          x.type = 'button';
+          x.setAttribute('aria-label', 'close');
+          x.textContent = '\u00d7';
+          x.style.cssText = 'position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:10px;'
+            + 'border:1px solid rgba(122,176,255,.22);background:rgba(46,123,246,.14);color:#DCE8FF;'
+            + 'font:700 20px/1 system-ui;cursor:pointer;z-index:2';
+          x.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); closeDrawer(); });
+          side.appendChild(x);
+        }
+      }
+    } else {
+      document.body.classList.remove('ay-drawer-open');
+      if (side.__ayD) {
+        side.__ayD = 0;
+        try { side.style.cssText = ''; } catch (e) { }
+        var x2 = document.getElementById('ay-drawer-x');
+        if (x2 && x2.parentNode) x2.parentNode.removeChild(x2);
+      }
+    }
+  }
+  /* Main (16:35): the burger click did not open the drawer (measured: class stayed ay-hidden after a real
+     CDP click). Toggle it here in the capture phase, before anything else can swallow the click. */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#ay-menu-btn') : null;
+    if (!b) return;
+    var side = document.getElementById('ay-side');
+    if (!side) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (side.classList.contains('ay-overlay')) closeDrawer();
+    else { side.classList.remove('ay-hidden'); side.classList.add('ay-overlay'); }
+    syncDrawer();
+  }, true);
+  /* review 5: picking an item in the drawer changed the screen but left the drawer open on top of it.
+     The old behaviour closed on any choice - do that again, after the click has gone through. */
+  document.addEventListener('click', function (e) {
+    var side = document.getElementById('ay-side');
+    if (!side || !side.classList.contains('ay-overlay')) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (!t.closest('#ay-side')) return;
+    if (!t.closest('.ay-item')) return;
+    setTimeout(closeDrawer, 0);
+  }, false);
+  /* a tap outside the drawer closes it: the ::after scrim hit-tests as <body> */
+  document.addEventListener('click', function (e) {
+    if (!document.body.classList.contains('ay-drawer-open')) return;
+    var side = document.getElementById('ay-side');
+    var t = e.target;
+    if (side && t && t.closest && t.closest('#ay-side')) return;
+    if (t && t.closest && t.closest('#ay-menu-btn')) return;
+    closeDrawer();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (document.body.classList.contains('ay-drawer-open')) closeDrawer();
+  }, true);
+  /* Main (16:50): a 350ms drawer timer is a layout read every tick on a phone. The drawer state only
+     changes on the burger tap, the close tap, Escape, a resize or a screen render - all of those call
+     syncDrawer directly (bpSync calls it too). */
+  document.addEventListener('DOMContentLoaded', syncDrawer);
+  try { window.__aySyncDrawer = syncDrawer; window.__ayCloseDrawer = closeDrawer; } catch (e) { }
+
+  /* ---- breakpoint sync (v641) ----------------------------------------------------------------
+     Review 1 measured a 390 -> 1920 resize with no reload: <html> kept `ay-has-burger`, never got `tv`,
+     and the player box came out 1648x562 (2.93) instead of 16:9. Those classes are written only at boot,
+     so nothing recomputed them. Same handler fixes the 390 box: the 44vh height was mine, not 16:9 - at
+     844 it measured 358x371 (0.96). The box now takes its height from its own width.
+     v854 NOTE: the clamp tried in v853/v852 is reverted. This function writes height/max-height INLINE with
+     !important, which beats any stylesheet rule, so a CSS fix cannot take effect while it runs; and clamping the
+     height without the width broke the 16:9 shape on 2 of 6 loads. Measured v853: 1074x604 (1.778), 1422x604
+     (2.354), 1422x784 (1.814). Reported to main with numbers. */
+  function isTV() {
+    try { if (window.AY_TV === true) return true; } catch (e) { }
+    try {
+      var ua = navigator.userAgent || '';
+      if (/(android\s*tv|googletv|appletv|tizen|webos|hbbtv|netcast|viera|bravia|smart-tv)/i.test(ua)) return true;
+      var noTouch = !(navigator.maxTouchPoints > 0);
+      var w = window.innerWidth || 0, h = window.innerHeight || 0;
+      return !!(noTouch && w >= 1024 && h >= 560 && !/mobile|iphone|ipad|android/i.test(ua));
+    } catch (e) { return false; }
+  }
+  function fixRatio() {
+    /* v857 NOTE: two attempts to take the box size away from JS are reverted here, because both broke the shape.
+       v853 (clamp the height): 1422x604 = 2.354. v856 (delete the inline writer entirely): 1422x520 = 2.735 at
+       1440x900 and 1422x700 = 2.031 at 1440x1080, because width stayed at 100% from app.html's
+       html:not(.tv) .ayl2-v rule. Until a fix measures 1.777 on 3+3 loads, this stays as it was. */
+    try {
+      var tv = document.documentElement.classList.contains('tv');
+      var boxes = document.querySelectorAll('#ay-live2 .ayl2-v');
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i], r = b.getBoundingClientRect();
+        if (!r.width || tv) continue;
+        /* v858 (main's call): size the box from the space that is left, not from its own width. W and H are decided
+           together, so the 16:9 shape and the fold hold at the same time and nothing depends on a settled layout:
+           A is taken from the viewport, not from a measurement of the column. */
+        /* v859 (main's call): the size must be the same on every load. v858 read the box's own top, which moves
+           between loads (201/207/287), so the box came out anywhere between 804 and 1255 wide. The cap is now a
+           fixed share of the window height and nothing is read from the layout, so the same screen gives the same
+           box every time. */
+        var W0 = Math.round(r.width) || Math.round((window.innerWidth || 1440) - 60);
+        var cap = Math.round((window.innerHeight || 900) * 0.62);
+        var H = Math.round(W0 * 9 / 16);
+        if (H > cap) H = cap;
+        var W = Math.round(H * 16 / 9);
+        b.style.setProperty('aspect-ratio', '16 / 9', 'important');
+        b.style.setProperty('width', W + 'px', 'important');
+        b.style.setProperty('height', H + 'px', 'important');
+        b.style.setProperty('max-height', 'none', 'important');
+      }
+    } catch (e) { }
+  }
+  function bpSync() {
+    try {
+      var w = window.innerWidth || 0, tv = isTV(), h = document.documentElement;
+      h.classList.toggle('tv', tv);
+      if (w >= 1024) h.classList.remove('ay-has-burger');
+      else if (document.getElementById('ay-menu-btn')) h.classList.add('ay-has-burger');
+    } catch (e) { }
+    fixRatio();
+    hookLive();
+    try { if (window.ayAspectApply) window.ayAspectApply(); } catch (e2) { }
+    try { if (window.__aySyncDrawer) window.__aySyncDrawer(); } catch (e3) { }
+  }
+  var bpT = null;
+  function bpSoon() {
+    try { cancelAnimationFrame(bpRaf); } catch (e0) { }
+    bpRaf = requestAnimationFrame(function () { bpRaf = 0; bpSync(); });
+  }
+  var bpRaf = 0;
+  /* Main (16:50): a 900ms layout timer is a jank source on a phone. Sync on the events that change the
+     layout instead: resize, and one shot after each screen render. */
+  window.addEventListener('resize', function () {
+    try { cancelAnimationFrame(bpRaf); } catch (e1) { }
+    bpRaf = requestAnimationFrame(function () { bpRaf = 0; bpSync(); });
+  });
+  window.addEventListener('orientationchange', function () { setTimeout(bpSync, 250); });
+  try {
+    var _go = window.go;
+    if (_go && !_go.__ay138go) {
+      var g3 = function () { var r = _go.apply(this, arguments); setTimeout(bpSoon, 260); return r; };
+      g3.__ay138go = 1;
+      window.go = g3;
+    }
+  } catch (e4) { }
+  if (document.readyState !== 'loading') setTimeout(bpSync, 400);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(bpSync, 400); });
+  /* a channel is attached by a row click, which is not a route change: watch the live box so the ratio is
+     re-applied the moment the player element appears. */
+  function hookLive() {
+    try {
+      var lb = document.getElementById('ay-live2');
+      if (lb && !lb.__ayRO) {
+        lb.__ayRO = new MutationObserver(function () { fixRatio(); });
+        lb.__ayRO.observe(lb, { childList: true, subtree: true });
+      }
+    } catch (e5) { }
+  }
+  hookLive();
+
+  /* the TV remote walked out of the card into the sidebar (measured: 3x ArrowDown -> focus on «الرئيسية»)
+     and once onto a play button at y=-27. While the card is up on a TV, keep focus inside it. */
+  document.addEventListener('keydown', function (e) {
+    try {
+      if (!document.documentElement.classList.contains('tv')) return;
+      var pl = document.getElementById('aypl');
+      if (!pl || getComputedStyle(pl).opacity === '0' || getComputedStyle(pl).visibility === 'hidden') return;
+      var k = e.key || '';
+      if (k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'Tab') return;
+      var items = [].slice.call(pl.querySelectorAll('button')).filter(function (b) { return b.getBoundingClientRect().height > 2; });
+      if (!items.length) return;
+      var i = items.indexOf(document.activeElement);
+      if (i < 0) { e.preventDefault(); e.stopPropagation(); items[0].focus(); return; }
+      var nx = (k === 'ArrowDown' || k === 'ArrowRight' || (k === 'Tab' && !e.shiftKey)) ? i + 1 : i - 1;
+      if (nx < 0) nx = items.length - 1;
+      if (nx >= items.length) nx = 0;
+      e.preventDefault(); e.stopPropagation();
+      try { items[nx].focus(); } catch (e2) { }
+    } catch (e3) { }
+  }, true);
+  try { window.__ayBpSync = bpSync; } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay139_1_quality.js - v627. P12: the quality choice is remembered and applied.
+   The menu in ay51 now writes S.settings.quality ('auto' or the level index) and sets the level on the
+   running hls instance. This module puts that saved choice back on the next stream: the app builds a fresh
+   Hls object per channel, so it has to be re-applied once per instance, after the manifest gives levels.
+   A pick marks the instance with __ayQ, so this never fights the user's own choice. */
+(function () {
+  'use strict';
+  if (window.__ay139) return; window.__ay139 = 1;
+  function saved() {
+    try { return String((S.settings && S.settings.quality) || 'auto'); } catch (e) { return 'auto'; }
+  }
+  function apply() {
+    var h = null;
+    try { h = window.__ayl2hls; } catch (e) { return; }
+    if (!h || !h.levels || h.levels.length < 2) return;
+    if (h.__ayQ) return;
+    var s = saved();
+    if (s === 'auto') { try { h.__ayQ = 1; } catch (e) { } return; }
+    var i = parseInt(s, 10);
+    if (!(i >= 0 && i < h.levels.length)) { try { h.__ayQ = 1; } catch (e) { } return; }
+    try { h.nextLevel = i; h.currentLevel = i; h.__ayQ = 1; } catch (e) { }
+  }
+  setInterval(apply, 700);
+  document.addEventListener('DOMContentLoaded', apply);
+})();
+
+</script>
+<script>
+/* ay140_1_switch.js - P0 from review 1 (v638): after leaving the player, picking another channel from
+   «آخر القنوات» only changed the name in the now-bar and left the screen black.
+
+   Two causes, both fixed here without touching the player modules:
+   1. those buttons call playLive(), which opens the full-screen overlay player on top of the Live
+      screen instead of switching the in-place player. The Live screen has its own row handler
+      (.ayl2-c[data-aych2]) - click that when the row exists, so the stream is re-attached in place.
+   2. when a stream really does not open, the box stayed empty. Now the player box gets a visible
+      Arabic card with «حاول تاني» and «خروج», so the screen is never black with nothing on it. */
+(function () {
+  'use strict';
+  var doc = document;
+  function EN() { try { return localStorage.getItem('ayt_lang') === 'en'; } catch (e) { return false; } }
+  function T(ar, en) { return EN() ? en : ar; }
+  function liveBox() {
+    try {
+      var b = doc.querySelector('#ay-live2 .ayl2-v') || doc.querySelector('.ayl2-v');
+      if (!b) return null;
+      var r = b.getBoundingClientRect();
+      return (r.width > 60 && r.height > 40) ? b : null;
+    } catch (e) { return null; }
+  }
+  function rowFor(id) {
+    try { return doc.querySelector('.ayl2-c[data-aych2="' + String(id) + '"]') || doc.querySelector('[data-aych2="' + String(id) + '"]'); } catch (e) { return null; }
+  }
+  function onLive() {
+    try { if (typeof R !== 'undefined' && R && R.name) return R.name === 'live'; } catch (e) { }
+    return !!liveBox();
+  }
+  /* v916 (main on the 1440 shot): the app's own video-error strip `.ayv-msg` is `inset:auto 12px 12px 12px`, so it
+     painted as a full-width bar across the player box. Same treatment as the play-fail card: a small centred card. */
+  function css() {
+    try {
+      if (doc.getElementById('ay140-css')) return;
+      var s = doc.createElement('style'); s.id = 'ay140-css';
+      s.textContent = '#aylv2 .ayv-msg,.ayv-msg{left:50%!important;right:auto!important;bottom:16px!important;'
+        + 'transform:translateX(-50%)!important;width:calc(100% - 32px)!important;max-width:520px!important;'
+        + 'box-sizing:border-box!important;text-align:center!important;border-radius:12px!important;padding:10px 14px!important}';
+      (doc.head || doc.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  css();
+  function clearErr() {
+    try {
+      var old = doc.querySelectorAll('.ayl2-err');
+      for (var i = 0; i < old.length; i++) old[i].remove();
+    } catch (e) { }
+  }
+  function showErr(box, id, nm) {
+    if (!box || doc.querySelector('.ayl2-err')) return;
+    var v = box.querySelector('video');
+    if (v && (v.readyState >= 2 || v.videoWidth > 0) && !v.error) return;
+    var d = doc.createElement('div');
+    d.className = 'ayl2-err';
+    d.setAttribute('data-ay-ch', String(id));
+    d.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;'
+      + 'text-align:center;padding:18px;background:#0B1524;color:#EAF1FF;font:800 14px/1.5 system-ui;direction:rtl';
+    d.innerHTML = '<div style="font-size:15px;font-weight:900">' + T('القناة مش بتفتح', 'This channel will not open') + '</div>'
+      + '<div style="font-weight:700;font-size:12.5px;color:#9FB2D0;max-width:34ch">'
+      + T('الستريم مش راضي يشتغل. جرّب تاني، أو اختار قناة تانية من القايمة.', 'The stream did not start. Try again, or pick another channel from the list.')
+      + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px">'
+      + '<button type="button" data-ay-retry="1" style="border:0;border-radius:10px;padding:9px 16px;background:#2F6BFF;color:#fff;font:900 13px system-ui;cursor:pointer">'
+      + T('حاول تاني', 'Try again') + '</button>'
+      + '<button type="button" data-ay-exit="1" style="border:1px solid #22334D;border-radius:10px;padding:9px 16px;background:#101B2C;color:#C9D8F2;font:900 13px system-ui;cursor:pointer">'
+      + T('خروج', 'Exit') + '</button>'
+      + '</div>';
+    d.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('button');
+      if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (b.hasAttribute('data-ay-retry')) {
+        clearErr();
+        var row = rowFor(id);
+        if (row) { row.click(); return; }
+        try { if (window.playLive) window.playLive(id, nm); } catch (e) { }
+        return;
+      }
+      if (b.hasAttribute('data-ay-exit')) {
+        clearErr();
+        try { if (window.__ayExitPlay) window.__ayExitPlay(); } catch (e) { }
+      }
+    }, true);
+    try { box.style.position = box.style.position || 'relative'; } catch (e) { }
+    box.appendChild(d);
+  }
+  function guard(id, nm) {
+    clearErr();
+    setTimeout(function () {
+      var box = liveBox();
+      if (!box) return;
+      var v = box.querySelector('video');
+      var ok = !!v && !v.error && (v.readyState >= 2 || v.videoWidth > 0);
+      if (!ok) showErr(box, id, nm);
+    }, 9000);
+  }
+
+  /* 1. playLive on the Live screen switches in place */
+  try {
+    var _pl = window.playLive;
+    if (_pl && !_pl.__ay140) {
+      var p = function (id, nm) {
+        if (onLive()) {
+          var row = rowFor(id);
+          if (row) { try { row.click(); } catch (e) { } guard(id, nm); return; }
+        }
+        return _pl(id, nm);
+      };
+      p.__ay140 = 1;
+      window.playLive = p;
+    }
+  } catch (e0) { }
+
+  /* 2. every channel switch on the Live screen gets the same watch: a dead stream shows the card */
+  doc.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var row = t.closest('.ayl2-c[data-aych2]') || t.closest('[data-aych2]');
+    if (!row) return;
+    var id = row.getAttribute('data-aych2');
+    var nm = (row.textContent || '').trim().slice(0, 40);
+    setTimeout(function () { guard(id, nm); }, 400);
+  }, true);
+
+  /* a switch that does play clears any card left from the previous channel */
+  doc.addEventListener('playing', function () { clearErr(); }, true);
+  doc.addEventListener('loadeddata', function () { clearErr(); }, true);
+  try { window.__ayLiveGuard = guard; } catch (e1) { }
+})();
+
+</script>
+<script>
+/* ay141_1_lazy.js - the big-catalogue explosion (Ahmed on iPhone: «بتهنج ... بتقف»).
+   Measured on 390 with 4x CPU throttle and an 18,000-film catalogue: the Films screen did not finish
+   rendering in 100 seconds, because every card of the whole catalogue is built up front.
+
+   This caps how many cards a single render builds. The rest are held in a queue and the screen grows with
+   «عرض المزيد» (which also fires itself when it scrolls into view). Cards that are not built cost nothing:
+   posterCard returns an empty string for them. Everything runs on the data, so search/filter still see the
+   full catalogue - they just render the first chunk again.
+
+   app.html is not touched: window.posterCard is the app's own global builder, and the budget resets on every
+   screen render. */
+(function () {
+  'use strict';
+  if (window.__ay141) return; window.__ay141 = 1;
+  var doc = document;
+  var CHUNK = 40;
+  window.__ayCardBudget = CHUNK;
+  window.__ayCardN = 0;
+  window.__aySkipped = [];
+
+  function reset() { window.__ayCardN = 0; window.__aySkipped = []; }
+
+  try {
+    var _pc = window.posterCard;
+    if (_pc && !_pc.__ay141) {
+      var pc = function (it, opts) {
+        window.__ayCardN = (window.__ayCardN || 0) + 1;
+        if (window.__ayCardN > (window.__ayCardBudget || CHUNK)) {
+          try { window.__aySkipped.push({ it: it, opts: opts }); } catch (e) { }
+          return '';
+        }
+        return _pc.apply(this, arguments);
+      };
+      pc.__ay141 = 1;
+      window.posterCard = pc;
+    }
+  } catch (e0) { }
+
+  /* every screen render starts with a fresh first chunk */
+  try {
+    var _go = window.go;
+    if (_go && !_go.__ay141) {
+      var g = function () { reset(); var r = _go.apply(this, arguments); setTimeout(more, 320); return r; };
+      g.__ay141 = 1;
+      window.go = g;
+    }
+  } catch (e1) { }
+  try {
+    var _r = window.render;
+    if (_r && !_r.__ay141) {
+      var rr = function () { reset(); var r = _r.apply(this, arguments); setTimeout(more, 320); return r; };
+      rr.__ay141 = 1;
+      window.render = rr;
+    }
+  } catch (e2) { }
+
+  var btn = null, io = null;
+  function kill() {
+    try { if (io) { io.disconnect(); io = null; } } catch (e) { }
+    try { if (btn && btn.parentNode) btn.parentNode.removeChild(btn); } catch (e2) { }
+    btn = null;
+  }
+  function more() {
+    kill();
+    var left = (window.__aySkipped || []).length;
+    if (!left) return;
+    var host = doc.querySelector('.content') || doc.body;
+    btn = doc.createElement('button');
+    btn.id = 'ay-more';
+    btn.type = 'button';
+    btn.style.cssText = 'display:block;width:100%;margin:14px 0 22px;padding:13px;border:1px solid #22334D;'
+      + 'border-radius:12px;background:#101B2C;color:#C9D8F2;font:900 13px system-ui;cursor:pointer;direction:rtl';
+    btn.textContent = (localStorage.getItem('ayt_lang') === 'en' ? 'Show more (' : 'عرض المزيد (')
+      + left + (localStorage.getItem('ayt_lang') === 'en' ? ' left)' : ' متبقي)');
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      window.__ayCardBudget = (window.__ayCardN || 0) + CHUNK;
+      try {
+        if (typeof R !== 'undefined' && R && R.name && window.go) window.go(R.name, R.params || {});
+      } catch (e) { }
+    });
+    host.appendChild(btn);
+    try {
+      io = new IntersectionObserver(function (es) {
+        for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { btn.click(); break; }
+      }, { rootMargin: '300px' });
+      io.observe(btn);
+    } catch (e3) { }
+  }
+
+  /* the first render happens before this module loads: pick up the queue that is already there */
+  setTimeout(more, 900);
+  doc.addEventListener('DOMContentLoaded', function () { setTimeout(more, 600); });
+  try { window.__ay141More = more; } catch (e4) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - «آخر القنوات» row on home from ayt_hist.
+   Review 1 on v648: the continue-watching area said "Nothing watched yet" while ayt_hist held two channels
+   (Alfath Sonnah, Elbeshara GTV). ay70 writes ayt_hist on every channel open but nothing on home read it.
+   This row reads the same store and puts the channels at the top of home. Tapping a card goes through the
+   app's own [data-aych2] handler, so it opens the channel the same way the live list does. */
+(function () {
+  'use strict';
+  if (window.__ay142) return; window.__ay142 = 1;
+
+  function T(a, b) { try { return (window.AY46 && window.AY46.EN && window.AY46.EN()) ? b : a; } catch (e) { return a; } }
+  function hist() {
+    try { var a = JSON.parse(localStorage.getItem('ayt_hist') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function route() { try { return (typeof R !== 'undefined' && R && R.name) || ''; } catch (e) { return ''; } }
+
+  /* review 1 on v680: the first paint of this row came out as bare 24px inline buttons glued together, because
+     .ayl2-c only gets styled when the live screen injects its stylesheet. Carry the rules here, scoped to this row. */
+  (function () {
+    try {
+      var st = document.createElement('style');
+      st.id = 'ay-histrow-css';
+      st.textContent = [
+        '[data-ay-histrow] .ayl2-list{display:flex;flex-direction:column;gap:7px;padding:0 2px 2px}',
+        '[data-ay-histrow] .ayl2-r{display:flex;gap:6px;align-items:stretch}',
+        '[data-ay-histrow] .ayl2-c{flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:#0e1728;',
+        'border:1px solid #17263c;border-radius:12px;padding:8px 10px;font-family:inherit;text-align:start;',
+        'min-height:44px;box-sizing:border-box;color:#e8f0ff;font-size:13px;font-weight:800}',
+        '[data-ay-histrow] .ayl2-c .n{flex:0 0 26px;height:26px;border-radius:8px;background:#16233f;color:#9ec6ff;',
+        'font-size:11px;font-weight:900;display:grid;place-items:center}',
+        '[data-ay-histrow] .ayl2-c .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+        '[data-ay-histrow] .aysech{display:flex;align-items:center;gap:8px;margin:0 0 6px}'
+      ].join('');
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) { }
+  })();
+
+  function build(list) {
+    var h = document.createElement('div');
+    h.className = 'aysec';
+    h.setAttribute('data-ay-histrow', '1');
+    var rows = list.map(function (x) {
+      var id = esc(x && x.id);
+      if (!id) return '';
+      return '<div class="ayl2-r"><button class="ayl2-c" data-ay-histch="' + id + '"><span class="n">' +
+        esc((x && x.num) || '\u2022') + '</span><span class="nm" dir="auto">' + esc((x && x.name) || '') +
+        '</span></button></div>';
+    }).join('');
+    h.innerHTML = '<div class="aysech"><span class="t">' + esc(T('\u0622\u062e\u0631 \u0627\u0644\u0642\u0646\u0648\u0627\u062a', 'Recent channels')) +
+      '</span><span class="c">' + list.length + '</span></div><div class="ayl2-list">' + rows + '</div>';
+    return h;
+  }
+
+  /* tapping a card must really open the channel: call the app's own playLive (it is a global function here)
+     and stop the event so the delegated live-list handler does not fire a second time. */
+  function wire(host) {
+    try {
+      var cards = host.querySelectorAll('[data-ay-histch]');
+      for (var i = 0; i < cards.length; i++) {
+        (function (b) {
+          b.addEventListener('click', function (ev) {
+            try {
+              ev.preventDefault(); ev.stopPropagation();
+              var id = b.getAttribute('data-ay-histch');
+              var nmEl = b.querySelector('.nm');
+              window.__ay142name = nmEl ? (nmEl.textContent || '') : '';
+              window.__ay142taps = (window.__ay142taps || 0) + 1;
+              window.__ay142last = id;
+              /* same call the app's own resume bar makes (ay70.start -> playLive). Hunting for the row on the
+                 live screen did not work: measured hit:false on v681 even with id and name matching. */
+              var fn = (typeof playLive === 'function') ? playLive : window.playLive;
+              if (fn) fn(id);
+            } catch (e) { }
+          }, true);
+        })(cards[i]);
+      }
+    } catch (e) { }
+  }
+
+  function tick() {
+    try {
+      var cur = document.querySelector('[data-ay-histrow]');
+      if (route() !== 'home') { if (cur) cur.remove(); return; }
+      var wrap = document.getElementById('ay-home-wrap');
+      if (!wrap) return;
+      var list = hist().filter(function (x) { return x && x.id; });
+      if (!list.length) { if (cur) cur.remove(); return; }
+      var sig = list.map(function (x) { return String(x.id); }).join(',');
+      if (cur && cur.getAttribute('data-sig') === sig && cur.isConnected) {
+        /* main 17:51: the row must be the FIRST row of home, not the last. The app repaints its own rows,
+           so keep putting ours back at the top whenever it drifts. */
+        if (wrap.firstElementChild !== cur) wrap.insertBefore(cur, wrap.firstElementChild);
+        return;
+      }
+      var nw = build(list);
+      nw.setAttribute('data-sig', sig);
+      wire(nw);
+      if (cur && cur.parentNode) cur.parentNode.replaceChild(nw, cur);
+      else wrap.insertBefore(nw, wrap.firstElementChild || null);
+      if (wrap.firstElementChild !== nw) wrap.insertBefore(nw, wrap.firstElementChild);
+    } catch (e) { }
+  }
+
+  function watch() {
+    try {
+      var wrap = document.getElementById('ay-home-wrap');
+      if (!wrap || wrap.__ay142obs) return;
+      var mo = new MutationObserver(function () {
+        var row = wrap.querySelector('[data-ay-histrow]');
+        if (row && wrap.firstElementChild !== row) wrap.insertBefore(row, wrap.firstElementChild);
+      });
+      mo.observe(wrap, { childList: true });
+      wrap.__ay142obs = 1;
+    } catch (e) { }
+  }
+  /* main 18:04: the favourites screen's "Continue watching" tab (S.ui.favTab === 'recent') reads S.recent, which
+     nothing fills, so it showed "Nothing watched yet" while ayt_hist held channels. When that empty card is on
+     screen and the history has entries, replace it with the same channel rows. */
+  function fixRecentTab() {
+    try {
+      var list = document.getElementById('fav-list');
+      if (!list) return;
+      var ui = (typeof S !== 'undefined' && S && S.ui) ? S.ui : null;
+      if (!ui || ui.favTab !== 'recent') return;
+      var empty = list.querySelector('[data-ay35][data-ayempty]');
+      var items = hist().filter(function (x) { return x && x.id; });
+      if (!empty || !items.length) return;
+      if (list.querySelector('[data-ay-histtab]')) return;
+      var host = document.createElement('div');
+      host.setAttribute('data-ay-histtab', '1');
+      var rows = items.map(function (x) {
+        return '<div class="ayl2-r"><button class="ayl2-c" data-ay-histch="' + esc(x.id) + '"><span class="n">' +
+          esc(x.num || '\u2022') + '</span><span class="nm" dir="auto">' + esc(x.name || '') + '</span></button></div>';
+      }).join('');
+      host.innerHTML = '<div class="ayl2-list">' + rows + '</div>';
+      empty.parentNode.replaceChild(host, empty);
+      wire(host);
+    } catch (e) { }
+  }
+  setInterval(fixRecentTab, 1200);
+  setInterval(watch, 1500);
+  setInterval(tick, 1200);
+  document.addEventListener('click', function () { setTimeout(tick, 200); }, true);
+  tick();
+})();
+
+</script>
+<script>
+/* A.Yasin TV - the language switch (Ahmed, video 5: «مش عارف أختار لغة»).
+   Measured on v700 at 390x724: the only language control lives in a card at the top of Settings - the drawer
+   had none, and the row inside the general page renders only the current language's chip once the state moves.
+   Tapping the label or the description of a language block did nothing; only the small chips worked.
+   Now: (1) the drawer gets its own two-chip switch right under the account block, (2) tapping anywhere on a
+   language block (label, description, empty space) flips the language, (3) both chips always exist.
+   Every switch is a real [data-lang] button, so the app's own handler does the work - one element, one job. */
+(function () {
+  'use strict';
+  if (window.__ay144) return;
+  window.__ay144 = 1;
+
+  function isEN() { try { return String(window.AY_LANG || '') === 'en'; } catch (e) { return false; } }
+  function vis(e) { try { var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; } catch (e) { return false; } }
+  function el(tag, css, html) {
+    var d = document.createElement(tag);
+    if (css) d.style.cssText = css;
+    if (html != null) d.innerHTML = html;
+    return d;
+  }
+  function chipStyle(on) {
+    return 'flex:1;min-height:38px;border-radius:11px;font-weight:900;font-size:13px;font-family:inherit;'
+      + (on ? 'background:#4C8EFE;color:#08101c;border:1px solid #4C8EFE' : 'background:#131d31;color:#c8d6ee;border:1px solid #2a3a5c');
+  }
+
+  /* one switch block: two real [data-lang] buttons, the current one lit */
+  function switchBlock(id) {
+    var en = isEN();
+    var wrap = el('div', 'margin:10px 2px 4px', '');
+    wrap.id = id;
+    wrap.setAttribute('data-ay-langswitch', '1');
+    var head = el('div', 'display:flex;align-items:center;justify-content:space-between;margin:0 2px 7px',
+      '<div style="font-size:12px;font-weight:900;color:#eaf1ff">' + (en ? 'Language' : 'اللغة') + '</div>'
+      + '<div style="font-size:10.5px;color:#8fa2c4;font-weight:700">' + (en ? 'English' : 'عربي') + '</div>');
+    var row = el('div', 'display:flex;gap:8px;flex-direction:row-reverse', '');
+    var a = el('button', chipStyle(!en), en ? 'العربية' : 'العربية');
+    a.setAttribute('data-lang', 'ar');
+    a.className = 'nolang';
+    var b = el('button', chipStyle(en), 'English');
+    b.setAttribute('data-lang', 'en');
+    b.className = 'nolang';
+    row.appendChild(a);
+    row.appendChild(b);
+    wrap.appendChild(head);
+    wrap.appendChild(row);
+    return wrap;
+  }
+
+  /* the drawer: a switch that is reachable from every screen */
+  function drawerSwitch() {
+    try {
+      var side = document.getElementById('ay-side');
+      if (!side || !side.classList.contains('ay-overlay')) return;
+      /* the drawer is rebuilt from a copy of the sidebar, so a block inserted once gets cloned again and again:
+         keep exactly one and drop every other copy before deciding whether to insert */
+      var all = document.querySelectorAll('[data-ay-langswitch]'), mine = null, k;
+      for (k = 0; k < all.length; k++) {
+        /* v803: the block is not a direct child of #ay-side (it sits in the drawer's scroll container), so
+           `parentNode === side` never matched, `mine` stayed null and the whole switch was destroyed and rebuilt
+           on every pass - 2 rebuilds a second, which is the shake Ahmed films on the language row. */
+        if (!mine && side.contains(all[k])) { mine = all[k]; continue; }
+        try { all[k].parentNode.removeChild(all[k]); } catch (e) { }
+      }
+      var en = isEN();
+      if (mine) {
+        /* keep the lit chip in step with the current language without rebuilding the whole drawer */
+        var bs = mine.querySelectorAll('[data-lang]');
+        for (var i = 0; i < bs.length; i++) {
+          var on = bs[i].getAttribute('data-lang') === (en ? 'en' : 'ar');
+          /* v804: the browser re-serialises cssText, so comparing it to the generated string never matched and
+             both chips were rewritten twice a second. A marker attribute makes the check exact. */
+          var lit = on ? '1' : '0';
+          if (bs[i].getAttribute('data-ay-lit') !== lit) {
+            bs[i].setAttribute('data-ay-lit', lit);
+            bs[i].style.cssText = chipStyle(on);
+          }
+        }
+        return;
+      }
+      var blk = switchBlock('ay-side-lang');
+      var anchor = null;
+      var items = side.querySelectorAll('.ay-item');
+      for (var j = 0; j < items.length; j++) { if (/الرئيسية|Home/.test(items[j].textContent || '')) { anchor = items[j]; break; } }
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(blk, anchor);
+      else side.insertBefore(blk, side.firstChild);
+    } catch (e) { }
+  }
+
+  /* both chips must exist in every language block the app renders */
+  function ensureBoth(box) {
+    try {
+      var have = {}, bs = box.querySelectorAll('[data-lang]'), i;
+      for (i = 0; i < bs.length; i++) have[bs[i].getAttribute('data-lang')] = 1;
+      var en = isEN();
+      ['ar', 'en'].forEach(function (v) {
+        if (have[v]) return;
+        var b = document.createElement('button');
+        b.setAttribute('data-lang', v);
+        b.className = 'nolang';
+        b.textContent = v === 'ar' ? 'العربية' : 'English';
+        b.style.cssText = chipStyle(v === (en ? 'en' : 'ar'));
+        box.appendChild(b);
+      });
+    } catch (e) { }
+  }
+
+  /* the block that holds the chips, for the "tap anywhere flips" behaviour */
+  function blocks() {
+    var out = [], bs = document.querySelectorAll('[data-lang]'), i;
+    for (i = 0; i < bs.length; i++) {
+      var p = bs[i].parentNode;
+      while (p && p !== document.body && p.querySelectorAll('[data-lang]').length < 2) p = p.parentNode;
+      if (p && p !== document.body && out.indexOf(p) < 0) out.push(p);
+    }
+    return out;
+  }
+
+  function pass() {
+    try { drawerSwitch(); } catch (e) { }
+    var bs = blocks(), i;
+    for (i = 0; i < bs.length; i++) {
+      (function (box) {
+        ensureBoth(box);
+        if (box.getAttribute('data-ay-langbox') === '1') return;
+        box.setAttribute('data-ay-langbox', '1');
+        box.style.setProperty('cursor', 'pointer');
+        box.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); }
+        });
+      })(bs[i]);
+    }
+  }
+
+  function flip() {
+    var want = isEN() ? 'ar' : 'en', b = null, i;
+    var all = document.querySelectorAll('[data-lang="' + want + '"]');
+    for (i = 0; i < all.length; i++) if (vis(all[i])) { b = all[i]; break; }
+    if (!b) {
+      b = document.createElement('button');
+      b.setAttribute('data-lang', want);
+      b.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(b);
+      (function (self) { setTimeout(function () { try { self.remove(); } catch (e) { } }, 1500); })(b);
+    }
+    try { b.click(); } catch (e) { }
+  }
+
+  /* tapping a language block anywhere but on a chip flips the language */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-lang]')) return;
+    /* only the language block itself may flip the language. The old version walked up four ancestors looking
+       for two [data-lang] descendants, which reached #ay-side - so tapping a drawer item (Home, Guide...) also
+       flipped the app to English (measured on 820: html.lang ar -> en after a drawer tap). */
+    var box = t.closest('[data-ay-langswitch],[data-ay-langbox]');
+    if (!box) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    flip();
+  }, true);
+
+  setInterval(pass, 500);
+  try { document.addEventListener('DOMContentLoaded', pass); } catch (e) { }
+  pass();
+})();
+
+</script>
+<script>
+/* A.Yasin TV - the login screen's tabs and card (main, videos 3-5):
+   measured on v700 at 390x724: #l-tabs2 rendered as a tall empty box (121px, ~220px on v703) with its two labels
+   pinned at the top, so the screen read as two stacked tab rows; the .card behind the form computed to
+   rgba(0,0,0,0), so anything overlapping let the QR show through; and ay131 injected a second Cancel into #l-m3u
+   that sat under the submit button.
+   Now: one real tab row of four chips (#l-tabs2 is emptied and hidden, its chips move into #l-tabs), a solid card,
+   and the injected Cancel is hidden. Every chip keeps its own data-v, so the app's own handler still switches panels. */
+(function () {
+  'use strict';
+  if (window.__ay145) return;
+  window.__ay145 = 1;
+
+  function en() { try { return String(window.AY_LANG || '') === 'en'; } catch (e) { return false; } }
+  var LABELS = {
+    phone: ['هاتفك', 'Phone'],
+    tv2: ['تلفاز آخر', 'Another TV'],
+    xtream: ['Xtream', 'Xtream'],
+    m3u: ['M3U', 'M3U']
+  };
+
+  var CSS = 'html body #l-tabs{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:6px!important;'
+    + 'padding:5px!important;margin:0 0 10px!important;background:#0a1220!important;border:1px solid #26344f!important;'
+    + 'border-radius:14px!important;flex-wrap:nowrap!important;overflow:visible!important;min-height:0!important}'
+    + 'html body #l-tabs .chip{display:flex!important;align-items:center!important;justify-content:center!important;'
+    + 'height:40px!important;min-height:40px!important;max-height:40px!important;margin:0!important;padding:0 4px!important;'
+    + 'border:0!important;border-radius:10px!important;background:transparent!important;color:#9fabc6!important;'
+    + 'font-size:11.5px!important;font-weight:900!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'
+    + 'html body #l-tabs .chip.on{background:#4C8EFE!important;color:#04122B!important}'
+    + 'html body #l-tabs2{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}'
+    + 'html:not(.tv) body .screen>.content.plain .card,html:not(.tv) body #l-xt,html:not(.tv) body #l-m3u,html:not(.tv) body #l-phone,html:not(.tv) body #l-tv2{'
+    + 'background:#0d1626!important;background-color:#0d1626!important;background-image:none!important}'
+    + 'html body [data-ay-m3ucancel]{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important}'
+    /* the login screen has no sidebar, but the 250px rail padding still applied from 1024 up: the form sat in a
+       narrow column on the left with half the screen empty (main measured it at 1366/1920). Centre it instead. */
+    + 'html body .content.ay-login{padding-left:16px!important;padding-right:16px!important;max-width:560px!important;margin-left:auto!important;margin-right:auto!important;width:100%!important}'
+    + 'html body .content.ay-login .card{max-width:560px!important}';
+
+  function css() {
+    var s = document.getElementById('ay-lgtabs-css');
+    if (!s) { s = document.createElement('style'); s.id = 'ay-lgtabs-css'; try { (document.head || document.documentElement).appendChild(s); } catch (e) { } }
+    if (s.textContent !== CSS) s.textContent = CSS;
+  }
+
+  function merge() {
+    var a = document.getElementById('l-tabs'), b = document.getElementById('l-tabs2');
+    if (!a || !b) return;
+    try {
+      var c0 = a.closest('.content');
+      if (c0 && !c0.classList.contains('ay-login')) c0.classList.add('ay-login');
+    } catch (e) { }
+    var chips = b.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      var c = chips[i];
+      if (c.parentNode !== a) a.appendChild(c);
+    }
+    /* the app's own labels are long for a four-column row; keep the short form, the data-v does the work */
+    var all = a.querySelectorAll('.chip');
+    for (var j = 0; j < all.length; j++) {
+      var v = all[j].getAttribute('data-v');
+      if (LABELS[v]) {
+        var t = en() ? LABELS[v][1] : LABELS[v][0];
+        if ((all[j].textContent || '').trim() !== t) all[j].textContent = t;
+      }
+    }
+  }
+
+  function pass() {
+    css();
+    try { merge(); } catch (e) { }
+  }
+
+  setInterval(pass, 500);
+  try { document.addEventListener('DOMContentLoaded', pass); } catch (e) { }
+  pass();
+})();
+
+</script>
+<script>
+/* A.Yasin TV - stillness (Ahmed: «أوامر كتير بتحصل في نفس التوقيت من غير ما المس حاجة»).
+   Measured on v705 at 390x724 with a MutationObserver and zero touches for 30s: 6,825 DOM mutations (5,108
+   attribute writes). Instrumenting the writers showed only ~1 call/second each from the prayer bar's own interval
+   (bundle lines 26691/26697/26758), so the churn is not one timer: it is the same values being written over and
+   over. app.html's language walker observes document.body and re-walks on every change, so each write produces a
+   mutation, which produces the next walk - a feedback loop that runs with nobody touching the screen.
+   The cure is at the DOM boundary: a write that changes nothing is skipped, so the loop has nothing to react to.
+   Values are compared before writing; the first write of any new value still goes through untouched. */
+(function () {
+  'use strict';
+  if (window.__ay146) return;
+  window.__ay146 = 1;
+  var stats = { attr: 0, style: 0, cls: 0 };
+  window.__ay146stats = stats;
+
+  try {
+    var sa = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (n, v) {
+      try { if (this.getAttribute(n) === String(v)) { stats.attr++; return; } } catch (e) { }
+      return sa.call(this, n, v);
+    };
+  } catch (e) { }
+
+  try {
+    var ra = Element.prototype.removeAttribute;
+    Element.prototype.removeAttribute = function (n) {
+      try { if (!this.hasAttribute(n)) { stats.attr++; return; } } catch (e) { }
+      return ra.call(this, n);
+    };
+  } catch (e) { }
+
+  try {
+    var sp = CSSStyleDeclaration.prototype.setProperty;
+    CSSStyleDeclaration.prototype.setProperty = function (n, v, p) {
+      try { if (this.getPropertyValue(n) === String(v)) { stats.style++; return; } } catch (e) { }
+      return sp.call(this, n, v, p);
+    };
+  } catch (e) { }
+
+
+  /* style.cssText was the remaining big writer (span@style 1,620 in 30s): same treatment. */
+  try {
+    var cd = Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype, 'cssText');
+    if (cd && cd.set) {
+      Object.defineProperty(CSSStyleDeclaration.prototype, 'cssText', {
+        configurable: true, get: cd.get,
+        set: function (v) {
+          try { if (cd.get.call(this) === String(v)) { stats.style++; return; } } catch (e) { }
+          return cd.set.call(this, v);
+        }
+      });
+    }
+  } catch (e) { }
+
+  try {
+    var ca = DOMTokenList.prototype.add;
+    DOMTokenList.prototype.add = function () {
+      var same = true;
+      for (var i = 0; i < arguments.length; i++) {
+        try { if (!this.contains(arguments[i])) { same = false; break; } } catch (e) { same = false; break; }
+      }
+      if (same) { stats.cls++; return; }
+      return ca.apply(this, arguments);
+    };
+    var cr = DOMTokenList.prototype.remove;
+    DOMTokenList.prototype.remove = function () {
+      var gone = true;
+      for (var j = 0; j < arguments.length; j++) {
+        try { if (this.contains(arguments[j])) { gone = false; break; } } catch (e) { gone = false; break; }
+      }
+      if (gone) { stats.cls++; return; }
+      return cr.apply(this, arguments);
+    };
+  } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - the login error message (reviewer 5 on v699): #l-msg sat at [62,923,266,127] on a 390x844 screen
+   while .screen and body are overflow:hidden, so a failed login showed nothing at all.
+   Now the message block docks just above the fixed submit row (the row ay138 keeps above the nav), with a solid
+   background so it reads over the form, and it only takes space when it actually has content. */
+(function () {
+  'use strict';
+  if (window.__ay147) return;
+  window.__ay147 = 1;
+
+  var CSS = 'html:not(.tv) body #l-msg{position:fixed!important;left:8px!important;right:8px!important;'
+    + 'bottom:calc(77px + 70px + env(safe-area-inset-bottom, 0px))!important;z-index:9660!important;'
+    + 'margin:0!important;max-height:44vh!important;overflow:auto!important;background:#0d1626!important;'
+    + 'border-radius:14px!important;box-shadow:0 12px 34px rgba(0,0,0,.6)!important;padding:0!important}'
+    + 'html:not(.tv) body #l-msg.ay-empty{display:none!important}'
+    + 'html.tv body #l-msg{position:static!important}';
+
+  function css() {
+    var s = document.getElementById('ay-lmsg-css');
+    if (!s) { s = document.createElement('style'); s.id = 'ay-lmsg-css'; try { (document.head || document.documentElement).appendChild(s); } catch (e) { } }
+    if (s.textContent !== CSS) s.textContent = CSS;
+  }
+
+  function pass() {
+    css();
+    try {
+      var m = document.getElementById('l-msg');
+      if (!m) return;
+      var empty = !(m.textContent || '').trim() && !m.querySelector('button,input');
+      if (empty) { if (!m.classList.contains('ay-empty')) m.classList.add('ay-empty'); }
+      else if (m.classList.contains('ay-empty')) m.classList.remove('ay-empty');
+    } catch (e) { }
+  }
+
+  setInterval(pass, 500);
+  try { document.addEventListener('DOMContentLoaded', pass); } catch (e) { }
+  pass();
+})();
+
+</script>
+<script>
+/* ay148_1_railhide.js — the fixed category rail: first it ate taps, now it becomes a bar.
+   PART 1 (v712, measured): on v710 @820x1180 the films screen had #ay-sub.ay-nosb position:fixed,
+   rect [236,74,208,1106], z-index 38, pointer-events auto. The first card in the row
+   (rect [389,234,85,188]) returned div#ay-sub from elementFromPoint for its left 55px. Cause: the
+   rail keeps the 236px sidebar offset in its stylesheet `left` while the sidebar itself is
+   display:none (html.ay-has-burger), so the rail lies over the content column. At 1280 the sidebar
+   is visible and #cat-body carries padding-left:458px, so the content clears the rail there.
+   v712 pinned it to left:0 and made it invisible: taps fixed, but the category list disappeared
+   from the films screen at 820 - a regression, because at that width the rail IS the category list.
+   PART 2 (v713): while html.ay-has-burger the rail becomes a horizontal bar under the prayer strip,
+   full width, visible and interactive, so «التصنيفات / الكل / Films» are back on the tablet.
+   The bar is 52px tall and the films board starts at y146, so nothing has to move.
+   Writes: the top offset and the inline padding are written only when their value changes. */
+(function () {
+  var BAR_TOP = 78;
+  var CSS =
+    'html.ay-has-burger #ay-sub#ay-sub{'
+    + 'left:0!important;right:0!important;top:var(--ay148-top,78px)!important;bottom:auto!important;'
+    + 'width:auto!important;height:52px!important;max-height:52px!important;min-height:0!important;'
+    + 'flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;gap:6px!important;'
+    + 'padding:6px 12px!important;overflow-x:auto!important;overflow-y:hidden!important;'
+    + 'visibility:visible!important;pointer-events:auto!important;'
+    + 'border-inline-end:0!important;border-bottom:1px solid #16233f!important;'
+    + 'background:#0b1424!important;z-index:39!important}'
+    + 'html.ay-has-burger #ay-sub#ay-sub .sh{flex:0 0 auto!important;padding:0 6px 0 0!important;white-space:nowrap!important;align-self:center!important}'
+    + 'html.ay-has-burger #ay-sub#ay-sub .si{flex:0 0 auto!important;width:auto!important;min-width:auto!important;height:34px!important;min-height:34px!important;padding:0 14px!important;white-space:nowrap!important}'
+    + 'html.ay-has-burger #ay-sub#ay-sub .si span{white-space:nowrap!important}';
+  function inject() {
+    try {
+      var old = document.getElementById('ay148-css');
+      if (old && old.textContent === CSS) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay148-css'; s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  function place() {
+    try {
+      var root = document.documentElement;
+      if (!root.classList.contains('ay-has-burger')) return;
+      var sub = document.getElementById('ay-sub');
+      if (!sub) return;
+      var pbar = document.getElementById('ay-pbar');
+      var top = pbar ? Math.round(pbar.getBoundingClientRect().bottom) + 2 : BAR_TOP;
+      if (top < 44) top = BAR_TOP;
+      if (root.style.getPropertyValue('--ay148-top') !== top + 'px') root.style.setProperty('--ay148-top', top + 'px');
+      /* the app writes padding-top inline-important to clear the prayer strip; in bar form the
+         strip already sits above us, so the padding has to go - only when it is there. */
+      if (sub.style.getPropertyValue('padding-top')) sub.style.removeProperty('padding-top');
+      if (sub.style.getPropertyValue('padding') !== '6px 12px') sub.style.setProperty('padding', '6px 12px');
+      if (sub.style.getPropertyValue('overflow-x') !== 'auto') sub.style.setProperty('overflow-x', 'auto');
+    } catch (e) { }
+  }
+  inject(); place();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { inject(); place(); });
+  try { window.addEventListener('load', function () { inject(); place(); }); } catch (e) { }
+  try { window.addEventListener('resize', place); } catch (e) { }
+  /* the rail is rebuilt when a category screen is entered; act on the click, not on a timer */
+  try {
+    document.addEventListener('click', function () { setTimeout(place, 60); }, true);
+  } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay149_1_offlinemsg.js — one Arabic message when the app cannot reach the subscription server.
+   Measured on the published https link (deployed v700, 820x1180): the page fell back to English
+   ("Good evening / Live TV / Movies / Try again / Settings") while an Arabic modal said
+   «مش قادر أوصل للسيرفر» with an English pill «الصفحة HTTPS والسيرفر HTTP» and a second line of
+   instructions, and the modal title was drawn over the "A.YASIN TV" watermark and the
+   MULTI-MOVIES badge. For Ahmed this is now the normal state (his server is http port 80 while
+   the app is served over https), so it has to read as one clear Arabic instruction.
+   This module keeps the app's own modal and its own detection, and only rewrites its words:
+   one Arabic message that says what to do, the English pill removed, the two buttons in Arabic,
+   and the modal content lifted above the watermark.
+   Writes are guarded: every text/class write is compared first, so an idle screen costs nothing. */
+(function () {
+  var MSG_HTTPS = 'التطبيق مفتوح على لينك https والاشتراك على http، والمتصفح بيمنع الاتصال قبل ما يبدأ.\n'
+    + 'الحل: افتح التطبيق من الملف على جهازك أو من نسخة APK، أو فعّل وسيط (proxy) وخلّي الاشتراك يمر من خلاله.';
+  var MSG_PLAIN = 'مش قادر أوصل للسيرفر. اتأكد من الإنترنت ومن بيانات الاشتراك، وبعدين جرّب تاني.';
+
+  function leaves(root, re) {
+    var out = [];
+    var all = root.querySelectorAll('div,span,p,small,em');
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i];
+      if (e.children && e.children.length) continue;
+      if (re.test(e.textContent || '')) out.push(e);
+    }
+    return out;
+  }
+  function findModal() {
+    var t = leaves(document.body, /مش قادر أوصل/);
+    if (!t.length) return null;
+    var m = t[0];
+    for (var i = 0; i < 6 && m; i++) {
+      if (m.querySelector && m.querySelector('button')) return m;
+      m = m.parentElement;
+    }
+    return null;
+  }
+  function setText(e, s) { if (e && e.textContent !== s) e.textContent = s; }
+  function fix() {
+    var modal = findModal();
+    if (!modal) return;
+    var https = (window.__ayForceOfflineMsg === 'https') || location.protocol === 'https:';
+    /* the English technical pill is the one thing that must go */
+    leaves(modal, /HTTPS/).forEach(function (e) {
+      var t = (e.textContent || '').trim();
+      if (t.length < 60 && /HTTP/.test(t)) {
+        if (e.style.getPropertyValue('display') !== 'none') e.style.setProperty('display', 'none', 'important');
+      }
+    });
+    /* one Arabic message in place of the app's instruction line */
+    var body = leaves(modal, /اتأكد من النت|بيانات الاشتراك/).filter(function (e) { return !/مش قادر أوصل/.test(e.textContent || ''); });
+    if (body.length) setText(body[0], https ? MSG_HTTPS : MSG_PLAIN);
+    /* buttons in Arabic */
+    var btns = modal.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var s = (btns[i].textContent || '').trim();
+      if (/^try again$/i.test(s)) setText(btns[i], 'جرّب تاني');
+      else if (/^settings$/i.test(s)) setText(btns[i], 'الإعدادات');
+    }
+    /* the card must be opaque: measured on v716 the A.YASIN TV watermark behind it read through the
+       card and crossed the reason line, because the app's modal background is translucent */
+    var cs = getComputedStyle(modal);
+    if (cs.position !== 'relative') modal.style.setProperty('position', 'relative');
+    if (cs.zIndex !== '4') modal.style.setProperty('z-index', '4');
+    if (cs.backgroundColor !== 'rgb(13, 22, 38)') modal.style.setProperty('background-color', '#0d1626', 'important');
+    if (cs.boxShadow === 'none') modal.style.setProperty('box-shadow', '0 18px 44px rgba(0,0,0,.55)');
+  }
+  fix();
+  try { window.addEventListener('load', fix); } catch (e) { }
+  try {
+    document.addEventListener('click', function () { setTimeout(fix, 120); }, true);
+    var mo = new MutationObserver(function () { fix(); });
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay150_1_errreplace.js — the error card: replaces the empty state, and reads as one block.
+   PART 1 (v718): reviewer 2 measured on v709 at 390x844 the list panel [16,160,358,297] and the error card
+   [20,275,350,295] both on screen with 182px on top of each other. app.html errCard() returns a `.err` div that
+   is inserted into the same board that still holds the `.empty` block, and nothing removes the empty block.
+   PART 2 (v719, from main's read of the v718 shot at 390x844): the card sat flush against the bottom tab bar
+   (card bottom ~740, tab bar starts ~745), its «حاول تاني» button sat beside the text instead of under it, and the
+   line «بيحاول تاني لوحده بعد ٢ ثانية» never changed its number.
+   So: the empty state is hidden while a `.err` is present, the board keeps room for the tab bar, the card lays out as
+   a block with a full-width retry button, and the countdown actually counts (it stops when the card is gone).
+   The countdown only writes when the number changes, and the interval cancels itself, so an idle screen costs nothing. */
+(function () {
+  var CSS = 'html:not(.tv) #ay-board:has(.err) .empty,'
+    + '#cat-body:has(.err) .empty,'
+    + '.crows:has(.err) .empty,'
+    + '.ayl2-list:has(.err) .empty,'
+    + '#ay-board:has(.err) [data-ayempty="1"],'
+    + '#cat-body:has(.err) [data-ayempty="1"]{display:none!important}'
+    + '#ay-board:has(.err),#cat-body:has(.err){padding-bottom:118px!important}'
+    + '#ay-board .err{display:block!important;text-align:start!important}'
+    + '#ay-board .err > button,#ay-board .err button{display:block!important;width:100%!important;margin:12px 0 0!important;box-sizing:border-box!important}'
+    + '#ay-board .err > div{display:block!important;width:100%!important}';
+  function inject() {
+    try {
+      var old = document.getElementById('ay150-css');
+      if (old && old.textContent === CSS) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay150-css'; s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  var RE = /بيحاول تاني لوحده بعد\s*([0-9٠-٩]+)\s*ثانية/;
+  function ticker() {
+    if (ticker.on) return;
+    ticker.on = setInterval(function () {
+      var card = document.querySelector('#ay-board .err');
+      if (!card) { clearInterval(ticker.on); ticker.on = null; return; }
+      var leaves = card.querySelectorAll('div,span,small,p');
+      for (var i = 0; i < leaves.length; i++) {
+        var e = leaves[i];
+        if (e.children && e.children.length) continue;
+        var t = (e.textContent || '').trim();
+        var m = t.match(RE);
+        if (!m) continue;
+        var n = parseInt(String(m[1]).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10);
+        if (isNaN(n)) return;
+        var next = n > 0 ? n - 1 : 0;
+        var s = next > 0 ? ('بيحاول تاني لوحده بعد ' + next + ' ثانية') : 'بيحاول تاني لوحده دلوقتي';
+        if (e.textContent !== s) e.textContent = s;
+        if (next === 0) { clearInterval(ticker.on); ticker.on = null; }
+        return;
+      }
+      /* no countdown in this card: stop looking */
+      clearInterval(ticker.on); ticker.on = null;
+    }, 1000);
+  }
+  function boot() { inject(); ticker(); }
+  boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  try { window.addEventListener('load', boot); } catch (e) { }
+  try { document.addEventListener('click', function () { setTimeout(boot, 150); }, true); } catch (e) { }
+  try { var mo = new MutationObserver(function () { inject(); ticker(); }); if (document.body) mo.observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - root direction pin (Ahmed's stillness item).
+   Measured on v719 at 390x724, 20s idle with no touch: <html> had `dir` written 744 times - rtl->ltr 372 and
+   ltr->rtl 372 - i.e. two of the app's own bidi passes fighting over the ROOT direction ~37 times a second, and
+   every flip forces a whole-document re-layout. Direction at the root belongs to the language; mixed Latin names
+   are already handled per element with dir="auto". So the root keeps the language's direction, a conflicting
+   write is dropped, and the right value is re-applied once whenever the ay-en language class changes.
+   Same window: 620 of 714 classList.toggle('on') calls would not have changed anything - those are skipped. */
+(function () {
+  'use strict';
+  if (window.__ay151) return;
+  window.__ay151 = 1;
+  var st = { dir: 0, toggle: 0, fix: 0 };
+  window.__ay151stats = st;
+  var doc = document;
+
+  function want() {
+    try { return doc.documentElement.classList.contains('ay-en') ? 'ltr' : 'rtl'; } catch (e) { return 'rtl'; }
+  }
+  function apply() {
+    var w = want();
+    try {
+      if (doc.documentElement.getAttribute('dir') !== w) { doc.documentElement.setAttribute('dir', w); st.fix++; }
+    } catch (e) { }
+  }
+
+  try {
+    var sa = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (n, v) {
+      try {
+        if (this === doc.documentElement && n === 'dir' && String(v) !== want()) { st.dir++; return; }
+      } catch (e) { }

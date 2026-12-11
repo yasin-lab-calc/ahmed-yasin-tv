@@ -1,0 +1,1964 @@
+    var his = wrap.querySelector('#ay-shist');
+    var all = [];
+
+    function drawHist() {
+      var h = hist();
+      his.innerHTML = h.length ? h.map(function (q) { return '<button data-q="' + q.replace(/"/g, '&quot;') + '">' + q + '</button>'; }).join('') : '';
+    }
+    function render(q) {
+      q = (q || '').trim().toLowerCase();
+      if (!q) { res.innerHTML = ''; return; }
+      var hits = all.filter(function (x) { return (x.n || '').toLowerCase().indexOf(q) >= 0; }).slice(0, 60);
+      res.innerHTML = hits.length ? '' : '<div class="ay-sempty">' + T('\u0645\u0641\u064a\u0634 \u0646\u062a\u0627\u064a\u062c', 'No results') + '</div>';
+      hits.forEach(function (x) {
+        var b = document.createElement('button');
+        b.className = 'ay-sr';
+        b.innerHTML = '<span class="k">' + x.k + '</span><span class="n">' + x.n + '</span>';
+        b.addEventListener('click', function () { pushHist(q); close(); x.act(); });
+        res.appendChild(b);
+      });
+    }
+    function close() { wrap.remove(); }
+    wrap.querySelector('#ay-sclose').addEventListener('click', close);
+    his.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-q]');
+      if (!b) return;
+      inp.value = b.getAttribute('data-q');
+      render(inp.value);
+    });
+    inp.addEventListener('input', function () { render(inp.value); });
+    inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { pushHist(inp.value); drawHist(); } });
+    drawHist();
+    buildIndex(function (cache) { all = collect(); render(inp.value); });
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120);
+  }
+  A.openSearch = openSearch;
+
+  /* ---------- english leak fix: prayer place name ---------- */
+  function fixPlace() {
+    if (!EN()) return;
+    var re = /[\u0600-\u06FF][\u0600-\u06FF\s\u060C\u061F\u0640-]*\u060C?\s*[\u0600-\u06FF\u0640-]+/;
+    var els = document.querySelectorAll('.prayerline,.hsub,.sub');
+    for (var i = 0; i < els.length; i++) {
+      var t = els[i].textContent || '';
+      if (/[\u0600-\u06FF]/.test(t) && /coordinates|qibla|prayer/i.test(t)) {
+        els[i].textContent = t.replace(/[\u0600-\u06FF][\u0600-\u06FF\s\u060C\u0640-]*/g, '').replace(/\s{2,}/g, ' ').replace(/\s+([,.])/g, '$1');
+      }
+    }
+  }
+
+  function tick() {
+    style();
+    injectHub();
+    fixPlace();
+  }
+
+  function boot() {
+    style();
+    if (window.paint && !window.paint.__ay48) {
+      var p = window.paint;
+      var w = function () {
+        var r = p.apply(this, arguments);
+        try { tick(); } catch (e) {}
+        return r;
+      };
+      w.__ay48 = 1;
+      window.paint = w;
+    }
+    tick();
+    var n = 0;
+    var iv = setInterval(function () {
+      tick();
+      if (++n > 120) clearInterval(iv);
+    }, 500);
+    document.addEventListener('click', function (ev) {
+      var c = ev.target.closest && ev.target.closest('[data-aynav],[data-aysearch]');
+      if (!c) return;
+      if (c.closest('.ay-hub')) return;
+      if (c.hasAttribute('data-aysearch')) { ev.preventDefault(); openSearch(); }
+    }, true);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v347: nav fix, live menu, number pad, colour keys, layouts, wordmark */
+(function () {
+  'use strict';
+  var A = window.AY46 || (window.AY46 = {});
+  function EN() { try { return (document.documentElement.classList.contains('ay-en')||localStorage.getItem('ayt_lang')==='en'); } catch (e) { return false; } }
+  function T(ar, en) { return EN() ? en : ar; }
+  function G(k, d) { try { if (A.G) return A.G(k, d); } catch (e) {} try { var v = localStorage.getItem('ay_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function S(k, v) { try { if (A.S) return A.S(k, v); } catch (e) {} try { localStorage.setItem('ay_' + k, JSON.stringify(v)); } catch (e) {} }
+
+  var CSS = [
+    /* ---- bottom bar: one shape everywhere ---- */
+    '#ay-mnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;' +
+      'height:64px!important;box-sizing:content-box!important;overflow:hidden!important;z-index:9990!important;display:flex!important;' +
+      'align-items:center!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;' +
+      'background:#0A1030!important;border-top:1px solid #22305e!important}',
+    '#ay-mnav button{height:64px!important;min-height:0!important;max-height:64px!important;flex:1 1 0!important;min-width:0!important;' +
+      'display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;' +
+      'background:none!important;border:0!important;border-radius:14px!important;color:#A5AFD1!important;' +
+      'font-size:11px!important;font-weight:800!important;padding:0!important;margin:0!important;position:static!important;box-shadow:none!important;outline:none!important}',
+    '#ay-mnav button.on{background:#1E63FF!important;color:#fff!important;box-shadow:0 6px 18px rgba(30,99,255,.42)!important}',
+    '#ay-mnav button.on *{color:#fff!important;stroke:#fff!important}',
+    'body{padding-bottom:84px!important}',
+    /* ---- wordmark ---- */
+    '.ay-wordmark{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:4px 0 14px;line-height:1}',
+    '.ay-wordmark b{font-size:25px;letter-spacing:5px;font-weight:900;color:#fff;' +
+      'text-shadow:0 0 16px rgba(140,200,255,.85),0 0 44px rgba(30,99,255,.6)}',
+    '.ay-wordmark i{font-style:normal;font-size:10px;letter-spacing:7px;font-weight:900;color:#dbeaff;margin-top:6px}',
+    /* ---- channel menu sheet ---- */
+    '.ayl-menu{position:fixed;inset:0;z-index:99998;background:rgba(6,12,34,.82);display:flex;align-items:flex-end}',
+    '.ayl-menu .box{width:100%;max-height:78vh;overflow-y:auto;background:linear-gradient(180deg,#1A2348,#0F1A42);' +
+      'border-top:1px solid #A5C8FF66;border-radius:20px 20px 0 0;padding:14px 12px calc(16px + env(safe-area-inset-bottom))}',
+    '.ayl-menu .ttl{font-size:15px;font-weight:900;color:#fff;margin:2px 4px 2px}',
+    '.ayl-menu .sub2{font-size:11px;font-weight:700;color:#A5AFD1;margin:0 4px 12px}',
+    '.ayl-menu .it{display:flex;align-items:center;gap:10px;width:100%;padding:13px 12px;margin-bottom:7px;border-radius:14px;' +
+      'border:1px solid #2A3A6B;background:rgba(26,35,72,.9);color:#fff;font-family:inherit;font-size:13px;font-weight:900;text-align:start}',
+    '.ayl-menu .it:active{background:#1E63FF;border-color:#A5C8FF}',
+    '.ayl-menu .it .ic{width:22px;text-align:center;font-size:15px;color:#8fb4ff}',
+    '.ayl-menu .cls{width:100%;margin-top:6px;padding:12px;border-radius:14px;border:1px solid #2A3A6B;background:#141B3A;color:#cfdcf6;font-family:inherit;font-weight:900;font-size:13px}',
+    /* ---- number pad ---- */
+    '.ayn-pad{position:fixed;inset:0;z-index:99998;background:rgba(6,12,34,.88);display:grid;place-items:center}',
+    '.ayn-pad .pnl{width:min(320px,86vw);background:linear-gradient(180deg,#1A2348,#0F1A42);border:1px solid #A5C8FF66;border-radius:20px;padding:14px}',
+    '.ayn-pad .disp{height:52px;border-radius:14px;background:#0A1030;border:1px solid #2A3A6B;color:#fff;font-size:24px;font-weight:900;' +
+      'display:flex;align-items:center;justify-content:center;letter-spacing:4px;margin-bottom:10px}',
+    '.ayn-pad .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}',
+    '.ayn-pad .keys button{height:52px;border-radius:14px;border:1px solid #2A3A6B;background:#1A2348;color:#fff;font-family:inherit;font-size:19px;font-weight:900}',
+    '.ayn-pad .keys button:active{background:#1E63FF}',
+    '.ayn-pad .keys .go{background:#1E63FF;border-color:#A5C8FF}',
+    /* ---- colour keys ---- */
+    '.ay-jump{display:inline-flex;gap:7px;align-items:center;margin:2px 2px 10px;height:34px;padding:0 13px;border-radius:999px;border:1px solid #2A3A6B;background:#141E42;color:#D8E6FF;font:inherit;font-size:12px;font-weight:700}',
+    '.ay-jump svg{width:15px;height:15px;stroke:#8FB4FF;fill:none;stroke-width:1.8}',
+    '.ay-jump:active{background:#1E2B57}',
+    /* ---- live layouts ---- */
+    '.ayl-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;width:100%!important}',
+    '.ayl-grid .ayl2-c{flex-direction:column!important;align-items:flex-start!important;min-height:64px!important}',
+    '.ayl-beside .ayl2-c{min-height:44px!important;padding:6px 10px!important}',
+    '.ayl-beside .ayl2-c .nm{font-size:12px!important}'
+  ].join('');
+
+  function style() {
+    if (document.getElementById('ay49css')) return;
+    var s = document.createElement('style');
+    s.id = 'ay49css';
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  /* ---------- nav sync: one active tab, always inside the bar ---------- */
+  function navSync() {
+    var n = document.getElementById('ay-mnav');
+    if (!n) return;
+    var r = (window.R && window.R.name) || '';
+    var map = { home: 'home', live: 'live', films: 'films', series: 'series', favs: 'more' };
+    var key = map[r] || 'more';
+    var bs = n.querySelectorAll('[data-mn]');
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].getAttribute('data-mn') === key;
+      if (on) { if (!bs[i].classList.contains('on')) bs[i].classList.add('on'); }
+      else if (bs[i].classList.contains('on')) bs[i].classList.remove('on');
+    }
+  }
+
+  /* ---------- wordmark on home ---------- */
+  function wordmark() {
+    if (document.querySelector('.ay-wordmark')) return;
+    var greet = document.querySelector('.hgreet') || document.querySelector('.ayhome');
+    if (!greet || !greet.parentElement) return;
+    var d = document.createElement('div');
+    d.className = 'ay-wordmark';
+    d.innerHTML = '<b>A.YASIN TV</b><i>' + T('\u0627\u0644\u0628\u062b \u0648\u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u25B6', 'LIVE \u00B7 MOVIES \u25B6') + '</i>';
+    greet.parentElement.insertBefore(d, greet);
+  }
+
+  /* ---------- playlist + epg helpers ---------- */
+  function curPl() {
+    try { if (A.pl) return A.pl(); } catch (e) {}
+    try {
+      var raw = JSON.parse(localStorage.getItem('yasin_tv_v1') || '{}');
+      var id = raw.activeId;
+      var pl = (raw.playlists || []).filter(function (p) { return p.id === id; })[0];
+      return pl || (raw.playlists || [])[0] || null;
+    } catch (e) { return null; }
+  }
+  function nowSec() { return Math.floor(Date.now() / 1000); }
+
+  /* ---------- sheet helpers ---------- */
+  function closeSheetEl() {
+    var s = document.querySelector('.ayl-menu,.ayn-pad');
+    if (s) s.remove();
+  }
+
+  /* Wave 2 item 19: no archive on the channel, no catch-up row - the provider cannot serve it. */
+  function hasArch(chId) {
+    try {
+      var live = (window.D && window.D().live) || [];
+      var c = live.filter(function (x) { return String(x.stream_id) === String(chId); })[0];
+      if (c) return Number(c.tv_archive || 0) > 0;
+    } catch (e) { }
+    try {
+      var b = (typeof TVL !== 'undefined' && TVL.byId) ? TVL.byId[chId] : null;
+      if (b) return !!(b.arch || Number(b.tv_archive || 0) > 0);
+    } catch (e2) { }
+    return false;
+  }
+  function openChannelMenu(chId, name) {
+    closeSheetEl();
+    var w = document.createElement('div');
+    w.className = 'ayl-menu';
+    w.innerHTML = '<div class="box">' +
+      '<div class="ttl">' + (name || '') + '</div>' +
+      '<div class="sub2">' + T('\u0627\u062e\u062a\u0631 \u0627\u0644\u0625\u062c\u0631\u0627\u0621', 'Choose an action') + '</div>' +
+      '<button class="it" data-a="full"><span class="ic">\u26F6</span>' + T('\u0645\u0634\u0627\u0647\u062f\u0629 \u0628\u0645\u0644\u0621 \u0627\u0644\u0634\u0627\u0634\u0629', 'Full screen') + '</button>' +
+      '<button class="it" data-a="guide"><span class="ic">\u25A6</span>' + T('\u0627\u0644\u062c\u062f\u0648\u0644', 'Schedule') + '</button>' +
+      (hasArch(chId) ? '<button class="it" data-a="catch"><span class="ic">\u21BA</span>' + T('\u0628\u0631\u0627\u0645\u062c \u0641\u0627\u064a\u062a\u0629 (7 \u0623\u064a\u0627\u0645)', 'Past programmes (7 days)') + '</button>' : '') +
+      '<button class="it" data-a="lay"><span class="ic">\u2637</span>' + T('\u0634\u0643\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629', 'List layout') + ': <span id="ay-lay-now"></span></button>' +
+      '<button class="it" data-a="fav"><span class="ic">\u2665</span>' + T('\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u0641\u0636\u0644\u0629', 'Add to favourites') + '</button>' +
+      '<button class="cls" data-a="close">' + T('\u0625\u0644\u063a\u0627\u0621', 'Cancel') + '</button>' +
+      '</div>';
+    document.body.appendChild(w);
+    var now = w.querySelector('#ay-lay-now');
+    function layLabel() { var v = G('liveLayout', 'list'); return v === 'grid' ? T('\u0634\u0628\u0643\u0629', 'Grid') : v === 'beside' ? T('\u0645\u0636\u063a\u0648\u0637', 'Compact') : T('\u0642\u0627\u0626\u0645\u0629', 'List'); }
+    now.textContent = layLabel();
+    w.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-a]');
+      if (!b) { if (ev.target === w) closeSheetEl(); return; }
+      var a = b.getAttribute('data-a');
+      if (a === 'close') return closeSheetEl();
+      if (a === 'full') { closeSheetEl(); clickChannel(chId); setTimeout(function () { var v = document.querySelector('video'); if (v && v.requestFullscreen) v.requestFullscreen().catch(function () {}); }, 900); return; }
+      if (a === 'guide') { closeSheetEl(); try { window.go('guide', {}); } catch (e) {} return; }
+      if (a === 'fav') { closeSheetEl(); addFav(chId, name); return; }
+      if (a === 'lay') { var order = ['list', 'grid', 'beside']; var cur = G('liveLayout', 'list'); var nx = order[(order.indexOf(cur) + 1) % 3]; S('liveLayout', nx); applyLayout(); now.textContent = layLabel(); return; }
+      if (a === 'catch') { openCatchup(chId, name); return; }
+    });
+  }
+
+  function clickChannel(chId) {
+    var row = document.querySelector('[data-aych2="' + chId + '"]');
+    if (row) { row.click(); return; }
+  }
+
+  function addFav(chId, name) {
+    try {
+      if (window.toggleFav) { window.toggleFav({ type: 'live', id: chId, name: name }); return; }
+    } catch (e) {}
+    var key = 'ay_favs2';
+    var l = [];
+    try { l = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+    if (!l.some(function (x) { return x.id === chId; })) l.push({ id: chId, name: name });
+    try { localStorage.setItem(key, JSON.stringify(l)); } catch (e) {}
+  }
+
+  function openCatchup(chId, name) {
+    var p = curPl();
+    var box = document.querySelector('.ayl-menu .box');
+    if (!box) return;
+    box.innerHTML = '<div class="ttl">' + (name || '') + '</div><div class="sub2">' + T('\u0627\u0644\u0645\u0634\u0627\u0647\u062f\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629', 'Catch-up') + '</div><div id="ay-cu-list"><div class="sub2">' + T('\u0628\u062c\u064a\u0628 \u0627\u0644\u0628\u0631\u0627\u0645\u062c...', 'Loading programmes...') + '</div></div><button class="cls" data-a="close">' + T('\u0631\u062c\u0648\u0639', 'Back') + '</button>';
+    var list = box.querySelector('#ay-cu-list');
+    box.onclick = function (ev) { var b = ev.target.closest('[data-a="close"]'); if (b) closeSheetEl(); };
+    if (!p || !A.epgFor) { list.innerHTML = '<div class="sub2">' + T('\u0645\u0641\u064a\u0634 \u062f\u0627\u062a\u0627', 'No data') + '</div>'; return; }
+    A.epgFor(p, { id: chId }, 40).then(function (progs) {
+      var past = (progs || []).filter(function (x) { return x && x.stop < nowSec(); }).slice(-14).reverse();
+      if (!past.length) { list.innerHTML = '<div class="sub2">' + T('\u0627\u0644\u0633\u064a\u0631\u0641\u0631 \u0645\u0634 \u0628\u064a\u0642\u062f\u0645 \u0645\u0634\u0627\u0647\u062f\u0629 \u0633\u0627\u0628\u0642\u0629 \u0644\u0644\u0642\u0646\u0627\u0629 \u062f\u064a', 'This provider has no catch-up for this channel') + '</div>'; return; }
+      list.innerHTML = '';
+      past.forEach(function (pr) {
+        var b = document.createElement('button');
+        b.className = 'it';
+        var d = new Date(pr.start * 1000);
+        var hh = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+        b.innerHTML = '<span class="ic">\u25B6</span>' + hh + ' \u00B7 ' + (pr.title || '');
+        b.addEventListener('click', function () { closeSheetEl(); try { A.playCatchup(p, chId, pr.start, pr.stop, pr.title); } catch (e) {} });
+        list.appendChild(b);
+      });
+    }).catch(function () {
+      list.innerHTML = '<div class="sub2">' + T('\u0645\u0641\u064a\u0634 \u062f\u0627\u062a\u0627', 'No data') + '</div>';
+    });
+  }
+
+  try { window.AYopenCatchup = openCatchup; } catch (eC) { }
+
+  /* ---------- number pad ---------- */
+  function openPad() {
+    closeSheetEl();
+    var w = document.createElement('div');
+    w.className = 'ayn-pad';
+    var keys = '';
+    for (var i = 1; i <= 9; i++) keys += '<button data-d="' + i + '">' + i + '</button>';
+    keys += '<button data-d="del">\u232B</button><button data-d="0">0</button><button class="go" data-d="ok">OK</button>';
+    w.innerHTML = '<div class="pnl"><div class="disp" id="ay-pad-disp">\u2014</div><div class="keys">' + keys + '</div></div>';
+    document.body.appendChild(w);
+    var disp = w.querySelector('#ay-pad-disp');
+    var val = '';
+    function paint() { disp.textContent = val || '\u2014'; }
+    w.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-d]');
+      if (!b) { if (ev.target === w) closeSheetEl(); return; }
+      var d = b.getAttribute('data-d');
+      if (d === 'del') { val = val.slice(0, -1); paint(); return; }
+      if (d === 'ok') {
+        if (!val) return closeSheetEl();
+        var rows = document.querySelectorAll('[data-aych2]');
+        var hit = null;
+        for (var i = 0; i < rows.length; i++) {
+          var nEl = rows[i].querySelector('.n');
+          if (nEl && nEl.textContent.trim() === String(Number(val))) { hit = rows[i]; break; }
+        }
+        closeSheetEl();
+        if (hit) { hit.click(); hit.scrollIntoView({ block: 'center' }); }
+        else A.toast && A.toast(T('\u0645\u0641\u064a\u0634 \u0642\u0646\u0627\u0629 \u0628\u0627\u0644\u0631\u0642\u0645 \u062f\u0647', 'No channel with that number'));
+        return;
+      }
+      if (val.length < 5) { val += d; paint(); }
+    });
+  }
+
+  /* ---------- live layouts + colour keys ---------- */
+  function liveList() {
+    var r = document.querySelector('[data-aych2]');
+    return r ? r.parentElement : null;
+  }
+  function applyLayout() {
+    var box = liveList();
+    if (!box) return;
+    box.classList.remove('ayl-list', 'ayl-grid', 'ayl-beside');
+    var v = G('liveLayout', 'list');
+    box.classList.add('ayl-' + (v === 'grid' || v === 'beside' ? v : 'list'));
+  }
+  function colourKeys() {
+    var box = liveList();
+    var have = document.querySelector('.ay-jump');
+    if (!box) { if (have) have.remove(); return; }
+    if (have) { applyLayout(); return; }
+    var bar = document.createElement('button');
+    bar.type = 'button';
+    bar.className = 'ay-jump';
+    bar.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/>'
+      + '<path d="M7 9h.01M11 9h.01M15 9h.01M7 13h.01M11 13h.01M15 13h.01M8 17h8"/></svg>'
+      + '<span>' + (function(){var d=document.documentElement;return ((d.getAttribute('lang')||'').toLowerCase().indexOf('en')===0 || /(^|\s)ay-en(\s|$)/.test(d.className||'')) ? 'Channel number' : '\u0631\u0642\u0645 \u0627\u0644\u0642\u0646\u0627\u0629';})() + '</span>';
+    box.parentElement.insertBefore(bar, box);
+    bar.addEventListener('click', function () { openPad(); });
+    applyLayout();
+  }
+
+  /* ---------- long press on a channel row ---------- */
+  var lpTimer = null;
+  function hookLongPress() {
+    if (document.__ay49lp) return;
+    document.__ay49lp = 1;
+    function start(ev) {
+      var row = ev.target.closest && ev.target.closest('[data-aych2]');
+      if (!row) return;
+      var id = row.getAttribute('data-aych2');
+      var nm = row.querySelector('.nm') ? row.querySelector('.nm').textContent : '';
+      lpTimer = setTimeout(function () {
+        lpTimer = null;
+        if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
+        openChannelMenu(id, nm);
+      }, 620);
+    }
+    function cancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
+    document.addEventListener('touchstart', start, { passive: true });
+    document.addEventListener('touchend', cancel, true);
+    document.addEventListener('touchmove', cancel, true);
+    document.addEventListener('mousedown', start, true);
+    document.addEventListener('mouseup', cancel, true);
+    document.addEventListener('contextmenu', function (ev) {
+      var row = ev.target.closest && ev.target.closest('[data-aych2]');
+      if (!row) return;
+      ev.preventDefault();
+      openChannelMenu(row.getAttribute('data-aych2'), row.querySelector('.nm') ? row.querySelector('.nm').textContent : '');
+    });
+  }
+
+  function tick() {
+    style();
+    navSync();
+    wordmark();
+    colourKeys();
+    applyLayout();
+  }
+
+  function boot() {
+    style();
+    hookLongPress();
+    if (window.paint && !window.paint.__ay49) {
+      var p = window.paint;
+      var w = function () { var r = p.apply(this, arguments); try { tick(); } catch (e) {} return r; };
+      w.__ay49 = 1;
+      window.paint = w;
+    }
+    tick();
+    var n = 0;
+    var iv = setInterval(function () { try { tick(); } catch (e) {} if (++n > 200) clearInterval(iv); }, 400);
+  }
+
+  A.openChannelMenu = openChannelMenu;
+  A.openPad = openPad;
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v347 extras: fixed layout direction, playlist edit/copy, row controls */
+(function () {
+  'use strict';
+  var A = window.AY46 || (window.AY46 = {});
+  function EN() { try { return (document.documentElement.classList.contains('ay-en')||localStorage.getItem('ayt_lang')==='en'); } catch (e) { return false; } }
+  function T(ar, en) { return EN() ? en : ar; }
+  function LS() { try { return JSON.parse(localStorage.getItem('yasin_tv_v1') || '{}'); } catch (e) { return {}; } }
+  function save(d) { try { localStorage.setItem('yasin_tv_v1', JSON.stringify(d)); } catch (e) {} }
+  function G(k, d) { try { var v = localStorage.getItem('ay_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem('ay_' + k, JSON.stringify(v)); } catch (e) {} }
+
+  var CSS = [
+    /* layout never flips with language: containers stay LTR, only the words change */
+    'html[lang] #ay-mnav,html[lang] #ay-mnav *,html[lang] .grid,html[lang] .hrow,html[lang] .ayl2-r,' +
+      'html[lang] .ayhome,html[lang] .top,html[lang] .ay-setwrap,html[lang] .ay-setnav,html[lang] .ay-setpane,' +
+      'html[lang] .sechead,html[lang] .card,html[lang] .ay-r,html[lang] .rowitem,html[lang] .ayl-menu .box,' +
+      'html[lang] .ayn-pad .pnl,html[lang] .aysec,html[lang] .aysech,html[lang] .all,html[lang] .ayrow,' +
+      'html[lang] .ayc,html[lang] .ph,html[lang] .plh,html[lang] .btns,html[lang] .fan,html[lang] .ayl2-r{direction:ltr!important}',
+    'html[lang] .h1,html[lang] .h2,html[lang] .hgreet,html[lang] .ayhome h1,html[lang] .ayhome h2{text-align:start!important}',
+    'html[lang] .ay-r .st,html[lang] .ay-r .sd,html[lang] .sechead,html[lang] .rowitem .nm,html[lang] .rowitem .hd,' +
+      'html[lang] .ayl-menu .ttl,html[lang] .ayl-menu .it,html[lang] .ay-wordmark b{unicode-bidi:plaintext}',
+    /* row controls */
+    '.ayv-btn{width:auto;height:32px;padding:0 12px;border-radius:999px;border:1px solid #2A3A6B;background:#1A2348;' +
+      'color:#fff;font-family:inherit;font-size:11.5px;font-weight:900}',
+    '.ayv-sheet{position:fixed;inset:0;z-index:99998;background:rgba(6,12,34,.84);display:flex;align-items:flex-end}',
+    '.ayv-sheet .box{width:100%;background:linear-gradient(180deg,#1A2348,#0F1A42);border-top:1px solid #A5C8FF66;' +
+      'border-radius:20px 20px 0 0;padding:14px 12px calc(16px + env(safe-area-inset-bottom))}',
+    '.ayv-sheet .h{font-size:15px;font-weight:900;color:#fff;margin:0 4px 10px}',
+    '.ayv-sheet .row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(165,200,255,.12)}',
+    '.ayv-sheet .row .lb{flex:1;min-width:0;font-size:12.5px;font-weight:900;color:#fff}',
+    '.ayv-sheet .seg{display:flex;gap:6px}',
+    '.ayv-sheet .seg button{min-width:38px;height:34px;border-radius:11px;border:1px solid #2A3A6B;background:#141B3A;color:#cfdcf6;font-family:inherit;font-weight:900;font-size:12px}',
+    '.ayv-sheet .seg button.on{background:#1E63FF;border-color:#A5C8FF;color:#fff}',
+    '.ayv-sheet .fld{width:100%;height:42px;margin:6px 0;border-radius:12px;border:1px solid #2A3A6B;background:#0F1A42;' +
+      'color:#fff;font-family:inherit;font-weight:800;font-size:13px;padding:0 12px;box-sizing:border-box;direction:ltr}',
+    '.ayv-sheet .ok{width:100%;margin-top:10px;height:46px;border-radius:14px;border:0;background:#1E63FF;color:#fff;font-family:inherit;font-weight:900;font-size:14px}',
+    '.ayv-sheet .cancel{width:100%;margin-top:8px;height:42px;border-radius:14px;border:1px solid #2A3A6B;background:#141B3A;color:#cfdcf6;font-family:inherit;font-weight:900;font-size:13px}',
+    '.ayv-sheet .lb2{font-size:10.5px;font-weight:800;color:#A5AFD1;margin:2px 4px 0}'
+  ].join('');
+
+  var DIRCSS = 'html,body,body *{direction:ltr !important}'
+    + 'html:not(.ay-en) [class*="ayp"]:not(.ayp-close),html:not(.ay-en) [class*="ayp"] *{direction:rtl !important}';
+
+  function style() {
+    if (!document.getElementById('ay50dir')) {
+      var dz = document.createElement('style'); dz.id = 'ay50dir'; dz.textContent = DIRCSS;
+      (document.head || document.documentElement).appendChild(dz);
+    }
+    if (document.getElementById('ay50css')) return;
+    var s = document.createElement('style');
+    s.id = 'ay50css';
+    s.textContent = CSS;
+    document.head.appendChild(s);
+    var d = document.createElement('style');
+    d.id = 'ay50dir';
+    d.textContent = DIRCSS;
+    document.head.appendChild(d);
+  }
+
+  function sheet(html) {
+    var old = document.querySelector('.ayv-sheet');
+    if (old) old.remove();
+    var w = document.createElement('div');
+    w.className = 'ayv-sheet';
+    w.innerHTML = '<div class="box">' + html + '</div>';
+    document.body.appendChild(w);
+    w.addEventListener('click', function (ev) { if (ev.target === w) w.remove(); });
+    return w;
+  }
+  function closeAll() { var s = document.querySelector('.ayv-sheet'); if (s) s.remove(); }
+
+  /* ---------- VOD row controls (poster size + items per row + order) ---------- */
+  function applyView() {
+    var size = G('posterSize', 'm');
+    var rawCols = G('rowCols', 'auto');
+    var cols = /^(2|3|4|6)$/.test(String(rawCols)) ? Number(rawCols) : 0;
+    var w = size === 's' ? '112px' : size === 'l' ? '164px' : '138px';
+    var root = document.documentElement;
+    root.style.setProperty('--ay-pw', w);
+    if (cols) root.style.setProperty('--ay-cols', String(cols)); else root.style.removeProperty('--ay-cols');
+    var st = document.getElementById('ay50dyn');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'ay50dyn';
+      document.head.appendChild(st);
+    }
+    st.textContent = '.hrow .poster{width:var(--ay-pw,138px)!important;flex:none!important}' +
+      (cols ? '@media(min-width:720px){.grid,.grid.g3{grid-template-columns:repeat(' + cols + ',minmax(0,1fr))!important}}' : '');
+  }
+
+  function viewSheet() {
+    var size = G('posterSize', 'm');
+    var cols = Number(G('rowCols', 3)) || 3;
+    var order = G('vodOrder', 'added');
+    var w = sheet(
+      '<div class="h">' + T('\u0636\u0628\u0637 \u0627\u0644\u0635\u0641\u0648\u0641', 'Row settings') + '</div>' +
+      '<div class="row"><span class="lb">' + T('\u062d\u062c\u0645 \u0627\u0644\u0628\u0648\u0633\u062a\u0631', 'Poster size') + '</span>' +
+        '<span class="seg" data-k="posterSize">' +
+        '<button data-v="s" class="' + (size === 's' ? 'on' : '') + '">S</button>' +
+        '<button data-v="m" class="' + (size === 'm' ? 'on' : '') + '">M</button>' +
+        '<button data-v="l" class="' + (size === 'l' ? 'on' : '') + '">L</button></span></div>' +
+      '<div class="row"><span class="lb">' + T('\u0639\u062f\u062f \u0627\u0644\u0623\u0639\u0645\u062f\u0629', 'Columns') + '</span>' +
+        '<span class="seg" data-k="rowCols">' +
+        [2, 3, 4, 6].map(function (n) { return '<button data-v="' + n + '" class="' + (cols === n ? 'on' : '') + '">' + n + '</button>'; }).join('') +
+        '</span></div>' +
+      '<div class="row"><span class="lb">' + T('\u0627\u0644\u062a\u0631\u062a\u064a\u0628', 'Order') + '</span>' +
+        '<span class="seg" data-k="vodOrder">' +
+        '<button data-v="added" class="' + (order === 'added' ? 'on' : '') + '">' + T('\u0627\u0644\u0625\u0636\u0627\u0641\u0629', 'Added') + '</button>' +
+        '<button data-v="az" class="' + (order === 'az' ? 'on' : '') + '">A-Z</button></span></div>' +
+      '<button class="ok" data-close="1">' + T('\u062a\u0645', 'Done') + '</button>');
+    w.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-close')) { closeAll(); return; }
+      var seg = b.parentElement;
+      var k = seg.getAttribute('data-k');
+      if (!k) return;
+      var v = b.getAttribute('data-v');
+      S(k, k === 'rowCols' ? Number(v) : v);
+      var bs = seg.querySelectorAll('button');
+      for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i] === b);
+      applyView();
+    });
+  }
+
+  function addViewBtn() {
+    var top = document.querySelector('.screen .top');
+    if (!top || top.querySelector('.ayv-btn')) return;
+    var b = document.createElement('button');
+    b.className = 'ayv-btn';
+    b.textContent = T('\u0636\u0628\u0637 \u0627\u0644\u0635\u0641\u0648\u0641', 'Rows');
+    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); viewSheet(); });
+    top.appendChild(b);
+  }
+
+  /* ---------- playlists: edit + copy to another device ---------- */
+  function playlistSheet(pl, isNew) {
+    var d = LS();
+    var list = d.playlists || [];
+    var cur = pl || { name: '', host: '', user: '', pass: '' };
+    var w = sheet(
+      '<div class="h">' + (isNew ? T('\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629', 'Add playlist') : T('\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629', 'Edit playlist')) + '</div>' +
+      '<div class="lb2">' + T('\u0627\u0644\u0627\u0633\u0645', 'Name') + '</div><input class="fld" id="ayp-name" value="' + String(cur.name || '').replace(/"/g, '&quot;') + '" />' +
+      '<div class="lb2">' + T('\u0627\u0644\u0647\u0648\u0633\u062a', 'Host') + '</div><input class="fld" id="ayp-host" value="' + String(cur.host || '').replace(/"/g, '&quot;') + '" />' +
+      '<div class="lb2">' + T('\u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645', 'Username') + '</div><input class="fld" id="ayp-user" value="' + String(cur.user || '').replace(/"/g, '&quot;') + '" />' +
+      '<div class="lb2">' + T('\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631', 'Password') + '</div><input class="fld" id="ayp-pass" value="' + String(cur.pass || '').replace(/"/g, '&quot;') + '" />' +
+      '<button class="ok" id="ayp-save">' + T('\u062d\u0641\u0638', 'Save') + '</button>' +
+      '<button class="cancel" data-close="1">' + T('\u0625\u0644\u063a\u0627\u0621', 'Cancel') + '</button>');
+    w.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-close')) return closeAll();
+      if (b.id !== 'ayp-save') return;
+      var nm = w.querySelector('#ayp-name').value.trim() || 'Playlist';
+      var host = w.querySelector('#ayp-host').value.trim();
+      var us = w.querySelector('#ayp-user').value.trim();
+      var ps = w.querySelector('#ayp-pass').value;
+      var dd = LS();
+      dd.playlists = dd.playlists || [];
+      if (isNew) {
+        var id = 'p' + Date.now();
+        dd.playlists.push({ id: id, name: nm, host: host, user: us, pass: ps, createdAt: Date.now() });
+        dd.activeId = id;
+      } else {
+        for (var i = 0; i < dd.playlists.length; i++) {
+          if (dd.playlists[i].id === cur.id) {
+            dd.playlists[i].name = nm; dd.playlists[i].host = host;
+            dd.playlists[i].user = us; dd.playlists[i].pass = ps;
+          }
+        }
+      }
+      save(dd);
+      closeAll();
+      try { location.reload(); } catch (e) {}
+    });
+  }
+
+  function copySheet(pl) {
+    var d = LS();
+    var payload = JSON.stringify({ v: 1, playlists: d.playlists || [], activeId: d.activeId }, null, 0);
+    var w = sheet(
+      '<div class="h">' + T('\u0646\u0633\u062e \u0625\u0644\u0649 \u062c\u0647\u0627\u0632 \u0622\u062e\u0631', 'Copy to another device') + '</div>' +
+      '<div class="lb2">' + T('\u0627\u0646\u0633\u062e \u0627\u0644\u0646\u0635 \u062f\u0647 \u0648\u0627\u0644\u0632\u0642\u0647 \u0641\u064a \u0627\u0644\u062c\u0647\u0627\u0632 \u0627\u0644\u062a\u0627\u0646\u064a \u062c\u0648\u0647 \u00ab\u0627\u0633\u062a\u064a\u0631\u0627\u062f\u00bb', 'Copy this text into Import on the other device') + '</div>' +
+      '<textarea class="fld" style="height:120px;padding:8px" id="ayc-txt" readonly>' + payload.replace(/</g, '&lt;') + '</textarea>' +
+      '<button class="ok" id="ayc-copy">' + T('\u0646\u0633\u062e', 'Copy') + '</button>' +
+      '<button class="cancel" data-close="1">' + T('\u0625\u063a\u0644\u0627\u0642', 'Close') + '</button>');
+    w.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-close')) return closeAll();
+      if (b.id === 'ayc-copy') {
+        var t = w.querySelector('#ayc-txt');
+        try { t.select(); document.execCommand('copy'); } catch (e) {}
+        if (navigator.clipboard) { try { navigator.clipboard.writeText(payload); } catch (e) {} }
+        b.textContent = T('\u0627\u062a\u0646\u0633\u062e \u2713', 'Copied \u2713');
+      }
+    });
+  }
+
+  function playlistsToolbar() {
+    var rows = document.querySelectorAll('.rowitem');
+    if (!rows.length) return;
+    var d = LS();
+    var list = d.playlists || [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.querySelector('.ayv-btn')) continue;
+      var nm = (r.querySelector('.nm') || r).textContent || '';
+      var hit = null;
+      for (var j = 0; j < list.length; j++) { if (list[j].name && nm.indexOf(list[j].name) >= 0) { hit = list[j]; break; } }
+      if (!hit && list.length === 1) hit = list[0];
+      if (!hit) continue;
+      var e = document.createElement('button');
+      e.className = 'ayv-btn';
+      e.textContent = T('\u062a\u0639\u062f\u064a\u0644', 'Edit');
+      (function (pl) {
+        e.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); playlistSheet(pl, false); });
+      })(hit);
+      r.appendChild(e);
+      var c = document.createElement('button');
+      c.className = 'ayv-btn';
+      c.textContent = T('\u0646\u0633\u062e', 'Copy');
+      c.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); copySheet(); });
+      r.appendChild(c);
+    }
+  }
+
+  /* keep the home card + pill rows in the same visual order in both languages */
+  function LANGEN(){try{return (document.documentElement.classList.contains('ay-en')||localStorage.getItem('ayt_lang')==='en')||document.documentElement.lang==='en';}catch(e){return false;}}
+  var __klBusy = false, __klLast = 0;
+  function keepLtr(){
+    try{
+      /* v791: this pass rewrote direction on every element of the document, forced the ROOT to ltr even in
+         Arabic, and was re-triggered by its own writes (the dir observer fires on every dir change it makes).
+         Measured on v785: 60 style writes a second on the prayer strip alone. Root direction now belongs to
+         the language layer (ay151); this pass only runs when the language is English, never re-enters, and
+         drops repeated calls inside the same 150ms window. */
+      var now = Date.now();
+      if (__klBusy || now - __klLast < 150) return;
+      __klLast = now;
+      if (!LANGEN()) return;
+      __klBusy = true;
+      if(document.documentElement.getAttribute('dir')!=='ltr') document.documentElement.setAttribute('dir','ltr');
+      if(document.body && document.body.getAttribute('dir')==='rtl') document.body.setAttribute('dir','ltr');
+      try{ document.documentElement.classList.toggle('ay-en', LANGEN()); }catch(e){}
+      var ar = !LANGEN();
+      var all=document.body?document.body.querySelectorAll('*'):[];
+      for(var i=0;i<all.length;i++){
+        var el=all[i];
+        if(el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.tagName==='VIDEO'||el.tagName==='IMG')continue;
+        if(el.classList && (el.classList.contains('ay-grid-wrap')||el.classList.contains('ay-grid-inner')
+          ||el.classList.contains('ay-grid-hours')||el.classList.contains('ay-grid-ch'))){
+          el.style.setProperty('direction','ltr','important'); continue; }
+        var isPlayer = !!(el.closest && el.closest('[class*="ayp"]'));
+        var cs2=getComputedStyle(el);
+        var rowLike = (cs2.display==='flex'||cs2.display==='inline-flex'||cs2.display==='grid') && cs2.flexDirection.indexOf('column')!==0;
+        var target = ((isPlayer && ar) || (ar && !rowLike)) ? 'rtl' : 'ltr';
+        if(getComputedStyle(el).direction!==target) el.style.setProperty('direction',target,'important');
+      }
+      __klBusy = false;
+    }catch(e){ __klBusy = false; }
+  }
+  function fixOrder(){ keepLtr(); }
+  function watchDir(){
+    if(window.__ayDirWatch)return; window.__ayDirWatch=1;
+    try{ new MutationObserver(function(){ try{ keepLtr(); }catch(e){} }).observe(document.documentElement,{attributes:true,attributeFilter:['dir'],subtree:true}); }catch(e){}
+  }
+  function watchDir(){
+    if(window.__ayDirWatch)return; window.__ayDirWatch=1;
+    try{
+      var mo=new MutationObserver(function(){ try{ fixOrder(); }catch(e){} });
+      mo.observe(document.body,{attributes:true,attributeFilter:['dir','style','class'],subtree:true,childList:true});
+    }catch(e){}
+  }
+
+  function tick() {
+    style();
+    try { fixOrder(); } catch (e) {}
+    applyView();
+    var path = (location.hash || '') + ' ' + ((window.R && window.R.name) || '');
+    if (/playlist|\u0642\u0648\u0627\u0626\u0645/.test(path) || document.querySelectorAll('.rowitem').length) playlistsToolbar();
+    if (/film|series|vod/.test(path)) addViewBtn();
+  }
+
+  function boot() {
+    style();
+    applyView();
+    if (window.paint && !window.paint.__ay50) {
+      var p = window.paint;
+      var w = function () { var r = p.apply(this, arguments); try { tick(); } catch (e) {} return r; };
+      w.__ay50 = 1;
+      window.paint = w;
+    }
+    tick();
+    try { watchDir(); } catch (e) {}
+    var n = 0;
+    var iv = setInterval(function () { try { tick(); } catch (e) {} if (++n > 200) clearInterval(iv); }, 450);
+  }
+
+  A.playlistSheet = playlistSheet;
+  A.viewSheet = viewSheet;
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+<script>
+/* ay51_1_panel.js — 349: player info layer, AR player flip, settings extras, on-screen keyboard */
+(function () {
+  'use strict';
+  var doc = document;
+  var ACC = '#1E63FF';
+
+  function EN() { try { return (document.documentElement.classList.contains('ay-en')||localStorage.getItem('ayt_lang')==='en'); } catch (e) { return false; } }
+  function T(ar, en) { return EN() ? en : ar; }
+  function $(s, r) { try { return (r || doc).querySelector(s); } catch (e) { return null; } }
+  function $$(s, r) { try { return [].slice.call((r || doc).querySelectorAll(s)); } catch (e) { return []; } }
+  function vis(el) { if (!el) return false; var cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 4; }
+
+  /* ---------- styles ---------- */
+  var CSS = ''
+    + '#aypl[data-tiny]{display:none!important}'
+    + '.aypl{position:fixed;z-index:9400;padding:6px;pointer-events:none;display:flex;align-items:flex-end;'
+    + 'background:linear-gradient(180deg,rgba(6,10,26,0) 0%,rgba(6,10,26,.82) 34%,rgba(6,10,26,.96) 100%);'
+    + 'transition:opacity .25s ease,transform .25s ease;opacity:0;transform:translateY(14px)}'
+    + '.aypl.on{opacity:1;transform:none;pointer-events:auto}'
+    + '.aypl-card{width:100%;background:linear-gradient(180deg,rgba(12,18,40,.97),rgba(10,15,34,.97));border:1px solid #2A3A6B;'
+    + 'border-radius:16px;padding:10px 12px;box-shadow:0 18px 44px rgba(0,0,0,.5)}'
+    + '.aypl-r1{display:flex;align-items:center;gap:10px}'
+    + '.aypl-lg{width:42px;height:42px;border-radius:12px;background:linear-gradient(150deg,#2C6BFF,#123FA8);'
+    + 'display:grid;place-items:center;font-weight:900;font-size:11px;color:#fff;flex:0 0 auto;'
+    + 'box-shadow:inset 0 0 0 1px rgba(165,200,255,.35)}'
+    + '.aypl-meta{min-width:0;flex:1}'
+    + '.aypl-meta b{display:block;font-size:14px;color:#EAF1FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.aypl-meta i{display:block;font-style:normal;font-size:11px;color:#93A4C8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.aypl-bd{display:flex;gap:5px;flex:0 0 auto}'
+    + '.aypl-bd span{font-size:9px;font-weight:900;letter-spacing:.5px;padding:4px 6px;border-radius:6px;'
+    + 'background:rgba(165,200,255,.14);border:1px solid rgba(165,200,255,.3);color:#CFE0FF}'
+    + '.aypl-bd span.hd{background:rgba(30,99,255,.24);border-color:rgba(165,200,255,.5)}'
+    + '.aypl-bar{height:4px;border-radius:4px;background:#1B2B4A;overflow:hidden;margin-top:9px}'
+    + '.aypl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1E63FF,#5B9BFF);border-radius:4px;'
+    + 'box-shadow:0 0 10px rgba(30,99,255,.6);transition:width .6s linear}'
+    + '.aypl-tm{display:flex;justify-content:space-between;font-size:10px;color:#93A4C8;margin-top:5px}'
+    + '.aypl-tm b{color:#D8E6FF}'
+    + '.aypl-btns{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}'
+    + '#aypl-btns .aypl-b.on{background:#1c4b8f!important;border-color:#2F80ED!important;color:#fff!important}'
+    + '.aypl-b{background:rgba(26,35,72,.95);border:1px solid #2A3A6B;border-radius:12px;padding:8px 2px 6px;'
+    + 'display:grid;gap:4px;place-items:center;color:#C9D8F6;font-size:9px;cursor:pointer}'
+    + '.aypl-b:active,.aypl-b.on{background:linear-gradient(160deg,rgba(30,99,255,.95),rgba(18,63,176,.95));'
+    + 'border-color:#A5C8FF;color:#fff;font-weight:700}'
+    + '.aypl-b svg{width:17px;height:17px;stroke:#DCE8FF;fill:none;stroke-width:1.7}'
+    + '.aypl-last{margin-top:9px;display:flex;gap:7px;overflow:auto;scrollbar-width:none}'
+    /* the card sized itself to its content, so it was 644 wide while playing and 975 while paused and every
+       button moved under the viewer's cursor (webOS, 01:29). Pin one width so it never changes with state. */
+    + '#aypl .aypl-card{width:min(880px,80vw)!important;max-width:calc(100vw - 24px)!important}'
+    + '.aypl-last::-webkit-scrollbar{display:none}'
+    + '.aypl-ch{flex:0 0 auto;display:flex;align-items:center;gap:7px;background:rgba(26,35,72,.9);'
+    + 'border:1px solid #2A3A6B;border-radius:11px;padding:7px 9px;color:#DCE8FF;font-size:10px;cursor:pointer;max-width:170px}'
+    + '.aypl-ch span.n{width:22px;height:22px;border-radius:7px;background:rgba(30,99,255,.2);border:1px solid rgba(165,200,255,.3);'
+    + 'display:grid;place-items:center;font-size:9px;font-weight:900;color:#CFE0FF;flex:0 0 auto}'
+    + '.aypl-ch b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}'
+    + '.aypl-h{font-size:10px;color:#93A4C8;margin:9px 2px 5px}'
+    + '.aypl-quick{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}'
+    + '.aypl-qb{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:9px;'
+    + 'background:#12203a;border:1px solid #2A3A6B;color:#DCE8FF;font:800 11.5px system-ui;cursor:pointer}'
+    + '.aypl-qb svg{width:15px;height:15px;stroke:#9FB6DA;fill:none;stroke-width:2}'
+    /* on-screen keyboard */
+    + '.aykb{position:fixed;left:0;right:0;bottom:64px;z-index:9999;background:rgba(12,18,40,.98);border-top:1px solid #2A3A6B;'
+    + 'padding:8px 8px 12px;box-shadow:0 -18px 44px rgba(0,0,0,.55)}'
+    + '.aykb-row{display:flex;gap:4px;justify-content:center;margin-bottom:4px}'
+    + '.aykb-k{flex:1;min-width:0;height:38px;border-radius:8px;background:#22305C;border:1px solid #2E3D6E;'
+    + 'display:grid;place-items:center;font-size:15px;color:#EAF1FF;cursor:pointer;user-select:none}'
+    + '.aykb-k.w2{flex:2.2}.aykb-k.w5{flex:5}'
+    + '.aykb-k.act{background:linear-gradient(160deg,#1E63FF,#123FA8);border-color:#A5C8FF;font-size:11px;font-weight:800}'
+    + '.aykb-k.alt{background:#1A2650;color:#B9C9EA;font-size:11px}'
+    /* settings extras */
+    + '.ay-chg{display:flex;align-items:center;gap:10px;background:#1A2348;border:1px solid #2A3A6B;border-radius:13px;'
+    + 'padding:11px 12px;margin:10px 12px 0;cursor:pointer}'
+    + '.ay-chg .ic{width:30px;height:30px;border-radius:9px;background:rgba(30,99,255,.18);display:grid;place-items:center;flex:0 0 auto}'
+    + '.ay-chg .ic svg{width:16px;height:16px;stroke:#BFD6FF;fill:none;stroke-width:1.8}'
+    + '.ay-chg .tx{flex:1;min-width:0}'
+    + '.ay-chg .tx b{display:block;font-size:12px;color:#EAF1FF}'
+    + '.ay-chg .tx i{display:block;font-style:normal;font-size:10px;color:#93A4C8;margin-top:2px}'
+    + '.ay-chg .cv{color:#7F92BC;font-size:14px}'
+    + '.aysheet{position:fixed;inset:0;z-index:9600;background:rgba(4,8,20,.72);display:grid;align-items:end}'
+    + '.aysheet .in{background:#101A3C;border-top-left-radius:18px;border-top-right-radius:18px;border:1px solid #2A3A6B;'
+    + 'max-height:72vh;overflow:auto;padding:12px 12px 18px}'
+    + '.aysheet .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}'
+    + '.aysheet .hd b{font-size:13px;color:#EAF1FF}'
+    + '.aysheet .hd button{background:#22305C;border:1px solid #2E3D6E;color:#DCE8FF;border-radius:9px;padding:6px 10px;font-size:11px}'
+    + '.ayli{display:flex;align-items:center;gap:9px;padding:9px 6px;border-bottom:1px solid rgba(42,58,107,.6);font-size:11.5px;color:#DCE8FF}'
+    + '.ayli:last-child{border-bottom:0}'
+    + '.ayli .k{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.ayli .t{color:#93A4C8;font-size:10px;flex:0 0 auto}'
+    + '.ay-gprev{background:linear-gradient(180deg,rgba(16,24,52,.98),rgba(12,18,40,.98));border:1px solid #2A3A6B;'
+    + 'border-radius:16px;padding:10px 12px;margin:10px 12px 8px;box-shadow:0 12px 30px rgba(0,0,0,.4)}'
+    + '.ay-gprev .pv{display:flex;align-items:center;gap:8px}'
+    + '.ay-gprev .pv-live{background:#5D2230;color:#FFD9DC;font-size:9px;font-weight:900;letter-spacing:.8px;padding:3px 6px;border-radius:5px}'
+    + '.ay-gprev .pv-nm{font-size:13px;font-weight:800;color:#EAF1FF}'
+    + '.ay-gprev .pv-b{display:flex;align-items:center;justify-content:space-between;margin-top:6px}'
+    + '.ay-gprev .pv-b b{font-size:12px;color:#D8E6FF}'
+    + '.ay-gprev .pv-b i{font-style:normal;font-size:10.5px;color:#93A4C8}'
+    + '.ay-gprev .pv-bar{height:4px;border-radius:4px;background:#1B2B4A;overflow:hidden;margin-top:8px}'
+    + '.ay-gprev .pv-bar i{display:block;height:100%;background:linear-gradient(90deg,#1E63FF,#5B9BFF);border-radius:4px}'
+    + '.ay-gprev .pv-t{display:flex;justify-content:space-between;font-size:10px;color:#93A4C8;margin-top:5px}'
+    + '.ay-gprev .pv-t b{color:#D8E6FF}'
+    + '.ay-grid-wrap{direction:ltr!important}'
+    + '.ay-grid-inner{direction:ltr!important}'
+    + '.ay-grid-hours{direction:ltr!important}'
+    + '.ay-grid-ch .nmc{position:sticky;left:0;z-index:6;background:#0F1836;border-inline-end:1px solid #24345F;white-space:normal;line-height:1.25;overflow:hidden;text-overflow:ellipsis}'
+    + '.ay-gprev .pv-t span,.ay-gprev .pv-b i{direction:ltr;unicode-bidi:isolate}'
+    + '#ay-live2 .ayl2-c .nm,#ay-live2 .ayl2-c .n{color:#EAF1FF!important;-webkit-text-fill-color:#EAF1FF!important;'
+    + 'font-size:13px!important;line-height:1.35!important;overflow:visible!important;text-overflow:clip!important;'
+    + 'white-space:nowrap!important;text-indent:0!important;letter-spacing:normal!important;text-align:start!important;'
+    + 'unicode-bidi:isolate!important;display:block!important;min-width:0!important;opacity:1!important;visibility:visible!important}'
+    + '#ay-live2 .ayv-ctl{transition:opacity .35s ease}'
+    + '#ay-live2.hidectl .ayv-ctl{opacity:0!important;pointer-events:none!important}'
+    + '#ay-lastch{display:flex;flex-direction:column;gap:6px;margin:0 0 4px}'
+    + '#ay-lastch .h{font-size:11px;font-weight:900;color:#7D90B3;padding:0 2px}'
+    + '#ay-lastch .r{display:flex;align-items:center;gap:7px;background:#0E1728;border:1px solid #17263C;border-radius:11px;padding:6px 8px;font-family:inherit;text-align:start;min-height:36px;box-sizing:border-box;cursor:pointer}'
+    + '#ay-lastch .r .n{flex:0 0 24px;height:24px;border-radius:7px;background:rgba(30,99,255,.2);border:1px solid rgba(165,200,255,.3);color:#9EC6FF;font-size:10px;font-weight:900;display:grid;place-items:center}'
+    + '#ay-lastch .r b{flex:1;min-width:0;font-size:12px;font-weight:800;color:#EAF1FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '@media (min-width:900px) and (min-height:621px){'
+    + '#ay-live2 .ayl2-b{display:flex!important;flex-direction:row!important;gap:12px!important;align-items:stretch!important}'
+    + '#ay-live2 .ayl2-main{flex:1 1 auto!important;min-width:0!important}'
+    + '#ay-live2 .ayl2-side{flex:0 0 clamp(380px,30vw,470px)!important;min-width:0!important}'
+    + '#ay-live2 .ayl2-list{flex:1 1 auto!important;min-width:0!important}'
+    + '#ay-live2 .ayl2-c .nm{font-size:13px!important}'
+    + '#ay-live2 .ayl2-v{flex:none!important;aspect-ratio:16/9;max-height:calc(100vh - 250px)}'
+    + '}'
+    + '.ay-hidden{display:none!important}'
+    + '.ay-overlay{display:block!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;'
+    + 'width:236px!important;max-width:236px!important;z-index:9600!important;background:#0A1226!important;overflow-y:auto!important;box-shadow:0 0 40px rgba(0,0,0,.6)!important}'
+    + '#ay-menu-btn{position:fixed;left:8px;top:8px;z-index:9700;width:40px;height:40px;border-radius:12px;'
+    + 'background:rgba(20,30,66,.95);border:1px solid #2A3A6B;display:grid;place-items:center;cursor:pointer}'
+    + '#ay-menu-btn svg{width:20px;height:20px;stroke:#DCE8FF;fill:none;stroke-width:2}'
+    + '@media (max-height:640px){'
+    + '.tvl{padding-left:0!important;padding-inline-start:0!important}'
+    + '#ay-live2{padding:6px 10px 8px!important;gap:8px!important}'
+    + 'html.tv #ay-live2 .ayl2-b{display:grid!important;grid-template-columns:minmax(0,1fr) min(38vw,300px)!important;gap:10px!important;min-height:0!important;flex:1 1 auto!important;height:100%!important;align-items:stretch!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-b{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;gap:0!important;min-height:0!important;height:auto!important;flex:0 0 auto!important;align-items:stretch!important}'
+    + 'html.tv #ay-live2 .ayl2-main{height:100%!important;align-self:stretch!important;display:flex!important;flex-direction:column!important;min-height:0!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-main{height:auto!important;max-height:none!important;align-self:stretch!important;display:flex!important;flex-direction:column!important;min-height:0!important}'
+    + '#ay-live2 .ayl2-b{grid-template-rows:minmax(0,1fr)!important}'
+    + 'html.tv #ay-live2 .ayl2-side{min-height:0!important;height:100%!important;overflow-y:auto!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-side{display:flex!important;flex-direction:column!important;gap:8px!important;grid-column:1!important;grid-row:2!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-list{flex:0 0 auto!important;min-height:0!important;height:max(132px,calc(100vh - 460px))!important;max-height:none!important;overflow-y:auto!important}'
+    /* Android, 01:42: this was inside the max-height:560 block, so a portrait phone (844 tall) never matched
+       and html.ay-audio-on kept 200px. Ungated by height now: in play mode the reserve is 64, which is what
+       the now-playing bar needs, and the rest of the padding goes back to the picture. */
+    + 'html.ay-play:not(.tv) #ay-live2{padding-bottom:64px!important}'
+    /* short non-tv windows: the floored list height pushed the whole live shell past the window bottom
+       (800x480: shell 397 at y146 = 543, list 132 at y403 = 535, so the first row sat off-screen and
+       nothing was clickable). Bound the shell to the window and let the list flex inside it. */
+    + '@media (max-height:560px){html:not(.tv) #ay-live2{height:calc(100vh - 146px)!important;max-height:calc(100vh - 146px)!important;overflow:hidden!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-b{height:calc(100vh - 190px)!important;max-height:calc(100vh - 190px)!important;display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-main{flex:0 0 auto!important;min-height:0!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-v{max-height:calc(100vh - 370px)!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-side{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-list{height:auto!important;flex:1 1 auto!important;min-height:60px!important;max-height:none!important;overflow-y:auto!important}'
+    /* Phone: the picture must be a picture, not a thumbnail. Android measured .ayl2-main and .ayl2-b at
+       390x92.5 with the 16:9 box coming out 153x86, i.e. the panel height came from the flex chain.
+       Pin it: full-width 16:9 box whose height derives from the width, never from the parent height. */
+    /* Films at short-and-wide (Main, 01:35): a vertical category column costs too much width, so the
+       panel becomes one horizontal row of chips above the grid, the grid keeps the full width and four
+       columns, and the grid scrolls vertically inside the window so the second row is reachable. */
+    + '@media (max-height:620px) and (min-width:700px){'
+    /* ay-short is set ONCE at load and never re-evaluated on resize (Windows shell, 01:42), so nothing
+       here may key on it, and the rules must apply on the tv and the desktop path alike. The gate is the
+       same media condition the class is derived from; specificity comes from a doubled id. */
+    + 'html.ay-sub-on #ay-sub#ay-sub{left:236px!important;right:0!important;top:74px!important;bottom:auto!important;width:auto!important;height:46px!important;max-height:46px!important;min-height:0!important;'
+    + 'flex-direction:row!important;align-items:center!important;gap:6px!important;padding:6px 10px!important;overflow-x:auto!important;overflow-y:hidden!important;border-inline-end:0!important;border-bottom:1px solid #16233f!important}'
+    + 'html.ay-sub-on #ay-sub#ay-sub .sh{flex:0 0 auto!important;padding:0 6px 0 0!important;white-space:nowrap!important}'
+    + 'html.ay-sub-on #ay-sub#ay-sub .si{flex:0 0 auto!important;width:auto!important;height:32px!important;min-height:32px!important;padding:0 12px!important}'
+    + 'html.ay-sub-on #ay-sub#ay-sub .si span{white-space:nowrap!important}'
+    + 'html.ay-sub-on #cat-body#cat-body{padding-left:14px!important;padding-right:14px!important;width:auto!important;max-width:100%!important}'
+    + 'html.ay-sub-on #ay-board#ay-board{padding-left:0!important;margin-top:46px!important;max-height:calc(100vh - 132px)!important;overflow-y:auto!important}'
+    + 'html.ay-sub-on #ay-board#ay-board .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}}'
+    /* Android, 01:36: #ay-live2 carries padding 4px 0 200px (app.html:18866, html.ay-audio-on) with
+       border-box, so on the phone only 185.5 of 389.5 was content and the panel could not grow. The 200px
+       reserves room for the now-playing bar, which needs about 60; give the rest back to the picture. */
+    + 'html.ay-play:not(.tv) #ay-live2{padding-bottom:64px!important}'
+    + '@media (max-width:699px){html:not(.tv) #ay-live2 .ayl2-b{height:auto!important;min-height:0!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-main{height:auto!important;flex:0 0 auto!important;min-height:0!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-v{width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:calc(100vh - 300px)!important;flex:0 0 auto!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-v video{width:100%!important;height:100%!important;object-fit:contain!important}}'
+    /* short and wide: the list sits beside the player instead of under it, the same shape the tv path
+       uses. Stacking at 800x480 left the list 76px tall under a 31px group header and a 19px jump button,
+       so no channel row was visible at all. */
+    + '@media (max-height:620px) and (min-width:700px){'
+    + 'html:not(.tv) #ay-live2 .ayl2-b{display:grid!important;grid-template-columns:minmax(0,55fr) minmax(0,45fr)!important;grid-template-rows:auto!important;gap:10px!important;align-items:start!important;height:calc(100vh - 190px)!important;max-height:calc(100vh - 190px)!important;overflow:hidden!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-main{grid-column:1!important;grid-row:1!important;min-height:0!important;min-width:0!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-v{height:auto!important;aspect-ratio:16/9!important;max-height:calc(100vh - 230px)!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-side{grid-column:2!important;grid-row:1!important;display:flex!important;flex-direction:column!important;gap:6px!important;min-height:0!important;min-width:0!important;max-height:calc(100vh - 190px)!important;overflow:hidden!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-list{height:auto!important;flex:1 1 auto!important;min-height:120px!important;max-height:none!important;overflow-y:auto!important}'
+    /* Main's call (01:30): at short-and-wide the list column exists only so a channel can be picked;
+       once one is playing the picture takes the window, as the 1024 non-tv path already does, and the
+       layer's Channels button is the way back to the list. */
+    + 'html:not(.tv).ay-play #ay-live2 .ayl2-b{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important}'
+    + 'html:not(.tv).ay-play #ay-live2 .ayl2-side{display:none!important;width:0!important;min-width:0!important;max-width:0!important;flex:0 0 0!important}'
+    + 'html:not(.tv).ay-play #ay-live2 .ayl2-main{width:100%!important;max-width:100%!important;position:static!important}'
+    + 'html:not(.tv).ay-play #ay-live2 .ayl2-v{width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:calc(100vh - 228px)!important;margin:0!important}}}'
+    + 'html:not(.tv) #ay-live2 .ayl2-b{grid-template-rows:auto auto!important}'
+    + '#ay-live2 .ayl2-list{min-height:0!important;height:auto!important;max-height:100%!important;overflow-y:auto!important}'
+    + '#ay-live2 .ayl2-side .ayl2-c{flex:0 0 auto!important}'
+    + '#ay-live2 .ayl2-main{grid-column:1!important;grid-row:1!important;min-width:0!important;min-height:0!important;gap:6px!important}'
+    + '#ay-live2 .ayl2-side{grid-column:2!important;grid-row:1!important;min-width:0!important;min-height:0!important;'
+    + 'height:auto!important;align-self:stretch!important;max-height:none!important;overflow-y:auto!important}'
+    + 'html.tv #ay-live2 .ayl2-v{aspect-ratio:16/9!important;flex:0 1 auto!important;width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:auto!important}'
+    /* LG, 01:45: the player itself resized 656x369 -> 987x555 at 1280 (and 1295x728 -> 1625x914 at 1920)
+       because the app hides the info bar and drops its 200px reserve when paused. Pin the playing geometry
+       (100vh - 352px reproduces 369 at 720 and 728 at 1080, the numbers both shells measured) so a paused
+       player keeps the rect it had while playing. */
+    + 'html.tv.ay-play #ay-live2 .ayl2-v{height:calc(100vh - 352px)!important;width:auto!important;max-width:calc(100vw - 480px)!important;max-height:100%!important;aspect-ratio:16/9!important;flex:0 0 auto!important;margin:auto!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-v{aspect-ratio:16/9!important;flex:0 0 auto!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:calc(100vh - 340px)!important;margin:0 auto!important}'
+    + '#ay-live2 .ayv-wrap{width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important}'
+    + '#ay-live2 .ayv-wrap video{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important}'
+    + '#ay-live2 .ayl2-main{flex:1 1 auto!important;width:100%!important;min-width:0!important}'
+    + '#ay-live2 .ayl2-side{flex:0 0 auto!important;height:auto!important;max-height:none!important}'
+    + '#ay-live2 .ayl2-info{height:38px!important;max-height:38px!important;overflow:hidden!important;margin-top:-6px!important}'
+    + '#ay-live2 .ayl2-b{margin:0!important;padding:0!important}'
+    + '#ay-live2 .ayl2-v{margin-left:0!important;align-self:flex-start!important}'
+    + '#ay-live2 .ayl2-v{margin:0!important}#ay-live2 .ayl2-main{padding:0!important}'
+    + '.minibar{display:none!important}'
+    + '#ay-live2 .ayl2-info{padding:6px 8px!important;gap:4px!important}'
+    + '#ay-live2 .ayl2-g,#ay-live2 .ayl2-lbl{display:none!important}'
+    + '#ay-live2 .ayl2-info-bar{display:none!important}'
+    + '#ay-live2 .ayl2-info{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important}'
+    + '#ay-live2 .ayl2-info-hd{flex:1 1 auto!important;min-width:0!important;align-items:center!important}'
+    + '#ay-live2 .ayl2-info-rem{flex:0 0 auto!important;font-size:10.5px!important}'
+    + '#ay-live2 .ayl2-info-title{font-size:11.5px!important;-webkit-line-clamp:1!important}'
+    + '#ay-live2 .ayl2-h .t{font-size:16px!important}'
+    + '#ay-lastch .r{min-height:30px!important;padding:4px 6px!important}'
+    + '#ay-lastch{display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;overflow-x:auto!important;margin:0!important;min-height:28px!important;height:28px!important}'
+    + '#ay-lastch .h{flex:0 0 auto!important;font-size:10px!important}'
+    + '#ay-lastch-list{flex-direction:row!important;display:flex!important;gap:6px!important}'
+    + '#ay-lastch .r{flex:0 0 auto!important;min-height:26px!important;padding:3px 7px!important}'
+    + '.ay-side{width:64px!important;min-width:64px!important;flex:0 0 64px!important;overflow:hidden!important}'
+    + '.ay-side .ay-item{justify-content:center!important;padding:0!important;font-size:0!important;gap:0!important}'
+    + '.ay-side .ay-item .ic{font-size:17px!important}'
+    + '.ay-side .ay-item span:not(.ic){display:none!important}'
+    + '.khint{max-height:22px!important;overflow:hidden!important;font-size:10px!important}'
+    + '#ay-live2 .ayl2-c{min-height:34px!important;padding:5px 8px!important}'
+    + '#ay-live2 .ayl2-c .nm{font-size:11.5px!important}'
+    + '#ay-live2 .ayl2-c .n{flex:0 0 22px!important;height:22px!important;font-size:10px!important}'
+    + '#aypl .aypl-btns{grid-template-columns:repeat(5,1fr)!important;gap:4px!important}'
+    + '#aypl .aypl-b{padding:5px 1px 4px!important;font-size:8.5px!important}'
+    + '#aypl .aypl-b svg{width:14px!important;height:14px!important}'
+    + '#aypl .aypl-lg{display:none!important}'
+    + '#aypl .aypl-h,#aypl .aypl-last{display:none!important}'
+    + '#aypl .aypl-meta b{font-size:12px!important}#aypl .aypl-meta i{font-size:9.5px!important}'
+    + '#aypl .aypl-card{padding:7px 9px!important;border-radius:13px!important}'
+    + '}'
+    + '@media (max-width:699px){'
+    + '#aypl .aypl-lg{display:none}'
+    + '#aypl .aypl-h,#aypl .aypl-last{display:none!important}'
+    + '#aypl .aypl-card{padding:8px 10px;border-radius:14px}'
+    + '#aypl .aypl-meta b{font-size:12.5px}#aypl .aypl-meta i{font-size:10px}'
+    + '#aypl .aypl-bar{margin-top:6px}#aypl .aypl-tm{margin-top:3px;font-size:9.5px}'
+    + '#aypl .aypl-btns{gap:5px;margin-top:6px}#aypl .aypl-b{padding:6px 1px 5px;font-size:9px;border-radius:10px}'
+    + '#aypl .aypl-b svg{width:15px;height:15px}'
+    + '}'
+    + '@media (min-width:1100px){.ay-gprev{margin:14px 24px 10px;padding:16px 20px}'
+    + '.ay-gprev .pv-nm{font-size:22px}.ay-gprev .pv-b b{font-size:17px}.ay-gprev .pv-b i{font-size:14px}'
+    + '.ay-gprev .pv-t{font-size:13px}}'
+    + '@media (min-width:1100px){'
+    + '.aypl{padding:14px}'
+    + '.aypl-card{padding:16px 20px;border-radius:18px}'
+    + '.aypl-lg{width:62px;height:62px;border-radius:16px;font-size:16px}'
+    + '.aypl-meta b{font-size:24px}.aypl-meta i{font-size:15px}'
+    + '.aypl-bd span{font-size:12px;padding:6px 9px}'
+    + '.aypl-tm{font-size:13px}'
+    + '.aypl-btns{gap:14px;margin-top:16px}'
+    + '.aypl-b{padding:14px 6px 12px;border-radius:16px;font-size:13px;gap:8px}'
+    + '.aypl-b svg{width:26px;height:26px}'
+    + '.aypl-h{font-size:14px}'
+    + '.aypl-ch{padding:12px 14px;font-size:15px;border-radius:14px}'
+    + '.aypl-ch span.n{width:34px;height:34px;font-size:13px}'
+    + '.ay-chg{padding:16px;border-radius:16px;margin:12px 16px 0}'
+    + '.ay-chg .tx b{font-size:16px}.ay-chg .tx i{font-size:13px}'
+    + '.aykb-k{height:56px;font-size:20px}'
+    + '.aykb{bottom:0;padding:12px 16px 18px}'
+    + '}';
+
+  function style() {
+    if (doc.getElementById('ay51css')) return;
+    var s = doc.createElement('style'); s.id = 'ay51css'; s.textContent = CSS;
+    (doc.head || doc.documentElement).appendChild(s);
+  }
+
+  /* ---------- change tracking ---------- */
+  var CHG = 'ay_changed_v1';
+  function chgList() { try { return JSON.parse(localStorage.getItem(CHG) || '[]'); } catch (e) { return []; } }
+  function chgSave(a) { try { localStorage.setItem(CHG, JSON.stringify(a.slice(0, 60))); } catch (e) { } }
+  function hookStorage() {
+    if (window.__ay51hook) return; window.__ay51hook = 1;
+    var orig = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function (k, v) {
+      var prev = null, had = false;
+      try { prev = localStorage.getItem(k); had = prev !== null; } catch (e) { }
+      var r = orig(k, v);
+      try {
+        if (k !== CHG && /^(ay|yasin|ayt)/i.test(k)) {
+          var a = chgList().filter(function (x) { return x.k !== k; });
+          // keep the value it had before this change so the row can be put back
+          a.unshift({ k: k, t: Date.now(), had: had, prev: (prev !== null && prev.length < 20000) ? prev : null });
+          chgSave(a);
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ---------- player layer ---------- */
+  var hideT = 0, tickT = 0;
+
+  function initials(n) {
+    var s = String(n || 'TV').replace(/[^\w\u0600-\u06FF ]+/g, ' ').trim();
+    var p = s.split(/\s+/);
+    return ((p[0] || 'TV').slice(0, 2) + (p[1] ? '' : '')).toUpperCase().slice(0, 4);
+  }
+  function hhmm(d) { var h = d.getHours(), m = d.getMinutes(); return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; }
+
+  /* app.html declares PL with const, so it is a global binding but NOT a property of window:
+     window.PL is always undefined here. Read the binding itself. */
+  function plObj() { try { return (typeof PL !== 'undefined') ? PL : null; } catch (e) { return null; } }
+  function plTitle() {
+    try {
+      var v = $('.ayv-wrap video');
+      if (v && v.getAttribute('data-ay-name')) return v.getAttribute('data-ay-name');
+    } catch (e) { }
+    try {
+      if (window.PL && PL.title) return PL.title;
+      var t = $('.plwrap .pltitle') || $('.plwrap .t') || $('.plwrap h3');
+      if (t && t.textContent.trim()) return t.textContent.trim();
+    } catch (e) { }
+    try { if (window.PL && PL.item && PL.item.name) return PL.item.name; } catch (e3) { }
+    try { var lc = (window.lastChanFor && lastChanFor()); if (lc && lc.name) return lc.name; } catch (e) { }
+    /* v753: with nothing else to go on, do not claim a channel while the panel is playing a film (main, 21:54) */
+    try { if (!($('#aypl') && $('#aypl').classList.contains('live'))) return T('مشاهدة', 'Playing'); } catch (e4) { }
+    return T('قناة مباشرة', 'Live channel');
+  }
+
+  function buildPl() {
+    var w = doc.createElement('div');
+    w.className = 'aypl'; w.id = 'aypl';
+    w.innerHTML = ''
+      + '<div class="aypl-card">'
+      + '  <div class="aypl-r1">'
+      + '    <div class="aypl-lg" id="aypl-lg">TV</div>'
+      + '    <div class="aypl-meta"><b id="aypl-nm">—</b><i id="aypl-pg">—</i></div>'
+      + '    <div class="aypl-bd" id="aypl-bd"></div>'
+      + '  </div>'
+      + '  <div class="aypl-bar"><i id="aypl-fill"></i></div>'
+      + '  <div class="aypl-tm"><span id="aypl-t0">--:--</span><b id="aypl-rem"></b><span id="aypl-t1">--:--</span></div>'
+      + '  <div class="aypl-btns" id="aypl-btns"></div>'
+      + '  <div class="aypl-quick" id="aypl-quick"></div>'
+      + '  <div class="aypl-h" id="aypl-h"></div>'
+      + '  <div class="aypl-last" id="aypl-last"></div>'
+      + '</div>';
+    doc.body.appendChild(w);
+    w.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    return w;
+  }
+
+  function plBtn(icon, label, fn, cls) {
+    var b = doc.createElement('button');
+    b.className = 'aypl-b' + (cls ? ' ' + cls : '');
+    b.type = 'button';
+    b.innerHTML = '<svg viewBox="0 0 24 24">' + icon + '</svg><span>' + label + '</span>';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); try { fn(); } catch (err) { } poke(); });
+    return b;
+  }
+
+  function clickPlayer(p) {
+    var b = $('.plwrap [data-p="' + p + '"]') || $('[data-p="' + p + '"]');
+    if (b) { try { b.click(); } catch (e) { } return true; }
+    return false;
+  }
+
+  /* The seek used doc.querySelector('video'), which returns #tvpv: a 0x0 element with no src and
+     duration NaN, so every seek returned without touching the stream on screen. Target the video that
+     is actually visible and playing instead. */
+  function actVid() {
+    var cands = ['#ay-live2 .ayl2-v video', '.ayl2-v video', '.ayv-wrap video', '.plwrap video'];
+    for (var i = 0; i < cands.length; i++) {
+      var v = $(cands[i]);
+      if (v) { var r = v.getBoundingClientRect(); if (r.width > 40 && r.height > 40) return v; }
+    }
+    var all = [].slice.call(doc.querySelectorAll('video'));
+    for (var j = 0; j < all.length; j++) {
+      var q = all[j].getBoundingClientRect();
+      if (q.width > 40 && q.height > 40) return all[j];
+    }
+    return null;
+  }
+  /* v825: the seek window is the truth, not the container. A live channel can carry a real archive window
+     (measured by review 1: duration 40.8 s, seekable 0.0-50.4) and the old live-container test refused it,
+     so «تقديم»/«تأخير» did nothing. Anything with a seekable range longer than 2 s is seekable. */
+  function seekWin(v) {
+    try {
+      if (!v || !v.seekable || !v.seekable.length) return null;
+      var s0 = v.seekable.start(0), e0 = v.seekable.end(v.seekable.length - 1);
+      if (!isFinite(s0) || !isFinite(e0) || (e0 - s0) < 2) return null;
+      return { s: s0, e: e0 };
+    } catch (e) { return null; }
+  }
+  function seekBy(sec) {
+    try {
+      var v = actVid();
+      if (!v) return false;
+      var w = seekWin(v), d = v.duration, cur = v.currentTime, t = cur + sec;
+      if (w) t = Math.min(w.e - 0.3, Math.max(w.s + 0.2, t));
+      else if (isFinite(d) && d > 0) t = Math.max(0, Math.min(d - 0.5, t));
+      else return false;
+      try { v.currentTime = t; } catch (e0) { }
+      /* a paused or freshly buffered element sometimes ignores the first assignment */
+      if (Math.abs(v.currentTime - cur) < 0.05) { try { v.currentTime = t; } catch (e1) { } }
+      /* a paused MSE element does not always repaint a new currentTime on a TV browser: nudge it into a
+         frame and put it straight back to paused, so seeking works without resuming playback */
+      if (v.paused) {
+        try {
+          var pr = v.play();
+          if (pr && pr.then) pr.then(function () { try { v.pause(); } catch (e2) { } }, function () { });
+        } catch (e3) { }
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function togglePlay() {
+    var v = actVid();
+    if (!v) return false;
+    try {
+      if (v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); }
+      else { v.pause(); }
+      return true;
+    } catch (e) { return false; }
+  }
+
+
+  /* Main (03:07): the test stream does carry subtitles (subtitles/ar, mode showing), but the layer's
+     subtitle/quality/audio buttons went through clickPlayer(), which looks for the app's own [data-p]
+     control bar - and that bar no longer exists in the DOM. So the buttons said "no subtitles" while
+     Arabic text was on screen. Read the state from the element and the HLS instance instead. */
+  function plHls() {
+    try {
+      if (window.__ayl2hls && window.__ayl2hls.levels && window.__ayl2hls.levels.length) return window.__ayl2hls;
+      var l = window.__ayHlsList || [], best = null;
+      for (var i = 0; i < l.length; i++) { if (l[i] && l[i].levels && l[i].levels.length) { if (!best || l[i].levels.length > best.levels.length) best = l[i]; } }
+      return best || window.__ayl2hls || null;
+    } catch (e) { return null; }
+  }
+  function plSubs() {
+    var v = null; try { v = actVid(); } catch (e) { }
+    if (!v || !v.textTracks) return [];
+    return [].slice.call(v.textTracks).filter(function (t) { return t.kind === 'subtitles' || t.kind === 'captions'; });
+  }
+  var plOpener = null;
+  function plMenuClose(restore) {
+    var m = document.getElementById('ay-pl-menu'); if (m) m.parentNode.removeChild(m);
+    /* v741: the menu row had the focus; removing it dropped focus to <body> (measured v740 @1280 after picking 720p:
+       activeElement BODY; on a TV the remote then went to the sidebar). Give it back to the button that opened it. */
+    if (restore) {
+      var tgt = (plOpener && plOpener.isConnected) ? plOpener : null;
+      if (!tgt) { try { tgt = [].slice.call(document.querySelectorAll('#aypl .aypl-b')).filter(function (b) { return /الجودة|Quality/.test(b.textContent || '') && b.getBoundingClientRect().width > 2; })[0] || null; } catch (e) { } }
+      if (tgt) { try { tgt.focus(); } catch (e) { } }
+    }
+  }
+  function plMenu(entries) {
+    try { var ae = document.activeElement; plOpener = (ae && ae !== document.body && ae.closest && ae.closest('#aypl')) ? ae : plOpener; } catch (e) { }
+    plMenuClose();
+    var host = document.getElementById('aypl'); if (!host) return;
+    var m = doc.createElement('div'); m.id = 'ay-pl-menu';
+    m.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:84px;min-width:150px;max-width:80%;background:rgba(10,16,32,.96);border:1px solid rgba(120,160,255,.35);border-radius:12px;padding:6px;z-index:9;display:flex;flex-direction:column;gap:4px;pointer-events:auto';
+    entries.forEach(function (e) {
+      var r = doc.createElement('button'); r.type = 'button';
+      r.textContent = (e.on ? '✓ ' : '') + e.label;
+      r.style.cssText = 'all:unset;pointer-events:auto;cursor:pointer;padding:9px 12px;border-radius:8px;font:600 14px/1.2 inherit;color:#fff;background:' + (e.on ? 'rgba(70,130,255,.35)' : 'transparent');
+      r.onclick = function () { try { e.pick(); } catch (x) { } plMenuClose(true); refreshPlBtns(); };
+      r.setAttribute('tabindex', '0');
+      r.addEventListener('keydown', function (ev) {
+        var k = ev.key;
+        if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack') { ev.preventDefault(); ev.stopPropagation(); plMenuClose(true); }
+        else if (k === 'ArrowDown' && r.nextElementSibling) { ev.preventDefault(); ev.stopPropagation(); r.nextElementSibling.focus(); }
+        else if (k === 'ArrowUp' && r.previousElementSibling) { ev.preventDefault(); ev.stopPropagation(); r.previousElementSibling.focus(); }
+        else if (k === 'Enter') { ev.preventDefault(); ev.stopPropagation(); r.click(); }
+      });
+      if (e.on) r.setAttribute('data-on', '1');
+      m.appendChild(r);
+    });
+    host.appendChild(m);
+    try { var f = m.querySelector('[data-on]') || m.firstChild; if (f) f.focus(); } catch (e) { }
+  }
+  /* Subtitles are drawn by us, not by the browser: the native cue box sits at the bottom of the
+     picture, which on a phone is exactly where the layer's card is. Track mode stays 'hidden' when
+     subtitles are on (cues active, nothing drawn natively) and 'disabled' when they are off. */
+  function ayCue() {
+    try {
+      var v = null; try { v = actVid(); } catch (e) { }
+      var el = document.getElementById('ay-cue');
+      if (!el) {
+        el = doc.createElement('div'); el.id = 'ay-cue'; doc.body.appendChild(el);
+        el.style.cssText = 'position:fixed;left:8px;right:auto;bottom:12px;text-align:center;color:#fff;background:rgba(0,0,0,.62);border-radius:9px;padding:7px 10px;display:none;z-index:2147482000;pointer-events:none;font-size:15px;line-height:1.35;font-weight:600;text-shadow:0 2px 6px #000';
+      }
+      /* Main (03:11): bottom of the picture by default, centred, right-aligned in Arabic; lift above the
+         card only while the controls are open. The box lives on <body> so it stays visible when the
+         layer hides itself while watching. */
+      if (v) {
+        var vr = v.getBoundingClientRect();
+        var rtl = false;
+        try { rtl = getComputedStyle(doc.body).direction === 'rtl'; } catch (e) { }
+        el.style.left = Math.max(8, Math.round(vr.left) + 8) + 'px';
+        el.style.right = 'auto';
+        el.style.width = Math.max(120, Math.round(vr.width) - 16) + 'px';
+        var card = null;
+        try { card = doc.querySelector('#aypl .aypl-card') || document.getElementById('aypl-btns'); } catch (e) { }
+        var cr = card ? card.getBoundingClientRect() : null;
+        /* the app hides the whole layer with opacity while watching; the card keeps opacity 1, so read
+           the layer's own opacity, not the card's */
+        var cop = 1;
+        try { var lay = document.getElementById('aypl'); cop = parseFloat(getComputedStyle(lay).opacity); } catch (e) { }
+        var cardOpen = !!(cr && cr.height > 40 && cr.top > vr.top && cr.top < vr.bottom && (isNaN(cop) ? 1 : cop) > 0.15);
+        /* Main (03:21): one rule - bottom of the picture; if the card covers that, just above the card; if
+           there is no room above it, just below the card; always inside the picture, never on the card. */
+        var ch = el.offsetHeight || 34;
+        /* Main (03:24): bottom of the picture whenever there is room for it that is not on the card; if the
+           space between the card's bottom and the picture's bottom is smaller than the cue, hide the cue
+           while the layer is open - the layer fades after 5s and the cue comes straight back. */
+        var freeUnder = (vr.bottom - 8) - (cardOpen && cr ? cr.bottom : vr.top);
+        if (cardOpen && cr && freeUnder < ch) { el.style.display = 'none'; el.textContent = ''; return; }
+        var y = vr.bottom - 12 - ch;
+        el.style.top = Math.round(Math.max(vr.top + 2, Math.min(y, vr.bottom - ch - 2))) + 'px';
+        el.style.bottom = 'auto';
+      }
+      var ts = plSubs(), on = null;
+      if (window.__aySubOn === false) { el.style.display = 'none'; el.textContent = ''; return; }
+      for (var i2 = 0; i2 < ts.length; i2++) { on = ts[i2]; break; }
+      if (!on) { el.style.display = 'none'; el.textContent = ''; return; }
+      var c = (on.activeCues && on.activeCues.length) ? on.activeCues[0] : null;
+      if (c && c.text) {
+        el.textContent = c.text; el.style.display = 'block';
+        /* Arabic lines read right-aligned whatever the interface language is */
+        el.style.textAlign = /[\u0600-\u06FF]/.test(c.text) ? 'right' : 'center';
+      }
+      else { el.style.display = 'none'; el.textContent = ''; }
+      try { refreshPlBtns(); } catch (e) { }
+    } catch (e) { }
+  }
+  /* Defect 14: on a live edge stream a seek does not just fail, it takes the channel down - the
+     player falls into its retry ladder (Trying MPEG-TS), the picture goes black and never returns.
+     A stream with no seekable range and no finite duration is live: never touch currentTime there. */
+  function liveEdgeNoArchive() {
+    try {
+      var v = actVid();
+      if (!v) return false;
+      /* v813: a live channel that really offers an archive must be seekable. The container check used to run
+         first and returned true unconditionally, so «تقديم»/«تأخير» refused on every channel, including the
+         ones whose own seekable window reaches back more than a minute. Ask the media first. */
+      if (canSeekBack()) return false;
+      /* the Live screen's own picture is a live channel by definition - a channel that happens to
+         report a short finite duration (some providers do) is still live and must not be seeked */
+      try { if (v.closest && v.closest('#aylv2, #ay-live2, .ayl2-v')) return true; } catch (e2) { }
+      if (isFinite(v.duration) && v.duration > 0) return false;
+      return !canSeekBack();
+    } catch (e) { return false; }
+  }
+  function liveNoSeekMsg() {
+    toast(T('\u0627\u0644\u0642\u0646\u0627\u0629 \u0645\u0628\u0627\u0634\u0631\u0629 \u2014 \u0645\u0641\u064a\u0634 \u062a\u0642\u062f\u064a\u0645 \u0623\u0648 \u062a\u0623\u062e\u064a\u0631', 'Live channel - no seek'));
+  }
+  function canSeekBack() {
+    try {
+      var vids = [].slice.call(doc.querySelectorAll('video'));
+      var best = 0;
+      for (var i = 0; i < vids.length; i++) {
+        var v = vids[i];
+        if (!v || !v.seekable || !v.seekable.length) continue;
+        var a = v.seekable.start(0), b = v.seekable.end(v.seekable.length - 1);
+        if (isFinite(a) && isFinite(b) && b - a > best) best = b - a;
+      }
+      return best > 60;
+    } catch (e) { return false; }
+  }
+  function refreshOne(box) {
+    try {
+      var subs = plSubs(), h = plHls();
+      var sb = box.querySelector('[data-ay="subs"]');
+      if (sb) {
+        sb.style.setProperty('display', subs.length ? 'flex' : 'none', 'important');
+        var on = (window.__aySubOn !== false);
+        sb.classList.toggle('on', on);
+        sb.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var sp = sb.querySelector('span');
+        if (sp) sp.textContent = on ? T('إلغاء الترجمة', 'Subtitles off') : T('الترجمة', 'Subtitles');
+      }
+      var qb = box.querySelector('[data-ay="quality"]');
+      /* v814: the provider sends one level and one audio track on every channel (measured on 96 live playlists:
+         no master playlist, no EXT-X-MEDIA audio). A quality button that only shows the current level does
+         nothing, and Ahmed's rule is a visible button must work or go - so it stays hidden unless there is a
+         real choice. Same test for the audio button below. */
+      if (qb) qb.style.setProperty('display', (h && h.levels && h.levels.length >= 2) ? 'flex' : 'none', 'important');
+      var ab = box.querySelector('[data-ay="audio"]');
+      if (ab) ab.style.setProperty('display', (h && h.audioTracks && h.audioTracks.length >= 2) ? 'flex' : 'none', 'important');
+      /* Wave 0 item 5 (Ahmed's rule: a visible button must work or go): "Start over" belongs to channels
+         with an archive. Ask the media itself - a stream that can be seeked back more than a minute has
+         something to start over from; a plain live edge cannot. One writer, here, like the other buttons. */
+      /* v825: no seek window -> the two seek buttons are not shown at all (a visible button must work) */
+      var sw = !!seekWin(actVid());
+      var rw = box.querySelector('[data-ay="rew"]'), fw = box.querySelector('[data-ay="fwd"]');
+      if (rw) rw.style.setProperty('display', sw ? 'flex' : 'none', 'important');
+      if (fw) fw.style.setProperty('display', sw ? 'flex' : 'none', 'important');
+      var ar = box.querySelector('[data-ay="arch"]');
+      if (ar) ar.style.setProperty('display', canSeekBack() ? 'grid' : 'none', 'important');
+      var ap = box.querySelector('[data-ay="aspect"]');
+      if (ap) {
+        var curA = 'contain';
+        try { curA = String((S.settings && S.settings.aspect) || 'contain'); } catch (e) { }
+        var asp = ap.querySelector('span');
+        if (asp) asp.textContent = curA === 'cover' ? T('ملء الصورة', 'Fill') : curA === 'fill' ? T('تمديد', 'Stretch') : T('مقاس الصورة', 'Aspect');
+        ap.classList.toggle('on', curA !== 'contain');
+      }
+      var spb = box.querySelector('[data-ay="sleep"]');
+      if (spb) {
+        var st2 = null;
+        try { st2 = (plObj() || {}).sleep || null; } catch (e) { st2 = null; }
+        var live2 = !!(st2 && st2.at);
+        var ssp = spb.querySelector('span');
+        if (ssp) ssp.textContent = live2 ? (T('باقي ', 'left ') + Math.max(1, Math.round((st2.at - Date.now()) / 60000)) + T(' د', 'm')) : T('مؤقت النوم', 'Sleep');
+        spb.classList.toggle('on', live2);
+      }
+    } catch (e) { }
+  }
+  /* take the subtitle drawing over from the browser on every pass: the native cue box lands under the card */
+  /* the page builds its screens twice; act on every button bar, not the first match in the DOM */
+  function hideSeek() {
+    try {
+      var b = doc.querySelectorAll('#aypl-btns [data-ay="rew"],#aypl-btns [data-ay="fwd"]');
+      for (var i = 0; i < b.length; i++) b[i].style.setProperty('display', 'none', 'important');
+    } catch (e) { }
+  }
+  function refreshPlBtns() { try { [].forEach.call(doc.querySelectorAll('#aypl-btns'), refreshOne); } catch (e) { } }
+
+  /* Main (03:18): #ay-sub.ay-nosb is a fixed box (top 74, bottom 327 -> 79px tall) with an INLINE
+     padding-top:72px !important, so its content box was 1px and overflow:hidden cut the category pills
+     (pills 130-162, bar ends 153). The height comes from the insets and the padding is inline-important,
+     so neither a stylesheet rule nor height:auto can win - set the padding on the element itself. */
+  /* the phone path builds its own Hls instance and never sets __ayl2hls, so the quality button read zero
+     levels and hid itself. Keep a handle on every instance the app creates. */
+  try {
+    setInterval(function () {
+      try {
+        if (window.Hls && !window.Hls.__ayWrapped) {
+          var _H = window.Hls;
+          var W = function (cfg) { var inst = new _H(cfg); try { (window.__ayHlsList = window.__ayHlsList || []).push(inst); } catch (e) { } return inst; };
+          W.prototype = _H.prototype; W.Events = _H.Events; W.isSupported = _H.isSupported;
+          W.DefaultConfig = _H.DefaultConfig; W.__ayWrapped = true; W.__ayInner = _H;
+          window.Hls = W;
+        }
+      } catch (e) { }
+    }, 700);
+  } catch (e) { }
+
+  try {
+    var fixSub = function () {
+      var b = document.getElementById('ay-sub'); if (!b) return;
+      if (b.style.getPropertyValue('padding-top') !== '8px') b.style.setProperty('padding-top', '8px', 'important');
+    };
+    fixSub(); setInterval(fixSub, 800);
+  } catch (e) { }
+
+  try { setInterval(function () { if (document.getElementById('aypl')) { try { var _ts = plSubs(); for (var _i = 0; _i < _ts.length; _i++) { _ts[_i].mode = (window.__aySubOn === false) ? 'disabled' : 'hidden'; } } catch (e) { } refreshPlBtns(); ayCue(); } }, 600); } catch (e) { }
+
+  /* Wave 1 item 7: one press from inside a channel to the guide and to the watch history. The app's
+     own "last channels" row is hidden on phones, so this row lives on the card itself. */
+  function fillQuick() {
+    var box = doc.getElementById('aypl-quick');
+    if (!box || box.getAttribute('data-built') === '1') return;
+    box.setAttribute('data-built', '1');
+    box.innerHTML = '';
+    var mk = function (ar, en, icon, fn) {
+      var b = doc.createElement('button');
+      b.type = 'button'; b.className = 'aypl-qb';
+      b.innerHTML = '<svg viewBox="0 0 24 24">' + icon + '</svg><span>' + T(ar, en) + '</span>';
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        try { fn(); } catch (err) { }
+      });
+      box.appendChild(b);
+    };
+    mk('الدليل', 'Guide', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/>', function () {
+      try { closePlayer(true); } catch (e) { }
+      try { go('guide', {}); } catch (e) { }
+    });
+    mk('السجل', 'History', '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>', function () {
+      try { closePlayer(true); } catch (e) { }
+      try { S.ui.favTab = 'recent'; } catch (e) { }
+      try { go('favs', {}); } catch (e) { }
+    });
+  }
+
+  function fillBtns() {
+    var box = $('#aypl-btns'); if (!box) return;
+    try { fillQuick(); } catch (e0) { }
+    if (box.getAttribute('data-built') === '1') return;
+    box.setAttribute('data-built', '1');
+    function add(icon, ar, en, fn, ay) {
+      var b = plBtn(icon, T(ar, en), fn);
+      if (ay) b.setAttribute('data-ay', ay);
+      box.appendChild(b);
+      return b;
+    }
+    add('<path d="M8 5v14l11-7z"/><path d="M5 5v14"/>', 'تشغيل/إيقاف', 'Play/Pause', function () {
+      if (!clickPlayer('play')) togglePlay();
+    }, 'play');
+    add('<path d="M11 19V5l-7 7z"/><path d="M20 5v14"/>', 'تأخير', 'Back', function () {
+      if (!seekWin(actVid())) { hideSeek(); return; }
+      if (!seekBy(-10)) clickPlayer('rew');
+    }, 'rew');
+    add('<path d="M13 5v14l7-7z"/><path d="M4 5v14"/>', 'تقديم', 'Forward', function () {
+      if (!seekWin(actVid())) { hideSeek(); return; }
+      if (!seekBy(10)) clickPlayer('fwd');
+    }, 'fwd');
+    add('<path d="M4 17V9a2 2 0 0 1 2-2h2"/><path d="M2 12l4-4 4 4"/><rect x="12" y="6" width="9" height="12" rx="2"/>', 'الكاست', 'Cast', function () {
+      if (!clickPlayer('cast')) toast(T('البث على الشاشة مش متاح', 'Casting is not available'));
+    }, 'cast');
+    try { var cb = box.querySelector('[data-ay="cast"]'); if (cb && !(typeof castSupported === 'function' ? castSupported(actVid() || doc.createElement('video')) : false)) cb.style.display = 'none'; } catch (e) { }
+    add('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M7 12h7M7 9h10"/>', 'الترجمة', 'Subtitles', function () {
+      var ts = plSubs(); if (!ts.length) return;
+      /* the app re-enables its own subtitle track, so hold our own state and enforce it on every pass */
+      var on = (window.__aySubOn !== false);
+      window.__aySubOn = !on;
+      for (var j = 0; j < ts.length; j++) ts[j].mode = window.__aySubOn ? 'hidden' : 'disabled';
+      ayCue(); refreshPlBtns();
+    }, 'subs');
+    add('<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8"/>', 'القنوات', 'Channels', function () {
+      try { closePlayer(true); } catch (e) { }
+      try { go('live', {}); } catch (e) { }
+    }, 'channels');
+    add('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/>', 'الدليل', 'Guide', function () {
+      try { closePlayer(true); } catch (e) { }
+      try { go('guide', {}); } catch (e) { }
+    }, 'guide');
+    add('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/>', 'الصوت', 'Audio', function () {
+      var h = plHls(); var tr = (h && h.audioTracks) ? h.audioTracks : [];
+      if (tr.length < 2) return;
+      plMenu(tr.map(function (t, i) { return { label: (t.name || t.lang || ('Audio ' + (i + 1))), on: i === h.audioTrack, pick: function () { try { h.audioTrack = i; } catch (e) { } } }; }));
+    }, 'audio');
+    add('<circle cx="12" cy="12" r="3"/><path d="M4 12h2M18 12h2M12 4v2M12 18v2"/>', 'الجودة', 'Quality', function () {
+      var h = plHls(); var lv = (h && h.levels) ? h.levels : [];
+      if (lv.length < 2) return;
+      /* Main (16:25): the menu listed the levels but picking one only wrote h.currentLevel, which the ABR
+         took straight back, and nothing was saved - so it read as a lie. Now: an Auto row first, a pick
+         sets the level manually (nextLevel + currentLevel), and the choice is kept in S.settings.quality
+         and re-applied by ay139 on the next stream. */
+      var saved = 'auto';
+      try { saved = String((S.settings && S.settings.quality) || 'auto'); } catch (e) { }
+      function keep(v) { try { S.settings.quality = v; saveState(); } catch (e) { } }
+      function setLvl(i) {
+        try { h.__ayQ = 1; } catch (e) { }
+        if (i < 0) {
+          try { h.currentLevel = -1; h.nextLevel = -1; h.autoLevelEnabled = true; } catch (e) { }
+          keep('auto'); return;
+        }
+        try { h.nextLevel = i; h.currentLevel = i; } catch (e) { }
+        keep(String(i));
+      }
+      var ents = [{ label: T('تلقائي', 'Auto'), on: (saved === 'auto'), pick: function () { setLvl(-1); } }];
+      lv.forEach(function (l, i) {
+        ents.push({
+          label: (l.height ? (l.height + 'p') : ('#' + (i + 1))) + (l.bitrate ? ' · ' + Math.round(l.bitrate / 1000) + 'k' : ''),
+          on: (saved === String(i)) || (saved === 'auto' && i === h.currentLevel && !h.autoLevelEnabled),
+          pick: function () { setLvl(i); }
+        });
+      });
+      plMenu(ents);
+    }, 'quality');
+    add('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>', 'من الأول', 'Start over', function () {
+      /* no archive button on the channel: restart the stream we are actually watching rather than
+         doing nothing. Only say it is unavailable when there is no seekable video at all. */
+      if (liveEdgeNoArchive()) { liveNoSeekMsg(); return; }
+      if (seekBy(-1e9)) return;
+      if (!clickPlayer('arch')) toast(T('مش متاح على القناة دي', 'Not available here'));
+    }, 'arch');
+    /* Tizen (02:16): the TV path had three working controls, not five. Mute and fullscreen are real controls
+       here, not stubs: mute flips the video element's muted property and shows its state, fullscreen asks the
+       player container for real fullscreen and leaves it on the same control or on Escape. Plus the way out
+       of the player that was missing from both the layer and the bar. */
+    add('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 9l4 6M23 9l-4 6"/>', 'كتم', 'Mute', function () {
+      var bs = [].slice.call(doc.querySelectorAll('.aypl-b[data-ay="mute"]'));
+      /* Main (02:55): on Android the mute button changed neither muted nor volume. The page builds its
+         screens twice, so actVid() can hand back a different <video> than the one on screen. Mute every
+         visible video at once, so whichever element is the audible one goes quiet. */
+      var vids = [].slice.call(doc.querySelectorAll('video')).filter(function (x) { var r = x.getBoundingClientRect(); return r.width > 40 && r.height > 40; });
+      if (!vids.length) { vids = [].slice.call(doc.querySelectorAll('video')); }
+      if (!vids.length) { toast(T('مفيش فيديو شغال', 'Nothing playing')); return; }
+      var on = false;
+      for (var vi = 0; vi < vids.length; vi++) { if (!vids[vi].muted) { on = true; break; } }
+      for (var vj = 0; vj < vids.length; vj++) {
+        vids[vj].muted = on;
+        try { if (!on && vids[vj].volume === 0) vids[vj].volume = 1; } catch (e) { }
+      }
+      for (var bi = 0; bi < bs.length; bi++) {
+        var b = bs[bi];
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var sp = b.querySelector('span');
+        if (sp) sp.textContent = on ? T('إلغاء الكتم', 'Unmute') : T('كتم', 'Mute');
+      }
+    }, 'mute');
+    add('<path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/>', 'ملء الشاشة', 'Fullscreen', function () {
+      /* v816: at 390 the live screen has neither #ay-live2 nor .ayl2-v, so this returned and something else
+         put the whole grid into fullscreen (video left as a strip at the top). Ask the media which box holds it. */
+      var v0 = actVid();
+      var host = (v0 && v0.closest && (v0.closest('.ayv-wrap') || v0.closest('.ayl2-v') || v0.closest('.ay-ls-grid') || v0.closest('.aypl')))
+        || doc.querySelector('#ay-live2') || doc.querySelector('.ayl2-v') || doc.querySelector('.ay-ls-grid');
+      if (!host) return;
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        try { (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc); } catch (e) { }
+        return;
+      }
+      try {
+        if (host.requestFullscreen) host.requestFullscreen();
+        else if (host.webkitRequestFullscreen) host.webkitRequestFullscreen();
+      } catch (e) { }
+    }, 'fs');
+    /* Main (02:33): fullscreen went in but Escape left it on. Escape and the TV Back key leave it from anywhere. */
+    if (!window.__ayFsKey) {
+      window.__ayFsKey = 1;
+      doc.addEventListener('keydown', function (e) {
+        var k = e.key || '';
+        if (k === 'Escape' || k === 'Esc' || k === 'GoBack' || k === 'Back' || e.keyCode === 27 || e.keyCode === 461) {
+          if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+            try { (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc); } catch (x) { }
+            try { e.preventDefault(); e.stopPropagation(); } catch (x) { }
+          }
+        }
+      }, true);
+    }
+    add('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 18v2M16 18v2"/>', 'مقاس الصورة', 'Aspect', function () {
+      /* Wave 1 item 10: contain -> cover -> fill on the video that is actually playing, and the
+         choice is kept in S.settings.aspect so it survives closing the player. */
+      var order = ['contain', 'cover', 'fill'];
+      var cur = 'contain';
+      try { cur = String((S.settings && S.settings.aspect) || 'contain'); } catch (e) { }
+      var nx = order[(order.indexOf(cur) + 1) % order.length];
+      try { S.settings.aspect = nx; saveState(); } catch (e) { }
+      /* the live picture carries an object-fit:contain!important rule from ay72, so a plain inline
+         style loses. ayAspectApply() is the app's own single writer and now sets it important too. */
+      try { if (window.ayAspectApply) ayAspectApply(); } catch (e) { }
+      try { var vv = actVid(); if (vv) vv.style.setProperty('object-fit', nx, 'important'); } catch (e) { }
+      toast(T('الصورة: ', 'Picture: ') + (nx === 'cover' ? T('ملء', 'fill screen') : nx === 'fill' ? T('تمديد', 'stretch') : T('احتواء', 'fit')));
+      refreshPlBtns();
+    }, 'aspect');
+    add('<path d="M20 14.5A8.5 8.5 0 1 1 10 3.5a6.5 6.5 0 0 0 10 11z"/>', 'مؤقت النوم', 'Sleep', function () {
+      /* Wave 1 item 11: the sleep timer already existed (sleepCycle) but had no button here. */
+      try { sleepCycle(); } catch (e) { }
+      refreshPlBtns();
+    }, 'sleep');
+    add('<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>', 'رجوع', 'Exit player', function () {
+      try { if (window.__ayExitPlay) window.__ayExitPlay(); } catch (e) { }
+    }, 'exit');
+  }
+
+  function lastItems() {
+    var items = [];
+    /* the history recorded on channel start is the source both displays read (Main, 01:35) */
+    try { if (window.__ayHist) items = (window.__ayHist.list() || []).slice(0, 8); } catch (e) { }
+    if (!items.length) { try { items = (window.S && S.watched) ? S.watched.slice(-12) : []; } catch (e) { } }
+    if (!items.length) { try { var lc = lastChanFor(); if (lc) items = [lc]; } catch (e) { } }
+    var seen = {}, out = [];
+    for (var i = items.length - 1; i >= 0 && out.length < 5; i--) {
+      var it = items[i]; if (!it || !it.id || seen[it.id]) continue; seen[it.id] = 1; out.push(it);
+    }
+    /* a channel watched on another playlist is not a channel of this one */
+    try {
+      var lv = (window.AYDATA && window.AYDATA.live) || [];
+      if (lv.length) {
+        var ids = {};
+        for (var k = 0; k < lv.length; k++) ids[String(lv[k].stream_id || lv[k].id)] = 1;
+        out = out.filter(function (x) { return ids[String(x.id)]; });
+      }
+    } catch (e2) { }
+    return out;
+  }
+  function fillPlLast() {
+    var box = doc.getElementById('aypl-last');
+    if (!box) return;
+    var out = lastItems();
+    var sig = out.map(function (x) { return x.id + ':' + (x.name || ''); }).join('|');
+    if (box.getAttribute('data-sig') === sig) return;
+    box.setAttribute('data-sig', sig);
+    box.innerHTML = '';
+    if (!out.length) return;
+    var h = doc.createElement('div');
+    h.className = 'h';
+    h.textContent = T('آخر القنوات', 'Recent');
+    h.style.cssText = 'flex:0 0 auto;font-size:10.5px;font-weight:900;color:#7D90B3;align-self:center';
+    box.appendChild(h);
+    out.slice(0, 5).forEach(function (it) {
+      var c = doc.createElement('button');
+      c.className = 'r'; c.type = 'button';
+      c.style.cssText = 'flex:0 0 auto;display:flex;align-items:center;gap:6px;background:#0E1728;border:1px solid #17263C;border-radius:9px;padding:4px 8px;font:800 11px system-ui;color:#EAF1FF;cursor:pointer';
+      c.textContent = it.name || it.id;
+      c.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        try { playLive(it.id, it.name); } catch (err) { }
+        poke();
+      });
+      box.appendChild(c);
+    });
+  }
+  function fillLast() {
+    fillPlLast();
+    var box = doc.getElementById('ay-lastch-list');
+    if (!box) return;
+    var out = lastItems();
+    var sig = out.map(function (x) { return x.id + ':' + (x.name || ''); }).join('|');
+    if (box.getAttribute('data-sig') === sig) return;
+    box.setAttribute('data-sig', sig);
+    box.innerHTML = '';
+    if (!out.length) {
+      var e = doc.createElement('div');
+      e.className = 'ay-lastch-none'; e.style.cssText = 'border:0;background:none;padding:2px 4px;opacity:.75;cursor:default;font:700 11.5px system-ui';
+      e.innerHTML = '<b>' + T('لسه مفيش قنوات اتفرجت عليها', 'No channels watched yet') + '</b>';
+      box.appendChild(e); return;
+    }
+    out.forEach(function (it, idx) {
+      var c = doc.createElement('button');
+      c.className = 'r'; c.type = 'button';
+      c.innerHTML = '<span class="n">' + (it.num || it.number || (idx + 1)) + '</span><b>' + (it.name || '') + '</b>';
+      c.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        try { playLive(it.id, it.name); } catch (err) { }
+        poke();
+      });
+      box.appendChild(c);
+    });
+  }
+  function sideHide() {
+    try {
+      /* Main (16:25): below 1024 the rail is a drawer with a burger, so the tablet gets the whole width and
+         the picture is not covered by a fixed 236px rail. At 1024 and up it stays the fixed rail. */
+      if (window.innerWidth >= 1024) {
+        if (window.__ay51side) { window.__ay51side.classList.remove('ay-hidden', 'ay-overlay'); }
+        var mb0 = doc.getElementById('ay-menu-btn'); if (mb0) mb0.remove();
+        return;
+      }
+      var items = doc.querySelectorAll('.ay-item');
+      if (!items.length) return;
+      var el = items[0].parentElement, side = null, d = 0;
+      while (el && el !== doc.body && d < 6) {
+        var w = el.getBoundingClientRect().width;
+        var n = el.querySelectorAll('.ay-item').length;
+        if (el.tagName !== 'BUTTON' && n >= 3 && ((w >= 150 && w <= 400) || w === 0)) { side = el; break; }
+        el = el.parentElement; d++;
+      }
+      if (!side || side === doc.body || side === doc.documentElement) return;
+      var tvl = doc.querySelector('.tvl');
+      if (tvl) {
+        tvl.style.setProperty('padding-left', '0', 'important');
+        tvl.style.setProperty('padding-inline-start', '0', 'important');
+        if (window.__ay51tvl !== tvl) {
+          window.__ay51tvl = tvl;
+          try {
+            new MutationObserver(function () {
+              if (tvl.style.paddingLeft !== '0px') {
+                tvl.style.setProperty('padding-left', '0', 'important');
+                tvl.style.setProperty('padding-inline-start', '0', 'important');
+              }
+            }).observe(tvl, { attributes: true, attributeFilter: ['style', 'class'] });
+          } catch (e) { }
+        }
+      }
+      var root = doc.getElementById('ay-live2');
+      if (root) {
+        root.style.setProperty('grid-column', '1 / -1', 'important');
+        root.style.setProperty('margin-inline-start', '0', 'important');
+        root.style.setProperty('width', '100%', 'important');
+        var pr = root.parentElement;
+        if (pr) {
+          pr.style.setProperty('grid-template-columns', 'minmax(0,1fr)', 'important');
+          pr.style.setProperty('padding-inline-start', '0', 'important');
+          pr.style.setProperty('padding-left', '0', 'important');
+          pr.style.setProperty('column-gap', '0', 'important');
+        }
+      }
+      window.__ay51side = side;
+      if (!side.classList.contains('ay-hidden') && !side.classList.contains('ay-overlay')) side.classList.add('ay-hidden');
+      var mb = doc.getElementById('ay-menu-btn');
+      if (mb && mb.parentNode !== doc.body) { try { mb.remove(); } catch (e) { } mb = null; }
+      if (!mb) {
+        mb = doc.createElement('button');
+        mb.id = 'ay-menu-btn'; mb.type = 'button';
+        mb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+        try { doc.documentElement.classList.add('ay-has-burger'); } catch (e) { }
+        /* Main (02:56): the drawer's list had no scrollable child - the nine items were direct children of
+           #ay-side and the account card sat on top of the last two. Wrap the items in their own scroll box
+           between the brand row and the card, and let the card be a normal last row. */
+        try {
+          var wrapSide = function () {
+            var sd = document.getElementById('ay-side'); if (!sd) return;
+            var sc = sd.querySelector('.ay-drw-scroll');
+            if (!sc) { sc = doc.createElement('div'); sc.className = 'ay-drw-scroll'; sd.appendChild(sc); }
+            /* the app stamps ay-overlay on the drawer's children, which makes them position:fixed - strip it */
+            sc.classList.remove('ay-overlay');
+            var items = [].slice.call(sd.children).filter(function (c) { return c !== sc && c.classList && c.classList.contains('ay-item'); });
+            for (var i = 0; i < items.length; i++) sc.appendChild(items[i]);
+            var foot = document.getElementById('ay-subfoot');
+            if (foot && foot.parentNode === sd && foot.nextSibling !== null) sd.appendChild(foot);
+          };
+          wrapSide(); setInterval(wrapSide, 900);
+        } catch (e) { }
+        mb.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var s2 = window.__ay51side; if (!s2) return;
+          if (s2.classList.contains('ay-overlay')) { s2.classList.remove('ay-overlay'); s2.classList.add('ay-hidden'); }
+          else { s2.classList.remove('ay-hidden'); s2.classList.add('ay-overlay'); }
+        });
+        doc.body.appendChild(mb);
+      }
+      /* the drawer had no exit at short-and-wide: Escape and a click outside did nothing, and picking a
+         channel left it over the list. Close it on Escape and on any selection inside it. */
+      if (!window.__ay51esc) {
+        window.__ay51esc = 1;
+        doc.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape' && e.key !== 'Esc') return;
+          var s2 = window.__ay51side; if (!s2 || !s2.classList.contains('ay-overlay')) return;
+          s2.classList.remove('ay-overlay'); s2.classList.add('ay-hidden');
+        }, true);
+        doc.addEventListener('click', function (e) {
+          var s2 = window.__ay51side; if (!s2 || !s2.classList.contains('ay-overlay')) return;
+          if (!e.target || !e.target.closest) return;
+          if (!s2.contains(e.target)) {
+            if (e.target.closest && e.target.closest('#ay-menu-btn')) return;
+            s2.classList.remove('ay-overlay'); s2.classList.add('ay-hidden');
+            return;
+          }
+          if (e.target.closest('.ay-item,button,a')) {
+            s2.classList.remove('ay-overlay'); s2.classList.add('ay-hidden');
+          }
+        }, true);
+      }
+    } catch (e) { }
+  }
+  function groupsRow() {
+    try {
+      if (!(window.innerWidth <= 900 && window.innerHeight <= 620)) return;
+      var side = doc.querySelector('#ay-live2 .ayl2-side');
+      if (!side) return;
+      var host = doc.getElementById('ay-grprow');
+      if (!host) {
+        var cands = doc.querySelectorAll('#ay-live2 div');
+        for (var i = 0; i < cands.length; i++) {
+          var t = (cands[i].textContent || '').trim();
+          if ((t.indexOf('\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0627\u062a') === 0 || t.indexOf('Groups') === 0) && cands[i].children.length >= 2) { host = cands[i]; break; }
+        }
+        if (!host) return;
+        host.id = 'ay-grprow';
+      }
+      host.style.setProperty('display', 'none', 'important');
+      return;
+      host.style.setProperty('display', 'flex', 'important');
+      host.style.setProperty('flex-direction', 'row', 'important');
+      host.style.setProperty('align-items', 'center', 'important');
+      host.style.setProperty('gap', '6px', 'important');
+      host.style.setProperty('height', '30px', 'important');
+      host.style.setProperty('min-height', '30px', 'important');
+      host.style.setProperty('max-height', '30px', 'important');
+      host.style.setProperty('overflow-x', 'auto', 'important');
+      host.style.setProperty('overflow-y', 'hidden', 'important');
+      host.style.setProperty('flex', '0 0 30px', 'important');
+    } catch (e) { }
+  }
+  function killOverlays() {
+    try {
+      if (!(window.innerWidth <= 900 && window.innerHeight <= 620)) return;
+      var v = doc.querySelector('#ay-live2 .ayl2-v');
+      if (!v) return;
+      var vr = v.getBoundingClientRect();
+      if (vr.width < 40 || vr.height < 40) return;
+      var hid = [], all = doc.body.querySelectorAll('*');
+      for (var i = 0; i < all.length; i++) {
+        var e = all[i];
+        if (e.id === 'ay-menu-btn' || e.id === 'aypl') continue;
+        if (e.closest && (e.closest('.ayl2-v') || e.closest('.ayl2-side') || e.closest('.khint') || e.closest('.ayl2-main'))) continue;
+        if (e.classList && (e.classList.contains('ayl2-v') || e.classList.contains('ayl2-side') || e.classList.contains('ayl2-main') || e.classList.contains('ayl2-b'))) continue;
+        var LV = doc.getElementById('ay-live2');
+        if (LV && e.contains(LV)) continue;
+        if (e === doc.body || e === doc.documentElement || e.classList.contains('tvl')) continue;
+        var cs = getComputedStyle(e);
+        if (cs.display === 'none' || (cs.position !== 'absolute' && cs.position !== 'fixed')) continue;
+        var r = e.getBoundingClientRect();
+        if (r.width < 8 || r.height < 8) continue;
+        var hit = !(r.right < vr.left || r.left > vr.right || r.bottom < vr.top || r.top > vr.bottom);
+        if (hit) {
+          e.style.setProperty('display', 'none', 'important');
+          hid.push(e.tagName + '.' + (e.className || e.id || '-').toString().slice(0, 20) + '@' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+        }
+      }
+      window.__ayHid = hid;
+    } catch (e) { }
+  }
+  function ensureLastch() {
+    var side = doc.querySelector('#ay-live2 .ayl2-side') || doc.querySelector('.ay-live2 .ayl2-side');
+    var host = doc.getElementById('ay-lastch');
+    if (!side) { if (host) host.remove(); return; }
+    if (!host) {
+      host = doc.createElement('div');
+      host.id = 'ay-lastch';
+      host.innerHTML = '<div class="h">' + T('\u0622\u062e\u0631 \u0627\u0644\u0642\u0646\u0648\u0627\u062a', 'Recent channels') + '</div><div id="ay-lastch-list" style="display:flex;flex-direction:column;gap:6px"></div>';
+      side.insertBefore(host, side.firstChild);
+    } else if (host.parentNode !== side) {
+      side.insertBefore(host, side.firstChild);
+    }
+    fillLast();
+  }
+
+  /* Wave 1 item 6: the line under the channel name is the programme that is on air, read from the
+     guide the app already fetched - not "live now" and not a made-up 45 minutes. A channel with no
+     guide data says so instead of inventing times. Films and episodes keep the media's own clock. */
+  var plEpgBusy = {};
+  function plEpgFetch(id) {
+    if (id == null) return;
+    try {
+      if (typeof getShortEpg !== 'function' || typeof epgParse !== 'function') return;
+      if (typeof EPG === 'undefined' || !EPG.c) return;
+      if (EPG.c[id] || plEpgBusy[id]) return;
+      var p = null;
+      try { p = (typeof TVL !== 'undefined' && TVL.pl) ? TVL.pl : null; } catch (e) { p = null; }
+      if (!p) { try { p = active(); } catch (e2) { p = null; } }
+      if (!p) return;
+      plEpgBusy[id] = 1;
+      getShortEpg(p, id).then(function (rows) {
+        try { EPG.c[id] = epgParse(rows); } catch (e) { }
+        plEpgBusy[id] = 0;
+      }).catch(function () { plEpgBusy[id] = 0; });
+    } catch (e) { }
+  }
+  function plEpgNext(id) {
+    try {
+      var gd = (typeof EPG !== 'undefined' && EPG.c) ? EPG.c[id] : null;
+      if (gd && gd.nxt && gd.nxt.t) return T('بعده: ', 'next: ') + gd.nxt.t + (gd.nxt.st ? ' \u00b7 ' + clock12(new Date(gd.nxt.st)) : '');
+    } catch (e) { }
+    return '';
+  }
+
+  function refreshPl() {
+    var w = $('#aypl'); if (!w) return;
+    var nm = plTitle();
+    $('#aypl-nm').textContent = nm;
+    $('#aypl-lg').textContent = initials(nm);
+    var v = null;
+    try { v = actVid(); } catch (e0) { v = null; }
+    var now = Date.now();
+    var start = new Date(now), end = new Date(now), pct = 0, rem = '', vodCur = -1, vodTot = -1;
+    var mmss = function (x) { x = Math.max(0, Math.round(x || 0)); var m = Math.floor(x / 60), r = x % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; };
+    var pgTxt = T('بث مباشر', 'Live now'), nxTxt = '';
+    var live = false, eid = null;
+    var P = plObj();
+    try { live = !!(P && P.live); } catch (e1) { live = false; }
+    try { eid = (P && P.item && P.item.id != null) ? P.item.id : null; } catch (e2) { eid = null; }
+    /* the Live screen plays in place and never fills PL: the element itself carries the channel */
+    try {
+      if (v && v.getAttribute) {
+        var ach = v.getAttribute('data-ay-ch');
+        if (ach != null && ach !== '') { live = true; if (eid == null) eid = ach; }
+      }
+    } catch (e9) { }
+    if (live) {
+      var gd = null;
+      try { gd = (eid != null && typeof EPG !== 'undefined' && EPG.c) ? EPG.c[eid] : null; } catch (e3) { gd = null; }
+      if (gd && gd.cur) {
+        start = new Date(gd.cur.st);
+        end = gd.cur.en ? new Date(gd.cur.en) : new Date(gd.cur.st);
+        pct = (gd.cur.en > gd.cur.st) ? Math.max(2, Math.min(100, Math.round((now - gd.cur.st) / (gd.cur.en - gd.cur.st) * 100))) : 0;
+        rem = gd.cur.en ? (T('باقي ', 'left ') + Math.max(0, Math.round((gd.cur.en - now) / 60000)) + T(' د', 'm')) : '';
+        pgTxt = gd.cur.t;
+        nxTxt = plEpgNext(eid);
+      } else {
+        pgTxt = T('الدليل غير متاح', 'Guide not available');
+        plEpgFetch(eid);
+      }
+    } else if (v && v.duration && isFinite(v.duration)) {
+      pct = Math.min(100, Math.round((v.currentTime / v.duration) * 100));
+      rem = T('باقي ', 'left ') + Math.max(0, Math.round((v.duration - v.currentTime) / 60)) + T(' د', 'm');
+      /* v751: a film shows where the user is inside the film (mm:ss / mm:ss), not the wall clock (main, 21:50) */
+      vodCur = v.currentTime; vodTot = v.duration;
+      pgTxt = T('مشاهدة', 'Playing');
+    }
+    $('#aypl-pg').textContent = pgTxt;
+    $('#aypl-t0').textContent = (vodTot > 0) ? mmss(vodCur) : hhmm(start);
+    $('#aypl-t1').textContent = (vodTot > 0) ? mmss(vodTot) : hhmm(end);
+    $('#aypl-rem').textContent = rem;
+    $('#aypl-fill').style.width = pct + '%';
+    var nh = $('#aypl-h');
+    if (nh && nh.textContent !== nxTxt) nh.textContent = nxTxt;
+    var bd = $('#aypl-bd'); bd.innerHTML = '';
+    if (live) { var lb = doc.createElement('span'); lb.className = 'hd'; lb.textContent = 'LIVE'; bd.appendChild(lb); }
+    if (/HD|FHD|4K/i.test(nm)) { var h = doc.createElement('span'); h.className = 'hd'; h.textContent = (/4K/i.test(nm) ? '4K' : (/FHD/i.test(nm) ? 'FHD' : 'HD')); bd.appendChild(h); }
+    fillBtns(); fillLast();
+    try { refreshPlBtns(); } catch (e4) { }
+  }
+
+  function poke() {
+    var w = $('#aypl'); if (!w) return;
+    /* A/B measured on this build: with this ay64 guard present the layer never gets .on through a real
+       pointermove or ArrowUp (opacity stays 0); with it gone the layer shows, hides after 5s and returns
+       on the next interaction. The guard read __ay64.hold() as 'a panel is open' but that function returns
+       true whenever its panel is HIDDEN, so the player layer was blocked for the whole of playback. */
+    w.classList.add('on');
+    var lv = doc.getElementById('ay-live2') || doc.querySelector('.ay-live2');
+    if (lv) lv.classList.remove('hidectl');
+    clearTimeout(hideT);
+    hideT = setTimeout(function () {
+      try { w.classList.remove('on'); } catch (e) { }
+      try { if (lv) lv.classList.add('hidectl'); } catch (e) { }
+    }, 4000);
+  }
+
+  /* Wave 1 item 8: double tap = +-10s, horizontal drag = seek, vertical drag = volume, each one
+     switchable from Settings > playback. Item 12b: type a channel number and it tunes to it. */
+  function gestureCfg() {
+    var g = {};
+    try { g = (S.settings && S.settings.gestures) || {}; } catch (e) { }
+    return { dbl: g.dbl !== false, h: g.h !== false, v: g.v !== false };
+  }
+  var gHint = null, gHintT = null;
+  function gestureHint(txt) {
+    try {
+      if (!gHint) {
+        gHint = doc.createElement('div');
+        gHint.id = 'ay-gest';
+        gHint.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147482600;'
+          + 'background:rgba(6,12,26,.86);border:1px solid #2A3A6B;border-radius:12px;padding:10px 16px;'
+          + 'color:#EAF1FF;font:900 16px system-ui;pointer-events:none;display:none;direction:ltr';
+        doc.body.appendChild(gHint);
+      }
+      gHint.textContent = txt;
+      gHint.style.display = 'block';
+      clearTimeout(gHintT);
+      gHintT = setTimeout(function () { try { gHint.style.display = 'none'; } catch (e) { } }, 700);
+    } catch (e) { }
+  }
+  function overVideo(e) {
+    var v = null; try { v = actVid(); } catch (e0) { v = null; }
+    if (!v) return null;
+    var t = e.target;
+    if (t && t.closest && t.closest('#aypl, #aypl-btns, .aypl-card, #ay-pl-menu, button, input, select, .ay-side, .ayl2-side, #ay-lastch')) return null;
+    var r = v.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null;
+    return v;
+  }
+  function hookGestures() {
+    if (window.__ay51gest) return; window.__ay51gest = 1;
+    var G = { id: null, x0: 0, y0: 0, dx: 0, dy: 0, act: null, v: null, vol: 1, tapT: 0, tapX: 0 };

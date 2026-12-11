@@ -1,0 +1,49 @@
+{
+ "updated": "2026-12-07T06:53:00Z",
+ "platforms": {
+  "android": {
+   "version": "2.0.0",
+   "versionCode": 200,
+   "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده.",
+   "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v2.0.0/A.Yasin-TV-2.0.0.apk",
+   "sha256": "34f15e970fc27376727c43a27e34a1b30baad5c32aa32fbf589e2d703e61b0cb",
+   "size": 4855572
+  },
+  "web": {
+   "version": "3.2.0",
+   "code": 320,
+   "notes": "جدول البرامج بيرجع يشتغل بالإنجليزي، وصندوق الجدول بقى بيدخل الشاشة على الموبايل، وتحديث تلقائي لسامسونج وLG مع رسالة تحديث ظاهرة، وإصلاح نسخة أندرويد على اللينك الدائم.",
+   "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
+   "sha256": "acd2b4d94785b001d04e8be9f12501578bc186c4f948322ef1487c4868ba07ad",
+   "size": 1814864
+  },
+  "windows": {
+   "version": "2.2.1",
+   "notes": "إصلاح عدّاد الجدول، وتشغيل القنوات المباشرة على الكمبيوتر، وشاشة المباشر بعرض الشاشة كله.",
+   "win7": {
+    "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.1/A.Yasin-TV-Setup-Windows7-8.exe",
+    "sha256": "909b7b488eaff946c29c8c628d5e28fb2e088455161d460f6f4fb1380a667f89",
+    "size": 77589310
+   },
+   "win10": {
+    "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.1/A.Yasin-TV-Setup-Windows10-11.exe",
+    "sha256": "65512d9dea8e2444a049ded8f5f30990161fcecd3f9cf6cd8513b21135af69ee",
+    "size": 83885502
+   }
+  },
+  "tv": {
+   "version": "2.0.0",
+   "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده.",
+   "lg": {
+    "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk",
+    "sha256": "74532cb7c5fa2f6654469ee567ecf2821765345414a1a189ffc649ebb56a7e59",
+    "size": 410210
+   },
+   "samsung": {
+    "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/A.Yasin-TV-2.0.0.wgt",
+    "sha256": "aa176c3b490a7d74ee02a4f1b823fd666dd6cba36131ce5a9954b0e7f1d781bd",
+    "size": 402190
+   }
+  }
+ }
+}

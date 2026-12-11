@@ -1,0 +1,48 @@
+{
+  "updated": "2026-12-09T10:16:46Z",
+  "platforms": {
+    "android": {
+      "version": "3.6.0",
+      "versionCode": 761,
+      "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده.",
+      "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/1-A.Yasin-TV-3.6.0-761.apk",
+      "sha256": "17728a917f86abb479ee7234fdcf054079b3352f10de1cdc9c6bce2ebff91838",
+      "size": 23456384
+    },
+    "web": {
+      "version": "3.6.0",
+      "code": 1401,
+      "notes": "",
+      "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/v1401/",
+      "size": 3390938
+    },
+    "windows": {
+      "version": "2.2.6",
+      "notes": "التطبيق جواه v35 (3.4.9): طبقة مشغّل كاملة (شريط معلومات + 5 أزرار + إخفاء تلقائي)، البلاير بيتقلب مع اللغة، والإعدادات (تم تغييره مؤخرًا، بسيط/متقدم، كيبورد على الشاشة).",
+      "win7": {
+        "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.6/A.Yasin-TV-Setup-Windows7-8.exe",
+        "sha256": "500922bd52b8309b7d0bb82f9a11a3354c3359bba7db6ded5fd20c74affdb483",
+        "size": 77648095
+      },
+      "win10": {
+        "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.6/A.Yasin-TV-Setup-Windows10-11.exe",
+        "sha256": "e3e1607fc41867693a027c41a992937c5482a8968bdc87281a3ce59a36a85cad",
+        "size": 83938113
+      }
+    },
+    "tv": {
+      "version": "2.0.0",
+      "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده.",
+      "lg": {
+        "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk",
+        "sha256": "74532cb7c5fa2f6654469ee567ecf2821765345414a1a189ffc649ebb56a7e59",
+        "size": 410210
+      },
+      "samsung": {
+        "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/A.Yasin-TV-2.0.0.wgt",
+        "sha256": "aa176c3b490a7d74ee02a4f1b823fd666dd6cba36131ce5a9954b0e7f1d781bd",
+        "size": 402190
+      }
+    }
+  }
+}

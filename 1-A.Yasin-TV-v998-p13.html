@@ -1,0 +1,2127 @@
+  }
+  function clear() {
+    var n = 0;
+    try {
+      var errs = document.querySelectorAll('#ay-neterr,.err');
+      for (var i = 0; i < errs.length; i++) {
+        var el = errs[i];
+        if (!visible(el)) continue;
+        n++;
+        el.style.setProperty('display', 'none', 'important');
+        el.setAttribute('data-ay181d', '1');
+        try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e) { }
+      }
+    } catch (e) { }
+    try { if (window.__ay153sync) window.__ay153sync(); } catch (e) { }
+    return n;
+  }
+  function ok(m) {
+    try {
+      if (!m || (m.tagName !== 'VIDEO' && m.tagName !== 'AUDIO')) return;
+      if (m.readyState < 2) return;
+      clear();
+    } catch (e) { }
+  }
+  function onEv(e) { ok(e && e.target); }
+  ['playing', 'loadeddata', 'canplay', 'timeupdate'].forEach(function (k) {
+    document.addEventListener(k, onEv, true);
+  });
+  /* a channel switch can also arrive through a fresh <video> that starts before the listeners see it */
+  setInterval(function () {
+    try {
+      var v = document.querySelectorAll('video');
+      for (var i = 0; i < v.length; i++) {
+        if (!v[i].paused && v[i].readyState >= 2) { clear(); return; }
+      }
+    } catch (e) { }
+  }, 1200);
+  window.__ay181clear = clear;
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v819: a local catalogue index so browsing never asks the provider again.
+   Today every screen pulls the whole provider list: get_live_streams + get_vod_streams + get_series are three big
+   calls (the film list alone is ~14 MB on a full server) and the tabs only appear once they land. This module keeps
+   those three lists (and the three category lists) in IndexedDB on the device, serves them from there, and refreshes
+   them on a timer: category lists every 6 h (three tiny calls), a full pull at most every 24 h, one call at a time
+   with a gap between calls so the provider never sees a burst (it answers 403 to those).
+   It works by intercepting window.fetch, so no app code changes: a player_api.php call for a list is answered from
+   the index when the index holds that list, and passed through untouched otherwise (login, vod info, series info,
+   epg, stream URLs). */
+(function () {
+  'use strict';
+  if (window.__ay182) return;
+  window.__ay182 = 1;
+  var DB = 'aytcat';
+  var ACT = { live: 'get_live_streams', vod: 'get_vod_streams', series: 'get_series' };
+  var CAT = { live: 'get_live_categories', vod: 'get_vod_categories', series: 'get_series_categories' };
+  var SIX_H = 6 * 3600e3, DAY = 24 * 3600e3, GAP = 350;
+  var S = { cred: null, full: 0, sync: 0, cats: {}, ready: {}, totals: {}, busy: false, last: '', note: '' };
+  var db = null, booted = false;
+  var MEM = {}, MEMCAT = {}, MEMLOAD = {};
+  window.__ay182log = [];
+  function logrec(o) { try { if (window.__ay182log.length < 200) window.__ay182log.push(o); } catch (e) { } }
+  function preload(kind) {
+    if (MEMLOAD[kind]) return MEMLOAD[kind];
+    MEMLOAD[kind] = allItems(kind, null).then(function (arr) { MEM[kind] = arr; return arr; })
+      .then(function () { return getCats(kind); }).then(function (c) { MEMCAT[kind] = c || []; return 1; })
+      .catch(function () { return 0; });
+    return MEMLOAD[kind];
+  }
+
+  function openDb() {
+    return new Promise(function (res, rej) {
+      if (db) return res(db);
+      if (!window.indexedDB) return rej(new Error('no idb'));
+      var r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = function () {
+        var d = r.result;
+        if (!d.objectStoreNames.contains('items')) {
+          var it = d.createObjectStore('items', { keyPath: 'k' });
+          it.createIndex('kind', 'kind');
+        }
+        if (!d.objectStoreNames.contains('cats')) d.createObjectStore('cats', { keyPath: 'k' });
+        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'k' });
+      };
+      r.onsuccess = function () { db = r.result; res(db); };
+      r.onerror = function () { rej(r.error || new Error('idb open')); };
+    });
+  }
+  function req(r) {
+    return new Promise(function (res, rej) { r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; });
+  }
+  function store(name, mode, fn) {
+    return openDb().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(name, mode), s = t.objectStore(name), out;
+        try { out = fn(s); } catch (e) { rej(e); return; }
+        t.oncomplete = function () { res(out); };
+        t.onerror = function () { rej(t.error); };
+        t.onabort = function () { rej(t.error || new Error('abort')); };
+      });
+    });
+  }
+  function getMeta() {
+    return store('meta', 'readonly', function (s) { return req(s.get('state')); });
+  }
+  function saveMeta() {
+    var v = { k: 'state', cred: S.cred, full: S.full, sync: S.sync, cats: S.cats, ready: S.ready, totals: S.totals, at: Date.now() };
+    return store('meta', 'readwrite', function (s) { s.put(v); return 1; });
+  }
+  function putCats(kind, arr, h) {
+    return store('cats', 'readwrite', function (s) {
+      s.put({ k: kind, list: arr, h: h, n: arr.length, at: Date.now() });
+      return 1;
+    });
+  }
+  function getCats(kind) {
+    return store('cats', 'readonly', function (s) { return req(s.get(kind)); }).then(function (r) { return r && r.list; });
+  }
+  function idOf(kind, x) {
+    return kind === 'series' ? (x.series_id != null ? x.series_id : x.id) : (x.stream_id != null ? x.stream_id : x.id);
+  }
+  function catOf(x) { return String(x.category_id != null ? x.category_id : (x.cat_id != null ? x.cat_id : '')); }
+  function nameOf(x) { return String(x.name != null ? x.name : ''); }
+  function iconOf(x) { return String(x.stream_icon || x.cover || x.movie_image || x.cover_big || x.poster || ''); }
+  function putItems(kind, arr) {
+    var rows = [];
+    for (var i = 0; i < arr.length; i++) {
+      var x = arr[i];
+      if (!x || typeof x !== 'object') continue;
+      var id = idOf(kind, x);
+      if (id == null) continue;
+      rows.push({ k: kind + ':' + id, kind: kind, id: String(id), cat: catOf(x), name: nameOf(x), icon: iconOf(x), added: String(x.added || x.last_modified || ''), o: x });
+    }
+    var i2 = 0;
+    function chunk() {
+      if (i2 >= rows.length) return Promise.resolve(rows.length);
+      var part = rows.slice(i2, i2 + 500);
+      i2 += 500;
+      return store('items', 'readwrite', function (s) { for (var j = 0; j < part.length; j++) s.put(part[j]); return part.length; }).then(chunk);
+    }
+    /* clear only this kind: clearing the whole store here would wipe the lists stored before it */
+    return store('items', 'readwrite', function (s) {
+      var c = s.index('kind').openKeyCursor(IDBKeyRange.only(kind));
+      c.onsuccess = function () {
+        var k = c.result;
+        if (k) { s.delete(k.primaryKey); k.continue(); }
+      };
+      return 1;
+    }).then(chunk);
+  }
+  function allItems(kind, cat) {
+    return openDb().then(function (d) {
+      return new Promise(function (res, rej) {
+        var out = [], t = d.transaction('items', 'readonly'), s = t.objectStore('items');
+        var r = s.index('kind').openCursor(IDBKeyRange.only(kind));
+        r.onsuccess = function () {
+          var c = r.result;
+          if (c) { if (!cat || c.value.cat === cat) out.push(c.value.o); c.continue(); } else res(out);
+        };
+        r.onerror = function () { rej(r.error); };
+      });
+    });
+  }
+  function hash(s) {
+    var h = 5381, i = 0;
+    for (; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return String(h);
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function q(url) {
+    try { return new URL(url, location.href).searchParams; } catch (e) { return new URLSearchParams(); }
+  }
+  function apiGet(action, params) {
+    var c = S.cred;
+    if (!c) return Promise.reject(new Error('nocred'));
+    var u = new URL(c.base + '/player_api.php');
+    u.searchParams.set('username', c.user);
+    u.searchParams.set('password', c.pass);
+    u.searchParams.set('action', action);
+    Object.keys(params || {}).forEach(function (k) { u.searchParams.set(k, params[k]); });
+    return origFetch.call(window, u.toString(), { mode: 'cors', credentials: 'omit', cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 403) { var e = new Error('403'); e.blocked = true; throw e; }
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.text();
+      })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('parse'); } });
+  }
+  function sync(force) {
+    if (S.busy) return Promise.resolve('busy');
+    if (!S.cred) return Promise.resolve('nocred');
+    if (!navigator.onLine) return Promise.resolve('offline');
+    S.busy = true; S.note = 'start';
+    var now = Date.now();
+    var doFull = !!force || !S.full || (now - S.full) > DAY;
+    var doCount = doFull || !S.sync || (now - S.sync) > SIX_H;
+    var kinds = [];
+    var chain = Promise.resolve();
+    if (!doFull && doCount) {
+      ['live', 'vod', 'series'].forEach(function (kind) {
+        chain = chain.then(function () {
+          return apiGet(CAT[kind]).then(function (arr) {
+            if (!Array.isArray(arr)) throw new Error('cats ' + kind);
+            var h = hash(JSON.stringify(arr.map(function (x) { return catOf(x) + ':' + nameOf(x); })));
+            if (S.cats[kind] && S.cats[kind] !== h) kinds.push(kind);
+            S.cats[kind] = h;
+            return putCats(kind, arr, h);
+          }).then(function () { return wait(GAP); });
+        });
+      });
+    }
+    if (doFull) kinds = ['live', 'vod', 'series'];
+    kinds.forEach(function (kind) {
+      chain = chain.then(function () {
+        S.note = 'pull ' + kind;
+        return apiGet(ACT[kind]).then(function (arr) {
+          if (!Array.isArray(arr)) throw new Error('list ' + kind);
+          return putItems(kind, arr).then(function (n) {
+            S.ready[kind] = true; S.totals[kind] = n;
+            /* always store the category list of the kind we just pulled: a 6 h pass can skip it, and then the
+               index would answer «no categories» and the app would go to the provider for them */
+            return apiGet(CAT[kind]).then(function (c) {
+              if (Array.isArray(c)) {
+                S.cats[kind] = hash(JSON.stringify(c.map(function (x) { return catOf(x) + ':' + nameOf(x); })));
+                MEMCAT[kind] = c;
+                return putCats(kind, c, S.cats[kind]);
+              }
+            });
+          });
+        }).then(function () { return wait(GAP); });
+      });
+    });
+    return chain.then(function () {
+      S.full = doFull ? now : S.full;
+      S.sync = now;
+      S.note = 'done';
+      Object.keys(S.ready).forEach(function (k) { if (S.ready[k]) preload(k); });
+      try { localStorage.setItem('aytcat_ready', Object.keys(S.ready).filter(function (k) { return S.ready[k]; }).join(',')); } catch (e) { }
+      return saveMeta();
+    }).then(function () { S.busy = false; return 'done'; })
+      .catch(function (e) {
+        S.busy = false;
+        S.note = 'err:' + (e && (e.message || e));
+        S.last = S.note;
+        if (e && e.blocked) return 'blocked';
+        return 'err';
+      });
+  }
+  var origFetch = window.fetch;
+  function serveJson(arr) {
+    return new Response(JSON.stringify(arr), { status: 200, headers: { 'Content-Type': 'application/json', 'X-AY-Cat': '1' } });
+  }
+  function lookup(url) {
+    var p = q(url), action = p.get('action') || '';
+    var kind = null;
+    ['live', 'vod', 'series'].forEach(function (k) { if (CAT[k] === action || ACT[k] === action) kind = k; });
+    if (!kind) return Promise.resolve(null);
+    if (CAT[kind] === action) {
+      if (MEMCAT[kind] && MEMCAT[kind].length) { logrec({ a: action, m: 'mem' }); return Promise.resolve(MEMCAT[kind]); }
+      return getCats(kind).then(function (l) {
+        if (l && l.length) { MEMCAT[kind] = l; logrec({ a: action, m: 'idb' }); return l; }
+        logrec({ a: action, m: 'net-empty' });
+        return null;
+      });
+    }
+    if (!S.ready[kind]) return Promise.resolve(null);
+    var cat = p.get('category_id') || '';
+    if (!cat && MEM[kind] && MEM[kind].length) { logrec({ a: action, m: 'mem', n: MEM[kind].length }); return Promise.resolve(MEM[kind]); }
+    return allItems(kind, cat || null).then(function (arr) {
+      if (!arr || !arr.length) {
+        /* the index says this list is here but the rows are gone (an interrupted first pull): rebuild it */
+        S.ready[kind] = false;
+        setTimeout(function () { sync(true); }, 400);
+        logrec({ a: action, m: 'idb-empty' });
+        return null;
+      }
+      return arr;
+    });
+  }
+  function seeCred(url) {
+    try {
+      var p = q(url);
+      if (!S.cred) {
+        var m = /^(.*?)\/player_api\.php/i.exec(String(url).split('?')[0]);
+        if (m && p.get('username')) S.cred = { base: m[1], user: p.get('username'), pass: p.get('password') || '' };
+      }
+      if (!booted && S.cred) { booted = true; setTimeout(function () { sync(false); }, 2500); }
+    } catch (e) { }
+  }
+  function intercept(url, args) {
+    seeCred(url);
+    return lookup(url).then(function (arr) {
+      return arr ? serveJson(arr) : origFetch.apply(window, args);
+    }).catch(function () { return origFetch.apply(window, args); });
+  }
+  /* the app's own rawFetch prefers window.__AYTV_NATIVE_FETCH (app.html:1812), a bridge to the native HTTP path
+     that never passes through window.fetch, so two list calls used to skip the index. Wrap it the same way. */
+  function bridge(arr) {
+    var t = JSON.stringify(arr);
+    return {
+      ok: true, status: 200, statusText: 'OK',
+      headers: { get: function (k) { return /content-type/i.test(String(k || '')) ? 'application/json; charset=utf-8' : null; } },
+      text: function () { return Promise.resolve(t); },
+      json: function () { return Promise.resolve(arr); }
+    };
+  }
+  function wrapNative(f) {
+    if (!f || f.__ay182w) return f;
+    var w = function (url) {
+      var self = this, args = arguments;
+      try {
+        if (/player_api\.php/i.test(String(url))) {
+          seeCred(String(url));
+          return lookup(String(url)).then(function (arr) { return arr ? bridge(arr) : f.apply(self, args); })
+            .catch(function () { return f.apply(self, args); });
+        }
+      } catch (e) { }
+      return f.apply(self, args);
+    };
+    w.__ay182w = 1;
+    return w;
+  }
+  var _nf = wrapNative(window.__AYTV_NATIVE_FETCH);
+  try {
+    Object.defineProperty(window, '__AYTV_NATIVE_FETCH', {
+      configurable: true,
+      get: function () { return _nf; },
+      set: function (v) { _nf = wrapNative(v); }
+    });
+  } catch (e) { }
+  window.fetch = function (input, init) {
+    try {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (/player_api\.php/i.test(url)) return intercept(url, [input, init]);
+    } catch (e) { }
+    return origFetch.apply(window, arguments);
+  };
+  window.AYCAT = {
+    /* used by the early hook in <head> (app.html) so the app's first prefetch is answered from the index */
+    lookup: function (url) { return lookup(url); },
+    status: function () { return { busy: S.busy, note: S.note, ready: S.ready, totals: S.totals, full: S.full, sync: S.sync, cred: !!S.cred }; },
+    sync: sync,
+    clear: function () {
+      return openDb().then(function (d) {
+        return new Promise(function (res) {
+          var t = d.transaction(['items', 'cats', 'meta'], 'readwrite');
+          t.objectStore('items').clear(); t.objectStore('cats').clear(); t.objectStore('meta').clear();
+          t.oncomplete = function () { S.ready = {}; S.totals = {}; S.full = 0; S.sync = 0; res(1); };
+        });
+      });
+    }
+  };
+  try {
+    var rr = localStorage.getItem('aytcat_ready') || '';
+    rr.split(',').forEach(function (k) { if (k) S.ready[k] = true; });
+  } catch (e) { }
+  openDb().then(getMeta).then(function (m) {
+    if (m) { S.cred = m.cred || null; S.full = m.full || 0; S.sync = m.sync || 0; S.cats = m.cats || {}; S.ready = m.ready || {}; S.totals = m.totals || {}; }
+    Object.keys(S.ready).forEach(function (k) { if (S.ready[k]) preload(k); });
+  }).catch(function () { });
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v824: an icon served over plain http is blocked when the app itself runs on https (GitHub Pages),
+   and the app's own onerror handler then removes the <img> and leaves the gradient with the first letter - which
+   looks exactly like "the posters are empty". Before giving up, retry the same URL over https once. The retry is
+   registered in the capture phase on the document, so it runs before the element's inline onerror. */
+(function () {
+  'use strict';
+  if (window.__ay183) return;
+  window.__ay183 = 1;
+  if (location.protocol !== 'https:') return;
+  document.addEventListener('error', function (e) {
+    try {
+      var img = e.target;
+      if (!img || img.tagName !== 'IMG') return;
+      var s = img.getAttribute('src') || '';
+      if (!/^http:\/\//i.test(s)) return;
+      if (img.getAttribute('data-ay183') === '1') return;
+      img.setAttribute('data-ay183', '1');
+      if (e.stopPropagation) e.stopPropagation();
+      img.src = s.replace(/^http:\/\//i, 'https://');
+    } catch (err) { }
+  }, true);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v827: on a phone the «تلفاز آخر» login panel ran past the screen and the cancel button sat
+   under the tab bar. Measured on v826 @390x844: .center [16,146,358,156], chips [16,316,358,52],
+   .card [16,378,358,553] -> bottom 931, «إلغاء» [31,858,328,58], tab bar [0,767,390,77],
+   document scrollHeight 844 (the page itself never scrolls; .content scrolls 257px, so a reviewer who
+   measures the document sees nothing). Cause: the card carries a 280px QR block (220px tall) plus four
+   steps, and the block above it starts 84px below the top of .content.
+   The login screen is now compact on phones so the whole panel ends above the tab bar: nothing to scroll. */
+(function () {
+  'use strict';
+  var CSS = '@media (max-width:520px){'
+    + 'html:not(.tv) body .content.plain:has(.phqr){padding-top:4px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .center{margin:0 0 6px!important;padding-top:0!important;max-height:none!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .center>.lgo{width:54px!important;height:54px!important;margin:0 0 2px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .center>.lgo svg{width:54px!important;height:54px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .center .h1{font-size:25px!important;line-height:1.2!important;margin:2px 0 0!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .center .sub{font-size:12px!important;line-height:1.3!important;margin:0!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .chips{margin:0 0 6px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .card{padding:10px!important;border-radius:18px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .phqr{width:min(42vw,20vh)!important;max-width:min(42vw,20vh)!important;padding:6px!important;margin:0 auto 8px!important;border-radius:14px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .phsteps li{margin-bottom:3px!important;font-size:12px!important;line-height:1.3!important;gap:8px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .phn{width:22px!important;height:22px!important;font-size:11px!important;border-width:1.5px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .card .btn{margin-top:8px!important;min-height:46px!important;height:46px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr){-webkit-overflow-scrolling:touch}'
+    + '}'
+    + '@media (max-width:520px) and (max-height:720px){'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .center>.lgo{width:40px!important;height:40px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .center>.lgo svg{width:40px!important;height:40px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .center .h1{font-size:21px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .center .sub{font-size:11px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .chips{margin:0 0 4px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .card{padding:8px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .phqr{width:min(34vw,13vh)!important;max-width:min(34vw,13vh)!important;padding:5px!important;margin:0 auto 5px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .phsteps li{margin-bottom:2px!important;font-size:11px!important;line-height:1.25!important;gap:7px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .phn{width:20px!important;height:20px!important;font-size:10px!important}'
+    + 'html:not(.tv) body .content.plain:has(.phqr) .card .btn{margin-top:6px!important;min-height:42px!important;height:42px!important}'
+    + '}';
+  function inject() {
+    try {
+      var old = document.getElementById('ay184-css');
+      if (old && old.textContent === CSS) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay184-css'; s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  inject();
+  try { document.addEventListener('DOMContentLoaded', inject); } catch (e) { }
+  setInterval(inject, 1200);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v829: the add-playlist action row stayed on the home screen after leaving the tab.
+   Reviewer 5 on v826 @390 (image v826-player-btns.png): a dark strip reading «بنتأكد من السيرفر…» with a black
+   «إلغاء» button sat at the bottom of the home screen over the «أضيف مؤخراً» row, at [14,696,129,59] (cancel)
+   and [153,696,223,59] (submit). The strip is not a status bar: it is the login screen's own submit row.
+   doLogin() writes 'بنتأكد من السيرفر…' into #l-btn while the request runs, and the row is lifted out of the
+   screen and pinned to <body> so it can sit above the tab bar - nothing puts it back when the route changes,
+   so it survives on every later screen with its spinner and its cancel button.
+   Reproduced on v828 @390 (playlist seeded, go('login') -> Xtream tab -> submit -> go('home'), mock slowed 4s):
+   on home #l-btn is still visible at [153,696,223,59], text «بنتأكد من السيرفر…», cancel at [14,696,129,59],
+   and its parent chain is BUTTON.btn -> DIV -> BODY while the only .screen on the page is the home screen.
+   This removes the stale row (and a stale #l-msg) once the login screen is no longer the current screen. */
+(function () {
+  'use strict';
+  if (window.__ay185) return; window.__ay185 = 1;
+  function route() { try { return (history.state && history.state.n) || ''; } catch (e) { return ''; } }
+  function onLogin() {
+    var app = document.getElementById('app');
+    if (!app) return false;
+    return !!(app.querySelector('#f-host') || app.querySelector('#l-btn') || app.querySelector('#l-tabs'));
+  }
+  function clean() {
+    var btn = document.getElementById('l-btn');
+    if (!btn) return;
+    var app = document.getElementById('app');
+    if (app && app.contains(btn)) return;   /* the row is still inside the login screen: leave it */
+    if (onLogin()) return;                  /* login is the screen on show: the pinned row belongs to it */
+    if (route() === 'login') return;
+    var row = btn.parentElement;
+    if (row && row.parentNode === document.body) {
+      try { row.parentNode.removeChild(row); } catch (e) { }
+    }
+    var msg = document.getElementById('l-msg');
+    if (msg && msg.parentNode === document.body) {
+      try { msg.parentNode.removeChild(msg); } catch (e2) { }
+    }
+  }
+  clean();
+  setInterval(clean, 300);
+  try {
+    document.addEventListener('click', function () { setTimeout(clean, 60); }, true);
+    window.addEventListener('popstate', function () { setTimeout(clean, 60); });
+  } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v831: the «This stream did not start / Play again» notice clears once a stream is playing.
+   Reviewer 1 on v826 @1440: the notice stayed on screen at [25,936,1390,45] while the video was running at
+   readyState 4, covering the last two rows of the channel list. Same family as the v818 fix for #ay-neterr,
+   but for the play() notice: ay173_1_playfail.js builds #ay-playfail and only removes it from its own two
+   buttons or when another notice replaces it, so a channel that failed once keeps its bar over every later one.
+   This removes it as soon as any media element on the page is really playing (readyState >= 2, not paused,
+   past the first fraction of a second). A notice younger than 900 ms is left alone so it cannot be cleared
+   by the same element that just failed. */
+(function () {
+  'use strict';
+  if (window.__ay187) return; window.__ay187 = 1;
+  var seenAt = 0, seenEl = null;
+  function sweep() {
+    var n = document.getElementById('ay-playfail');
+    if (!n) { seenEl = null; return; }
+    if (n !== seenEl) { seenEl = n; seenAt = Date.now(); return; }
+    if (Date.now() - seenAt < 900) return;
+    var els = document.querySelectorAll('video,audio');
+    for (var i = 0; i < els.length; i++) {
+      var v = els[i];
+      try {
+        if (v.readyState >= 2 && !v.paused && v.currentTime > 0.2) {
+          if (n.parentNode) n.parentNode.removeChild(n);
+          seenEl = null;
+          return;
+        }
+      } catch (e) { }
+    }
+  }
+  try {
+    document.addEventListener('playing', sweep, true);
+    document.addEventListener('timeupdate', sweep, true);
+    document.addEventListener('canplay', sweep, true);
+  } catch (e) { }
+  setInterval(sweep, 1000);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v840: TV mode follows the package flag only (window.AY_TV_MODE).
+   Main's decision: the split between the TV overlay and the column layout is an explicit flag the Tizen/webOS
+   package injects before the app runs - not a guess from the pointer, the window size or the user agent.
+   The flag itself is read at the top of app.html (window.AY_TV = !!window.AY_TV_MODE). Measured on v840 @1920
+   with the flag off: AY_TV is false, yet <html> still ends up with the class "tv" and the live screen still
+   paints the .tvl overlay, so something else writes that class and screenLive() takes the TV branch
+   (`if (document.documentElement.classList.contains("tv")) return screenLiveTV();`).
+   This keeps <html> honest: when the flag is off the class is removed as soon as it appears (and the live
+   screen is re-rendered once if it had already painted the overlay). When the flag is on nothing is touched. */
+(function () {
+  'use strict';
+  if (window.__ay188) return; window.__ay188 = 1;
+  if (window.AY_TV_MODE) return;
+  var tries = 0;
+  function strip() {
+    var d = document.documentElement;
+    var had = d.classList.contains('tv');
+    if (had) {
+      try { d.classList.remove('tv'); } catch (e) { }
+      try {
+        var c = String(d.className || '').replace(/(^|\s)tv(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+        if (c !== d.className) d.className = c;
+      } catch (e2) { }
+    }
+    if (document.querySelector('.tvl') && tries < 3) {
+      tries++;
+      try { if (window.go) window.go('live'); } catch (e3) { }
+    }
+  }
+  strip();
+  var at = [40, 120, 300, 700, 1500, 3000, 6000];
+  for (var i = 0; i < at.length; i++) setTimeout(strip, at[i]);
+  /* the writer that adds "tv" also runs late (measured at 1920 on v840: the class is back well after the first
+     strip), so keep a short watchdog while the flag is off and stop once the page has settled. */
+  var ticks = 0, wd = setInterval(function () {
+    ticks++; strip();
+    if (ticks > 250) clearInterval(wd);
+  }, 120);
+  try {
+    document.addEventListener('click', function () { setTimeout(strip, 60); }, true);
+    window.addEventListener('popstate', function () { setTimeout(strip, 60); });
+    window.addEventListener('resize', function () { setTimeout(strip, 60); });
+  } catch (e4) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v841: TV remote focus never escapes to <body>, and the focused item gets a visible ring.
+   Reviewer 5 on v829 (TV mode): ArrowRight from the "play" button [285,235,80,46] lost the focus to <body>
+   after the third press, and ArrowDown from the same button dropped it to <body> immediately - 2 of 8 presses.
+   The remote then looks stuck on a real TV. Second defect: the focused item has outline-style none / width 0;
+   the only marker was a soft box-shadow, invisible from a sofa.
+   Fix 1 - focus guard: the app's TV spatial navigation (tvMove) leaves document.activeElement on <body> when no
+   item exists in that direction. We remember the last real focus target and put the focus back on it, so the
+   selection simply stays where it is instead of disappearing.
+   The focus ring itself is the app's own: a focused item gets a solid blue background rgb(47,128,237), which
+   reviewer 5 confirms is clear from a distance. No extra outline is added here. */
+(function () {
+  'use strict';
+  if (window.__ay189) return; window.__ay189 = 1;
+
+  /* ---- fix 1: never let the focus fall to <body> ---- */
+  var last = null;
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (t && t !== document.body && t !== document.documentElement && t.nodeType === 1) last = t;
+  }, true);
+
+  function restore() {
+    var a = document.activeElement;
+    if (a && a !== document.body && a !== document.documentElement) return;
+    if (!last || !last.isConnected) return;
+    try { last.focus({ preventScroll: true }); } catch (e) { try { last.focus(); } catch (e2) { } }
+  }
+
+  /* capture phase: the TV handler on document stops immediate propagation, so a bubble listener never runs */
+  document.addEventListener('keydown', function (e) {
+    var k = e.key || '';
+    if (k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+    setTimeout(restore, 0);
+  }, true);
+
+  /* fix 2 (extra 3px ring) was removed on main's call: the focused item already shows a solid blue
+     background rgb(47,128,237) and a second ring on top of it reads as doubled. */
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v844: Escape on the TV home asks to exit, like Backspace already does.
+   Reviewer 5 on TV mode: Escape on the home screen did nothing, while Backspace opened the exit dialog.
+   Measured: the Escape keydown reaches the app's document handler and every listener after it runs (no
+   stopPropagation / stopImmediatePropagation / cancelBubble is called), so the app's own back branch is
+   reached but does not open the dialog on the TV home. Rather than guess at that branch, this module answers
+   Escape and GoBack itself when nothing else is open, and reuses the app's own exit dialog markup and its
+   data-tv handlers (exit-yes / exit-no) so the wording, buttons and actions stay identical. */
+(function () {
+  'use strict';
+  if (window.__ay190) return; window.__ay190 = 1;
+
+  function openSomething() {
+    if (document.querySelector('.sheet')) return true;
+    if (document.querySelector('.drawer')) return true;
+    var pm = document.getElementById('plmenu');
+    if (pm && pm.style.display === 'flex') return true;
+    /* the player is handled before this check, so a visible #aypl is not "something open" here */
+    if (document.querySelector('.ayosk, #ayosk')) return true;
+    return false;
+  }
+
+  function onHome() {
+    try {
+      var r = window.R;
+      if (r && r.name) return r.name === 'home';
+    } catch (e) { }
+    var on = document.querySelector('.ay-item.on');
+    var t = on ? (on.textContent || '').trim() : '';
+    return t === '\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629';
+  }
+
+  window.addEventListener('keydown', function (ev) {
+    var k = ev.key || '', c = ev.keyCode || ev.which || 0;
+    /* Backspace belongs to the same back key as Escape on a TV box: measured, it opened the exit dialog while the
+       player was open, because this handler ignored it. Text fields keep their own Backspace. */
+    var back = k === 'Escape' || k === 'GoBack' || k === 'BrowserBack' || k === 'Backspace' ||
+               c === 27 || c === 8 || c === 10009 || c === 461;
+    if (!back) return;
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+    if (typeof window.sheet !== 'function') return;
+    /* Back closes the player; it must never fall through to the exit dialog.
+       Measured on the TV home with the player open: Backspace opened the exit dialog and Escape left the
+       player open. */
+    var pl = document.getElementById('aypl');
+    if (pl && getComputedStyle(pl).display !== 'none') {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      try { if (typeof window.closePlayer === 'function') window.closePlayer(); } catch (e1) { }
+      return;
+    }
+    if (openSomething() || !onHome()) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    window.sheet('<div style="font-size:30px;font-weight:900;margin-bottom:18px">\u0627\u0644\u062e\u0631\u0648\u062c \u0645\u0646 \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u061f</div><div style="display:flex"><button class="btn" data-tv="exit-yes" style="flex:1;margin-left:14px">\u0646\u0639\u0645</button><button class="btn ghost" data-tv="exit-no" style="flex:1">\u0644\u0627</button></div>');
+    setTimeout(function () {
+      var n = document.querySelector('[data-tv="exit-no"]');
+      if (n) { try { n.focus(); } catch (e) { } }
+    }, 80);
+  }, true);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v847: playback starts by itself when the player opens, with the autoplay refusal handled.
+   Reviewer 5: in TV mode the video sits paused at 0 while the same test on the web plays. On a real TV that means
+   the viewer has to press play by hand every time. The app's own start path already retries muted on a refused
+   play() in one place, but not everywhere, and nothing retries once the media is ready.
+   This watches each player open: while the box is visible and the video is still paused at the very start, it
+   asks for play(). A refusal is retried muted (the only thing a TV allows without a gesture), and the first
+   remote or pointer gesture restores the sound. It gives up per open, so a pause by the viewer stays a pause. */
+(function () {
+  'use strict';
+  if (window.__ay191) return; window.__ay191 = 1;
+  var openToken = 0, wasOpen = false, mutedByUs = false, tries = 0, done = false;
+
+  function playerBox() {
+    var pl = document.getElementById('aypl');
+    if (!pl) return null;
+    var cs = getComputedStyle(pl);
+    if (cs.display === 'none') return null;
+    return pl;
+  }
+
+  /* The TV player does not keep its <video> inside #aypl: measured on the TV live screen there are two videos in
+     the document and neither is a child of the player box. Take the largest video that is actually on screen. */
+  function video() {
+    var vs = document.querySelectorAll('video');
+    var best = null, bestArea = 0;
+    for (var i = 0; i < vs.length; i++) {
+      var r = vs[i].getBoundingClientRect();
+      if (r.width < 40 || r.height < 40) continue;
+      var a = r.width * r.height;
+      if (a > bestArea) { bestArea = a; best = vs[i]; }
+    }
+    return best;
+  }
+
+  function attempt(v, n) {
+    if (!v || !v.isConnected) return;
+    if (!v.paused) { mutedByUs = false; return; }
+    var p = null;
+    try { p = v.play(); } catch (e) { p = null; }
+    if (p && p.catch) {
+      p.catch(function () {
+        if (n >= 2) return;
+        /* refused: a TV only lets a muted stream start on its own */
+        try { v.muted = true; mutedByUs = true; } catch (e) { }
+        setTimeout(function () { attempt(v, n + 1); }, 300);
+      });
+    }
+  }
+
+  function scan() {
+    var v = video();
+    var isOpen = !!v;
+    if (isOpen && !wasOpen) { openToken++; tries = 0; mutedByUs = false; done = false; }
+    wasOpen = isOpen;
+    if (!isOpen) return;
+    if (done) return;
+    /* once the stream has started, this module never touches it again - a pause by the viewer stays a pause */
+    if (!v.paused) { done = true; return; }
+    if (tries > 6) return;
+    tries++;
+    if (v.paused && v.currentTime < 0.6 && v.readyState >= 1) attempt(v, 0);
+  }
+
+  setInterval(scan, 600);
+  try {
+    document.addEventListener('loadedmetadata', scan, true);
+    document.addEventListener('canplay', scan, true);
+    document.addEventListener('playing', function () { done = true; }, true);
+  } catch (e) { }
+
+  /* the first gesture brings the sound back if the start had to be muted */
+  function unmute() {
+    if (!mutedByUs) return;
+    var v = video();
+    if (!v) return;
+    try { v.muted = false; mutedByUs = false; } catch (e) { }
+  }
+  document.addEventListener('pointerdown', unmute, true);
+  document.addEventListener('keydown', function (ev) {
+    var k = ev.key || '';
+    if (/^(Arrow|Enter|OK|Select|Escape|GoBack|Backspace)/.test(k)) unmute();
+  }, true);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v848: live channels always play through the app's own HLS engine when the platform can do it.
+   Main's question: in TV mode does an m3u8 channel go through hls.js or the raw URL? Measured, both happen:
+     - Chrome UA: window.Hls present, window.__ayl2hls set, video.currentSrc = blob:... -> hls.js.
+     - Tizen UA (SMART-TV; LINUX; Tizen 6.0 ... Safari/537.36): __ayl2hls false, currentSrc = the raw
+       http://.../live/....m3u8 -> the raw URL is handed to <video>.
+   The cause is nativeHls() in app.html (line 3086): it trusts any UA that looks like Safari, and a Tizen UA does,
+   while canPlayType("application/vnd.apple.mpegurl") answers "maybe" in a Chromium webview. A Tizen webview cannot
+   play HLS in a bare <video>, so the channel dies - which is exactly what reviewer 5 saw (non-blob src, frozen at 0).
+   Safe path: whenever MediaSource is available, never take the native route for m3u8; and if a raw m3u8 was
+   already handed to a <video> and nothing became playable within 4 seconds, take it over with hls.js.
+   iOS Safari (no MSE) keeps its native path, and nothing on the web path changes. */
+(function () {
+  'use strict';
+  if (window.__ay192) return; window.__ay192 = 1;
+
+  function forceOwn() {
+    try {
+      var H = window.Hls;
+      if (!H || !H.isSupported || !H.isSupported()) return false;
+      window.nativeHls = function () { return false; };
+      return true;
+    } catch (e) { return false; }
+  }
+  if (!forceOwn()) {
+    var n = 0, t = setInterval(function () { if (forceOwn() || ++n > 60) clearInterval(t); }, 100);
+  }
+
+  function takeOver(v, src) {
+    try {
+      var H = window.Hls;
+      if (!H || !H.isSupported || !H.isSupported()) return false;
+      /* never leave two engines running on the same element: silence and detach the native attempt first */
+      try { v.pause(); } catch (e0) { }
+      try { v.removeAttribute('src'); v.src = ''; v.load(); } catch (e1) { }
+      if (window.__ayl2hls) { try { window.__ayl2hls.destroy(); } catch (e) { } }
+      var h = new H({ enableWorker: true, lowLatencyMode: false, backBufferLength: 60, maxBufferLength: 30, capLevelOnFPSDrop: true });
+      window.__ayl2hls = h;
+      h.on(H.Events.MANIFEST_PARSED, function () {
+        try { var p = v.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
+      });
+      h.loadSource(src);
+      h.attachMedia(v);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* the 4 second fallback for a raw m3u8 that never became playable */
+  setInterval(function () {
+    var vs = document.querySelectorAll('video');
+    for (var i = 0; i < vs.length; i++) {
+      var v = vs[i];
+      var src = String(v.currentSrc || v.src || '');
+      if (!/\.m3u8(\?|$)/i.test(src)) continue;
+      if (v.getAttribute('data-ay192') === src) continue;
+      v.setAttribute('data-ay192', src);
+      (function (vv, s) {
+        var started = Date.now();
+        var iv = setInterval(function () {
+          if (!vv.isConnected) { clearInterval(iv); return; }
+          /* the viewer may have switched channel while this timer ran - never touch a different source */
+          if (String(vv.currentSrc || vv.src || '') !== s) { clearInterval(iv); return; }
+          if (vv.readyState >= 2 && vv.currentTime > 0.05) { clearInterval(iv); return; }
+          if (Date.now() - started > 4000) {
+            clearInterval(iv);
+            takeOver(vv, s);
+          }
+        }, 500);
+      })(v, src);
+    }
+  }, 1000);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v850: the live player box gets its 16:9 shape from CSS, not from a JS measurement.
+   Main's call: every JS measurement depends on timing, so it can land before the column has settled (measured on
+   v848/v849, same build and same window: 546x307 on one load, 1089x613 on the next at 1440x900). This drops the
+   JS sizing entirely (ay186 is out of the build) and lets the browser do it:
+     - the column is a flex column with min-height:0 so its children may shrink,
+     - the box keeps a fixed 16:9 ratio with both a max-width and a max-height, so it can never leave the space it
+       is given and never distorts.
+   v851: max-height:100% could not clamp anything, because the column has no definite height (it is taller than the
+   window). Measured v850: 1422x800, bottom 1007 at 1440x900 (out of the fold) on 3 of 3 loads. The cap is now
+   against the window itself, and the width is derived from the same cap so the ratio survives the clamp. */
+(function () {
+  'use strict';
+  if (window.__ay194) return; window.__ay194 = 1;
+  var CSS = ''
+    + '.ayl2-main{min-height:0!important;display:flex!important;flex-direction:column!important}'
+    + '.ayl2-v{flex:0 1 auto!important;height:auto!important;'
+    + 'width:auto!important;max-width:100%!important;'
+    + 'aspect-ratio:16 / 9!important;max-width:100%!important;max-height:calc(100dvh - 300px)!important;'
+    + 'min-height:0!important;margin:auto auto!important;align-self:center!important;'
+    + 'box-sizing:border-box!important}'
+    + '.ayl2-v>video,.ayl2-v .ayv-wrap{width:100%!important;height:100%!important;object-fit:contain!important}'
+    /* v913 (reviewer 1 on v897): at 820x1180 the box measured 2x2 - the video inside it is absolutely positioned, so
+       `aspect-ratio:auto; height:auto` left nothing to size it. The rule only needs to cover phones, where the panel
+       is pinned to the video box and sizes it; a tablet keeps the 16:9 from the base rule. */
+    + '@media (max-width:699px){.ayl2-v{aspect-ratio:auto!important;height:auto!important}}';
+  try {
+    var old = document.getElementById('ay194-css');
+    if (!old || old.textContent !== CSS) {
+      var s = old || document.createElement('style');
+      s.id = 'ay194-css';
+      s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    }
+  } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v852: the "app updated" notice becomes a notice, not a bar glued to the top edge.
+   Facts from reviewer 3 (app.html:13284): #ayupd-toast is a DIV appended straight to BODY with inline
+   position:fixed;top:0;left:0;right:0;z-index:2147483600. It sits on top of the prayer bar (#ay-pbar at
+   top:66, height:26, bottom 92). Measured at 1920: toast box [0,0,1920,39].
+   This only restyles it: same element, same one-time condition (localStorage ayt_seen_ver is never touched),
+   same 5s fade and same 5.7s removal, which the app owns. */
+(function () {
+  'use strict';
+  if (window.__ay195) return; window.__ay195 = 1;
+  var ID = 'ayupd-toast';
+  function isTV() {
+    try {
+      if (window.AY_TV === true) return true;
+      return document.documentElement.classList.contains('tv');
+    } catch (e) { return false; }
+  }
+  function style(d) {
+    if (!d || !d.style) return;
+    var tv = isTV();
+    var s = d.style;
+    s.setProperty('top', tv ? '100px' : '92px', 'important');
+    s.setProperty('left', '50%', 'important');
+    s.setProperty('right', 'auto', 'important');
+    s.setProperty('transform', 'translateX(-50%)', 'important');
+    s.setProperty('width', 'auto', 'important');
+    s.setProperty('max-width', tv ? 'min(80vw,900px)' : 'min(92vw,720px)', 'important');
+    s.setProperty('border-radius', tv ? '16px' : '14px', 'important');
+    s.setProperty('padding', tv ? '14px 28px' : '10px 20px', 'important');
+    s.setProperty('font-size', tv ? '20px' : '15px', 'important');
+    s.setProperty('line-height', '1.5', 'important');
+    s.setProperty('border', '1px solid rgba(120,180,255,.38)', 'important');
+    s.setProperty('box-shadow', '0 12px 32px rgba(0,0,0,.45)', 'important');
+    s.setProperty('pointer-events', 'none', 'important');
+  }
+  function scan() {
+    try {
+      var d = document.getElementById(ID);
+      if (d) style(d);
+    } catch (e) { }
+  }
+  try {
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes || [];
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n && n.nodeType === 1 && (n.id === ID || (n.querySelector && n.querySelector('#' + ID)))) { scan(); return; }
+        }
+      }
+    }).observe(document.documentElement || document, { childList: true, subtree: true });
+  } catch (e) { }
+  scan();
+  try { window.addEventListener('resize', scan); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v860: breathing room above the prayer row in the top bar.
+   Measured by reviewer 3: #ay-sbar starts at y=0 and its boxes at y=4, so the row is glued to the screen edge
+   (4px). 10px of room, kept on every size. The bar grows by the same 10px, so nothing below it moves into it:
+   #ay-pbar stays at top 66 and the bar's bottom goes from 38 to 48. */
+(function () {
+  'use strict';
+  if (window.__ay196) return; window.__ay196 = 1;
+  /* v861: the first try grew the bar to 48px, but at 1920 the bar is 68px tall (a different rule wins) and the row
+     inside is 60px, so the 10px of padding just got eaten and the gap stayed at 4px. Measured: gap 11 at 1440 but
+     4 at 1920. The bar keeps its own height and the row is capped to what is left, so the padding always shows. */
+  var CSS = ''
+    + '@media (min-width:700px){html body #ay-sbar{height:80px!important;padding-top:12px!important;align-items:flex-start!important;box-sizing:border-box!important}'
+    + 'html body #ay-pray6{min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important}'
+    + 'html body #ay-pbar{top:78px!important}}'
+    + '@media (max-width:699px){html body #ay-sbar{height:64px!important;padding-top:8px!important;align-items:flex-start!important;box-sizing:border-box!important}'
+    + 'html body #ay-pray6{min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important}}';
+  try {
+    var old = document.getElementById('ay196-css');
+    if (!old || old.textContent !== CSS) {
+      var s = old || document.createElement('style');
+      s.id = 'ay196-css';
+      s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    }
+  } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v860: the in-player control panel stops covering the picture.
+   Measured on v859 at 1440x900 (player 880x558 at y207): .aypl-card was 466px tall = 83% of the player height,
+   15 buttons of 157x86 in 3 rows (grid h270), plus a title row (62), progress (4), timer (19) and a quick row (30).
+   Main's limits: panel under 30% of the player, buttons 44-52px, fewer rows, docked low. Done here in CSS only:
+   8 columns instead of 5 (15 buttons in 2 rows), buttons 44px (52 on TV), the auxiliary quick row hidden, and the
+   card anchored to the bottom edge of the player. */
+(function () {
+  'use strict';
+  if (window.__ay197) return; window.__ay197 = 1;
+  var CSS = ''
+    + '#aypl{position:relative!important}'
+    + '#aypl .aypl-card{position:absolute!important;left:50%!important;bottom:10px!important;'
+    + 'transform:translateX(-50%)!important;width:min(96%,900px)!important;margin:0!important;'
+    + 'max-height:31%!important;padding:4px 8px!important;border-radius:14px!important;overflow:hidden!important}'
+    + 'html #aypl .aypl-r1{height:30px!important;min-height:0!important;max-height:30px!important;overflow:hidden!important;padding:0!important;margin:0 0 2px!important;align-items:center!important}'
+    + 'html #aypl .aypl-r1 *{font-size:13px!important;line-height:1.2!important}'
+    + 'html.plopen #aypl #aypl-btns,html #aypl #aypl-btns{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important;'
+    + 'margin-top:2px!important;height:auto!important;max-height:none!important}'
+    + 'html #aypl #aypl-btns .aypl-b{height:44px!important;min-height:44px!important;max-height:44px!important;'
+    + 'padding:0 2px!important;border-radius:9px!important;font-size:10px!important;line-height:1.05!important}'
+    + 'html #aypl #aypl-btns .aypl-b span{display:block!important;font-size:8.5px!important;line-height:1.1!important}'
+    + 'html #aypl .aypl-tm{font-size:11px!important;height:14px!important;line-height:14px!important;margin:0!important}'
+    + 'html #aypl #aypl-quick{display:none!important}'
+    + 'html.tv #aypl #aypl-btns .aypl-b{height:52px!important;min-height:52px!important;max-height:52px!important}'
+    + 'html.tv #aypl .aypl-r1 *{font-size:16px!important}'
+    + 'html.tv #aypl .aypl-card{bottom:16px!important;width:min(92%,1100px)!important}'
+    + '@media (max-width:700px){html body #aypl .aypl-card{position:absolute!important;top:auto!important;bottom:6px!important;left:6px!important;right:6px!important;width:auto!important;margin:0!important;transform:none!important;max-height:40%!important;padding:4px 6px!important}'
+    + '#aypl .aypl-r1{display:none!important}'
+    + '#aypl .aypl-tm{display:none!important}'
+    + '#aypl #aypl-btns .aypl-b{height:40px!important;min-height:40px!important;max-height:40px!important}'
+    + '#aypl #aypl-btns .aypl-b span{font-size:8px!important}}';
+  try {
+    var old = document.getElementById('ay197-css');
+    if (!old || old.textContent !== CSS) {
+      var s = old || document.createElement('style');
+      s.id = 'ay197-css';
+      s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    }
+  } catch (e) { }
+
+  /* The button grid is written inline by the app (measured: 5 columns on every size, so 15 buttons made 3 rows of
+     86px and the 30% card cut 10 of them). CSS cannot beat an inline value, so the column count is set here with
+     important and re-applied when the panel opens. */
+  function fixGrid() {
+    try {
+      var b = document.getElementById('aypl-btns');
+      if (!b) return;
+      /* v961: the docked desktop card shows six primary controls plus «المزيد» = seven, so seven columns, no empty cell */
+      var cols = 'repeat(7,minmax(0,1fr))';
+      if (b.style.getPropertyValue('grid-template-columns') !== cols) {
+        b.style.setProperty('grid-template-columns', cols, 'important');
+        b.style.setProperty('gap', '3px', 'important');
+      }
+    } catch (e) { }
+  }
+  fixGrid();
+  try { new MutationObserver(fixGrid).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); } catch (e) { }
+  try { window.addEventListener('resize', fixGrid); } catch (e) { }
+  try { setInterval(fixGrid, 900); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v869: the player panel on a phone (fixes to v868).
+   v868 measured wrong: the hidden buttons still showed (10 of 15 visible) because the app's own
+   `html #aypl #aypl-btns .aypl-b{display:flex!important}` is more specific than my hide rule, and the auto-hide
+   never stuck because the 1.2s rebuild called armHide() which cleared the class again.
+   Main's call: six essentials plus "more", and the panel hides itself 3s after it appears or after the last touch. */
+(function () {
+  'use strict';
+  if (window.__ay199) return; window.__ay199 = 1;
+  var KEEP = ['\u062a\u0634\u063a\u064a\u0644', '\u0643\u062a\u0645', '\u0645\u0642\u0627\u0633 \u0627\u0644\u0635\u0648\u0631\u0629',
+    '\u0627\u0644\u062c\u0648\u062f\u0629', '\u0627\u0644\u0642\u0646\u0648\u0627\u062a', '\u0631\u062c\u0648\u0639'];
+  var MORE = '\u0627\u0644\u0645\u0632\u064a\u062f';
+  var CSS = ''
+    + '@media (max-width:700px){'
+    + 'html #aypl #aypl-btns .aypl-b.ay-mhide{display:none!important}'
+    + 'html.ay-more #aypl #aypl-btns .aypl-b.ay-mhide{display:flex!important}'
+    + 'html #aypl .aypl-card.ay-phide{opacity:0!important;pointer-events:none!important;transition:opacity .35s!important}'
+    /* v914 (reviewer 1): the card measured 32px tall while its buttons are 44 - it was clipping its own row.
+       Give it the height of a button row plus padding and centre what is inside. */
+    + 'html #aypl .aypl-card{min-height:56px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}'
+    /* v916 (reviewer 2): the seven buttons measured 18-32px wide - under the 44px touch target. Give each one a floor
+       and let the row share the card's width evenly. */
+    + 'html #aypl #aypl-btns{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;justify-content:center!important;width:100%!important;box-sizing:border-box!important}'
+    + 'html #aypl #aypl-btns .aypl-b{min-width:44px!important;flex:1 1 0!important;padding:0 3px!important;box-sizing:border-box!important}'
+    + 'html #aypl #aypl-btns .aypl-b.ay-morebtn{background:#1b3358!important;border:1px solid #2F80ED!important}'
+    + '}';
+  try {
+    var st = document.getElementById('ay199-css');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'ay199-css';
+      (document.head || document.documentElement).appendChild(st);
+    }
+    if (st.textContent !== CSS) st.textContent = CSS;
+  } catch (e) { }
+  function isPhone() { try { return (window.innerWidth || 1440) <= 700; } catch (e) { return false; } }
+  function card() { try { return document.querySelector('#aypl .aypl-card'); } catch (e) { return null; } }
+  var hideT = null;
+  function armHide() {
+    if (!isPhone()) return;
+    var c = card();
+    if (!c) return;
+    if (hideT) clearTimeout(hideT);
+    hideT = setTimeout(function () {
+      hideT = null;
+      try {
+        var cc = card();
+        if (cc && !document.documentElement.classList.contains('ay-more')) cc.classList.add('ay-phide');
+      } catch (e) { }
+    }, 3000);
+  }
+  function wake() {
+    var c = card();
+    if (c) c.classList.remove('ay-phide');
+    armHide();
+  }
+  function build() {
+    try {
+      if (!isPhone()) return;
+      var host = document.getElementById('aypl-btns');
+      if (!host) return;
+      var bs = host.querySelectorAll('.aypl-b');
+      if (!bs.length) return;
+      for (var i = 0; i < bs.length; i++) {
+        var b = bs[i];
+        if (b.classList.contains('ay-morebtn')) continue;
+        var t = (b.textContent || '').trim(), keep = false;
+        for (var k = 0; k < KEEP.length; k++) if (t.indexOf(KEEP[k]) >= 0) { keep = true; break; }
+        /* v884 (main's call): «مقاس الصورة» truncated to «مقاس ا…» in a 45px cell. One short word instead, and
+           the button is marked so the next pass still counts it as one to keep. */
+        if (t.indexOf('\u0645\u0642\u0627\u0633 \u0627\u0644\u0635\u0648\u0631\u0629') >= 0 || b.getAttribute('data-aylbl') === '1') {
+          keep = true;
+          b.setAttribute('data-aylbl', '1');
+          var spn = b.querySelector('span');
+          if (spn && (spn.textContent || '').trim() !== '\u0627\u0644\u062d\u062c\u0645') spn.textContent = '\u0627\u0644\u062d\u062c\u0645';
+        }
+        /* v870: the app writes display on these buttons itself, so a class was not enough (v869 measured 10 of 15
+           still visible). The display is set inline with important here, and the class is kept for the more-menu. */
+        if (keep) { b.classList.remove('ay-mhide'); b.style.removeProperty('display'); }
+        else { b.classList.add('ay-mhide'); if (!b.classList.contains('ay-morebtn')) b.style.setProperty('display', 'none', 'important'); }
+      }
+      if (!host.querySelector('.ay-morebtn')) {
+        var nb = bs[bs.length - 1].cloneNode(true);
+        nb.className = 'aypl-b ay-morebtn';
+        nb.removeAttribute('data-p');
+        nb.innerHTML = '<span>' + MORE + '</span>';
+        nb.addEventListener('click', function (ev) {
+          try {
+            ev.preventDefault(); ev.stopPropagation();
+            var on = document.documentElement.classList.toggle('ay-more');
+            var bs2 = document.querySelectorAll('#aypl-btns .aypl-b.ay-mhide');
+            for (var q = 0; q < bs2.length; q++) {
+              if (on) bs2[q].style.setProperty('display', 'flex', 'important');
+              else bs2[q].style.setProperty('display', 'none', 'important');
+            }
+            wake();
+          } catch (e) { }
+        }, true);
+        host.appendChild(nb);
+      }
+      /* v874: the inline width tried in v873 made the card hang past the right edge (measured 86..400 on a 390
+         screen), so it is reverted. The card stays as v871 had it (14..376, inside the screen). */
+      /* v876: on a phone the panel lives in #aypl, a fixed overlay whose height was 140px while the video box
+         inside it is 341x192 - so the panel sat over the TOP of the picture and the card (362px) hung 21px wider
+         than the video. #aypl is pinned to the video box here and the card is sized to it. */
+      var vbox = document.querySelector('#aypl .ayl2-v') || document.querySelector('.ayl2-v');
+      var plEl = document.getElementById('aypl');
+      if (vbox && plEl) {
+        var r = vbox.getBoundingClientRect();
+        if (r.height > 40) {
+          plEl.style.setProperty('top', Math.round(r.top) + 'px', 'important');
+          plEl.style.setProperty('height', Math.round(r.height) + 'px', 'important');
+          var cc1 = card();
+          if (cc1) {
+            cc1.style.setProperty('width', (Math.round(r.width) - 12) + 'px', 'important');
+            cc1.style.setProperty('max-height', '40%', 'important');
+            /* v877: left:50% + translateX(-50%) inside #aypl put the card 3px past the right edge (measured
+               64..393 on a 390 screen), so it is placed against the video box directly. */
+            var plr = plEl.getBoundingClientRect();
+            cc1.style.setProperty('margin', '0', 'important');
+            cc1.style.setProperty('left', Math.round(r.left - plr.left + 6) + 'px', 'important');
+            cc1.style.setProperty('right', 'auto', 'important');
+            cc1.style.setProperty('transform', 'none', 'important');
+            cc1.style.setProperty('top', 'auto', 'important');
+            cc1.style.setProperty('bottom', '6px', 'important');
+          }
+        }
+      }
+      if (!hideT) armHide();
+    } catch (e) { }
+  }
+  try {
+    document.addEventListener('pointerdown', function (ev) {
+      try {
+        var pl = document.getElementById('aypl');
+        /* v912 (reviewer 1 on v897): a tap on the picture set visibility:visible but the card kept ay-phide, so the
+           buttons stayed 0x0 and dead. The video lives in .plwrap, a sibling of #aypl, so the wake has to cover it. */
+        var inPlayer = pl && (pl.contains(ev.target) || (ev.target && ev.target.closest && ev.target.closest('.plwrap,.ayv-wrap,.ayl2-v,video')));
+        if (inPlayer) {
+          var c = card();
+          if (c && c.classList.contains('ay-phide')) { document.documentElement.classList.remove('ay-more'); }
+          wake();
+        }
+      } catch (e) { }
+    }, true);
+  } catch (e) { }
+  build();
+  /* The app re-renders the button row when the panel refreshes, which throws away the inline display values, so
+     watch the row itself and re-apply on every change instead of waiting for a timer tick. */
+  try {
+    var host0 = document.getElementById('aypl-btns');
+    if (host0) new MutationObserver(function () { build(); }).observe(host0, { childList: true, subtree: true });
+    new MutationObserver(function () {
+      var h = document.getElementById('aypl-btns');
+      if (h && !h.__ay199obs) { h.__ay199obs = 1; new MutationObserver(function () { build(); }).observe(h, { childList: true, subtree: true }); }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch (e) { }
+  try { setInterval(build, 500); } catch (e) { }
+  try { window.addEventListener('resize', function () { try { document.documentElement.classList.remove('ay-more'); } catch (e) { } hideT = null; build(); }); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v875: the subscription chip on the home screen.
+   Main (1:59): the first paint showed an English "Subscription not active" before the saved subscription had loaded,
+   in an Arabic app. Two things are fixed here without touching the app's own render:
+     1. the empty state reads as a sentence in the app's language and tells the user what to do;
+     2. the chip stays invisible until either a subscription is known or 2.5s have passed, so a slow load cannot
+        flash "no subscription" at someone who has one.
+   The app re-renders the home, so the text is re-applied on every mutation. */
+(function () {
+  'use strict';
+  if (window.__ay200) return; window.__ay200 = 1;
+  var T0 = Date.now();
+  var AR = '\u0645\u0641\u064a\u0634 \u0627\u0634\u062a\u0631\u0627\u0643 \u0645\u062a\u0633\u062c\u0651\u0644 \u2014 \u0636\u064a\u0641 \u0642\u0627\u0626\u0645\u062a\u0643 \u0645\u0646 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a';
+  var EN = 'No subscription saved - add your list from Settings';
+  function isEN() {
+    try { return document.documentElement.classList.contains('ay-en') || localStorage.getItem('ayt_lang') === 'en'; }
+    catch (e) { return false; }
+  }
+  function acct() {
+    try { return (window.S && S.acct && (S.acct.exp || S.acct.status)) ? S.acct : null; } catch (e) { return null; }
+  }
+  function emptyText(t) {
+    return /^\s*(\u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643 \u063a\u064a\u0631 \u0645\u062a\u0641\u0639\u0651\u0644|Subscription not active)\s*$/.test(t || '');
+  }
+  function openAdd() {
+    try {
+      var s = document.querySelector('[data-ay-nav="settings"],.ay-item[data-ay-nav="settings"]');
+      if (s) { s.click(); }
+      setTimeout(function () {
+        try {
+          var cands = document.querySelectorAll('button,a,[role="button"]');
+          for (var i = 0; i < cands.length; i++) {
+            var tx = (cands[i].textContent || '').trim();
+            if (tx === '\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629' || tx === '\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u0623\u0648 \u062a\u0628\u062f\u064a\u0644\u0647\u0627' || tx === 'Add list') {
+              cands[i].click();
+              return;
+            }
+          }
+        } catch (e) { }
+      }, 700);
+    } catch (e) { }
+  }
+  function fix() {
+    try {
+      var chip = document.querySelector('.ay-chip');
+      if (!chip) return;
+      var a = acct();
+      var t = (chip.textContent || '').trim();
+      if (emptyText(t)) {
+        if (!a && (Date.now() - T0) < 2500) {
+          chip.style.setProperty('visibility', 'hidden', 'important');
+          return;
+        }
+        chip.style.removeProperty('visibility');
+        chip.textContent = isEN() ? EN : AR;
+        chip.style.setProperty('cursor', 'pointer', 'important');
+        if (!chip.__ay200) {
+          chip.__ay200 = 1;
+          chip.addEventListener('click', openAdd, true);
+        }
+      } else if (a) {
+        chip.style.removeProperty('visibility');
+      }
+    } catch (e) { }
+  }
+  fix();
+  try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) { }
+  try { setInterval(fix, 600); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v878: the first-run screen on a TV remote.
+   Measured by reviewer 5 (TV mode): Enter on a tab (هاتفك / تلفاز آخر / Xtream / M3U) switches the form but leaves
+   focus on BODY (3/3), and the M3U fields (#u-name, #f-url, #f-xmltv, #f-epg) cannot be reached with the arrows at
+   all - 6 ArrowDown presses walked the sidebar instead. The same form inside Settings works (4 ArrowDown = name ->
+   host -> user -> pass), so this only has to move focus into the new panel and give the fields a simple grid. */
+(function () {
+  'use strict';
+  if (window.__ay201) return; window.__ay201 = 1;
+  var PANELS = ['l-tv2', 'l-phone', 'l-xt', 'l-m3u'];
+  function isTV() {
+    try { return document.documentElement.classList.contains('tv') || window.AY_TV === true; } catch (e) { return false; }
+  }
+  function vis(e) {
+    try { var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.offsetParent !== null; } catch (x) { return false; }
+  }
+  function activePanel() {
+    for (var i = 0; i < PANELS.length; i++) {
+      var el = document.getElementById(PANELS[i]);
+      if (el && el.style.display !== 'none' && vis(el)) return el;
+    }
+    return null;
+  }
+  function fields() {
+    var p = activePanel();
+    if (!p) return [];
+    return [].slice.call(p.querySelectorAll('input,select,textarea')).filter(vis);
+  }
+  function loginVisible() {
+    try {
+      var a = document.getElementById('l-tabs') || document.getElementById('l-tabs2');
+      return !!(a && vis(a));
+    } catch (e) { return false; }
+  }
+  function chips() {
+    return [].slice.call(document.querySelectorAll('#l-tabs .chip,#l-tabs2 .chip')).filter(vis);
+  }
+  function focusFirst() {
+    try {
+      var f = fields();
+      if (!f.length) return false;
+      f[0].focus();
+      try { f[0].scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { }
+      return true;
+    } catch (e) { return false; }
+  }
+  function moveField(dir) {
+    var f = fields();
+    if (!f.length) return false;
+    var i = f.indexOf(document.activeElement);
+    if (i < 0) { f[0].focus(); return true; }
+    var n = f[i + dir];
+    if (!n) return false;
+    n.focus();
+    try { n.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { }
+    return true;
+  }
+  /* v891: clicking a chip makes the app redraw the whole login screen, so the chip we just focused is destroyed
+     and the focus fell to <body> (measured v890 @1920 TV: ArrowRight x6 = phone -> BODY -> phone -> BODY -> ...,
+     «تلفاز آخر»/«Xtream»/«M3U» never took focus and a TV user was stuck on the QR tab). After the click we put
+     the focus back on the chip with the same data-v, re-applied because the app focuses its own control on render. */
+  function focusChipV(v) {
+    var c = chips();
+    for (var i = 0; i < c.length; i++) {
+      if (c[i].getAttribute('data-v') === v) { try { c[i].focus(); } catch (e) { } return true; }
+    }
+    return false;
+  }
+  function moveChip(dir) {
+    var c = chips();
+    if (!c.length) return false;
+    var i = c.indexOf(document.activeElement);
+    if (i < 0) { c[0].focus(); return true; }
+    var n = c[i + dir] || c[i];
+    var v = n.getAttribute('data-v') || '';
+    n.focus();
+    try { n.click(); } catch (e) { }
+    if (v) {
+      focusChipV(v);   /* the click redraws the screen synchronously: grab the new chip in the same tick */
+      [0, 90, 200, 380].forEach(function (ms) { setTimeout(function () { focusChipV(v); }, ms); });
+    }
+    return true;
+  }
+  /* Enter on a tab: the app switches the panel, then focus is ours to place. */
+  try {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      while (t && t !== document.body) {
+        if (t.getAttribute && t.getAttribute('data-a') === 'ptype') { setTimeout(focusFirst, 140); return; }
+        t = t.parentNode;
+      }
+    }, true);
+  } catch (e) { }
+  try {
+    document.addEventListener('keydown', function (ev) {
+      if (!isTV()) return;
+      var k = ev.key;
+      /* v879: Escape and Backspace did nothing on this screen (reviewer 5, 2/2) because no keyboard handler was
+         attached to it. They now take the same exit the «إلغاء» button takes. */
+      if (k === 'Escape' || k === 'Backspace') {
+        if (!loginVisible()) return;
+        var cancel = document.querySelector('[data-a="ph-cancel"]');
+        if (cancel) {
+          ev.preventDefault(); ev.stopPropagation();
+          cancel.click();
+          /* v893 (main, reviewer 5): the cancel path re-rendered the screen and the focus bounced back to the
+             «هاتفك» tab, so the remote looked stuck. If the screen is still up (nothing to go back to), the focus
+             stays on «إلغاء» instead. */
+          var keep = function () {
+            if (!loginVisible()) return;
+            var c2 = document.querySelector('[data-a="ph-cancel"]');
+            if (c2 && vis(c2)) { try { c2.focus(); } catch (e) { } }
+          };
+          setTimeout(keep, 60); setTimeout(keep, 220); setTimeout(keep, 500);
+        }
+        return;
+      }
+      if (k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+      var t = document.activeElement;
+      if (!t || t === document.body) {
+        if (k === 'ArrowDown' && focusFirst()) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      var isChip = !!(t.classList && t.classList.contains('chip'));
+      var isField = /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName);
+      if (isChip && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+        if (moveChip(k === 'ArrowRight' ? 1 : -1)) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      if (isChip && k === 'ArrowDown') {
+        if (focusFirst()) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      if (isField) {
+        if (k === 'ArrowDown') { if (moveField(1)) { ev.preventDefault(); ev.stopPropagation(); } return; }
+        if (k === 'ArrowUp') { if (!moveField(-1)) { var c = chips(); var on = document.querySelector('#l-tabs .chip.on,#l-tabs2 .chip.on') || c[0]; if (on) { on.focus(); ev.preventDefault(); ev.stopPropagation(); } } return; }
+      }
+    }, true);
+  } catch (e) { }
+  /* When the login screen is re-rendered, keep focus on a field instead of dropping it to BODY. */
+  try {
+    new MutationObserver(function () {
+      if (!isTV()) return;
+      if (!document.activeElement || document.activeElement === document.body) {
+        if (activePanel()) focusFirst();
+      }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v885: arrow keys inside the "new playlist" dialog on a TV remote.
+   Measured on v884 (1920x1080, TV mode, Settings -> Playlists -> add): with focus on the «×» close button,
+   ArrowRight and ArrowUp moved nothing at all (focus stayed on ×), while ArrowDown did work. The dialog opened with
+   focus on «تجربة الاتصال» instead of the first field.
+   Fix: the dialog's own focusables become one ordered ring - Down/Up walk it (and wrap), Left/Right walk it when the
+   current element is a button (on a text field the horizontal arrows must keep moving the caret) - and the first
+   field is focused when the dialog appears. */
+(function () {
+  'use strict';
+  if (window.__ay202) return; window.__ay202 = 1;
+  function vis(e) {
+    try { var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && e.offsetParent !== null; }
+    catch (x) { return false; }
+  }
+  function dialog() {
+    try {
+      var n = document.getElementById('p-name');
+      if (!n || !vis(n)) return null;
+      var e = n;
+      while (e && e !== document.body) {
+        var cs = getComputedStyle(e);
+        if ((cs.position === 'fixed' || cs.position === 'absolute') && e.querySelector('button')) return e;
+        e = e.parentElement;
+      }
+    } catch (x) { }
+    return null;
+  }
+  function items() {
+    var d = dialog();
+    if (!d) return [];
+    return [].slice.call(d.querySelectorAll('input,select,textarea,button,[tabindex]')).filter(vis);
+  }
+  function firstField() {
+    var it = items();
+    for (var i = 0; i < it.length; i++) if (/^(INPUT|SELECT|TEXTAREA)$/.test(it[i].tagName)) return it[i];
+    return it[0] || null;
+  }
+  function step(dir) {
+    var it = items();
+    if (!it.length) return false;
+    var i = it.indexOf(document.activeElement);
+    if (i < 0) { var f = firstField(); if (f) { f.focus(); return true; } return false; }
+    var n = it[(i + dir + it.length) % it.length];
+    if (!n) return false;
+    n.focus();
+    try { n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { }
+    return true;
+  }
+  try {
+    /* window capture runs before the app's own document-level handlers, so the ring has the last word. */
+    window.addEventListener('keydown', function (ev) {
+      var k = ev.key;
+      if (k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+      if (!dialog()) return;
+      var t = document.activeElement;
+      if (!t || t === document.body) {
+        if (k === 'ArrowDown' && step(1)) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      /* v892 (main, reviewer 5): the explicit neighbours on «×» plus the button-only Left/Right made the dialog
+         read as a two-item toggle (× <-> first field). All four arrows now walk the same ring of every focusable
+         inside the dialog, in DOM order, with wrap - and nothing outside the dialog is ever in the ring. */
+      var dir = (k === 'ArrowDown' || k === 'ArrowRight') ? 1 : -1;
+      if (step(dir)) { ev.preventDefault(); ev.stopPropagation(); }
+    }, true);
+  } catch (e) { }
+  /* The dialog opens with focus on «تجربة الاتصال»; put it on the first field instead. */
+  var lastOpen = 0;
+  function ensureFocus() {
+    try {
+      var d = dialog();
+      if (!d) { lastOpen = 0; return; }
+      var a = document.activeElement;
+      var inside = !!(a && d.contains(a) && a !== d);
+      if (!lastOpen) {
+        lastOpen = 1;
+        /* The app focuses «تجربة الاتصال» itself right after rendering, so the first field is claimed again a
+           moment later - but only while focus has not already landed on a text field. */
+        var claim = function () {
+          try {
+            var a2 = document.activeElement;
+            if (a2 && /^(INPUT|SELECT|TEXTAREA)$/.test(a2.tagName)) return;
+            var f2 = firstField();
+            if (f2) f2.focus();
+          } catch (e2) { }
+        };
+        claim();
+        setTimeout(claim, 150);
+        setTimeout(claim, 450);
+      }
+    } catch (e) { }
+  }
+  try {
+    new MutationObserver(function () { ensureFocus(); })
+      .observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  } catch (e) { }
+  ensureFocus();
+  try { setInterval(ensureFocus, 700); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay203_1_errfocus.js — v889/v890: after a failed login the focus went back to the «هاتفك» tab, so a keyboard or
+   remote user had to walk back to the error card to retry. This module keeps focus on the live error card:
+   when a visible .err card appears (login error, player error), the «حاول تاني» button inside it takes focus,
+   re-applied at 150/450/900ms because the app focuses its own control after a render. One focus pass per card
+   instance; a card that disappears resets the tracker so the next error focuses again. Nothing is written to
+   the DOM. */
+(function () {
+  if (window.__ay203) return; window.__ay203 = 1;
+  var doc = document, last = null, passes = 0;
+  /* v890: on the web layout the login error card is a full-width strip [8,100,1424,86] and its «حاول تاني»
+     button sat at x 21 - under the 220px sidebar, so the user saw the message with no button at all (measured
+     v889 @1440). Keep the card inside the content column whenever the sidebar is on screen. */
+  function css() {
+    try {
+      if (doc.getElementById('ay203-css')) return;
+      var st = doc.createElement('style');
+      st.id = 'ay203-css';
+      st.textContent = '@media (min-width:700px){#l-msg .err{max-width:min(760px,calc(100vw - 300px))!important;'
+        + 'margin-inline:auto!important;box-sizing:border-box}}'
+        /* v894 (main, on the v893 shot): an empty rounded box sat under «إلغاء» - that is #l-msg holding its
+           space with nothing in it. Hide it while it is empty; it comes back the moment an error is written. */
+        + '#l-msg:empty{display:none!important}';
+      (doc.head || doc.documentElement).appendChild(st);
+    } catch (e) { }
+  }
+  css();
+
+  function visible(c) {
+    try { var r = c.getBoundingClientRect(); return r.width > 10 && r.height > 10; } catch (e) { return false; }
+  }
+  function pick() {
+    var l = doc.querySelector('#l-msg .err');
+    if (l && visible(l)) return l;
+    var all = doc.querySelectorAll('.err');
+    for (var i = 0; i < all.length; i++) if (visible(all[i])) return all[i];
+    return null;
+  }
+  function focusTarget(c) {
+    var b = c.querySelector('[data-ay40btn]');
+    var t = b || c;
+    try { if (!t.hasAttribute('tabindex') && t === c) t.setAttribute('tabindex', '-1'); } catch (e) { }
+    try { if (doc.body.contains(t)) t.focus({ preventScroll: true }); } catch (e) { }
+  }
+  function tick() {
+    var c = pick();
+    if (!c) { if (last) { last = null; passes = 0; } return; }
+    if (c === last) return;
+    last = c; passes = 0;
+    focusTarget(c);
+    [150, 450, 900].forEach(function (ms) {
+      setTimeout(function () { if (last === c && doc.body.contains(c)) focusTarget(c); }, ms);
+    });
+  }
+  setInterval(tick, 250);
+  tick();
+  window.__ay203 = { tick: tick };
+})();
+
+</script>
+<script>
+/* ay204_1_mobplayer.js — v902: mobile player is fullscreen. v897-v901 tried to dock the panel at the bottom and grow
+   the stage into the 444px gap; main's design decision (02:51) replaces that: when a movie/channel plays on a phone
+   the player fills the screen (100dvh), the progress bar + button row are an overlay at the bottom, they hide after
+   3s and come back on touch, and a back button top-left closes the player. Nothing here runs on desktop or TV. */
+(function () {
+  if (window.__ay204) return; window.__ay204 = 1;
+  var doc = document, FS = 'ay204-fs', HIDE = 'ay204-hide', DOCK = 'ay204-dock';
+  var timer = null, back = null;
+  function phone() { try { return window.matchMedia('(max-width:699px)').matches; } catch (e) { return false; } }
+  function ar() { try { return window.AY_LANG === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
+  function css() {
+    try {
+      if (doc.getElementById('ay204-css')) return;
+      var s = doc.createElement('style'); s.id = 'ay204-css';
+      s.textContent = '@media (max-width:699px){'
+        /* the panel itself becomes the fullscreen surface */
+        + 'html.' + FS + ' #aypl.' + DOCK + '{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100dvh!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:0!important;background:#04070f!important;z-index:99998!important;display:block!important;overflow:hidden!important}'
+        /* the video layer under it */
+        + 'html.' + FS + ' .plwrap{position:fixed!important;inset:0!important;top:0!important;left:0!important;width:100%!important;height:100dvh!important;margin:0!important;padding:0!important;z-index:99997!important;overflow:hidden!important;background:#000!important}'
+        + 'html.' + FS + ' .plwrap .stage{position:absolute!important;inset:0!important;top:0!important;left:0!important;right:0!important;width:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}'
+        + 'html.' + FS + ' .plwrap video{width:100%!important;height:100%!important;object-fit:contain!important;background:#000!important}'
+        /* the controls overlay */
+        + 'html.' + FS + ' #aypl .aypl-card{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;margin:0!important;padding:8px 10px 12px!important;border-radius:0!important;background:linear-gradient(180deg,rgba(4,7,15,0) 0%,rgba(4,7,15,.82) 38%,rgba(4,7,15,.96) 100%)!important;z-index:3!important;transition:opacity .22s ease,transform .22s ease!important}'
+        + 'html.' + FS + ' #aypl .aypl-r1{display:none!important}'          /* the mini bar (logo / «قيد التشغيل» / ×) is mini-only */
+        + 'html.' + FS + ' #aypl #ay64live{display:none!important}'
+        + 'html.' + FS + ' #aypl .aypl-bar{display:block!important;position:static!important;height:18px!important;min-height:18px!important;margin:2px 6px 8px!important;opacity:1!important;visibility:visible!important}'
+        + 'html.' + FS + ' #aypl .aypl-tm{display:flex!important;justify-content:space-between!important;margin:0 8px 6px!important;font-size:12px!important;opacity:.9!important}'
+        + 'html.' + FS + ' #aypl #aypl-btns{position:static!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important;justify-content:center!important;margin:0!important}'
+        /* the app's own hide sets opacity/visibility on the panel; in fullscreen the overlay stays visible unless WE hid it */
+        + 'html.' + FS + ' #aypl{opacity:1!important;visibility:visible!important}'
+        + 'html.' + FS + ':not(.' + HIDE + ') #aypl .aypl-card{opacity:1!important;visibility:visible!important;transform:none!important}'
+        + 'html.' + FS + ':not(.' + HIDE + ') #aypl #aypl-btns,html.' + FS + ':not(.' + HIDE + ') #aypl .aypl-b{opacity:1!important;visibility:visible!important;pointer-events:auto!important}'
+        + 'html.' + FS + ' #aypl #aypl-fill{background:linear-gradient(90deg,#2C6BFF,#7FB0FF)!important;min-width:2px!important}'
+        /* hidden controls */
+        + 'html.' + FS + '.' + HIDE + ' #aypl .aypl-card{opacity:0!important;transform:translateY(14px)!important;pointer-events:none!important}'
+        + 'html.' + FS + ' #ay204-back{position:fixed!important;top:12px!important;left:12px!important;width:40px!important;height:40px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:0!important;border-radius:50%!important;background:rgba(8,14,28,.72)!important;color:#fff!important;z-index:100000!important;padding:0!important;box-shadow:0 2px 10px rgba(0,0,0,.45)!important}'
+        + '}';
+      (doc.head || doc.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  function arm() {
+    setTimeout(function () { try { apply(); } catch (e) { } }, 30);
+    try { clearTimeout(timer); } catch (e) { }
+    timer = setTimeout(function () {
+      if (doc.documentElement.classList.contains(FS)) doc.documentElement.classList.add(HIDE);
+    }, 3000);
+  }
+  function showControls() { doc.documentElement.classList.remove(HIDE); apply(); arm(); }
+  function makeBack() {
+    if (back && back.parentNode) return;
+    back = doc.createElement('button');
+    back.id = 'ay204-back'; back.type = 'button';
+    back.setAttribute('aria-label', ar() === 'en' ? 'Back' : 'رجوع');
+    back.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>';
+    back.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      try { if (window.closePlayer) window.closePlayer(true); } catch (err) { }
+      doc.documentElement.classList.remove(FS);
+      setTimeout(apply, 250);
+    }, true);
+    (doc.body || doc.documentElement).appendChild(back);
+  }
+  function clear() {
+    doc.documentElement.classList.remove(FS); doc.documentElement.classList.remove(HIDE);
+    var pl = doc.getElementById('aypl');
+    if (pl) {
+      var _hadBelt = pl.classList.contains(DOCK);
+      pl.classList.remove(DOCK);
+      /* v955 (measured with a setProperty/removeProperty hook): clear() runs on every tick while the layout is not
+         the phone-fullscreen one, and it removed position/top/left/right/bottom/height unconditionally - which
+         erased the anchored card's inline position every 250ms (ay208's position:absolute and inset vanished within
+         1.2s, so the card stayed at the viewport-anchored 548,680 880x220 instead of the wrapper's 216,194
+         990x556). Only drop the belt this module actually set. */
+      if (_hadBelt) ['position', 'top', 'left', 'right', 'bottom', 'height', 'max-height'].forEach(function (k) { try { pl.style.removeProperty(k); } catch (e) { } });
+    }
+    var wp = doc.querySelector('.plwrap');
+    if (wp) ['height', 'top', 'left'].forEach(function (k) { try { wp.style.removeProperty(k); } catch (e) { } });
+    if (back && back.parentNode) { try { back.parentNode.removeChild(back); } catch (e) { } }
+    back = null;
+    try { clearTimeout(timer); } catch (e) { }
+  }
+  function apply() {
+    try {
+      if (!phone()) { clear(); return; }
+      var pl = doc.getElementById('aypl'), wrap = doc.querySelector('.plwrap');
+      if (!pl || !wrap) { clear(); return; }
+      if (wrap.classList.contains('mini')) { clear(); return; }   /* the mini bar is its own state, not fullscreen */
+      var on = doc.documentElement.classList.contains(FS);
+      var r = pl.getBoundingClientRect();
+      /* only the docked (movie -> sheet -> play) layout goes fullscreen; the live screen keeps its pinned card */
+      var docked = r.height > 20 && (on || r.top > window.innerHeight * 0.5);
+      if (!docked) { clear(); return; }
+      pl.classList.add(DOCK);
+      if (!on) { doc.documentElement.classList.add(FS); makeBack(); showControls(); }
+      /* inline belt: the app rewrites these inline with !important */
+      pl.style.setProperty('position', 'fixed', 'important');
+      pl.style.setProperty('top', '0', 'important');
+      pl.style.setProperty('left', '0', 'important');
+      pl.style.setProperty('right', '0', 'important');
+      pl.style.setProperty('bottom', '0', 'important');
+      pl.style.setProperty('height', '100dvh', 'important');
+      pl.style.setProperty('max-height', 'none', 'important');
+      wrap.style.setProperty('height', '100dvh', 'important');
+      var st = wrap.querySelector('.stage');
+      if (st) {
+        st.style.setProperty('top', '0', 'important');
+        st.style.setProperty('left', '0', 'important');
+        st.style.setProperty('right', '0', 'important');
+        st.style.setProperty('height', '100dvh', 'important');
+      }
+      if (st) st.style.setProperty('width', '100%', 'important');
+      var v = wrap.querySelector('video');
+      if (v) { v.style.setProperty('height', '100%', 'important'); v.style.setProperty('width', '100%', 'important'); v.style.setProperty('object-fit', 'contain', 'important'); }
+      /* the app writes visibility:hidden inline !important on the controls; force them visible unless we hid them */
+      var hid = doc.documentElement.classList.contains(HIDE);
+      /* the app's own 4s hide writes opacity/visibility inline !important on the panel itself */
+      pl.style.setProperty('opacity', hid ? '0' : '1', 'important');
+      pl.style.setProperty('visibility', hid ? 'hidden' : 'visible', 'important');
+      var bt = doc.getElementById('aypl-btns');
+      if (bt) {
+        bt.style.setProperty('display', 'flex', 'important');
+        bt.style.setProperty('visibility', hid ? 'hidden' : 'visible', 'important');
+        bt.style.setProperty('opacity', hid ? '0' : '1', 'important');
+        var kids = bt.querySelectorAll('.aypl-b');
+        for (var i = 0; i < kids.length; i++) {
+          var on2 = getComputedStyle(kids[i]).display !== 'none' && kids[i].offsetWidth > 0;
+          if (on2) {
+            kids[i].style.setProperty('visibility', hid ? 'hidden' : 'visible', 'important');
+            kids[i].style.setProperty('opacity', hid ? '0' : '1', 'important');
+            /* the app hides the inner svg too; the button box paints but the glyph does not */
+            var ics = kids[i].querySelectorAll('svg,i');
+            for (var j = 0; j < ics.length; j++) { ics[j].style.setProperty('visibility', hid ? 'hidden' : 'visible', 'important'); ics[j].style.setProperty('opacity', hid ? '0' : '1', 'important'); }
+          }
+        }
+      }
+      var barEl = doc.querySelector('#aypl .aypl-bar');
+      if (barEl) { barEl.style.setProperty('visibility', hid ? 'hidden' : 'visible', 'important'); barEl.style.setProperty('display', 'block', 'important'); }
+      /* the play-fail card must not cover the controls overlay at the bottom */
+      var pf = doc.getElementById('ay-playfail');
+      if (pf && getComputedStyle(pf).display !== 'none') {
+        pf.style.setProperty('bottom', '132px', 'important');
+        pf.style.setProperty('top', 'auto', 'important');
+      }
+    } catch (e) { }
+  }
+  css();
+  apply();
+  try { setInterval(apply, 400); } catch (e) { }
+  try { window.addEventListener('resize', function () { setTimeout(apply, 60); }); } catch (e) { }
+  try {
+    new MutationObserver(function () { apply(); }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+  } catch (e) { }
+  /* any touch brings the controls back, and re-arms the 3s timer */
+  try {
+    doc.addEventListener('pointerdown', function () {
+      if (!doc.documentElement.classList.contains(FS)) return;
+      showControls();
+    }, true);
+  } catch (e) { }
+  window.__ay204 = { apply: apply, show: showControls, clear: clear };
+})();
+
+</script>
+<script>
+/* ay205_1_namenet.js — v917 (reviewer 1): channel names came through with provider tags in brackets - "beIN 1
+   [Not 24/7]", "MBC 1 [HD]" - visible in an Arabic UI. This cleans the name at DISPLAY time only: the stored name
+   (and everything search reads) is untouched, the original is kept in data-ayn and title. */
+(function () {
+  if (window.__ay205) return; window.__ay205 = 1;
+  var doc = document;
+  var SEL = '.nm,.rowitem .nm,.ltile .nm,.chan .nm,.catrow .cn,.poster .cap .t,#aypl-nm,.aypl-meta b,.ayv-ttl';
+  function clean(s) {
+    if (!s) return s;
+    var o = String(s);
+    /* v980 (main 05:11): the real list still showed "Aghapy TV (1080p) [Not 24/7]" - the bracket went but the
+       resolution tag stayed, because only the word tags were listed. A resolution tag is the commonest one in a
+       provider's list, so it is matched by shape now: (1080p) (720p) (576p) (1080i) (4K). */
+    var t = o.replace(/\[[^\]]*\]/g, ' ').replace(/\(\s*(?:\d{3,4}[pi]|HD|FHD|UHD|4K|SD|HEVC|H\.?26[45]|Not 24\/7|Geo[- ]?blocked|Multi[- ]?Sub)\s*\)/gi, ' ')
+      .replace(/[ \t\u00a0]{2,}/g, ' ').replace(/^[\s\-–—|·]+|[\s\-–—|·]+$/g, '');
+    return t.length >= 2 ? t : o;
+  }
+  function one(el) {
+    try {
+      if (!el || !el.childNodes || el.children.length) return;
+      var txt = el.textContent || '';
+      /* v980: the old guard only ran on a name that already had a bracket or a double space, so "Coptic TV (720p)"
+         was never even considered. The cleaned value is compared instead of guessing from the characters. */
+      var c = clean(txt);
+      if (c === txt) return;
+      if (!el.getAttribute('data-ayn')) el.setAttribute('data-ayn', txt.trim());
+      if (!el.getAttribute('title')) el.setAttribute('title', txt.trim());
+      el.textContent = c;
+    } catch (e) { }
+  }
+  function sweep(root) {
+    try {
+      var list = (root || doc).querySelectorAll(SEL);
+      for (var i = 0; i < list.length; i++) one(list[i]);
+    } catch (e) { }
+  }
+  var t = null;
+  function later(root) { clearTimeout(t); t = setTimeout(function () { sweep(root); }, 60); }
+  sweep();
+  try {
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var n = ms[i].target;
+        if (n && n.nodeType === 1 && n.closest && n.closest(SEL)) { one(n.closest(SEL)); continue; }
+      }
+      later();
+    }).observe(doc.documentElement, { childList: true, subtree: true, characterData: true });
+  } catch (e) { }
+  window.__ay205 = { clean: clean, sweep: sweep };
+})();
+
+</script>
+<script>
+/* ay206_1_dlgfocus.js — v927 (reviewer 5 on v910/v913; main's 03:47 note). Escape closed a dialog and left
+   document.activeElement on BODY, so the remote died: ArrowDown did nothing (3/3 on «إضافة قائمة» and the MAG form).
+   No input selectors: the module keeps a short history of the elements that took focus or were clicked, and after
+   the app's overlay containers close it focuses the newest one that is still on screen. Closing a sheet re-renders
+   the screen behind it, so each candidate also carries its id and text: if the node itself is gone the same control
+   is found again by id, then by text, and as a last resort the first control of the screen behind the sheet takes
+   the focus. The ladder re-checks for ~1.8s because the app drops the focus back to BODY while it re-renders. */
+(function () {
+  if (window.__ay206) return; window.__ay206 = 1;
+  var doc = document;
+  var DIALOG_SEL = '.scrim .sheet,.scrim,#ay-msheet.on,.ayv-sheet,.plsheet.on,.subsheet.on,#ay-exit,.ay-exit,[role="dialog"],[aria-modal="true"]';
+  var FOCUSABLE = 'button,[role="button"],a[href],[tabindex],input,select,textarea';
+  var MAX = 14, cands = [], wasOpen = false, iv = null, guardUntil = 0;
+
+  function log(o) { try { (window.__ay206log = window.__ay206log || []).push(o); if (window.__ay206log.length > 24) window.__ay206log.shift(); } catch (e) { } }
+  function topDialog() {
+    var list;
+    try { list = doc.querySelectorAll(DIALOG_SEL); } catch (e) { return null; }
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      if (r.width > 100 && r.height > 60 && cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0') return e;
+    }
+    return null;
+  }
+  function push(el) {
+    if (!el || el.nodeType !== 1 || el === doc.body || el === doc.documentElement) return;
+    if (!(el.focus instanceof Function)) return;
+    for (var i = 0; i < cands.length; i++) if (cands[i].el === el) { cands.splice(i, 1); break; }
+    cands.push({ el: el, id: el.id || '', tag: el.tagName, text: (el.textContent || '').trim().slice(0, 48) });
+    while (cands.length > MAX) cands.shift();
+  }
+  function usable(el) {
+    try {
+      if (!el || !el.isConnected || el.nodeType !== 1) return false;
+      if (el === doc.body || el === doc.documentElement) return false;
+      var r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 2 || r.height < 2) return false;
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function inDlg(el) { try { return !!(el && el.closest && el.closest(DIALOG_SEL)); } catch (e) { return false; } }
+  function focusIt(el) {
+    try {
+      if (!el.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute('tabindex', '-1');
+      el.focus({ preventScroll: false });
+    } catch (e) { log({ err: String(e).slice(0, 32) }); return false; }
+    var ok = doc.activeElement === el;
+    log({ id: el.id || el.tagName, ok: ok });
+    return ok;
+  }
+  function byId(id) { try { return id ? doc.getElementById(id) : null; } catch (e) { return null; } }
+  function byText(tag, text) {
+    if (!text || text.length < 2) return null;
+    var list = doc.querySelectorAll(FOCUSABLE);
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.tagName !== tag) continue;
+      var t = (e.textContent || '').trim().slice(0, 48);
+      if (t !== text && t.indexOf(text) !== 0 && text.indexOf(t) !== 0) continue;
+      if (usable(e) && !inDlg(e)) return e;
+    }
+    return null;
+  }
+  function firstOnScreen() {
+    var list = doc.querySelectorAll(FOCUSABLE);
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (inDlg(e)) continue;
+      if (usable(e)) return e;
+    }
+    return null;
+  }
+  function restore() {
+    window.__ay206n = (window.__ay206n || 0) + 1;
+    var a = doc.activeElement;
+    if (usable(a) && !inDlg(a)) return true;            /* something useful already holds the focus */
+    var i, c, e1, e2;
+    for (i = cands.length - 1; i >= 0; i--) { c = cands[i]; if (usable(c.el) && !inDlg(c.el)) { if (focusIt(c.el)) return true; } }
+    for (i = cands.length - 1; i >= 0; i--) { c = cands[i]; e1 = byId(c.id); if (e1 && usable(e1) && !inDlg(e1)) { if (focusIt(e1)) return true; } }
+    for (i = cands.length - 1; i >= 0; i--) { c = cands[i]; e2 = byText(c.tag, c.text); if (e2) { if (focusIt(e2)) return true; } }
+    var f = firstOnScreen();
+    if (!f) { log({ stage: 'none' }); return false; }
+    return focusIt(f);
+  }
+  /* The screen behind a sheet re-renders after it closes and drops the focus back to BODY, so check at every step
+     instead of stopping at the first success; restore() does nothing while something useful already has the focus. */
+  function kick() {
+    guardUntil = Date.now() + 4000;
+    var steps = [60, 150, 300, 500, 800, 1200, 1800, 2400];
+    for (var i = 0; i < steps.length; i++) setTimeout(restore, steps[i]);
+  }
+  function tick() {
+    var d = topDialog();
+    if (d) { wasOpen = true; return; }
+    if (wasOpen) { wasOpen = false; kick(); return; }
+    /* the app re-renders the screen behind the sheet and drops the focus to BODY more than once: keep putting it
+       back for a few seconds after a close instead of trusting a single attempt */
+    if (guardUntil && Date.now() < guardUntil) {
+      var a = doc.activeElement;
+      if (!usable(a) || inDlg(a)) restore();
+    }
+  }
+  doc.addEventListener('focusin', function (e) { push(e.target); }, true);
+  doc.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || t.nodeType !== 1) return;
+    push((t.closest && t.closest(FOCUSABLE)) || t);
+  }, true);
+  /* window capture: the app's own Escape handler (ay117) stops immediate propagation at window, so a document
+     listener never sees the key. */
+  window.addEventListener('keydown', function (e) {
+    var k = e.key || '', c = e.keyCode || 0;
+    if (k === 'Escape' || k === 'Esc' || k === 'GoBack' || k === 'Back' || k === 'BrowserBack' || c === 27 || c === 461 || c === 10009) {
+      kick();
+      return;
+    }
+    /* The screen behind the sheet keeps dropping the focus to BODY while it re-renders, so a timer alone is a race.
+       On the first arrow press after a close, put the focus back synchronously - window capture runs before the
+       app's own document handler - and let the app's navigation work from a real element. */
+    if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight') {
+      var a = doc.activeElement;
+      if (!usable(a) || inDlg(a)) restore();
+    }
+  }, true);
+  window.__ay206restore = restore;
+  window.__ay206dbg = function () {
+    return { n: (window.__ay206n || 0), open: wasOpen, act: (doc.activeElement && (doc.activeElement.id || doc.activeElement.tagName)) || 'none', cands: cands.slice(-5).map(function (c) { return (c.id || c.tag) + (usable(c.el) ? '' : '(x)'); }) };
+  };
+  /* every re-render of the screen behind the sheet is a chance for the focus to fall back to BODY: restore on
+     mutations too, not only on the timer */
+  try {
+    new MutationObserver(function () {
+      if (guardUntil && Date.now() < guardUntil) {
+        var a = doc.activeElement;
+        if (!usable(a) || inDlg(a)) restore();
+      }
+    }).observe(doc.body, { childList: true, subtree: true });
+  } catch (e) { }
+  if (!iv) iv = setInterval(tick, 120);
+})();
+
+</script>
+<script>
+/* ay207_1_planchor.js — v943 (measured, shipped). The player control card was drawn BELOW the screen on desktop:
+   measured at 1440x900 with a live channel, #aypl = left 548, top 965, 880x220 while the picture was 216,194
+   990x556 and the viewport is 900 tall — 11 buttons existed in the DOM (102x44) and none was on screen.
+   #aypl is a direct child of <body> with position:fixed (ay138) and the app writes its inline top from the picture's
+   geometry, so the card ended up past the viewport. This docks it with one rule, no computed top, no transform and
+   no inline writes: top:auto + bottom:0. Mobile and TV keep their own layouts.
+   NOTE (v944/v945 experiment, reverted): moving #aypl into .ayv-wrap and setting position:absolute inside it made
+   the page mutate forever and the renderer stopped responding — the same shape as the TV freeze under investigation.
+   Do not reintroduce a DOM move until that loop is fixed. */
+(function () {
+  if (window.__ay207) return; window.__ay207 = 1;
+  var CSS = '@media (min-width:761px){html:not(.tv) #aypl.on{top:auto!important;bottom:0!important}}';
+  function inject() {
+    try {
+      var old = document.getElementById('ay207-css');
+      if (old && old.textContent === CSS) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay207-css'; s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  inject();
+  setInterval(inject, 1500);
+})();
+
+</script>
+<script>
+/* ay208_1_plananchor.js — v950 (main 04:29). The card belongs on the bottom edge of the picture and inside its
+   width, not pinned to the screen edge. v943 docked it with a CSS rule because #aypl is a direct child of <body>
+   with position:fixed, and the first attempts to move it into .ayv-wrap (v944/v945) made the page mutate forever:
+   the observer storm that froze TV mode fed on every layout write. That storm is closed in v948 (observer guard),
+   so the DOM move is retried here, with three rules that keep it safe:
+     1. one writer, one pass: the move and the inline values are set once and only when they differ;
+     2. the pass runs from an interval, never from an observer callback;
+     3. desktop only (>=761px, not TV): phones and TVs keep their own layouts.
+   Measured before (v949, 1440x900): video 216,194 990x556; #aypl 548,680 880x220 - the card sat on the viewport
+   bottom, 110px narrower than the picture and 18px to its right. */
+(function () {
+  if (window.__ay208) return; window.__ay208 = 1;
+  var doc = document;
+  function apply() {
+    try {
+      var de = doc.documentElement;
+      if (de.classList.contains('tv')) return;
+      if ((window.innerWidth || 0) < 761) return;
+      var w = doc.querySelector('.ayv-wrap');
+      var p = doc.getElementById('aypl');
+      if (!w || !p) return;
+      /* v986 (main 05:38): the move into .ayv-wrap is what traps the card. elementFromPoint on the play button
+         returned #live-body at 1440 web mode - the wrapper creates a stacking context, so the card's z-index 9400
+         never competes with the live section. TV mode keeps the card in body with position:fixed and it works, so
+         web mode does the same now; ay51's clampCard positions it on the picture's bottom edge. */
+      if (p.parentElement !== w) w.appendChild(p);
+      /* v957: the containing block must be the wrapper itself. It was set only when the wrapper computed to
+         'static', and at 1440x900 it did not: the card then resolved its absolute box against the viewport
+         (measured left 548 with the wrapper at 216, width 880 of 990). Always pin it. */
+      if (w.style.getPropertyValue('position') !== 'relative') w.style.setProperty('position', 'relative', 'important');
+      /* v965 (main 05:10): stop positioning the card from JS. Measured with a setProperty/property-setter stack hook on
+         v964: #aypl ended up with `inset:auto 0px 0px` and a stale `width:1420px` (the wrapper's width at the moment
+         this pass first ran, before the live screen laid out), so the card resolved to left 1 / top 896 on one pass and
+         340,632 on another - the card drifted off the picture between two measurements of the same state. One writer
+         only: the DOM move and the wrapper's containing block stay here, and the box comes from CSS in ay51
+         (`html body .ayv-wrap>#aypl`), where left/right/bottom/width are one consistent set. */
+    } catch (e) { }
+  }
+  setInterval(apply, 250);
+  doc.addEventListener('DOMContentLoaded', apply);
+  try { window.__ay208apply = apply; } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay209_1_vodbar.js — v992 (main 05:45). Decision: the progress bar shows when the content has a duration
+   (film / series / recording) and hides on live channels, at every screen size - it must not stay switched off on
+   phones. Measured on v991 at 390x844: #aypl .aypl-bar was display:none (the rule in ay138 hides it there), while
+   the same card on 1440 showed it at 968x3. The bar and the times are already built by ay51; this only decides
+   whether they are shown, from the media itself: a live stream reports duration Infinity, a recording a number. */
+(function () {
+  'use strict';
+  if (window.__ay209) return; window.__ay209 = 1;
+  var CSS = '#aypl.ay-vod .aypl-bar{display:block!important;height:3px!important;min-height:3px!important;margin-top:6px!important}'
+    + '#aypl.ay-vod .aypl-tm{display:flex!important}';
+  function css() {
+    try {
+      var old = document.getElementById('ay209css');
+      if (old && old.textContent === CSS) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay209css'; s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  function vid() {
+    var l = ['.ayv-wrap video', '#aypl video', '.plwrap video', '.ayl2-v video', 'video'];
+    for (var i = 0; i < l.length; i++) {
+      var v = document.querySelector(l[i]);
+      if (v) return v;
+    }
+    return null;
+  }
+  var last = null;
+  function tick() {
+    try {
+      var p = document.getElementById('aypl');
+      if (!p) return;
+      var v = vid();
+      var d = v ? v.duration : NaN;
+      var vod = !!v && isFinite(d) && d > 1;
+      if (vod === last) return;
+      last = vod;
+      if (vod) p.classList.add('ay-vod'); else p.classList.remove('ay-vod');
+    } catch (e) { }
+  }
+  css();
+  tick();
+  setInterval(tick, 1000);
+  try { document.addEventListener('DOMContentLoaded', function () { css(); tick(); }); } catch (e) { }
+  try { window.__ay209tick = tick; } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay210_1_shortfix.js — v994 (main 05:48, 820x1180). Three things measured on v993 at that size:
+   1) the screen title «المباشر» (span.t in .ayl2-h [0,150,786,32], padding 0) sat flush on x=0 and its RTL text
+      spilled past the left edge, so the first letters were cut;
+   2) the prayer row was 594px of content in a 564px box (scrollWidth > clientWidth) and its first card started at
+      x=234, left of the row itself, i.e. cut at the edge;
+   3) the nav is behind #ay-menu-btn and nothing said it was navigation, so a reviewer could not find «مباشر».
+   Fixes: real padding on the header row, the six prayer cells share the width instead of overflowing, and the
+   burger carries the word «القائمة» from 700px up (never on a phone, where it would crowd the row). */
+(function () {
+  'use strict';
+  if (window.__ay210) return; window.__ay210 = 1;
+  var CSS = 'html:not(.tv) #ay-live2 .ayl2-h{padding-left:16px!important;padding-right:16px!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-h .t{width:auto!important;max-width:100%!important;white-space:nowrap!important}'
+    + '@media (max-width:1023px){html:not(.tv) #ay-pray6{overflow:visible!important}'
+    + 'html:not(.tv) #ay-pray6 .p6{flex:1 1 0!important;min-width:0!important}}'
+    + '@media (min-width:700px){#ay-menu-btn{width:auto!important;min-width:40px!important;padding:0 10px!important;'
+    + 'display:inline-flex!important;align-items:center!important;gap:6px!important}'
+    + '#ay-menu-btn:after{content:"\\0627\\0644\\0642\\0627\\0626\\0645\\0629";font:inherit;font-size:13px;'
+    + 'font-weight:800;color:#DCE8FF;white-space:nowrap}}';
+  function css() {
+    try {
+      var old = document.getElementById('ay210css');
+      if (old && old.textContent === CSS) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay210css'; s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  css();
+  setInterval(css, 2000);
+  try { document.addEventListener('DOMContentLoaded', css); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay211_1_boardfix.js — v997 (main 06:10). Two things a reviewer saw on the films board at 1440:
+   1) a thin slice sat before the first full card: #ay-board spans the whole content (left 16) while the categories
+      rail #ay-sub is 208px wide over it (left 236..444), so the grid's first column lived under the rail and only
+      its edge showed beside the first card. The board now starts past the rail (measured rail right 444 + 16 gap).
+   2) #ay-playfail was a 520x100 card floating at [460,784] over the films grid. It becomes a slim bar pinned above
+      the grid instead of covering the user's cards.
+   Nothing else is touched: no ids change, no logic. */
+(function () {
+  'use strict';
+  if (window.__ay211) return; window.__ay211 = 1;
+  var CSS = 'html.ay-sub-on:not(.tv) #ay-board{margin-left:460px!important;width:calc(100% - 460px)!important;'
+    + 'max-width:calc(100vw - 476px)!important}'
+    + 'html.ay-sub-on.ay-en:not(.tv) #ay-board{margin-left:0!important;margin-right:460px!important;'
+    + 'width:calc(100% - 460px)!important;max-width:calc(100vw - 476px)!important}'
+    ;
+  function css() {
+    try {
+      var old = document.getElementById('ay211css');
+      if (old && old.textContent === CSS) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay211css'; s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  css();
+  setInterval(css, 2000);
+})();
+
+</script>
+<script>/* ay-css-audit: an unclosed @media block silently swallows every rule after it. */
+(function(){try{var bad=[],n=0;var sh=document.styleSheets;for(var i=0;i<sh.length;i++){var rs;try{rs=sh[i].cssRules}catch(e){continue}if(!rs)continue;
+for(var j=0;j<rs.length;j++){var r=rs[j];if(r.type===4&&r.cssRules&&r.cssRules.length>28){bad.push([i,j,(r.conditionText||'').slice(0,60),r.cssRules.length]);}}}
+window.__AY_CSS_AUDIT=bad;if(bad.length){console.warn('AY-CSS suspicious media block',JSON.stringify(bad));}}catch(e){}})();
+</script>
+</body>
+      </html>

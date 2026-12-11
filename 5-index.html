@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>A.Yasin TV</title>
+<script>window.APP_VER="3.6.0"; window.APP_CODE=576;</script>
+<style>
+html,body{margin:0;padding:0;height:100%;background:#0b0b12;color:#e9e9f2;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+#ay-boot{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;text-align:center;padding:24px;box-sizing:border-box}
+.ay-spin{width:38px;height:38px;border:3px solid #2a2a3a;border-top-color:#4da3ff;border-radius:50%;animation:ay-rot .9s linear infinite}
+@keyframes ay-rot{to{transform:rotate(360deg)}}
+.ay-t{font-size:17px;line-height:1.7;max-width:520px}
+.ay-s{font-size:13px;color:#9a9ab0}
+.ay-btn{margin-top:6px;background:#4da3ff;color:#06101c;border:0;border-radius:10px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="ay-boot">
+  <div class="ay-spin"></div>
+  <div class="ay-t">جاري تحميل التطبيق…</div>
+  <div class="ay-s">A.Yasin TV</div>
+</div>
+<noscript><div style="padding:24px;text-align:center">لازم تشغّل الجافاسكربت في المتصفح عشان التطبيق يفتح.</div></noscript>
+<script>
+(function () {
+  var BASE = "https://yasin-lab-calc.github.io/ahmed-yasin-tv/";
+  var PARTS = ["p1-576.txt", "p2-576.txt", "p3-576.txt", "p4-576.txt"];
+  var Q = "?v=" + APP_VER + "-" + APP_CODE;
+  var TOTAL_MS = 45000, TRY_MS = 20000, WAITS = [700, 1500], MAX_TRY = 3;
+  var boot = document.getElementById("ay-boot");
+  var got = new Array(PARTS.length), left = PARTS.length, dead = false, done = false;
+
+  function fail(name) {
+    if (done) return;
+    dead = true;
+    boot.innerHTML = '<div class="ay-t">تعذّر تحميل التطبيق.<br>تأكد إن الجهاز متصل بالإنترنت، وبعدين جرّب تاني.</div>' +
+      '<div class="ay-s">الجزء المطلوب: ' + name + '</div>' +
+      '<button class="ay-btn" onclick="location.reload()">إعادة المحاولة</button>';
+  }
+
+  function start() {
+    done = true;
+    var html = got.join("");
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  function loadPart(idx, name, attempt) {
+    var ctrl = null, timer = null, opts = { cache: "no-store" };
+    try {
+      ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, TRY_MS);
+    } catch (e) { ctrl = null; }
+    return fetch(BASE + name + Q + "&r=" + attempt, opts).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function (txt) {
+      if (timer) clearTimeout(timer);
+      if (!txt) throw new Error("empty");
+      return txt;
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      if (dead || done || attempt >= MAX_TRY) throw err;
+      return new Promise(function (res) {
+        setTimeout(res, WAITS[attempt - 1] || 1500);
+      }).then(function () { return loadPart(idx, name, attempt + 1); });
+    });
+  }
+
+  PARTS.forEach(function (name, idx) {
+    loadPart(idx, name, 1).then(function (txt) {
+      if (dead || done) return;
+      got[idx] = txt;
+      left--;
+      if (left === 0) start();
+    }).catch(function () {
+      fail(name);
+    });
+  });
+
+  setTimeout(function () {
+    if (!done && !dead) fail(PARTS[0] + " / " + PARTS[1]);
+  }, TOTAL_MS);
+})();
+</script>
+</body>
+</html>

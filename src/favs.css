@@ -1,0 +1,61 @@
+/* Favourites: the channels the user hearted, and a clear way back when empty. */
+
+.fv-head { padding: 6px var(--pad) 0; }
+.fv-title { margin: 0; height: 27px; line-height: 27px; font-size: 20px; font-weight: 800; }
+.fv-count { margin: 0; height: 17px; line-height: 17px; font-size: 12px; color: var(--meta); }
+
+.fv-grid {
+  display: grid;
+  gap: 14px 10px;
+  padding: 14px var(--pad) calc(var(--h-dock) + 26px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (min-width: 520px) { .fv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .fv-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px 14px; } }
+@media (min-width: 1100px) { .fv-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+
+.fv { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.fv-tile {
+  position: relative;
+  width: 100%; aspect-ratio: 16 / 10;
+  border-radius: 12px; overflow: hidden;
+  background: var(--fg);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: grid; place-items: center;
+}
+.fv-tile img { width: 74%; height: 66%; object-fit: contain; }
+.fv-hd {
+  position: absolute; top: 6px; left: 6px;
+  height: 17px; padding: 0 5px; border-radius: 5px;
+  background: var(--bg-a80);
+  color: var(--gold); font-size: 9.5px; font-weight: 700; line-height: 17px;
+}
+.fv-remove {
+  position: absolute; top: 4px; right: 4px;
+  width: 27px; height: 27px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--bg-a55);
+  color: var(--gold);
+}
+.fv-name {
+  margin-top: 6px; height: 17px; line-height: 17px;
+  font-size: 13px; font-weight: 500; color: var(--fg);
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.fv-empty { padding: 46px var(--pad) 0; text-align: center; }
+.fv-empty[hidden] { display: none; }
+.fv-empty-ic {
+  display: inline-grid; place-items: center;
+  width: 62px; height: 62px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--line);
+  color: var(--gold);
+}
+.fv-empty-t { margin: 14px 0 0; font-size: 15px; font-weight: 700; }
+.fv-empty-s { margin: 6px 0 0; font-size: 12.5px; color: var(--meta); }
+.fv-go {
+  margin-top: 16px; height: 40px; padding: 0 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--gold), var(--gold-2));
+  color: var(--bg); font-size: 13px; font-weight: 700;
+}

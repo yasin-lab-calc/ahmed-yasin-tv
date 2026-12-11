@@ -1,0 +1,2119 @@
+  sheet('<div style="display:flex;align-items:center;gap:11px">\n      <div style="width:46px;height:46px;border-radius:50%;background:#141f36;border:1px solid #26344f;display:grid;place-items:center;flex:none;color:#cfdcf6">\n        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg></div>\n      <div style="flex:1;min-width:0">\n        <div style="font-size:15px;font-weight:900">'.concat(esc(pplName(id)), '</div>\n        <div class="sub" style="font-size:10px;margin-top:3px">').concat(PPL.added[id] ? "\u0627\u062A\u0636\u0627\u0641 " + esc(shortDate(PPL.added[id])) : "\u0641\u064A \u0627\u0644\u0642\u0627\u0626\u0645\u0629", '</div>\n      </div>\n      <span style="font-size:9.5px;font-weight:900;padding:3px 8px;border-radius:8px;background:').concat(on ? "#122238" : "#2a1720", ";border:1px solid ").concat(on ? "#1E4A8F" : "#7a3a3a", ";color:").concat(on ? "#7FB0FF" : "#ff8a8a", '">').concat(on ? "\u0645\u0633\u0645\u0648\u062D" : "\u0645\u0648\u0642\u0648\u0641", '</span>\n    </div>\n    <div style="display:flex;gap:8px;margin-top:12px">\n      <div style="flex:1;background:#0a1220;border:1px solid #26344f;border-radius:13px;padding:9px 10px">\n        <div class="sub" style="font-size:9.5px;font-weight:900">\u0627\u0644\u062D\u0627\u0644\u0629</div>\n        <div style="font-size:12.5px;font-weight:900;margin-top:4px;color:').concat(on ? "#7FB0FF" : "#ff8a8a", '">').concat(on ? "\u0628\u064A\u062F\u062E\u0644" : "\u0645\u0634 \u0628\u064A\u062F\u062E\u0644", '</div>\n      </div>\n      <div style="flex:1;background:#0a1220;border:1px solid #26344f;border-radius:13px;padding:9px 10px">\n        <div class="sub" style="font-size:9.5px;font-weight:900">\u0627\u0644\u0643\u0644\u0645\u0629</div>\n        <div style="font-size:12.5px;font-weight:900;margin-top:4px">\u0645\u062E\u0641\u064A\u0629 \u0639\u0646 \u0627\u0644\u0643\u0644</div>\n      </div>\n    </div>\n    <div style="margin-top:11px;background:#0e1728;border:1px solid #1e2b45;border-radius:14px;padding:0 12px">\n      <button data-a="ppl-pass" data-id="').concat(esc(id), '" style="width:100%;display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #172238;text-align:right">\n        <span style="color:#cfdcf6;display:grid;place-items:center;width:18px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="3.4"/><path d="M11.4 12H21M18 12v3M15 12v2.2"/></svg></span><div style="flex:1;font-size:12px;font-weight:900">\u062A\u063A\u064A\u064A\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</div><div style="color:#3d4d6b">\u2039</div></button>\n      <button data-a="ppl-toggle" data-id="').concat(esc(id), '" style="width:100%;display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #172238;text-align:right">\n        <span style="color:').concat(on ? "#ff8a8a" : "#7FB0FF", ';display:grid;place-items:center;width:18px">').concat(on ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="5" width="4" height="14" rx="1.4"/><rect x="14" y="5" width="4" height="14" rx="1.4"/></svg>' : '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>', '</span>\n        <div style="flex:1;font-size:12px;font-weight:900;color:').concat(on ? "#ff8a8a" : "#7FB0FF", '">').concat(on ? "\u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u0634\u062E\u0635" : "\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0634\u062E\u0635", '</div>\n        <div class="sub" style="font-size:10px;font-weight:700">').concat(on ? "\u0645\u0634 \u0647\u064A\u062F\u062E\u0644" : "\u0647\u064A\u0628\u062F\u0623 \u064A\u062F\u062E\u0644", '</div></button>\n      <button data-a="ppl-del" data-id="').concat(esc(id), '" style="width:100%;display:flex;align-items:center;gap:10px;padding:11px 0;text-align:right">\n        <span style="color:#ff8a8a;display:grid;place-items:center;width:18px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></span><div style="flex:1;font-size:12px;font-weight:900;color:#ff8a8a">\u062D\u0630\u0641 \u0645\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629</div><div class="sub" style="font-size:10px;font-weight:700">\u0646\u0647\u0627\u0626\u064A</div></button>\n    </div>\n    <div class="sub" style="font-size:9.5px;margin-top:9px;line-height:1.7">\u0627\u0644\u062A\u063A\u064A\u064A\u0631 \u0628\u064A\u0648\u0635\u0644 \u0644\u062C\u0647\u0627\u0632\u0647 \u0623\u0648\u0644 \u0645\u0627 \u064A\u062A\u0635\u0644 \u0628\u0627\u0644\u0646\u062A. \u0644\u0648 \u0643\u0627\u0646 \u0623\u0648\u0641\u0644\u0627\u064A\u0646\u060C \u0647\u064A\u0643\u0645\u0644 \u0634\u063A\u0651\u0627\u0644 \u0628\u0622\u062E\u0631 \u0646\u0633\u062E\u0629 \u0645\u0639\u0627\u0647 \u0644\u062D\u062F \u0645\u0627 \u064A\u062A\u0635\u0644.</div>\n    <button class="btn ghost" data-a="pl-close" style="width:100%;margin-top:11px;height:42px">\u062A\u0645\u0627\u0645</button>'));
+}
+function sheetConfirmRemove(id) {
+  sheet('<div style="font-size:16px;font-weight:900">\u062A\u062D\u0630\u0641 '.concat(esc(pplName(id)), ' \u0645\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629\u061F</div>\n    <div class="sub" style="margin-top:10px;font-size:11px;line-height:1.75">\u0643\u0644\u0645\u0629 \u0633\u0631\u0651\u0647 \u0647\u062A\u062A\u0634\u0627\u0644 \u0645\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u062E\u0627\u0644\u0635\u060C \u0648\u0645\u0634 \u0647\u064A\u0639\u0631\u0641 \u064A\u062F\u062E\u0644 \u062A\u0627\u0646\u064A \u0625\u0644\u0627 \u0644\u0648 \u0636\u0641\u062A\u0647 \u0645\u0646 \u062C\u062F\u064A\u062F.</div>\n    <div style="display:flex;gap:10px;margin-top:15px">\n      <button class="btn ghost" data-a="pl-close" style="flex:1">\u0625\u0644\u063A\u0627\u0621</button>\n      <button class="btn" data-a="ppl-del-do" data-id="').concat(esc(id), '" style="flex:1;background:#ff8a8a;color:#3a0a0a;box-shadow:none">\u0627\u062D\u0630\u0641</button>\n    </div>'));
+}
+function doPplAdd() {
+  const nEl = document.getElementById("ppl-name"), pEl = document.getElementById("ppl-pass");
+  const name = (nEl ? nEl.value : "").trim(), pass = pEl ? pEl.value : "";
+  if (!name) {
+    toast("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0634\u062E\u0635");
+    return;
+  }
+  if (pass.length < 8) {
+    toast("\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 8 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644");
+    return;
+  }
+  pplAdd(name, pass).then((p) => {
+    if (p) {
+      toast("\u0627\u062A\u0636\u0627\u0641 " + name + " \u2014 \u0627\u0644\u062A\u063A\u064A\u064A\u0631 \u0627\u062A\u062D\u0641\u0638");
+      closeSheet();
+      render();
+    } else {
+      toast(PPL.err || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u064A\u062D\u0641\u0638");
+      render();
+    }
+  });
+}
+function doPplPass(id) {
+  const pEl = document.getElementById("ppl-pass");
+  const pass = pEl ? pEl.value : "";
+  if (pass.length < 8) {
+    toast("\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 8 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644");
+    return;
+  }
+  pplSetPass(id, pass).then((ok) => {
+    if (ok) {
+      toast("\u0627\u062A\u063A\u064A\u0631\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631");
+      closeSheet();
+      render();
+    } else {
+      toast(PPL.err || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u064A\u062D\u0641\u0638");
+      render();
+    }
+  });
+}
+function doPplToggle(id) {
+  const p = pplList().find((x) => x.id === id);
+  if (!p) return;
+  pplSetOn(id, p.on === false).then((ok) => {
+    if (ok) {
+      toast(p.on === false ? "\u0627\u062A\u0634\u063A\u0651\u0644 \u2014 \u0647\u064A\u0642\u062F\u0631 \u064A\u062F\u062E\u0644" : "\u0627\u062A\u0648\u0642\u0641 \u2014 \u0645\u0634 \u0647\u064A\u0642\u062F\u0631 \u064A\u062F\u062E\u0644");
+      sheetPersonPanel(id);
+      render();
+    } else {
+      toast(PPL.err || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u064A\u062D\u0641\u0638");
+      render();
+    }
+  });
+}
+function doPplRemove(id) {
+  pplRemove(id).then((ok) => {
+    if (ok) {
+      toast("\u0627\u062A\u0634\u0627\u0644 \u0645\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629");
+      closeSheet();
+      render();
+    } else {
+      toast(PPL.err || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u064A\u062D\u0641\u0638");
+      render();
+    }
+  });
+}
+function doPplSync() {
+  pplPull().then(() => {
+    toast(PPL.err ? PPL.err : "\u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u062A\u0632\u0627\u0645\u0646\u062A");
+    render();
+  });
+}
+function doPplToken() {
+  const el = document.getElementById("ppl-token");
+  const v = (el ? el.value : "").trim();
+  if (!v) {
+    toast("\u0627\u0644\u0635\u0642 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0627\u0644\u0623\u0648\u0644");
+    return;
+  }
+  PPL.token = v;
+  PPL.isOwner = true;
+  PPL.ownerDevice = true;
+  pplSave();
+  toast("\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0627\u062A\u0642\u0631\u0627 \u2014 \u062A\u0642\u062F\u0631 \u062A\u0639\u062F\u0651\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629");
+  pplPull().then(() => render());
+}
+"use strict";
+let SHEET = null;
+let SHEET_OPENER = null;
+function closeSheet() {
+  if (SHEET && SHEET.parentNode) SHEET.parentNode.removeChild(SHEET);
+  const had = !!SHEET;
+  SHEET = null;
+  try {
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+  } catch (e) {
+  }
+  if (had && SHEET_OPENER && document.body.contains(SHEET_OPENER)) {
+    try {
+      SHEET_OPENER.focus();
+    } catch (e) {
+    }
+  }
+  SHEET_OPENER = null;
+}
+function sheet(inner, mid) {
+  const prevOpener = document.activeElement;
+  closeSheet();
+  if (prevOpener && prevOpener !== document.body) SHEET_OPENER = prevOpener;
+  if (document.documentElement.classList.contains("tv")) mid = true;
+  const el = document.createElement("div");
+  el.className = "scrim" + (mid ? " mid" : "");
+  el.innerHTML = '<div class="sheet">'.concat(mid ? "" : '<div class="grab"></div>').concat(inner, "</div>");
+  el.addEventListener("click", (ev) => {
+    if (ev.target === el) closeSheet();
+  });
+  document.body.appendChild(el);
+  SHEET = el;
+  if (document.documentElement.classList.contains("tv")) {
+    try {
+      window.scrollTo(0, 0);
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    } catch (e) {
+    }
+    el.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%";
+    setTimeout(() => {
+      const f = el.querySelector("button,[data-a]");
+      const t = el.querySelector('[data-a$="cancel"],.btn');
+      const x = t || f;
+      if (x) {
+        try {
+          x.focus();
+        } catch (e) {
+        }
+      }
+    }, 50);
+  }
+  const sh = el.querySelector(".sheet");
+  if (sh && !sh.querySelector('[data-a$="close"],[data-a="pl-close"],[data-a="menu-close"]')) {
+    const bar = document.createElement("div");
+    bar.style.cssText = "display:flex;direction:ltr;justify-content:flex-start;margin:-2px 0 6px";
+    const x = document.createElement("button");
+    x.setAttribute("data-a", "sheet-x");
+    x.setAttribute("aria-label", "\u0625\u063A\u0644\u0627\u0642");
+    x.textContent = "\u2715";
+    x.style.cssText = "width:36px;height:36px;border-radius:50%;background:#1b2740;color:#eaf1ff;font-size:15px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;flex:0 0 auto";
+    bar.appendChild(x);
+    sh.insertBefore(bar, sh.firstChild);
+  }
+  return el;
+}
+function sheetQuickSwitch() {
+  sheet('\n    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px">\n      <div style="font-size:17px;font-weight:900">\u0627\u0644\u0642\u0648\u0627\u0626\u0645</div>\n      <button class="icobtn" data-a="pl-close" style="width:30px;height:30px" aria-label="\u0625\u063A\u0644\u0627\u0642">\xD7</button>\n    </div>\n    <button data-a="pl-add" style="width:100%;display:flex;align-items:center;gap:10px;padding:13px;border-radius:15px;background:var(--grad);color:#04122B;font-size:13.5px;font-weight:900;margin-bottom:9px">\n      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#04122B" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>\n      <span style="flex:1;text-align:right">\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629</span>\n      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#04122B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>\n    </button>\n    '.concat(S.playlists.map((p) => '\n      <button data-a="pl-switch" data-id="'.concat(p.id, '" style="width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;margin-bottom:7px;background:').concat(p.id === S.activeId ? "#122238" : "#0f1b2e", ";border:1px solid ").concat(p.id === S.activeId ? "#1E4A8F" : "#23334f", '">\n        <span style="width:7px;height:7px;border-radius:50%;flex:none;background:').concat(p.id === S.activeId ? "#4C8EFE" : "#3b4a68", '"></span>\n        <span style="flex:1;min-width:0;text-align:right">\n          <span style="display:block;font-size:13px;font-weight:900;color:#eaf1ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right" dir="').concat(dirOf(p.name), '">').concat(esc(p.name), '</span>\n          <span class="ltr" style="display:block;font-size:10px;font-weight:700;color:#8fa2c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">').concat(esc(p.host), "</span>\n        </span>\n        ").concat(p.id === S.activeId ? '<span style="font-size:9px;font-weight:900;color:#7FB0FF;flex:none">\u0634\u063A\u0651\u0627\u0644\u0629</span>' : '<span style="font-size:9px;font-weight:900;color:#7d8dab;flex:none">\u062A\u0628\u062F\u064A\u0644</span>', "\n      </button>")).join(""), "\n  "));
+}
+function sheetPlaylists() {
+  const q = (S.ui.plQ || "").trim().toLowerCase();
+  const rows = S.playlists.filter((p) => !q || (p.name + " " + p.host).toLowerCase().includes(q));
+  const act = active();
+  sheet('\n    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">\n      <div style="display:flex;align-items:baseline;gap:7px">\n        <div style="font-size:18px;font-weight:900">\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062A\u0634\u063A\u064A\u0644</div>\n        <div style="font-size:12px;font-weight:900;color:#8fa2c4">\xB7 '.concat(plCount(S.playlists.length), '</div>\n      </div>\n      <div style="display:flex;align-items:center;gap:8px">\n        <button data-a="pl-add" style="height:32px;border-radius:10px;background:var(--grad);color:#04122B;font-family:inherit;font-size:12px;font-weight:900;border:0;padding:0 12px">+ \u0625\u0636\u0627\u0641\u0629</button>\n        <button class="icobtn" data-a="pl-close" style="width:32px;height:32px">\xD7</button>\n      </div>\n    </div>\n    <div style="height:44px;border-radius:13px;background:#0a1220;border:1px solid #26344f;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:10px">\n      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#63779b" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>\n      <input id="plq" value="').concat(esc(S.ui.plQ || ""), '" placeholder="\u0627\u0628\u062D\u062B \u0628\u0627\u0633\u0645 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0623\u0648 \u0627\u0644\u0633\u064A\u0631\u0641\u0631" style="flex:1;background:none;border:0;outline:none;color:#eaf1ff;font-size:12.5px;font-weight:700">\n    </div>\n    ').concat(act ? '<div style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:13px;background:#122238;border:1px solid #1E4A8F;margin-bottom:10px">\n      <span style="width:6px;height:6px;border-radius:50%;background:#4C8EFE"></span>\n      <span style="font-size:10.5px;font-weight:900;color:#7FB0FF;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">\u0628\u062A\u0634\u063A\u0651\u0644 \u062F\u0644\u0648\u0642\u062A\u064A \u0645\u0646: '.concat(esc(act.name), '</span>\n      <span style="font-size:9.5px;font-weight:900;color:#9fd9cf">\u0645\u062A\u0635\u0644\u0629</span></div>') : "", '\n    <div class="sub" style="font-size:9.5px;margin:0 2px 9px">\u0644\u0645\u0627 \u062A\u0628\u062F\u0651\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629\u060C \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0628\u064A\u0639\u064A\u062F \u0627\u0644\u062A\u062D\u0645\u064A\u0644 \u0645\u0646 \u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0627\u0644\u062C\u062F\u064A\u062F</div>\n    ').concat(rows.length ? rows.map((p) => '\n      <div class="rowitem '.concat(p.id === S.activeId ? "on" : "", '" style="position:relative;overflow:hidden">\n        ').concat(p.id === S.activeId ? '<div style="position:absolute;top:0;bottom:0;right:0;width:3px;background:var(--grad)"></div>' : "", '\n        <div style="width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;flex:none">\n          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#04122B" stroke-width="2"><rect x="3" y="4.5" width="18" height="6" rx="2"/><rect x="3" y="13.5" width="18" height="6" rx="2"/></svg></div>\n        <button style="flex:1;min-width:0;text-align:right" data-a="pl-switch" data-id="').concat(p.id, '">\n          <div class="nm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">').concat(esc(p.name), '</div>\n          <div class="hd ltr" style="text-align:right">').concat(esc(p.host), '</div>').concat(p.id === S.activeId ? '<div style="margin-top:5px"><span style="display:inline-block;font-size:8.5px;font-weight:900;color:#04122B;background:#4C8EFE;border-radius:99px;padding:2px 8px">\u0634\u063A\u0651\u0627\u0644\u0629 \u0627\u0644\u0622\u0646</span></div>' : "",
+          '\n        </button>\n        <button data-a="pl-switch" data-id="').concat(p.id, '" style="flex:none;height:34px;border-radius:10px;border:1px solid #2A4A7F;background:#10233d;color:#cfe0ff;font-family:inherit;font-size:11.5px;font-weight:900;padding:0 10px" aria-label="\u062A\u0634\u063A\u064A\u0644">\u0634\u063A\u0651\u0644</button>\n        <button class="icobtn" data-a="pl-edit" data-id="').concat(p.id, '" style="width:34px;height:34px" aria-label="\u062A\u0639\u062F\u064A\u0644">\n          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#b9c8e6" stroke-width="2"><path d="M4 20h4L18.5 9.5l-4-4L4 16v4z"/></svg></button>' + '<button class="icobtn" data-a="pl-up" data-id="' + p.id + '" style="width:30px;height:30px;font-size:13px;font-weight:900" aria-label="\u0641\u0648\u0642" title="\u062a\u062d\u0631\u064a\u0643 \u0644\u0641\u0648\u0642">\u25B2</button>' + '<button class="icobtn" data-a="pl-dn" data-id="' + p.id + '" style="width:30px;height:30px;font-size:13px;font-weight:900" aria-label="\u062a\u062d\u062a" title="\u062a\u062d\u0631\u064a\u0643 \u0644\u062a\u062d\u062a">\u25BC</button>' + '\n      </div>')).join("") : '<div class="empty">\u0645\u0641\u064A\u0634 \u0642\u0627\u0626\u0645\u0629 \u0628\u0627\u0644\u0627\u0633\u0645 \u062F\u0647. \u062C\u0631\u0651\u0628 \u0627\u0633\u0645 \u062A\u0627\u0646\u064A \u0623\u0648 \u0636\u064A\u0641 \u0642\u0627\u0626\u0645\u0629 \u062C\u062F\u064A\u062F\u0629.</div>', '\n    <button class="btn" data-a="pl-add" style="margin-top:6px">\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629</button>'));
+  const qi = SHEET.querySelector("#plq");
+  if (qi) qi.addEventListener("input", () => {
+    S.ui.plQ = qi.value;
+    sheetPlaylists();
+    const q2 = SHEET && SHEET.querySelector("#plq");
+    if (q2) {
+      q2.focus();
+      q2.setSelectionRange(q2.value.length, q2.value.length);
+    }
+  });
+}
+function sheetPlaylistForm(id) {
+  const p = id ? S.playlists.find((x) => x.id === id) : { name: "", host: "", user: "", pass: "" };
+  const isEdit = !!id;
+  sheet('\n    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px">\n      <div>\n        <div style="font-size:15.5px;font-weight:900">'.concat(isEdit ? esc(p.name) : "\u0642\u0627\u0626\u0645\u0629 \u062C\u062F\u064A\u062F\u0629", "</div>\n        ").concat(isEdit ? '<div class="sub" style="font-size:10px;margin-top:3px">\u062A\u0639\u062F\u064A\u0644 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0642\u0627\u0626\u0645\u0629</div>' : "", '\n      </div>\n      <button class="icobtn" data-a="pl-close" style="width:32px;height:32px">\xD7</button>\n    </div>\n    <label class="field"><span class="lbl">\u0627\u0633\u0645 \u0627\u0644\u0642\u0627\u0626\u0645\u0629</span>\n      <input class="input" id="p-name" value="').concat(isEdit ? esc(p.name) : "", '" placeholder="\u0627\u0644\u0628\u064A\u062A" autocapitalize="off" spellcheck="false"></label>\n    <label class="field"><span class="lbl">\u0627\u0644\u0647\u0648\u0633\u062A</span>\n      <input class="input ltr" id="p-host" value="').concat(esc(p.host), '" placeholder="http://server:8080" autocapitalize="off" spellcheck="false"></label>\n    <label class="field"><span class="lbl">\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645</span>\n      <input class="input ltr" id="p-user" value="').concat(esc(p.user), '" autocapitalize="off" spellcheck="false"></label>\n    <label class="field"><span class="lbl">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</span>\n      <span class="pw"><input class="input ltr" id="p-pass" type="password" value="').concat(esc(p.pass), '" autocapitalize="off" spellcheck="false">\n        <button class="eye" data-a="eye" data-for="p-pass" aria-label="\u0625\u0638\u0647\u0627\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631">\n          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>\n        </button></span></label>\n    <div id="p-msg"></div>\n    <button class="btn ghost" data-a="pl-test" style="margin-top:4px">\n      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dbe7fa" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>\n      \u062A\u062C\u0631\u0628\u0629 \u0627\u0644\u0627\u062A\u0635\u0627\u0644</button>\n    <button class="btn" data-a="pl-save" data-id="').concat(isEdit ? id : "", '" style="margin-top:12px">\u062D\u0641\u0638</button>\n    ').concat(isEdit ? '<div style="height:1px;background:#ffffff14;margin:14px 0"></div>\n      <button class="btn danger" data-a="pl-del" data-id="'.concat(id, '">\n        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ff8a8a" stroke-width="2"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.8 12.2h9.4L17.5 7"/></svg>\n        \u062D\u0630\u0641 \u0627\u0644\u0642\u0627\u0626\u0645\u0629</button>') : "", "\n    ").concat(isEdit ? "" : '<div class="sub center" style="font-size:9.5px;margin-top:9px">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0628\u062A\u062A\u0643\u062A\u0628 \u0647\u0646\u0627 \u0648\u0628\u062A\u062A\u062E\u0632\u0646 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0628\u0633</div>'));
+  S.sheetId = isEdit ? id : "";
+}
+function sheetConfirmDelete(id) {
+  const p = S.playlists.find((x) => x.id === id);
+  if (!p) return;
+  sheet('\n    <div style="display:flex;align-items:center;gap:11px">\n      <div style="width:40px;height:40px;border-radius:13px;background:#ff8a8a18;border:1px solid #ff8a8a3d;display:grid;place-items:center;flex:none">\n        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff8a8a" stroke-width="1.9"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.8 12.2h9.4L17.5 7"/></svg></div>\n      <div style="flex:1;min-width:0;text-align:right">\n        <div style="font-size:16px;font-weight:900">\u062D\u0630\u0641 \u0627\u0644\u0642\u0627\u0626\u0645\u0629\u061F</div>\n        <div class="sub" style="font-size:10px;margin-top:3px">'.concat(esc(p.name), ' \xB7 <span class="ltr">').concat(esc(p.host), '</span></div>\n      </div>\n    </div>\n    <div class="sub" style="margin-top:12px;font-size:11px;line-height:1.75">\u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0647\u062A\u062A\u0645\u0633\u062D \u0645\u0646 \u062C\u0647\u0627\u0632\u0643\u060C \u0648\u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0647\u064A\u0631\u062C\u0639 \u0644\u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0644\u064A \u0643\u0627\u0646\u062A \u0634\u063A\u0627\u0644\u0629 \u0642\u0628\u0644\u0647\u0627. \u0645\u0634 \u0647\u064A\u0646\u0641\u0639 \u062A\u0631\u062C\u0639\u0647\u0627 \u0628\u0639\u062F \u0643\u062F\u0647.</div>\n    <div style="display:flex;gap:10px;margin-top:15px">\n      <button class="btn ghost" data-a="pl-close" style="flex:1">\u0625\u0644\u063A\u0627\u0621</button>\n      <button class="btn" data-a="pl-dodel" data-id="').concat(id, '" style="flex:1;background:#ff8a8a;color:#3a0a0a;box-shadow:none">\u062D\u0630\u0641</button>\n    </div>'));
+}
+function playMovie(id) {
+  const pl = active();
+  const it = S.ui.detailItem && S.ui.detailItem.id === Number(id) ? S.ui.detailItem : { type: "movie", id, name: "\u0641\u064A\u0644\u0645", ext: "mp4" };
+  const pr = S.progress[progKey({ type: "movie", id: it.id })];
+  const pref = S.ui.prefVer && String(S.ui.prefVer.forId) === String(it.id) && S.ui.prefVer.urls ? S.ui.prefVer : null;
+  const urls = pref ? pref.urls.slice() : [streamUrl(pl, "movie", it)];
+  if (!pref && (it.ext || "").toLowerCase() !== "mp4") urls.push(streamUrl(pl, "movie", Object.assign({}, it, { ext: "mp4" })));
+  openPlayer({
+    kind: "movie",
+    item: { type: "movie", id: it.id, name: it.name, img: it.img },
+    title: it.name,
+    sources: urls,
+    resumeAt: pr ? pr.t : 0,
+    note: canPlayExt(it.ext) ? "" : "\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0645\u0634 \u0628\u064A\u062F\u0639\u0645 \u0635\u064A\u063A\u0629 \u0627\u0644\u0645\u0644\u0641 \u062F\u064A\u060C \u062C\u0631\u0651\u0628 \u0627\u0644\u0635\u064A\u063A\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629 \u0644\u0648 \u0638\u0647\u0631\u062A \u0645\u0634\u0643\u0644\u0629."
+  });
+}
+function playEpisode(id, season, epNum) {
+  {
+    const d0 = S.ui.detailEps || {};
+  }
+  const pl = active();
+  const d = S.ui.detailEps || {};
+  let ep = null;
+  Object.keys(d.eps || {}).forEach((k) => (d.eps[k] || []).forEach((e) => {
+    if (String(e.id) === String(id)) ep = e;
+  }));
+  const item = { type: "episode", id, seriesId: d.item && d.item.id || "", name: ep && ep.title || "\u062D\u0644\u0642\u0629 ".concat(epNum || ""), ext: ep && ep.container_extension || "mp4", season, epNum: epNum || ep && ep.episode_num || "", series: d.item && d.item.name || "" };
+  const pr = S.progress[progKey({ type: "episode", id })];
+  const list = (d.eps || {})[String(season || S.ui.season || Object.keys(d.eps || {})[0])] || [];
+  const idx = list.findIndex((e) => String(e.id) === String(id));
+  const next = idx >= 0 && idx + 1 < list.length ? list[idx + 1] : null;
+  const seriesName = d.item && d.item.name || "\u062D\u0644\u0642\u0629";
+  openPlayer({
+    kind: "episode",
+    item,
+    title: "".concat(seriesName, " \u2014 ").concat(item.name),
+    sources: [streamUrl(pl, "episode", item)],
+    resumeAt: pr ? pr.t : 0,
+    next: next ? () => playEpisode(next.id, season, next.episode_num) : null
+  });
+}
+function playLive(id, nmOverride) {
+  const pl = active();
+  const btn = document.querySelector('[data-a="playlive"][data-id="'.concat(id, '"] .nm'));
+  const nm = nmOverride || btn && btn.textContent.trim() || "\u0642\u0646\u0627\u0629 \u0645\u0628\u0627\u0634\u0631\u0629";
+  try {
+    if (!S.settings.lastChan) S.settings.lastChan = {};
+    S.settings.lastChan[plKey()] = { id: id, name: nm, at: Date.now() };
+    saveState();
+  } catch (e0) {}
+  openPlayer({
+    kind: "live",
+    item: { type: "live", id, name: nm },
+    title: nm,
+    sources: liveSources(pl, id)
+  });
+}
+function liveSources(pl, id) {
+  /* Wave 1 item 13: when the provider hands a backup url for the channel, it plays first - it is the
+     one the provider itself says works when the main one does not. */
+  const out = [];
+  try {
+    const c = (typeof TVL !== "undefined" && TVL.byId) ? TVL.byId[id] : null;
+    if (c && c.backup) out.push(String(c.backup));
+  } catch (e0) {}
+  try { out.push(streamUrl(pl, "live", { id })); } catch (e1) {}
+  try { out.push("".concat(plBase(pl), "/live/").concat(encodeURIComponent(pl.user), "/").concat(encodeURIComponent(pl.pass), "/").concat(id, ".ts")); } catch (e2) {}
+  return out.filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+}
+async function doLogin() {
+  if (S.ui.ptype === "m3u") return doLoginM3U();
+  const host = normHost(document.getElementById("f-host").value);
+  const user = document.getElementById("f-user").value.trim();
+  const pass = document.getElementById("f-pass").value;
+  const msg = document.getElementById("l-msg");
+  const btn = document.getElementById("l-btn");
+  if (!host || !user || !pass) {
+    msg.innerHTML = '<div class="err">\u0644\u0627\u0632\u0645 \u062A\u0643\u062A\u0628 \u0627\u0644\u0647\u0648\u0633\u062A \u0648\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631.</div>';
+    return;
+  }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> \u0628\u0646\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u0633\u064A\u0631\u0641\u0631\u2026';
+  const nmEl = document.getElementById("f-name");
+  const nm = nmEl && nmEl.value.trim();
+  const pl = { id: uid(), name: nm || "\u0627\u0644\u0642\u0627\u0626\u0645\u0629", host, user, pass, createdAt: Date.now() };
+  try {
+    const r = await connectTest(pl);
+    if (!nm) pl.name = S.playlists.length ? "\u0642\u0627\u0626\u0645\u0629 " + (S.playlists.length + 1) : "\u0627\u0644\u0628\u064A\u062A";
+    S.playlists.push(pl);
+    S.activeId = pl.id;
+    S.acct = { status: r.status, exp: r.exp, maxConn: r.maxConn, movies: r.movies, series: r.series };
+    saveState();
+    toast("\u0627\u062A\u0635\u0644 \u0628\u0646\u062C\u0627\u062D \u2014 ".concat(r.movies, " ").concat(countWord(r.movies, "\u0641\u064A\u0644\u0645", "\u0641\u064A\u0644\u0645\u0627\u0646", "\u0623\u0641\u0644\u0627\u0645", "\u0641\u064A\u0644\u0645"), " \xB7 ").concat(r.series, " ").concat(countWord(r.series, "\u0645\u0633\u0644\u0633\u0644", "\u0645\u0633\u0644\u0633\u0644\u0627\u0646", "\u0645\u0633\u0644\u0633\u0644\u0627\u062A", "\u0645\u0633\u0644\u0633\u0644")));
+    R = { name: "home", params: {} };
+    STACK.length = 0;
+    render();
+  } catch (e) {
+    msg.innerHTML = errCard(e);
+    btn.disabled = false;
+    btn.textContent = ayIsEN() ? "Save & sign in" : "\u062D\u0641\u0638 \u0648\u062F\u062E\u0648\u0644"; /* v742: was Arabic-only, left an Arabic button on an English screen after a failed login */
+  }
+}
+async function doLoginM3U() {
+  const urlEl = document.getElementById("f-url");
+  const msg = document.getElementById("l-msg");
+  const btn = document.getElementById("l-btn-m3u") || document.getElementById("l-btn");
+  let url = (urlEl && urlEl.value || "").trim();
+  if (url && !/^https?:\/\//i.test(url)) url = "http://" + url.replace(/^\/+/, "");
+  if (!/^https?:\/\/\S+\.\S+/i.test(url)) {
+    msg.innerHTML = '<div class="err">\u0627\u0643\u062A\u0628 \u0644\u064A\u0646\u0643 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0643\u0627\u0645\u0644\u060C \u0644\u0627\u0632\u0645 \u064A\u0628\u062F\u0623 \u0628\u0640 http.</div>';
+    return;
+  }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> \u0628\u0646\u062D\u0645\u0651\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629\u2026';
+  const nmEl = document.getElementById("u-name");
+  const nm = nmEl && nmEl.value.trim();
+  const xEl = document.getElementById("f-xmltv");
+  const eEl = document.getElementById("f-epg");
+  const epg = xEl && xEl.checked && eEl ? eEl.value.trim() : "";
+  const pl = { id: uid(), type: "m3u", name: nm || "\u0642\u0627\u0626\u0645\u0629 M3U", url, host: url, user: "", pass: "", epg: epg, createdAt: Date.now() };
+  try {
+    /* v763: a 45s fetch left the button spinning with no message; fail at 15s with words. */
+    const d = await Promise.race([m3uLoad(pl, true), new Promise(function (_, rej) {
+      setTimeout(function () { rej(new Error("\u0627\u0644\u062a\u062d\u0645\u064a\u0644 \u062e\u062f \u0623\u0643\u062a\u0631 \u0645\u0646 15 \u062b\u0627\u0646\u064a\u0629 \u2014 \u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0644\u064a\u0646\u0643 \u0623\u0648 \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a")); }, 15000);
+    })]);
+    if (!d || !d.live || !d.live.length) { throw new Error("\u0627\u0644\u0644\u064a\u0646\u0643 \u062f\u0647 \u0645\u0634 \u0642\u0627\u0626\u0645\u0629 M3U \u2014 \u0645\u0641\u064a\u0634 \u0648\u0644\u0627 \u0642\u0646\u0627\u0629 \u0641\u064a\u0647"); }
+    pl.name = "M3U \xB7 " + d.live.length + " \u0642\u0646\u0627\u0629";
+    S.playlists.push(pl);
+    S.activeId = pl.id;
+    S.acct = { status: "active", exp: 0, maxConn: "", movies: 0, series: 0 };
+    saveState();
+    toast("\u0627\u062A\u0636\u0627\u0641\u062A " + d.live.length + " \u0642\u0646\u0627\u0629 \u0641\u064A " + d.catsLive.length + " \u062A\u0635\u0646\u064A\u0641");
+    /* v765: an M3U list is live channels; the home only draws movies/series rows, so a fresh M3U landed on an
+       empty home («لسه مفيش محتوى»). Go where the channels are. */
+    R = { name: (d.live && d.live.length) ? "live" : "home", params: {} };
+    STACK.length = 0;
+    render();
+    /* v763: the login screen stayed on top of the home screen after a successful add (measured: playlist saved,
+       home painted behind it, the form and its spinner still on screen). Take the whole login screen out. */
+    try {
+      const _lp = document.getElementById("l-m3u");
+      if (_lp) {
+        let _sc = _lp;
+        while (_sc.parentElement && _sc.parentElement !== document.body) _sc = _sc.parentElement;
+        if (_sc.parentElement && _sc.id !== "app") _sc.parentElement.removeChild(_sc);
+      }
+    } catch (e3) { }
+    /* v764: the playlist was saved and made active, but the home stayed empty («لسه مفيش محتوى»): the catalog
+       signature was computed for the previous, empty state. Kick the data pass and repaint. */
+    try { if (window.AY_RELOAD_DATA) window.AY_RELOAD_DATA(); } catch (e4) { }
+    setTimeout(function () { try { render(); } catch (e5) { } }, 150);
+  } catch (e) {
+    const m2 = document.getElementById("l-msg") || msg;
+    m2.innerHTML = errCard(e);
+    const b2 = document.getElementById("l-btn-m3u") || btn;
+    b2.disabled = false;
+    b2.textContent = "M3U \u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644";
+  }
+}
+async function sheetTest() {
+  const msg = document.getElementById("p-msg");
+  const pl = {
+    id: S.sheetId || "tmp",
+    name: "test",
+    host: normHost(document.getElementById("p-host").value),
+    user: document.getElementById("p-user").value.trim(),
+    pass: document.getElementById("p-pass").value
+  };
+  if (!pl.host || !pl.user || !pl.pass) {
+    msg.innerHTML = '<div class="err">\u0643\u0645\u0651\u0644 \u0627\u0644\u0647\u0648\u0633\u062A \u0648\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0627\u0644\u0623\u0648\u0644.</div>';
+    return;
+  }
+  msg.innerHTML = '<div class="sub" style="display:flex;gap:8px;align-items:center;font-size:11px"><span class="spin"></span> \u0628\u0646\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u0633\u064A\u0631\u0641\u0631\u2026</div>';
+  try {
+    const r = await connectTest(pl);
+    msg.innerHTML = '<div class="ok" style="display:flex;align-items:center;gap:7px;justify-content:center;font-size:10.5px;padding:9px">\n      <span style="width:6px;height:6px;border-radius:50%;background:#4C8EFE"></span>\n      \u0627\u062A\u0635\u0644 \u0628\u0646\u062C\u0627\u062D \u2014 '.concat(r.movies, " \u0641\u064A\u0644\u0645 \xB7 ").concat(r.series, " \u0645\u0633\u0644\u0633\u0644</div>");
+    S.sheetTested = { ok: true, base: r.base };
+  } catch (e) {
+    msg.innerHTML = errCard(e);
+    S.sheetTested = { ok: false, kind: e.kind };
+  }
+}
+function sheetSave(id) {
+  const host = normHost(document.getElementById("p-host").value);
+  const user = document.getElementById("p-user").value.trim();
+  const pass = document.getElementById("p-pass").value;
+  const msg = document.getElementById("p-msg");
+  if (!host || !user || !pass) {
+    msg.innerHTML = '<div class="err">\u0643\u0645\u0651\u0644 \u0627\u0644\u0647\u0648\u0633\u062A \u0648\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0627\u0644\u0623\u0648\u0644.</div>';
+    return;
+  }
+  const nameElE = document.getElementById("p-name");
+  const typedName = nameElE && nameElE.value.trim() || "";
+  if (id) {
+    const p2 = S.playlists.find((x) => x.id === id);
+    if (!p2) return;
+    if (typedName) p2.name = typedName;
+    p2.host = host;
+    p2.user = user;
+    p2.pass = pass;
+    p2.base = null;
+    clearCache(p2.id);
+    saveState();
+    closeSheet();
+    toast("\u0627\u062A\u062D\u0641\u0638\u062A \u0627\u0644\u062A\u0639\u062F\u064A\u0644\u0627\u062A");
+    if (p2.id === S.activeId) render();
+    else sheetPlaylists();
+    return;
+  }
+  const p = { id: uid(), name: typedName || (S.playlists.length ? "\u0642\u0627\u0626\u0645\u0629 " + (S.playlists.length + 1) : "\u0627\u0644\u0628\u064A\u062A"), host, user, pass, createdAt: Date.now() };
+  S.playlists.push(p);
+  if (!S.activeId) S.activeId = p.id;
+  saveState();
+  closeSheet();
+  toast("\u0627\u062A\u0636\u0627\u0641\u062A \u0627\u0644\u0642\u0627\u0626\u0645\u0629");
+  if (p.id === S.activeId) render();
+  else sheetPlaylists();
+}
+function askPass(id, msgTxt) {
+  sheetPlaylistForm(id);
+  const m = document.getElementById("p-msg");
+  if (m) m.innerHTML = '<div class="sub" style="font-size:10.5px;line-height:1.7">' + (msgTxt || "\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0645\u0634 \u0628\u062A\u062A\u062D\u0641\u0638 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D. \u0627\u0643\u062A\u0628\u0647\u0627 \u0639\u0634\u0627\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u064A\u062A\u0635\u0644 \u0628\u0627\u0644\u0633\u064A\u0631\u0641\u0631.") + "</div>";
+}
+function switchPlaylist(id) {
+  if (id === S.activeId) {
+    closeSheet();
+    return;
+  }
+  const p = S.playlists.find((x) => x.id === id);
+  if (!p) return;
+  if (!p.pass) {
+    S.activeId = id;
+    saveState();
+    askPass(id, "\u062F\u062E\u0644\u062A \u0639\u0644\u0649 \u0627\u0644\u0642\u0627\u0626\u0645\u0629\u060C \u0628\u0633 \u0645\u062D\u062A\u0627\u062C \u062A\u0643\u062A\u0628 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0639\u0634\u0627\u0646 \u062A\u062A\u0635\u0644.");
+    return;
+  }
+  S.activeId = id;
+  saveState();
+  closeSheet();
+  clearCache();
+  toast("\u0627\u062A\u0628\u062F\u0644\u062A \u0627\u0644\u0642\u0627\u0626\u0645\u0629: ".concat(p.name));
+  R = { name: "home", params: {} };
+  STACK.length = 0;
+  render();
+}
+function deletePlaylist(id) {
+  const before = S.playlists.findIndex((x) => x.id === id);
+  const wasActive = S.activeId === id;
+  S.playlists = S.playlists.filter((x) => x.id !== id);
+  clearCache(id);
+  if (wasActive) S.activeId = (S.playlists[Math.max(0, before - 1)] || S.playlists[0] || {}).id || null;
+  saveState();
+  closeSheet();
+  toast("\u0627\u062A\u0645\u0633\u062D\u062A \u0627\u0644\u0642\u0627\u0626\u0645\u0629");
+  if (wasActive) {
+    R = { name: S.activeId ? "home" : "login", params: {} };
+    STACK.length = 0;
+    render();
+  } else sheetPlaylists();
+}
+function runDiag() {
+  const pl = active();
+  S.diag = {
+    errors: (Array.isArray(S.diagErrors) ? S.diagErrors : []).slice(0, 6).map(function (x) {
+      return (x.kind || x.name || "?") + ": " + String(x.msg || "").slice(0, 90);
+    }).join("\n") || "\u0645\u0641\u064a\u0634 \u0623\u062e\u0637\u0627\u0621 \u0645\u0633\u062c\u0644\u0629",
+    ok: !!pl,
+    page: location.protocol + "//" + location.host,
+    base: pl ? plBase(pl) : "",
+    storage: storageOK(),
+    msg: pl ? pl.base && pl.base !== normHost(pl.host) ? "\u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0627\u0633\u062A\u062E\u062F\u0645 \u0646\u0633\u062E\u0629 HTTPS \u0645\u0646 \u0627\u0644\u0633\u064A\u0631\u0641\u0631." : "" : "\u0645\u0641\u064A\u0634 \u0642\u0627\u0626\u0645\u0629 \u0634\u063A\u0627\u0644\u0629."
+  };
+  render();
+}
+async function doSaveAccess() {
+  const el = document.getElementById("acc-pass");
+  const pass = el ? el.value : "";
+  if (!pass || pass.length < 4) {
+    toast("\u0627\u0643\u062A\u0628 \u0643\u0644\u0645\u0629 \u0633\u0631 \u0645\u0646 4 \u062D\u0631\u0648\u0641 \u0623\u0648 \u0623\u0631\u0642\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644");
+    return;
+  }
+  await setAccessPassword(pass);
+  toast("\u0627\u062A\u062D\u0641\u0638\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u2014 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0628\u0642\u0649 \u0645\u062D\u0645\u064A");
+  render();
+}
+async function doUnlock() {
+  const el = document.getElementById("lock-pass");
+  const pass = el ? el.value : "";
+  if (!pass) return;
+  const wait = pplTryLeft();
+  if (wait) {
+    S.ui.lockErr = "\u0627\u0633\u062A\u0646\u0649 " + wait + " \u062B\u0627\u0646\u064A\u0629 \u0648\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.";
+    screenLock(S.ui.lockErr);
+    return;
+  }
+  const open = () => {
+    pplTryReset();
+    S.unlocked = true;
+    S.ui.lockErr = "";
+    R = { name: S.playlists.length ? "home" : "login", params: {} };
+    STACK.length = 0;
+    render();
+    if (active() && !active().pass) askPass(S.activeId);
+  };
+  if (S.access.hash && await checkAccessPassword(pass)) {
+    open();
+    return;
+  }
+  /* guest codes the owner issued for other people */
+  try {
+    if (window.__ayGuest && await window.__ayGuest.check(pass)) {
+      open();
+      return;
+    }
+  } catch (e) {
+  }
+  const r = await pplCheckPassword(pass);
+  if (r && r.entry) {
+    open();
+    return;
+  }
+  if (r && r.blocked) {
+    pplTryReset();
+    S.ui.lockErr = "\u0627\u0644\u0642\u0633\u0645 \u0645\u0642\u0641\u0648\u0644. \u0643\u0644\u0651\u0645 \u062F. \u0623\u062D\u0645\u062F.";
+    screenLock(S.ui.lockErr);
+    return;
+  }
+  pplTryFail();
+  S.ui.lockErr = pplTryLeft() ? "\u063A\u0644\u0637 3 \u0645\u0631\u0627\u062A \u2014 \u0627\u0633\u062A\u0646\u0649 " + pplWaitText(pplTryLeft() * 1e3) + ". \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0645\u0634 \u0628\u062A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u0645\u0643\u0627\u0646." : "\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063A\u0644\u0637. \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.";
+  screenLock(S.ui.lockErr);
+}
+function drawerHTML() {
+  const h = S.ui.home || {};
+  const cw = (n, a, b, c, d) => n ? countWord(n, a, b, c, d) : "";
+  const rows = [
+    { k: "home", n: "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629", ic: '<path d="M4 11l8-7 8 7v9H4z"/>' },
+    { k: "live", n: "\u0645\u0628\u0627\u0634\u0631", ic: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10v4M16 10v4"/>', c: h.live ? h.live + " " + cw(h.live, "\u0642\u0646\u0627\u0629", "\u0642\u0646\u0627\u062A\u0627\u0646", "\u0642\u0646\u0648\u0627\u062A", "\u0642\u0646\u0627\u0629") : "" },
+    { k: "films", n: "\u0623\u0641\u0644\u0627\u0645", ic: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>', c: h.movies ? h.movies + " " + cw(h.movies, "\u0641\u064A\u0644\u0645", "\u0641\u064A\u0644\u0645\u0627\u0646", "\u0623\u0641\u0644\u0627\u0645", "\u0641\u064A\u0644\u0645") : "" },
+    { k: "series", n: "\u0645\u0633\u0644\u0633\u0644\u0627\u062A", ic: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14"/>', c: h.series ? h.series + " " + cw(h.series, "\u0645\u0633\u0644\u0633\u0644", "\u0645\u0633\u0644\u0633\u0644\u0627\u0646", "\u0645\u0633\u0644\u0633\u0644\u0627\u062A", "\u0645\u0633\u0644\u0633\u0644") : "" },
+    { k: "favs", n: "\u0642\u0627\u0626\u0645\u062A\u064A \u0648\u0627\u0644\u0628\u062D\u062B", ic: '<path d="M6 4h12v16l-6-4-6 4z"/>' }
+  ];
+  return '<div class="dh">\n      <div style="font-size:15px;font-weight:900">'.concat(esc(APP_NAME), '</div>\n      <div class="who"><div class="ava">\u0623</div>\n        <div style="min-width:0"><div style="font-size:12.5px;font-weight:900">').concat(esc((active() || {}).name || "\u0642\u0627\u0626\u0645\u062A\u064A"), '</div>\n        <div class="sub" style="font-size:10px;margin-top:1px">').concat(h.movies ? h.movies + " " + cw(h.movies, "\u0641\u064A\u0644\u0645", "\u0641\u064A\u0644\u0645\u0627\u0646", "\u0623\u0641\u0644\u0627\u0645", "\u0641\u064A\u0644\u0645") + " \xB7 " + h.series + " " + cw(h.series, "\u0645\u0633\u0644\u0633\u0644", "\u0645\u0633\u0644\u0633\u0644\u0627\u0646", "\u0645\u0633\u0644\u0633\u0644\u0627\u062A", "\u0645\u0633\u0644\u0633\u0644") + " \xB7 " + h.live + " " + cw(h.live, "\u0642\u0646\u0627\u0629", "\u0642\u0646\u0627\u062A\u0627\u0646", "\u0642\u0646\u0648\u0627\u062A", "\u0642\u0646\u0627\u0629") : "\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0645\u062A\u0635\u0644", '</div></div></div>\n    </div>\n    <nav class="dnav">\n      ').concat(rows.map((r) => '<button class="'.concat(R.name === r.k ? "on" : "", '" data-a="dgo" data-k="').concat(r.k, '">\n        <svg viewBox="0 0 24 24">').concat(r.ic, "</svg><span>").concat(r.n, "</span>").concat(r.c ? '<span class="n">'.concat(esc(r.c), "</span>") : "", "</button>")).join(""), '\n      <div class="dsep"></div>\n      <button class="').concat(R.name === "people" ? "on" : "", '" data-a="dgo" data-k="people">\n        <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19c1.1-3.3 3.5-5 6.2-5s5.1 1.7 6.2 5"/><circle cx="17.4" cy="9.6" r="2.4"/></svg><span>\u0627\u0644\u0623\u0634\u062E\u0627\u0635 \u0627\u0644\u0645\u0633\u0645\u0648\u062D \u0644\u0647\u0645</span></button>\n      \n      <a href="install.html"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>\u0627\u0644\u062A\u0631\u0643\u064A\u0628 \u0639\u0644\u0649 \u0627\u0644\u0623\u062C\u0647\u0632\u0629</span></a>\n      <button class="').concat(R.name === "settings" ? "on" : "", '" data-a="dgo" data-k="settings">\n        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3H9.8l-.4 2.5a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1c.6.5 1.3.9 2 1.2l.4 2.5h4.4l.4-2.5c.7-.3 1.4-.7 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg><span>\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</span></button>\n    </nav>');
+}
+function openDrawer() {
+  closeDrawer();
+  const app = document.getElementById("app");
+  if (!app) return;
+  const sc = document.createElement("div");
+  sc.className = "dscrim";
+  sc.setAttribute("data-a", "menu-close");
+  const dr = document.createElement("aside");
+  dr.className = "drawer";
+  dr.innerHTML = drawerHTML();
+  app.appendChild(sc);
+  app.appendChild(dr);
+}
+function closeDrawer() {
+  document.querySelectorAll(".dscrim,.drawer").forEach((e) => e.remove());
+}
+function render() {
+  try {
+    if (QZ.au && R.name !== "quran") QZ.au.pause();
+  } catch (e) {
+  }
+  const n = R.name;
+  if (String(location.hash || "").indexOf("#w_") === 0) { var _wh = String(location.hash).slice(1).split(":"); return window.wRoute(_wh[0], { v: _wh[1] }); }
+  if (String(n).indexOf("w_") === 0) return window.wRoute(n, R.params);
+  if (n === "splash") return screenSplash();
+  if (ctlLocked()) return screenCtlLocked();
+  if (ctlNeedsPin()) return screenCtlPin(S.ui.ctlErr);
+  if (ctlNeedsCode()) return screenCtlCode(S.ui.codeErr);
+  if (ctlNeedsUpdate()) return screenCtlUpdate();
+  if (n === "lock") return screenLock(S.ui.lockErr);
+  if (pplLocked()) {
+    R = { name: "lock", params: {} };
+    return screenLock(S.ui.lockErr);
+  }
+  if (n === "login") return screenLogin(S.ui.loginErr);
+  if (!active() && n !== "login" && n !== "quran" && String(n).indexOf("w_") !== 0) {
+    R = { name: "login", params: {} };
+    return screenLogin();
+  }
+  if (n === "home") return screenHome();
+  if (n === "live") return screenLive();
+  if (n === "films" || n === "series") return screenCatalog(n);
+  if (n === "catlist") return screenCatList(R.params);
+  if (n === "sec") return screenSection(R.params);
+  if (n === "detail") return screenDetail(R.params);
+  if (n === "guide") return screenGuide();
+  if (n === "favs") return screenFavs();
+  if (n === "settings") return screenSettings();
+  if (n === "about") return screenAbout();
+  if (n === "quran") return screenQuran();
+  if (n === "people") return screenPeople();
+  return screenHome();
+}
+const IS_TV = (window.AY_TV === true);
+if (IS_TV) {
+  try {
+    document.documentElement.classList.add("tv");
+  } catch (e) {
+  }
+}
+try {
+  const st0 = document.getElementById("buildstamp");
+  if (st0) st0.textContent = "build " + BUILD + (IS_TV ? " \xB7 TV" : " \xB7 no-tv") + " \xB7 " + window.innerWidth + "x" + window.innerHeight + " s" + (window.screen && screen.width || "?") + " d" + (window.devicePixelRatio || 1);
+} catch (e) {
+}
+liteApply();
+function tvFocusables() {
+  const pm = document.getElementById("plmenu");
+  const sh = document.querySelector(".sheet");
+  const po = document.querySelector(".tpo.open");
+  const scope = pm && pm.style.display === "flex" ? pm : sh || po || document;
+  return [...scope.querySelectorAll("button,[data-a],a[href],input,select,textarea")].filter((el) => {
+    return el.offsetWidth > 2 && el.offsetHeight > 2 && !el.disabled && el.tabIndex !== -1;
+  });
+}
+(function() {
+  if (!IS_TV || !("IntersectionObserver" in window) || !window.MutationObserver) return;
+  const io = new IntersectionObserver((es) => {
+    es.forEach((en) => {
+      if (en.isIntersecting) {
+        const im = en.target;
+        io.unobserve(im);
+        const u = im.getAttribute("data-lz");
+        if (u) {
+          im.removeAttribute("data-lz");
+          im.src = u;
+        }
+      }
+    });
+  }, { rootMargin: "500px 0px 500px 0px" });
+  function scan(n) {
+    if (!n || n.nodeType !== 1) return;
+    const imgs = n.tagName === "IMG" ? [n] : n.getElementsByTagName("img");
+    for (let i = 0; i < imgs.length; i++) {
+      const im = imgs[i];
+      const u = im.getAttribute("src");
+      if (u && !im.getAttribute("data-lz") && !/^data:/.test(u) && !im.__lz) {
+        im.__lz = 1;
+        im.setAttribute("data-lz", u);
+        im.removeAttribute("src");
+        io.observe(im);
+      }
+    }
+  }
+  new MutationObserver((ms) => {
+    ms.forEach((m) => {
+      for (let i = 0; i < m.addedNodes.length; i++) scan(m.addedNodes[i]);
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+(function() {
+  function show(msg) {
+    try {
+      msg = String(msg || "").replace(/([?&](?:username|password|user|pass)=)[^&\s]*/gi, "$1\u2022\u2022\u2022").replace(/https?:\/\/[^\s"']+/g, "[url]").slice(0, 160);
+      try { console.warn("AY: " + msg); } catch (e0) {}
+      if (!window.AY_DEBUG_ERR) return;
+      let d = document.getElementById("errline");
+      if (!d) {
+        d = document.createElement("div");
+        d.id = "errline";
+        d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99998;background:#5a1620;color:#fff;font:15px monospace;padding:6px 12px;direction:ltr;text-align:left";
+        document.body.appendChild(d);
+      }
+      d.textContent = "ERR " + msg;
+    } catch (e) {
+    }
+  }
+  window.addEventListener("error", (e) => {
+    show(e && e.message || "error");
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    const r = e && e.reason;
+    if (r && r.kind) return;
+    show("promise: " + (r && (r.message || r) || ""));
+  });
+})();
+function tvFocusFirst() {
+  const l = tvFocusables();
+  if (l.length) {
+    try {
+      l[0].focus({ preventScroll: true });
+    } catch (e) {
+      l[0].focus();
+    }
+  }
+}
+function tvMove(dir) {
+  const list = tvFocusables();
+  if (!list.length) return;
+  const cur = document.activeElement;
+  const cr = cur && cur.getBoundingClientRect ? cur.getBoundingClientRect() : null;
+  if (!cur || !list.includes(cur) || !cr || !cr.width && !cr.height) {
+    tvFocusFirst();
+    return;
+  }
+  const cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+  let best = null, bestScore = Infinity;
+  const horiz = dir === "left" || dir === "right";
+  const hasRow = horiz && list.some((el) => {
+    if (el === cur) return false;
+    const r = el.getBoundingClientRect();
+    const ov = Math.min(r.bottom, cr.bottom) - Math.max(r.top, cr.top);
+    const dxx = r.left + r.width / 2 - cx;
+    return ov > Math.min(r.height, cr.height) * 0.5 && (dir === "left" ? dxx < -6 : dxx > 6);
+  });
+  list.forEach((el) => {
+    if (el === cur) return;
+    const r = el.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
+    if (hasRow) {
+      const ov = Math.min(r.bottom, cr.bottom) - Math.max(r.top, cr.top);
+      if (ov <= Math.min(r.height, cr.height) * 0.5) return;
+    }
+    if (!horiz && Math.abs(dx) > Math.abs(dy) * 3 && list.some((o) => o !== cur && o !== el)) {
+    }
+    let primary, secondary;
+    if (dir === "left") {
+      if (dx > -6) return;
+      primary = -dx;
+      secondary = Math.abs(dy);
+    } else if (dir === "right") {
+      if (dx < 6) return;
+      primary = dx;
+      secondary = Math.abs(dy);
+    } else if (dir === "up") {
+      if (dy > -6) return;
+      primary = -dy;
+      secondary = Math.abs(dx);
+    } else {
+      if (dy < 6) return;
+      primary = dy;
+      secondary = Math.abs(dx);
+    }
+    const score = primary + secondary * 1.7;
+    if (score < bestScore) {
+      bestScore = score;
+      best = el;
+    }
+  });
+  if (!best && dir === "down") {
+    let top = null, ty = Infinity;
+    list.forEach((el) => {
+      if (el === cur) return;
+      const r = el.getBoundingClientRect();
+      const y = r.top + r.height / 2;
+      if (y < ty) {
+        ty = y;
+        top = el;
+      }
+    });
+    best = top;
+  }
+  if (best) {
+    try {
+      best.focus({ preventScroll: true });
+    } catch (e) {
+      best.focus();
+    }
+    best.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+function tvInputOff(el) {
+  try {
+    el.readOnly = true;
+    el.setAttribute("inputmode", "none");
+    el.setAttribute("data-tvro", "1");
+  } catch (e) {
+  }
+}
+function tvIsTextInput(el) {
+  return el && el.tagName === "INPUT" && /^(text|password|url|search|email|tel|number|)$/i.test(el.type || "");
+}
+if (IS_TV) {
+  document.addEventListener("focusin", (ev) => {
+    const el = ev.target;
+    if (tvIsTextInput(el) && !el.getAttribute("data-tvedit")) tvInputOff(el);
+  }, true);
+  document.addEventListener("focusout", (ev) => {
+    const el = ev.target;
+    if (tvIsTextInput(el)) {
+      el.removeAttribute("data-tvedit");
+      tvInputOff(el);
+    }
+  }, true);
+}
+const KEYFIX = { 37: "ArrowLeft", 38: "ArrowUp", 39: "ArrowRight", 40: "ArrowDown", 13: "Enter", 10009: "GoBack", 461: "GoBack", 8: "Backspace", 27: "Escape" };
+document.addEventListener("keydown", (ev) => {
+  let k = ev.key;
+  const kc0 = ev.keyCode || ev.which || 0;
+  if ((!k || k === "Unidentified" || k === "Left" || k === "Right" || k === "Up" || k === "Down") && KEYFIX[kc0]) k = KEYFIX[kc0];
+  try {
+    const st = document.getElementById("buildstamp");
+    if (st) st.textContent = "build " + BUILD + (document.documentElement.classList.contains("tv") ? " \xB7 TV" : " \xB7 no-tv") + " \xB7 key " + (ev.key || "?") + "/" + kc0 + " \xB7 " + (document.activeElement && document.activeElement.tagName || "?") + " \xB7 " + window.innerWidth + "x" + window.innerHeight + " s" + (window.screen && screen.width || "?") + " d" + (window.devicePixelRatio || 1);
+  } catch (e) {
+  }
+  const tag = ev.target && ev.target.tagName || "";
+  if (IS_TV && tvIsTextInput(ev.target)) {
+    const el = ev.target, editing = !!el.getAttribute("data-tvedit");
+    if (!editing && (k === "Enter" || k === "OK")) {
+      ev.preventDefault();
+      el.setAttribute("data-tvedit", "1");
+      el.readOnly = false;
+      el.removeAttribute("inputmode");
+      try {
+        el.blur();
+      } catch (e) {
+      }
+      setTimeout(() => {
+        try {
+          el.focus();
+        } catch (e) {
+        }
+      }, 30);
+      return;
+    }
+    if (editing && k === "Enter") {
+      ev.preventDefault();
+      el.removeAttribute("data-tvedit");
+      tvInputOff(el);
+      try {
+        el.blur();
+        el.focus();
+      } catch (e) {
+      }
+      return;
+    }
+    if (!editing && (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown")) {
+      ev.preventDefault();
+      tvMove(k.slice(5).toLowerCase());
+      return;
+    }
+  }
+  if (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown") {
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+      const el = ev.target, ty = (el.type || "").toLowerCase();
+      if (ty === "range") return;
+      if (k === "ArrowLeft" || k === "ArrowRight") {
+        if (tag !== "SELECT" && ty !== "checkbox" && ty !== "radio" && el.value) return;
+      } else if (tag === "TEXTAREA" && /\n/.test(el.value || "")) return;
+      ev.preventDefault();
+      tvMove(k.slice(5).toLowerCase());
+      return;
+    }
+    ev.preventDefault();
+    tvMove(k.slice(5).toLowerCase());
+    return;
+  }
+  if (k === "Enter" || k === " " || k === "Spacebar") {
+    const el = document.activeElement;
+    if (el && el !== document.body && !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) {
+      ev.preventDefault();
+      el.click();
+    }
+    return;
+  }
+  const KC = ev.keyCode || 0;
+  if (k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack" || KC === 10009 || KC === 461) {
+    if (k === "Backspace" && /^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+    const pmn = document.getElementById("plmenu");
+    if (pmn && pmn.style.display === "flex") {
+      ev.preventDefault();
+      pmn.style.display = "none";
+      pmn.innerHTML = "";
+      return;
+    }
+    if (document.querySelector(".sheet")) {
+      ev.preventDefault();
+      closeSheet();
+      if (IS_TV) setTimeout(tvFocusFirst, 120);
+      return;
+    }
+    if (document.querySelector(".drawer")) {
+      ev.preventDefault();
+      closeDrawer();
+      if (IS_TV) setTimeout(tvFocusFirst, 120);
+      return;
+    }
+    if (STACK.length) {
+      ev.preventDefault();
+      backNav();
+    } else if (IS_TV && R && R.name === "home") {
+      ev.preventDefault();
+      sheet('<div style="font-size:30px;font-weight:900;margin-bottom:18px">\u0627\u0644\u062E\u0631\u0648\u062C \u0645\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642\u061F</div><div style="display:flex"><button class="btn" data-tv="exit-yes" style="flex:1;margin-left:14px">\u0646\u0639\u0645</button><button class="btn ghost" data-tv="exit-no" style="flex:1">\u0644\u0627</button></div>');
+      setTimeout(() => {
+        const n = document.querySelector('[data-tv="exit-no"]');
+        if (n) n.focus();
+      }, 80);
+    }
+  }
+});
+document.addEventListener("touchstart", (ev) => {
+  const el = ev.target.closest("button,a,[data-a]");
+  if (!el || el.classList.contains("dscrim") || el.classList.contains("scrim")) return;
+  el.classList.add("pressed");
+  setTimeout(() => el.classList.remove("pressed"), 160);
+}, { passive: true });
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-a]");
+  if (!el) return;
+  const a = el.dataset.a, k = el.dataset.k, v = el.dataset.v, id = el.dataset.id, t = el.dataset.t;
+  if (a === "tab") {
+    if (k === "favs") S.ui.favTab = "favs";
+    if (k === "groups") { go("live"); setTimeout(function(){ var g = document.querySelector("#tvg .gi.on") || document.querySelector("#tvg .gi"); if (g) g.click(); }, 300); return; }
+    go(k);
+  } else if (a === "menu") openDrawer();
+  else if (a === "menu-close") closeDrawer();
+  else if (a === "sheet-x") {
+    closeSheet();
+    if (IS_TV) setTimeout(tvFocusFirst, 120);
+  } else if (a === "dgo") {
+    closeDrawer();
+    go(k);
+  } else if (a === "qzs") {
+    qzOpen(Number(k));
+  } else if (a === "qza") {
+    qzPlay(Number(k));
+  } else if (a === "qzrec") {
+    qzRec(k);
+  } else if (a === "back") backNav();
+  else if (a === "retry") render();
+  else if (a === "ayreload") {
+    try { cache.clear(); } catch (e) {}
+    try { var _rlp = active(); if (_rlp) localStorage.removeItem(libKey(_rlp)); } catch (e) {}
+    try { ayClearCatalog(); } catch (e) {}
+    render();
+  }
+  else if (a === "eye") {
+    const f = document.getElementById(el.dataset.for);
+    if (f) f.type = f.type === "password" ? "text" : "password";
+  } else if (a === "login") doLogin();
+  else if (a === "ph-cancel") { phStop(); tv2Stop(); S.ui.ptype = "xtream"; screenLogin(""); }
+  else if (a === "tv2-pub") tv2Publish();
+  else if (a === "ptype") {
+    const V = ["tv2", "phone", "xtream", "m3u"];
+    S.ui.ptype = V.indexOf(v) >= 0 ? v : "phone";
+    const p = S.ui.ptype;
+    const pan = { tv2: "l-tv2", phone: "l-phone", xtream: "l-xt", m3u: "l-m3u" };
+    Object.keys(pan).forEach(function (k) {
+      const el = document.getElementById(pan[k]);
+      if (el) el.style.display = k === p ? "" : "none";
+    });
+    const chips = document.querySelectorAll("#l-tabs .chip, #l-tabs2 .chip");
+    for (let i2 = 0; i2 < chips.length; i2++) chips[i2].classList.toggle("on", chips[i2].getAttribute("data-v") === p);
+    const lm = document.getElementById("l-msg");
+    if (lm) lm.innerHTML = "";
+    if (p === "phone") phStart(); else phStop();
+    if (p === "tv2") tv2Start(); else tv2Stop();
+    const sh = document.getElementById("tv2-share");
+    if (sh) sh.style.display = active() ? "" : "none";
+  } else if (a === "prayer") prayerSheet();
+  else if (a === "prayer-save") {
+    const sel = document.getElementById("prayer-city");
+    const pp = prayerPref();
+    if (sel && sel.value) {
+      pp.city = sel.value;
+      const hit = PRAYER_CITIES.filter(function(c) {
+        return c[1] === sel.value;
+      })[0];
+      pp.label = hit ? hit[0] : sel.value;
+    }
+    saveState();
+    S.ui.prayerTimes = null;
+    closeSheet();
+    toast("\u0627\u0644\u0645\u062F\u064A\u0646\u0629 \u0627\u062A\u063A\u064A\u0631\u062A");
+    prayerRefresh();
+  } else if (a === "playlists") sheetPlaylists();
+  else if (a === "plswap") sheetQuickSwitch();
+  else if (a === "pledit") {
+    const pl0 = active();
+    if (pl0) sheetPlaylistForm(pl0.id);
+    else sheetPlaylists();
+  } else if (a === "pl-close") closeSheet();
+  else if (a === "pl-add") sheetPlaylistForm(null);
+  else if (a === "pl-up" || a === "pl-dn") {
+    const i0 = S.playlists.findIndex((x) => x.id === id);
+    const j0 = a === "pl-up" ? i0 - 1 : i0 + 1;
+    if (i0 >= 0 && j0 >= 0 && j0 < S.playlists.length) {
+      const t0 = S.playlists[i0];
+      S.playlists[i0] = S.playlists[j0];
+      S.playlists[j0] = t0;
+      saveState();
+      sheetPlaylists();
+    }
+  }
+  else if (a === "pl-edit") sheetPlaylistForm(id);
+  else if (a === "pl-switch") switchPlaylist(id);
+  else if (a === "pl-test") sheetTest();
+  else if (a === "pl-save") sheetSave(id || null);
+  else if (a === "pl-del") sheetConfirmDelete(id);
+  else if (a === "pl-dodel") deletePlaylist(id);
+  else if (a === "open") go("detail", { t, id: Number(id) });
+  else if (a === "progdel") {
+    const k2 = el.getAttribute("data-k");
+    try {
+      delete S.progress[k2];
+      saveState();
+    } catch (e) {
+    }
+    toast("\u0627\u062A\u0634\u0627\u0644\u062A \u0645\u0646 \u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629");
+    const w = el.closest(".hmsec");
+    if (w) {
+      const h = contRowHTML();
+      if (h) w.outerHTML = h;
+      else w.remove();
+    }
+  } else if (a === "play") {
+    if (t === "movie") playMovie(Number(id));
+    else playEpisode(id, el.dataset.season, el.dataset.ep);
+  } else if (a === "playlive") playLive(Number(id));
+  else if (a === "gprev") {
+    try {
+      var sid = el.getAttribute("data-k") || "", cnm = el.getAttribute("data-nm") || "";
+      var ep = (window.AYGUIDE || {})[sid] || [];
+      var dec = function (t) { try { return ayB64Text(t || ""); } catch (e) { return String(t || ""); } };
+      var hm = function (v) { var s2 = String(v || ""); return s2.length >= 16 ? s2.slice(11, 16) : ""; };
+      var mins = function (v) { try { var t = Date.parse(String(v || "").replace(" ", "T")); return isNaN(t) ? 0 : Math.max(0, Math.round((t - Date.now()) / 6e4)); } catch (e) { return 0; } };
+      var rows = ep.slice(0, 4).map(function (p, i) {
+        var t1 = hm(p.start), t2 = hm(p.stop), left = i === 0 ? mins(p.stop) : 0;
+        return '<div style="padding:9px 0;border-bottom:1px solid #1b2740">' +
+          '<div style="font:900 13px system-ui;color:#eaf1ff">' + esc(dec(p.title)) + "</div>" +
+          '<div style="font:800 11px system-ui;color:#9ec6ff;margin-top:3px;direction:ltr;text-align:start">' + esc(t1) + (t2 ? " - " + esc(t2) : "") + (left ? " \u00B7 " + (isEN() ? left + " min left" : "\u0628\u0627\u0642\u064A " + left + " \u062F\u0642\u064A\u0642\u0629") : "") + "</div>" +
+          (p.descr || p.description ? '<div style="font:600 11.5px system-ui;color:#b9c7de;margin-top:5px;line-height:1.5">' + esc(dec(p.descr || p.description)) + "</div>" : "") +
+          "</div>";
+      }).join("");
+      sheet('<div style="font:900 15px system-ui;margin-bottom:2px">' + esc(cnm) + "</div>" +
+        '<div style="font:800 11px system-ui;color:#8fa2c4;margin-bottom:8px">' + (isEN() ? "Programme guide" : "\u062F\u0644\u064A\u0644 \u0627\u0644\u0628\u0631\u0627\u0645\u062C") + "</div>" +
+        (rows || '<div class="sub">' + (isEN() ? "No guide data for this channel." : "\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u062F\u0644\u064A\u0644 \u0644\u0644\u0642\u0646\u0627\u0629 \u062F\u064A.") + "</div>") +
+        '<button class="btn ghost" data-a="sheet-x" style="width:100%;margin-top:12px">' + (isEN() ? "Close" : "\u0625\u063A\u0644\u0627\u0642") + "</button>");
+    } catch (e) {}
+  }
+  else if (a === "fav") {
+    const it = LAST_ITEMS[t + ":" + Number(id)] || S.ui.detailItem || { type: t, id: Number(id), name: "", img: "" };
+    toggleFav({ type: t, id: Number(id), name: it.name, img: it.img });
+    render();
+  } else if (a === "cat") {
+    const s = S.ui[k] = S.ui[k] || {};
+    s.cat = v;
+    s.limit = PG();
+    render();
+  } else if (a === "secopen") {
+    go("catlist", { k, mode: v === "recent" ? "recent" : "all" });
+  } else if (a === "catopen" && v && v !== "all" && kidsHidden(k, v)) {
+    kidsAsk("\u0627\u0643\u062A\u0628 \u0643\u0648\u062F \u0627\u0644\u0642\u0641\u0644", () => go("catlist", { k, mode: "cat", cat: v, name: el.dataset.n || "" }));
+  } else if (a === "catopen") {
+    if (!v || v === "all") go("catlist", { k, mode: "all" });
+    else go("catlist", { k, mode: "cat", cat: v, name: el.dataset.n || "" });
+  } else if (a === "catmore") {
+    if (S.ui.catPage) S.ui.catPage.limit = (S.ui.catPage.limit || PG()) + PG();
+    render();
+  } else if (a === "csort") {
+    if (S.ui.catPage) { S.ui.catPage.sort = v; S.ui.catPage.limit = Math.min(PG(), 60); }
+    render();
+  } else if (a === "sort") {
+    const s = S.ui[k] = S.ui[k] || {};
+    s.sort = v;
+    render();
+  } else if (a === "more") {
+    const s = S.ui[k] = S.ui[k] || {};
+    s.limit = (s.limit || PG()) + PG();
+    render();
+  } else if (a === "lcat" && k !== "all" && kidsHidden("live", k)) {
+    kidsAsk("\u0627\u0643\u062A\u0628 \u0643\u0648\u062F \u0627\u0644\u0642\u0641\u0644", () => {
+      S.ui.liveCat = k;
+      render();
+    });
+  } else if (a === "lcat") {
+    S.ui.liveCat = k;
+    S.ui.liveShown = 0;
+    render();
+  } else if (a === "lmore") {
+    S.ui.liveShown = (S.ui.liveShown || 0) + PG() * 1.5;
+    render();
+  } else if (a === "season") {
+    S.ui.season = v;
+    render();
+  } else if (a === "ftab") {
+    S.ui.favTab = v;
+    render();
+  } else if (a === "stab") {
+    S.ui.searchTab = v;
+    render();
+  } else if (a === "search") {
+    S.ui.favTab = k === "live" ? "live" : "favs";
+    go("favs");
+  } else if (a === "diag") runDiag();
+  else if (a === "acc-open") {
+    setAccessOpen();
+    render();
+    toast("\u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0628\u0642\u0649 \u0645\u0641\u062A\u0648\u062D \u0644\u0644\u0643\u0644");
+  } else if (a === "acc-lock") pinSheet(S.access && S.access.mode === "locked" ? "change" : "set");
+  else if (a === "pin-save") pinSave(el.getAttribute("data-v") || "set");
+  else if (a === "th-accent") { if (!S.settings) S.settings = {}; S.settings.thAccent = el.getAttribute("data-v") || "#4C8EFE"; saveState(); try { ayThApply(); } catch (e) {} try { window.aySetMount(); } catch (e) {} }
+  else if (a === "th-nop") { }
+  else if (a === "sub-toggle") { if (window.ayWToggle) window.ayWToggle("subAuto", true); try { window.aySetMount(); } catch (e) {} }
+  else if (a === "sub-color") { if (window.ayWSet) window.ayWSet("subColor", el.getAttribute("data-v") || "أبيض"); try { window.aySetMount(); } catch (e) {} }
+  else if (a === "sub-cycle") {
+    var sk = el.getAttribute("data-v"), OPTS = { subLang: ["العربية", "الإنجليزية", "تلقائي"], subSize: ["صغير", "متوسط", "كبير"], subBg: ["بدون", "شبه شفافة", "معتمة"], subDelay: ["-2", "-1", "0", "+1", "+2"] };
+    var arr = OPTS[sk] || [], curV = (window.ayWGet ? window.ayWGet(sk, arr[0]) : arr[0]);
+    var ix = arr.indexOf(curV); if (ix < 0) ix = 0;
+    if (window.ayWSet) window.ayWSet(sk, arr[(ix + 1) % arr.length]);
+    try { window.aySetMount(); } catch (e) {}
+  }
+  else if (a === "sub-file") { var sf = document.getElementById("plsubfile"); if (sf) sf.click(); else toast("تحميل ملف الترجمة متاح جوه المشغل"); }
+  else if (a === "sub-nop") { } else if (a === "acc-save") doSaveAccess();
+  else if (a === "unlock") doUnlock();
+  else if (a === "toggle-savepass") {
+    S.settings.savePass = S.settings.savePass === false;
+    saveState();
+    toast(S.settings.savePass ? "\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0647\u062A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643" : "\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0645\u0634 \u0647\u062A\u062A\u062D\u0641\u0638 \u2014 \u0647\u062A\u062A\u0637\u0644\u0628 \u0643\u0644 \u0645\u0631\u0629");
+    render();
+  } else if (a === "ctlreload" || a === "ctlupdate") location.reload();
+  else if (a === "retryhome") {
+    closeDrawer();
+    clearCache(active() && active().id);
+    R = { name: "home", params: {} };
+    screenHome();
+  } else if (a === "ctlmsgclose") {
+    const b = document.getElementById("ctl-msg");
+    if (b) b.style.display = "none";
+    try {
+      localStorage.setItem("ayt_ctl_msg", String(window.CONTROL.message || ""));
+    } catch (e) {
+    }
+  } else if (a === "dev-info") devSheet();
+  else if (a === "ext-cycle") {
+    const m = S.settings.ext;
+    S.settings.ext = m === "on" ? "off" : m === "off" ? void 0 : "on";
+    if (S.settings.ext === void 0) delete S.settings.ext;
+    saveState();
+    toast(S.settings.ext === "on" ? "\u0627\u0644\u0645\u0634\u063A\u0651\u0644 \u0627\u0644\u062E\u0627\u0631\u062C\u064A \u0634\u063A\u0651\u0627\u0644 \u062F\u0627\u064A\u0645\u0627\u064B" : S.settings.ext === "off" ? "\u0627\u0644\u0645\u0634\u063A\u0651\u0644 \u0627\u0644\u062E\u0627\u0631\u062C\u064A \u0645\u0642\u0641\u0648\u0644" : "\u0627\u0644\u0645\u0634\u063A\u0651\u0644 \u0627\u0644\u062E\u0627\u0631\u062C\u064A \u062A\u0644\u0642\u0627\u0626\u064A");
+    render();
+  } else if (a === "perf-cycle") {
+    const m = S.settings.perf;
+    S.settings.perf = m === "on" ? "off" : m === "off" ? void 0 : "on";
+    if (S.settings.perf === void 0) delete S.settings.perf;
+    saveState();
+    liteApply();
+    toast(S.settings.perf === "on" ? "\u0648\u0636\u0639 \u0627\u0644\u0623\u062F\u0627\u0621 \u0634\u063A\u0651\u0627\u0644" : S.settings.perf === "off" ? "\u0648\u0636\u0639 \u0627\u0644\u0623\u062F\u0627\u0621 \u0645\u0642\u0641\u0648\u0644" : "\u0648\u0636\u0639 \u0627\u0644\u0623\u062F\u0627\u0621 \u062A\u0644\u0642\u0627\u0626\u064A");
+    render();
+  } else if (a === "kids-ok") {
+    const f = document.getElementById("kp-in");
+    const c = kidsCfg();
+    if (c && f && kidsHash(String(f.value || "").trim()) === c.h) {
+      window.__kOpen = Date.now() + 10 * 60 * 1e3;
+      const fn = window.__KP && window.__KP.then;
+      window.__KP = null;
+      closeSheet();
+      if (fn) fn();
+    } else {
+      const e = document.getElementById("kp-err");
+      if (e) e.style.display = "block";
+    }
+  } else if (a === "kids-set") {
+    const x = (document.getElementById("kp-a") || {}).value || "", y = (document.getElementById("kp-b") || {}).value || "";
+    const e = document.getElementById("kp-err");
+    const bad = !/^\d{4}$/.test(x) ? "\u0627\u0644\u0643\u0648\u062F \u0644\u0627\u0632\u0645 4 \u0623\u0631\u0642\u0627\u0645" : x !== y ? "\u0627\u0644\u0643\u0648\u062F\u064A\u0646 \u0645\u0634 \u0632\u064A \u0628\u0639\u0636" : "";
+    if (bad) {
+      if (e) {
+        e.textContent = bad;
+        e.style.display = "block";
+      }
+    } else {
+      const old = kidsCfg();
+      S.settings.kids = { h: kidsHash(x), cats: old && old.cats || { live: [], films: [], series: [] } };
+      window.__kOpen = Date.now() + 10 * 60 * 1e3;
+      saveState();
+      closeSheet();
+      toast("\u0627\u062A\u062D\u0641\u0638 \u0643\u0648\u062F \u0627\u0644\u0642\u0641\u0644");
+      render();
+    }
+  } else if (a === "kids-new") {
+    if (kidsCfg() && kidsLocked()) kidsAsk("\u0627\u0643\u062A\u0628 \u0627\u0644\u0643\u0648\u062F \u0627\u0644\u062D\u0627\u0644\u064A", kidsSetSheet);
+    else kidsSetSheet();
+  } else if (a === "kids-pick") {
+    if (kidsLocked()) kidsAsk("\u0627\u0643\u062A\u0628 \u0643\u0648\u062F \u0627\u0644\u0642\u0641\u0644", kidsPickSheet);
+    else kidsPickSheet();
+  } else if (a === "kids-tog") {
+    const c = kidsCfg();
+    if (c) {
+      const kk = el.dataset.k, vv = el.dataset.v;
+      const arr = c.cats[kk] = c.cats[kk] || [];
+      const i = arr.indexOf(vv);
+      if (i >= 0) arr.splice(i, 1);
+      else arr.push(vv);
+      saveState();
+      kidsPickDraw();
+    }
+  } else if (a === "kids-lock") {
+    window.__kOpen = 0;
+    toast("\u0627\u0644\u0642\u0641\u0644 \u0634\u063A\u0651\u0627\u0644 \u062F\u0644\u0648\u0642\u062A\u064A");
+    render();
+  } else if (a === "kids-off") {
+    kidsAsk("\u0627\u0643\u062A\u0628 \u0627\u0644\u0643\u0648\u062F \u0639\u0634\u0627\u0646 \u062A\u0634\u064A\u0644 \u0627\u0644\u0642\u0641\u0644", () => {
+      delete S.settings.kids;
+      saveState();
+      toast("\u0627\u062A\u0634\u0627\u0644 \u0642\u0641\u0644 \u0627\u0644\u0623\u0637\u0641\u0627\u0644");
+      render();
+    });
+  } else if (a === "ctlcode") {
+    const f = document.getElementById("ctl-code");
+    const v2 = f ? f.value : "";
+    const r = ctlCodeCheck(v2);
+    if (r === "ok") {
+      try {
+        localStorage.setItem("ayt_dev_code", ctlCodeNorm(v2));
+      } catch (e) {
+      }
+      S.ui.codeErr = "";
+      render();
+    } else {
+      S.ui.codeErr = r === "expired" ? "\u0627\u0644\u0643\u0648\u062F \u062F\u0647 \u0627\u0646\u062A\u0647\u0649" : r === "none" ? "\u0627\u0643\u062A\u0628 \u0627\u0644\u0643\u0648\u062F" : "\u0627\u0644\u0643\u0648\u062F \u063A\u0644\u0637\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A";
+      render();
+    }
+  } else if (a === "ctltpin") {
+    const f = document.getElementById("ctl-pin");
+    const v2 = f ? String(f.value || "").trim() : "";
+    if (v2 && v2 === String(window.CONTROL.pin)) {
+      window.__CTL_PIN_OK = true;
+      try {
+        sessionStorage.setItem("ayt_ctl_pin", String(window.CONTROL.pin));
+      } catch (e) {
+      }
+      S.ui.ctlErr = "";
+      render();
+    } else {
+      S.ui.ctlErr = "\u0627\u0644\u0643\u0648\u062F \u063A\u0644\u0637\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A";
+      render();
+    }
+  } else if (a === "people") {
+    go("people");
+    pplPull().then(() => {
+      if (R.name === "people") render();
+    });
+  } else if (a === "favall") { S.ui.favAll = !S.ui.favAll; screenFavs(); }
+  else if (a === "ppl-add") sheetPersonForm(null);
+  else if (a === "ppl-open") sheetPersonPanel(id);
+  else if (a === "ppl-pass") sheetPersonForm(id);
+  else if (a === "ppl-gen") {
+    const f = document.getElementById("ppl-pass");
+    if (f) {
+      f.type = "text";
+      f.value = pplGenPass();
+    }
+  } else if (a === "ppl-save-add") doPplAdd();
+  else if (a === "ppl-pass-save") doPplPass(id);
+  else if (a === "ppl-toggle") doPplToggle(id);
+  else if (a === "ppl-del") sheetConfirmRemove(id);
+  else if (a === "ppl-del-do") doPplRemove(id);
+  else if (a === "ppl-sync") doPplSync();
+  else if (a === "ppl-token-save") doPplToken();
+  else if (a === "ppl-token-keep") {
+    PPL.saveToken = !PPL.saveToken;
+    pplSave();
+    render();
+  } else if (a === "ppl-lock") {
+    S.access.mode = "locked";
+    S.unlocked = false;
+    saveState();
+    render();
+  } else if (a === "backup-export") exportBackup();
+  else if (a === "bk-copy") {
+    const t = window.__bkText || "";
+    const okMsg = "\u0627\u062A\u0646\u0633\u062E\u062A";
+    const manual = "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0646\u0635 \u0648\u0627\u0646\u0633\u062E\u0647 \u0645\u0646 \u0627\u0644\u062A\u062D\u062F\u064A\u062F";
+    const sel = () => {
+      const ta2 = document.getElementById("bk-ta");
+      if (ta2) { ta2.focus(); ta2.select(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(() => toast(okMsg)).catch(() => {
+        sel();
+        try { if (document.execCommand("copy")) { toast(okMsg); return; } } catch (e) {}
+        toast(manual);
+      });
+    } else {
+      sel();
+      try { if (document.execCommand("copy")) { toast(okMsg); return; } } catch (e) {}
+      toast(manual);
+    }
+  } else if (a === "bk-dl") {
+    const ok = window.__bkDl ? window.__bkDl() : false;
+    toast(ok ? "\u0628\u062F\u0623 \u0627\u0644\u062A\u0646\u0632\u064A\u0644 \u2014 \u0644\u0648 \u0645\u0641\u064A\u0634 \u0645\u0644\u0641 \u0646\u0632\u0644\u060C \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0646\u0633\u062E" : "\u0627\u0644\u062A\u0646\u0632\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u0647\u0646\u0627 \u2014 \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0646\u0633\u062E");
+  }
+  else if (a === "backup-import") {
+    try { if (window.AYFiles && typeof window.AYFiles.open === "function") { window.AYFiles.open(); return; } } catch (e) {}
+    const f = document.getElementById("imp-file");
+    if (f) f.click();
+  } else if (a === "livediag") liveDiag();
+  else if (a === "sec") {
+    S.ui.homeY = window.scrollY || 0;
+    go("sec", { s: el.dataset.s });
+  } else if (a === "logout") {
+    S.activeId = null;
+    saveState();
+    R = { name: "login", params: {} };
+    STACK.length = 0;
+    render();
+  } else if (a === "secq-clr") {
+    S.ui.secQ = "";
+    if (R && R.name === "sec") screenSection(R.params);
+  } else if (a === "clear") {
+    sheet('<div style="font-size:16px;font-weight:900">\u0645\u0633\u062D \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632\u061F</div>\n      <div class="sub" style="margin-top:10px;font-size:11px;line-height:1.75">\u0647\u064A\u062A\u0645\u0633\u062D \u0643\u0644 \u062D\u0627\u062C\u0629: \u0627\u0644\u0642\u0648\u0627\u0626\u0645 \u0648\u0628\u064A\u0627\u0646\u0627\u062A\u0647\u0627\u060C \u0627\u0644\u0645\u0641\u0636\u0644\u0629\u060C \u0648\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u062A\u0648\u0642\u0641. \u0645\u0634 \u0647\u064A\u0646\u0641\u0639 \u062A\u0631\u062C\u0639\u0647\u0627 \u0628\u0639\u062F \u0643\u062F\u0647.</div>\n      <div style="display:flex;gap:10px;margin-top:15px">\n        <button class="btn ghost" data-a="pl-close" style="flex:1">\u0625\u0644\u063A\u0627\u0621</button>\n        <button class="btn" data-a="clear-do" style="flex:1;background:#ff8a8a;color:#3a0a0a;box-shadow:none">\u0627\u0645\u0633\u062D</button>\n      </div>');
+  } else if (a === "clear-do") {
+    try {
+      localStorage.removeItem(LS_KEY);
+    } catch (e) {
+    }
+    S.playlists = [];
+    S.activeId = null;
+    S.favs = [];
+    S.progress = {};
+    S.recent = [];
+    S.watched = [];
+    S.acct = null;
+    cache.clear();
+    closeSheet();
+    R = { name: "login", params: {} };
+    STACK.length = 0;
+    render();
+  }
+});
+document.addEventListener("input", (ev) => {
+  const el = ev.target;
+  if (el.id === "secq") {
+    S.ui.secQ = el.value;
+    clearTimeout(S.ui.secT);
+    S.ui.secT = setTimeout(() => {
+      if (R && R.name === "sec") screenSection(R.params);
+    }, 320);
+    return;
+  }
+  if (el.id === "sq") {
+    S.ui.searchQ = el.value;
+    S.ui.favTab = el.value.trim() ? "search" : "favs";
+    clearTimeout(S.ui.sqT);
+    S.ui.sqT = setTimeout(() => {
+      screenFavs();
+    }, 320);
+  }
+});
+document.addEventListener("change", async (ev) => {
+  const el = ev.target;
+  if (el && el.id === "imp-file" && el.files && el.files[0]) {
+    try {
+      const text = await el.files[0].text();
+      const n = importBackup(text);
+      toast(n ? "\u0627\u062A\u0636\u0627\u0641 ".concat(n, " \u0642\u0627\u0626\u0645\u0629 \u0645\u0646 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629") : "\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0645\u0641\u064A\u0647\u0627\u0634 \u0642\u0648\u0627\u0626\u0645 \u062C\u062F\u064A\u062F\u0629");
+      render();
+    } catch (e) {
+      toast(e.message || "\u0627\u0644\u0645\u0644\u0641 \u0645\u0634 \u0635\u0627\u0644\u062D");
+    }
+  }
+});
+window.addEventListener("popstate", () => {
+  if (window.__touchPop && window.__touchPop()) return;
+  if (STACK.length) back();
+});
+window.__afterPlayer = () => {
+  render();
+};
+(function boot() {
+  loadState();
+  migrateKeys();
+  migrateProfiles();
+  try { saveState(); } catch (e9) {}
+  pplLoad();
+  pplPull();
+  window.addEventListener("online", () => {
+    pplPull();
+  });
+  if (!storageOK()) setTimeout(() => toast("\u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u0645\u0642\u0641\u0648\u0644 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647\u060C \u0641\u0627\u0644\u0642\u0648\u0627\u0626\u0645 \u0645\u0634 \u0647\u062A\u062A\u062D\u0641\u0638 \u0628\u0639\u062F \u0627\u0644\u0625\u063A\u0644\u0627\u0642."), 1200);
+  const first = !S.playlists.length;
+  const locked = pplLocked();
+  const next = locked ? { name: "lock", params: {} } : first ? { name: "login", params: {} } : { name: "home", params: {} };
+  screenSplash();
+  const secP = secReady().then(() => { try { saveState(); } catch (e) {} });
+  secP.then(() => { try { if (!first && !locked && active()) refreshAcct(); } catch (e) {} });
+  Promise.all([ctlLoad(), secP]).then(() => {
+    setTimeout(() => {
+      R = next;
+      render();
+      if (!locked && !first && active() && !active().pass) askPass(S.activeId);
+    }, first ? 350 : 150);
+  });
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw-touch.js").catch(() => {
+    });
+  }
+  setInterval(() => {
+    const t = document.querySelector("[data-clock]");
+    if (t) t.textContent = clock12();
+  }, 3e4);
+})();
+</script><script>const CACHE = "yasin-tv-v1";
+const SHELL = [];
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => {
+  }));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  if (url.pathname.endsWith("/player_api.php")) return;
+  e.respondWith(
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {
+      });
+      return res;
+    }).catch(() => caches.match("./index.html")))
+  );
+});
+(function() {
+  try {
+    let nativeFetch2 = function(url, hdrStr) {
+      return new Promise(function(res, rej) {
+        var id = ++seq;
+        cbs[id] = res;
+        try {
+          AYTV.httpGet(String(id), url, hdrStr || "");
+        } catch (e) {
+          delete cbs[id];
+          rej(e);
+        }
+      });
+    }, mkResponse2 = function(text, status) {
+      if (typeof Response === "function") {
+        try {
+          return new Response(text, { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
+        } catch (e) {
+        }
+      }
+      var t = String(text || "");
+      return {
+        ok: status >= 200 && status < 300,
+        status,
+        statusText: status >= 200 && status < 300 ? "OK" : "ERR",
+        headers: { get: function() {
+          return "application/json; charset=utf-8";
+        } },
+        text: function() {
+          return Promise.resolve(t);
+        },
+        json: function() {
+          return Promise.resolve(JSON.parse(t));
+        },
+        arrayBuffer: function() {
+          var b = new TextEncoder().encode(t);
+          return Promise.resolve(b.buffer);
+        }
+      };
+    };
+    var nativeFetch = nativeFetch2, mkResponse = mkResponse2;
+    if (typeof AYTV === "undefined" || !AYTV || typeof AYTV.httpGet !== "function") return;
+    var seq = 0, cbs = {};
+    window.__AYTV_DONE = function(id, status, b64) {
+      var cb = cbs[id];
+      if (!cb) return;
+      delete cbs[id];
+      var text = "";
+      try {
+        var bin = atob(b64 || ""), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        text = new TextDecoder("utf-8").decode(bytes);
+      } catch (e) {
+      }
+      window.__AYTV_LAST = status;
+      cb({ status, ok: status >= 200 && status < 300, text });
+    };
+    window.__AYTV_NATIVE_FETCH = function(url, hdrStr) {
+      return nativeFetch2(url, hdrStr).then(function(r) {
+        if (!(r.status >= 200 && r.status <= 599)) throw new TypeError("native fetch failed");
+        return mkResponse2(r.text, r.status);
+      });
+    };
+    var raw = window.fetch ? window.fetch.bind(window) : null;
+    window.fetch = function(input, init) {
+      var url = typeof input === "string" ? input : input && input.url || "";
+      var method = (init && init.method || input && input.method || "GET").toUpperCase();
+      try {
+        var abs = new URL(url, location.href);
+        var cross = abs.origin !== location.origin;
+        var host = abs.hostname;
+        var skip = /opensubtitles\.com$/.test(host);
+        if (cross && !skip && method === "GET" && /^https?:$/.test(abs.protocol)) {
+          var h = init && init.headers, lines = [];
+          if (h) {
+            if (typeof h.forEach === "function" && !Array.isArray(h)) h.forEach(function(v, k) {
+              lines.push(k + ": " + v);
+            });
+            else if (Array.isArray(h)) h.forEach(function(p) {
+              if (p && p.length === 2) lines.push(p[0] + ": " + p[1]);
+            });
+            else Object.keys(h).forEach(function(k) {
+              lines.push(k + ": " + h[k]);
+            });
+          }
+          return nativeFetch2(abs.href, lines.join("\n")).then(function(r) {
+            if (!(r.status >= 200 && r.status <= 599)) throw new TypeError("native fetch failed");
+            return mkResponse2(r.text, r.status);
+          }).catch(function() {
+            return raw ? raw(input, init) : Promise.reject(new Error("no fetch"));
+          });
+        }
+      } catch (e) {
+      }
+      return raw ? raw(input, init) : Promise.reject(new Error("no fetch"));
+    };
+    window.__AYTV_NATIVE = true;
+
+  } catch (e) {
+  }
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  try {
+    var API = "https://api.themoviedb.org/3";
+    var IMG = "https://image.tmdb.org/t/p/w342";
+    var CK = "aytv_tmdb_cache_v1";
+    var inflight = 0;
+    var EMB = "";
+
+    function key() {
+      var u = ""; try { u = String((S.settings && S.settings.tmdbKey) || "").trim(); } catch (e) {}
+      return u || EMB;
+    }
+    function lget() { try { return JSON.parse(localStorage.getItem(CK) || "{}") || {}; } catch (e) { return {}; } }
+    function lset(c) {
+      try {
+        var ks = Object.keys(c);
+        if (ks.length > 300) {
+          ks.sort(function (a, b) { return (c[a].at || 0) - (c[b].at || 0); });
+          for (var i = 0; i < ks.length - 250; i++) delete c[ks[i]];
+        }
+        localStorage.setItem(CK, JSON.stringify(c));
+      } catch (e) {}
+    }
+    function j(url) {
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("tmdb " + r.status);
+        return r.json();
+      });
+    }
+    function clean(name) {
+      var s = String(name || "");
+      var year = "";
+      var m = s.match(/[\(\[]\s*((?:19|20)\d{2})\s*[\)\]]/);
+      if (m) year = m[1];
+      s = s.replace(/[\(\[][^\)\]]*[\)\]]/g, " ");
+      s = s.replace(/^\s*[A-Za-z]{2,4}\s*[|:\-]\s+/, "");
+      s = s.replace(/\b(4K|UHD|FHD|HD|SD|HDR|1080p|720p|2160p|WEB-?DL|BluRay|BRRip|HDRip|x264|x265|HEVC|AR|ARABIC|MULTI|SUB|DUB|S\d{1,2}\s*E\d{1,2})\b/gi, " ");
+      if (!year) { var y = s.match(/\s((?:19|20)\d{2})\s*$/); if (y) year = y[1]; }
+      s = s.replace(/\s+((?:19|20)\d{2})\s*$/, " ");
+      s = s.replace(/[_.]+/g, " ").replace(/\s+/g, " ").trim();
+      return { q: s, year: year };
+    }
+    function norm(s) {
+      return String(s || "").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[^a-z0-9\u0600-\u06FF]+/g, "");
+    }
+    function pick(results, q, year, tv) {
+      var nq = norm(q), best = null;
+      for (var i = 0; i < results.length && i < 8; i++) {
+        var r = results[i];
+        var t1 = norm(r.title || r.name), t2 = norm(r.original_title || r.original_name);
+        var ry = String((r.release_date || r.first_air_date || "")).slice(0, 4);
+        var eq = nq && (t1 === nq || t2 === nq);
+        var part = nq.length > 3 && ((t1 && (t1.indexOf(nq) >= 0 || nq.indexOf(t1) >= 0 && t1.length > 3)) || (t2 && (t2.indexOf(nq) >= 0 || nq.indexOf(t2) >= 0 && t2.length > 3)));
+        if (year && ry && Math.abs(Number(ry) - Number(year)) > 1 && !eq) continue;
+        if (eq || part) { best = r; break; }
+      }
+      return best;
+    }
+    function lookup(type, name) {
+      var kind = type === "movie" ? "movie" : "tv";
+      var c = clean(name);
+      if (!c.q) return Promise.resolve(null);
+      var ck = kind + ":" + norm(c.q) + ":" + c.year;
+      var cache = lget();
+      var hit = cache[ck];
+      if (hit && (hit.d || Date.now() - hit.at < 864e5)) return Promise.resolve(hit.d || null);
+      var k = encodeURIComponent(key());
+      var yq = c.year ? (kind === "movie" ? "&year=" : "&first_air_date_year=") + c.year : "";
+      var base = API + "/search/" + kind + "?api_key=" + k + "&query=" + encodeURIComponent(c.q);
+      return j(base + "&language=ar" + yq).then(function (r) {
+        var p = pick(r.results || [], c.q, c.year, kind === "tv");
+        if (p) return p;
+        return j(base + "&language=en-US" + yq).then(function (r2) { return pick(r2.results || [], c.q, c.year, kind === "tv"); });
+      }).then(function (p) {
+        if (!p) { cache[ck] = { at: Date.now(), d: null }; lset(cache); return null; }
+        var det = API + "/" + kind + "/" + p.id + "?api_key=" + k;
+        return j(det + "&language=ar").then(function (ar) {
+          if (ar.overview && ar.poster_path) return { ar: ar, en: null };
+          return j(det + "&language=en-US").then(function (en) { return { ar: ar, en: en }; }, function () { return { ar: ar, en: null }; });
+        });
+      }).then(function (x) {
+        if (!x) return null;
+        if (x.ar === undefined) return null;
+        var ar = x.ar, en = x.en || {};
+        var plot = ar.overview || en.overview || "";
+        var poster = ar.poster_path || en.poster_path || "";
+        var d = {
+          plot: plot,
+          title: ar.title || ar.name || en.title || en.name || "",
+          plotLang: ar.overview ? "ar" : "en",
+          rating: ar.vote_average || en.vote_average || 0,
+          votes: ar.vote_count || en.vote_count || 0,
+          year: String(ar.release_date || ar.first_air_date || en.release_date || en.first_air_date || "").slice(0, 4),
+          poster: poster
+        };
+        cache[ck] = { at: Date.now(), d: d };
+        lset(cache);
+        return d;
+      }).catch(function () { return null; });
+    }
+
+    function normName(x) {
+      return String(x || "").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, " ").replace(/\s+/g, " ").trim();
+    }
+    function sameTitle(a, b) {
+      var x = normName(a), y = normName(b);
+      if (!x || !y) return false;
+      if (x === y) return true;
+      if (x.length >= 4 && y.length >= 4 && (x.indexOf(y) >= 0 || y.indexOf(x) >= 0)) return true;
+      return false;
+    }
+    function apply(d, tvType) {
+      var head = document.querySelector(".dhead");
+      if (!head || !d) return;
+      var it = null;
+      try { it = S.ui.detailItem; } catch (e) {}
+      if (it && it.name && d.title && !sameTitle(it.name, d.title)) return;
+      if (it && it.rating) d.rating = Number(it.rating) || 0;
+      var h2 = head.querySelector("h2");
+      if (d.poster) {
+        var po = head.querySelector("img.po");
+        var url = IMG + d.poster;
+        if (po) {
+          var old = po.getAttribute("src");
+          po.onerror = function () { if (old) { po.onerror = null; po.src = old; po.style.display = ""; } };
+          po.style.display = "";
+          po.src = url;
+        } else {
+          var im = document.createElement("img");
+          im.className = "po"; im.alt = ""; im.src = url;
+          im.onerror = function () { im.style.display = "none"; };
+          head.insertBefore(im, head.firstChild);
+        }
+      }
+      var ml = head.querySelector(".mline");
+      if (ml && (d.rating > 0 || d.year)) {
+        var bits = [];
+        if (d.rating > 0) bits.push("<b>\u2605 " + esc(String(Math.round(d.rating * 10) / 10)) + "</b>");
+        bits.push(tvType === "series" ? "\u0645\u0633\u0644\u0633\u0644" : "\u0641\u064A\u0644\u0645");
+        if (d.year) bits.push(esc(d.year));
+        var extra = ml.querySelectorAll(".mi");
+        var gen = "";
+        if (extra.length) {
+          var t = (extra[1] && extra[1].textContent) || "";
+          if (t && t !== "\u0645\u0633\u0644\u0633\u0644" && t !== "\u0641\u064A\u0644\u0645" && !/^\d{4}$/.test(t) && !/\d/.test(t)) gen = t;
+        }
+        if (gen) bits.splice(1, 0, esc(gen));
+        ml.innerHTML = bits.map(function (b, i) { return '<span class="mi">' + b + (i < bits.length - 1 ? '<i class="s"></i>' : "") + "</span>"; }).join("");
+      }
+      if (d.plot && !(it && it.plot)) {
+        var p = document.querySelector(".dsyn");
+        if (!p) {
+          p = document.createElement("p");
+          p.className = "dsyn";
+          head.parentNode.insertBefore(p, head.nextSibling);
+        }
+        p.setAttribute("dir", d.plotLang === "ar" ? "rtl" : "ltr");
+        p.style.textAlign = d.plotLang === "ar" ? "" : "left";
+        var pt = String(d.plot);
+        if (pt.length > 460) { pt = pt.slice(0, 460); var sp = pt.lastIndexOf(" "); if (sp > 300) pt = pt.slice(0, sp); pt += "\u2026"; }
+        p.textContent = pt;
+        var src = document.getElementById("tmdb-src");
+        if (!src) {
+          src = document.createElement("div");
+          src.id = "tmdb-src";
+          src.className = "sub";
+          src.style.cssText = "margin-top:6px;font-size:9.5px;opacity:.75";
+          src.textContent = "\u0627\u0644\u0642\u0635\u0629 \u0648\u0627\u0644\u062A\u0642\u064A\u064A\u0645 \u0648\u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u0646 TMDB";
+          p.parentNode.insertBefore(src, p.nextSibling);
+        }
+      }
+    }
+
+    function tidyTitle(item) {
+      try {
+        var head = document.querySelector(".dhead");
+        var h2 = head && head.querySelector("h2");
+        if (!h2 || !item || !item.name) return;
+        var c = clean(item.name);
+        if (!c.q) return;
+        h2.textContent = c.q;
+        var ml = head.querySelector(".mline");
+        if (ml && c.year && ml.textContent.indexOf(c.year) < 0) {
+          var last = ml.querySelector(".mi:last-child");
+          if (last) { var dot = document.createElement("i"); dot.className = "s"; last.appendChild(dot); }
+          var sp = document.createElement("span");
+          sp.className = "mi";
+          sp.textContent = c.year;
+          ml.appendChild(sp);
+        }
+      } catch (e) {}
+    }
+
+    function enhance(params) {
+      if (!params) return;
+      var item = null;
+      try { item = S.ui.detailItem; } catch (e) {}
+      var type = params.t === "movie" ? "movie" : params.t === "series" ? "series" : "";
+      if (type) tidyTitle(item);
+      if (!key()) return;
+      if (!item || !item.name || !type) return;
+      var id = item.id;
+      lookup(type, item.name).then(function (d) {
+        try {
+          if (!d) return;
+          if (!S.ui.detailItem || S.ui.detailItem.id !== id) return;
+          apply(d, type);
+        } catch (e) {}
+      });
+    }
+
+    var oDetail = window.screenDetail;
+    if (typeof oDetail === "function") {
+      window.screenDetail = function (params) {
+        var r = oDetail.apply(this, arguments);
+        return Promise.resolve(r).then(function (v) {
+          try { enhance(params); } catch (e) {}
+          return v;
+        });
+      };
+    }
+
+    var oExp = window.exportBackup;
+    if (typeof oExp === "function") {
+      window.exportBackup = function () {
+        var k = S.settings.tmdbKey;
+        delete S.settings.tmdbKey;
+        try { return oExp.apply(this, arguments); } finally { if (k) S.settings.tmdbKey = k; }
+      };
+    }
+
+    function settingsCard() {
+      var on = !!key();
+      return '<button id="tmdb-card" class="card" data-a="tmdb-open" style="margin-top:10px;width:100%;padding:11px 13px;display:flex;align-items:center;gap:12px;text-align:right">' +
+        '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:900">\u0645\u0641\u062A\u0627\u062D TMDB</div>' +
+        '<div class="sub" style="font-size:10px;margin-top:3px">' + (on ? "\u0634\u063A\u0651\u0627\u0644 \u2014 \u0627\u0644\u0642\u0635\u0629 \u0648\u0627\u0644\u062A\u0642\u064A\u064A\u0645 \u0648\u0627\u0644\u0635\u0648\u0631\u0629 \u0628\u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644" : "\u0645\u0634 \u0645\u0641\u0639\u0651\u0644 \u2014 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0628\u064A\u0633\u062A\u062E\u062F\u0645 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0632\u0648\u0651\u062F") + '</div></div></button>';
+    }
+    var oSet = window.screenSettings;
+    if (typeof oSet === "function") {
+      window.screenSettings = function () {
+        var r = oSet.apply(this, arguments);
+        return Promise.resolve(r).then(function (v) {
+          try {
+            var c = document.querySelector(".screen .content");
+            if (c && !document.getElementById("tmdb-card")) {
+              var w = document.createElement("div");
+              w.innerHTML = settingsCard();
+              c.appendChild(w.firstChild);
+            }
+          } catch (e) {}
+          return v;
+        });
+      };
+    }
+
+    function msg(t, bad) {
+      var m = document.getElementById("tmdb-msg");
+      if (m) { m.innerHTML = '<div class="' + (bad ? "err" : "sub") + '" style="margin-top:8px">' + esc(t) + "</div>"; }
+    }
+    document.addEventListener("click", function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest("[data-a]") : null;
+      if (!el) return;
+      var a = el.getAttribute("data-a");
+      if (a === "tmdb-open") {
+        ev.stopPropagation();
+        sheet('<div style="font-size:15.5px;font-weight:900;margin-bottom:6px">\u0645\u0641\u062A\u0627\u062D TMDB</div>' +
+          '<div class="sub" style="font-size:10.5px;margin-bottom:8px">\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0628\u064A\u0641\u0636\u0644 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u0628\u0633\u060C \u0648\u0645\u0634 \u0628\u064A\u062A\u0635\u062F\u0651\u0631 \u0641\u064A \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629.</div>' +
+          '<label class="field"><span class="lbl">API Key</span><input class="input ltr" id="tmdb-in" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="' + (key() ? "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (\u0645\u062D\u0641\u0648\u0638)" : "") + '"></label>' +
+          '<div id="tmdb-msg"></div>' +
+          '<button class="btn" data-a="tmdb-save" style="margin-top:10px">\u062D\u0641\u0638 \u0648\u062A\u062C\u0631\u0628\u0629</button>' +
+          (key() ? '<button class="btn ghost" data-a="tmdb-clear" style="margin-top:8px">\u0645\u0633\u062D \u0627\u0644\u0645\u0641\u062A\u0627\u062D</button>' : ""));
+      } else if (a === "tmdb-save") {
+        ev.stopPropagation();
+        var inp = document.getElementById("tmdb-in");
+        var v = inp ? String(inp.value || "").replace(/\s+/g, "") : "";
+        if (!/^[A-Za-z0-9]{20,64}$/.test(v)) { msg("\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0634 \u0628\u0634\u0643\u0644 \u0635\u062D\u064A\u062D", true); return; }
+        msg("\u0628\u0646\u062C\u0631\u0651\u0628 \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u2026");
+        j(API + "/configuration?api_key=" + encodeURIComponent(v)).then(function () {
+          S.settings.tmdbKey = v;
+          saveState();
+          closeSheet();
+          toast("\u0645\u0641\u062A\u0627\u062D TMDB \u0627\u062A\u062D\u0641\u0638 \u0648\u0634\u063A\u0651\u0627\u0644");
+          render();
+        }, function () { msg("\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0634 \u0645\u0642\u0628\u0648\u0644 \u0645\u0646 TMDB \u0623\u0648 \u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644", true); });
+      } else if (a === "tmdb-clear") {
+        ev.stopPropagation();
+        delete S.settings.tmdbKey;
+        saveState();
+        try { localStorage.removeItem(CK); } catch (e) {}
+        closeSheet();
+        toast("\u0645\u0641\u062A\u0627\u062D TMDB \u0627\u062A\u0645\u0633\u062D");
+        render();
+      }
+    }, true);
+  } catch (e) {}
+})();
+</script>
+<script id="touchjs">(function(){
+  var TABK=['home','live','films','series','favs'];
+  function overlay(){
+    try{ if(typeof SHEET!=='undefined'&&SHEET&&SHEET.parentNode) return 'sheet'; }catch(e){}
+    if(document.querySelector('.drawer')) return 'drawer';
+    try{ if(PL&&PL.root&&document.body.contains(PL.root)&&!PL.root.classList.contains('mini')) return 'player'; }catch(e){}
+    return null;
+  }
+  function closeOv(k){
+    try{
+      if(k==='sheet') closeSheet();
+      else if(k==='drawer') closeDrawer();
+      else if(k==='player') minimizePlayer();
+    }catch(e){}
+  }
+  var last=null, ignore=0;
+  window.__touchPop=function(){
+    if(ignore>0){ignore--;return true;}
+    var k=overlay();
+    if(k){ last=null; closeOv(k); return true; }
+    return false;
+  };
+  setInterval(function(){
+    var k=overlay();
+    if(k&&!last){ try{history.pushState({app:1,ov:1},'');}catch(e){} }
+    else if(!k&&last){ try{ if(history.state&&history.state.ov){ ignore++; history.back(); } }catch(e){} }
+    last=k;
+  },200);
+  // swipe between the five main tabs (RTL: swipe toward the left = next tab)
+  var sx=0,sy=0,st=0,ok=false;
+  document.addEventListener('touchstart',function(e){
+    ok=false;
+    if(e.touches.length!==1||overlay()) return;
+    var n; try{n=R.name;}catch(x){return;}
+    if(TABK.indexOf(n)<0) return;
+    var t=e.target;
+    if(t.closest&&t.closest('input,textarea,select,video,.seek,[data-noswipe]')) return;
+    for(var p=t;p&&p!==document.body;p=p.parentElement){
+      var cs=getComputedStyle(p);
+      if(/(auto|scroll)/.test(cs.overflowX)&&p.scrollWidth>p.clientWidth+2) return;
+    }
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now(); ok=true;
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(!ok) return; ok=false;
+    var c=e.changedTouches[0], dx=c.clientX-sx, dy=c.clientY-sy;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-st>700) return;
+    var i=TABK.indexOf(R.name), ni=dx<0?i+1:i-1;
+    if(ni<0||ni>=TABK.length) return;
+    try{ if(TABK[ni]==='favs') S.ui.favTab='favs'; go(TABK[ni]); 
+      var sc=document.querySelector('#app .screen'); if(sc){ sc.style.setProperty('--sw',(dx<0?'-24px':'24px')); sc.style.animation='swIn .2s ease both'; }
+    }catch(x){}
+  },{passive:true});
+})();
+</script><script>
+/* ===== A.Yasin TV - built-in updater (single source: version.json) ===== */
+(function(){
+  var MANIFEST = (window.AY_UPD_MANIFEST || 'https://yasin-lab-calc.github.io/ahmed-yasin-tv/version.json');
+  var CHECK_MS = 15*60*1000, SNOOZE_MS = 15*60*1000, KEY='ayt_upd_snooze';
+  var st = { entry:null, code:0, shown:false, pending:false, snoozeUntil:0, checking:false };
+  try { st.snoozeUntil = parseInt(localStorage.getItem(KEY)||'0',10)||0; } catch(e){}
+  function myCode(){
+    try { if(window.AY_VERSION && window.AY_VERSION.code) return +window.AY_VERSION.code; } catch(e){}
+    return 0;
+  }
+  function myName(){
+    try { if(window.AY_VERSION && window.AY_VERSION.name) return window.AY_VERSION.name; } catch(e){}
+    return '';
+  }
+  function isAndroid(){ try { return !!(window.AYInfo && window.AYInfo.version); } catch(e){ return false; } }
+  function platform(){
+    try { if(window.AY_PLATFORM) return String(window.AY_PLATFORM); } catch(e){}
+    return isAndroid() ? 'android' : 'web';
+  }
+  function playerOpen(){
+    try { if(typeof window.AY_PLAYER_OPEN === 'function') return !!window.AY_PLAYER_OPEN(); } catch(e){}
+    try { return document.documentElement.classList.contains('plopen') || !!document.querySelector('.plwrap video'); } catch(e){ return false; }
+  }
+  function pick(d){
+    if(!d) return null;
+    var p = platform();
+    var pl = d.platforms || d;
+    var e = pl[p] || (p === "androidtv" ? null : (pl.android || pl.web || d));
+    if(!e || typeof e !== 'object') return null;
+    var code = +(e.versionCode || e.code || 0) || 0;
+    var ver  = e.version || e.versionName || e.name || '';
+    var news = e.notes || e.whatsnew || e.changelog || e.news || '';
+    var url  = e.url || e.download || e.downloadUrl || e.apk || e.link || '';
+    var sha  = e.sha256 || '';
+    if(!url){
+      var hint = '';
+      try { hint = String(window.AY_DEVICE || window.AY_TV_OS || window.AY_FLAVOR || '').toLowerCase(); } catch(x){}
+      var subE = (hint && e[hint] && typeof e[hint] === 'object') ? e[hint] : null;
+      if(!subE){
+        var ks = Object.keys(e);
+        for(var i=0;i<ks.length;i++){
+          var v = e[ks[i]];
+          if(v && typeof v === 'object' && (v.url || v.sha256)){ subE = v; break; }
+        }
+      }
+      if(subE){
+        url = subE.url || subE.download || subE.link || '';
+        sha = subE.sha256 || sha;
+        code = code || (+(subE.versionCode || subE.code || 0) || 0);
+      }
+    }
+    return {code:code, version:ver, url:url, news:news, sha:sha};
+  }
+  function el(tag, css, txt){
+    var n=document.createElement(tag); if(css) n.style.cssText=css;
+    if(txt!=null) n.textContent=txt; return n;
+  }
+  function build(){
+    var ov = el('div','position:fixed;inset:0;z-index:2147483000;background:rgba(4,9,18,.72);display:flex;align-items:center;justify-content:center;padding:18px;direction:ltr;font-family:inherit');
+    ov.id='ayup-ov';
+    var card = el('div','width:100%;max-width:420px;background:#0e1728;border:1px solid #1e2b45;border-radius:20px;padding:18px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#eaf3ff');
+    var t = el('div','font-size:16px;font-weight:900;text-align:right','تحديث جديد متاح');
+    var v = el('div','font-size:11px;color:#8fa6c8;margin-top:4px;text-align:right;direction:ltr','v'+myName()+' → v'+(st.entry.version||''));
+    var n = el('div','font-size:12.5px;line-height:1.9;color:#cfe0f5;margin-top:10px;text-align:right', st.entry.news || 'نسخة أحسن وأسرع، بنفس قائمتك وإعداداتك.');
+    var b1 = el('button','width:100%;margin-top:14px;height:46px;border:0;border-radius:14px;background:#4C8EFE;color:#04122B;font-size:14px;font-weight:900;font-family:inherit','تحديث');
+    var b2 = el('button','width:100%;margin-top:8px;height:42px;border:1px solid #26344f;border-radius:14px;background:#141f36;color:#cfe0f5;font-size:13px;font-weight:800;font-family:inherit','ذكرني لاحقًا');
+    b1.onclick=function(){ doUpdate(b1,b2,n); };
+    b2.onclick=function(){ snooze(); };
+    card.appendChild(t); card.appendChild(v); card.appendChild(n); card.appendChild(b1); card.appendChild(b2);
+    ov.appendChild(card);
+    return ov;
+  }
+  function show(){
+    if(st.shown || !st.entry) return;
+    if(!newer(st.entry)){ st.pending = false; return; }   /* re-check at the moment of showing */
+    /* never offer an "update" to the version already running (reviewer saw «v3.6.0 -> v3.6.0»),
+       and never cover the sign-in / add-playlist screens with a full-screen dialog */
+    try {
+      var mine = String(myName() || ''), theirs = String(st.entry.version || '');
+      if (mine && theirs && mine === theirs) { st.pending = false; return; }
+      if (document.getElementById('l-btn') || document.getElementById('l-btn-m3u')) { st.pending = true; return; }
+    } catch (eName) {}
+    /* v744: offer each version once per running version. st.shown lives in memory only, so before this the modal
+       came back on every launch (only a 15-minute snooze was persisted). */
+    try { if(localStorage.getItem('ayt_upd_offered') === String(myName())+'|'+String(st.entry.version||st.entry.code||'')){ st.pending = false; return; } } catch(eOff) {}
+    if(playerOpen()){ st.pending = true; return; }   /* never over playing video */
+    if(Date.now() < st.snoozeUntil) return;
+    st.shown = true; st.pending = false;
+    try { document.body.appendChild(build()); try{ localStorage.setItem('ayt_upd_offered', String(myName())+'|'+String(st.entry.version||st.entry.code||'')); }catch(eK){} } catch(e){ st.shown=false; }
+  }
+  function hide(){
+    var o=document.getElementById('ayup-ov'); if(o&&o.parentNode) o.parentNode.removeChild(o);
+    st.shown=false;
+  }
+  function snooze(){
+    st.snoozeUntil = Date.now()+SNOOZE_MS;
+    try { localStorage.setItem(KEY,String(st.snoozeUntil)); } catch(e){}
+    hide();
+  }
+  function permanentLink(){
+    try{
+      var u=String(window.AY_PERMANENT_URL||'https://yasin-lab-calc.github.io/ahmed-yasin-tv/');
+      var h=u.replace(/^https?:\/\//i,'').split('/')[0].toLowerCase();
+      var hn=String(location.hostname||'').toLowerCase();
+      return hn===h || /(^|\.)github\.io$/.test(hn);
+    }catch(e){ return false; }
+  }
+  var RELOAD_KEY='ayt_soft_reload';
+  function softUpdate(){
+    if(isAndroid() && !permanentLink()) return;
+    if(playerOpen()) return;
+    try{
+      fetch(MANIFEST+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
+        .then(function(d){
+          var e=pick(d); if(!e||!newer(e)) return;
+          var k='v'+(e.code||e.version||'');
+          try{ if(sessionStorage.getItem(RELOAD_KEY)===k) return; sessionStorage.setItem(RELOAD_KEY,k); }catch(x){}
+          try{ location.replace(location.pathname+'?_v='+encodeURIComponent(k)); }catch(x){ location.reload(); }
+        }).catch(function(){});
+    }catch(e){}
+  }
+  function doUpdate(b1,b2,note){
+    var url = st.entry.url||'';
+    if(permanentLink()){
+      note.textContent='\u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0628\u064a\u062a\u062d\u0645\u0651\u0644 \u0645\u0646 \u0627\u0644\u0644\u064a\u0646\u0643 \u0641\u0628\u064a\u062a\u062d\u062f\u0651\u062b \u0644\u0648\u062d\u062f\u0647. \u0627\u0642\u0641\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0648\u0627\u0641\u062a\u062d\u0647 \u062a\u0627\u0646\u064a.';
+      softUpdate();
+      return;
+    }
+    if(!url){ note.textContent = "\u0645\u0641\u064A\u0634 \u0644\u064A\u0646\u0643 \u062A\u062D\u0645\u064A\u0644 \u0644\u0644\u0646\u0633\u062E\u0629 \u062F\u064A \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631. \u062C\u0631\u0651\u0628 \u0628\u0639\u062F\u064A\u0646."; return; }
+    if(isAndroid()){
+      var ok=false; try { ok = window.AYInfo.canInstall(); } catch(e){ ok=false; }
+      if(!ok){
+        try { window.AYInfo.allowInstall(); } catch(e){}
+        note.textContent='فعّل «السماح من هذا المصدر» للتطبيق، وبعدها ارجع واضغط تحديث تاني.';
+        return;
+      }
+      b1.textContent='بينزل…'; b1.disabled=true; b2.style.display='none';
+      note.textContent='بنزّل النسخة الجديدة، هيفتح المثبّت لوحده.';
+      try { window.AYInfo.download(url, st.entry.sha||''); } catch(e){ note.textContent='مش قادر أنزّل التحديث دلوقتي. جرّب تاني بعد شوية.'; b1.textContent='تحديث'; b1.disabled=false; }
+      return;
+    }
+    note.textContent='هيفتح صفحة التحميل في المتصفح. نزّل النسخة الجديدة وثبّتها.';
+    try { window.open(url,'_blank'); } catch(e){}
+    snooze();
+  }
+  function cmpVer(x,y){
+    var pa=String(x||'').split('.'), pb=String(y||'').split('.');
+    for(var i=0;i<3;i++){ var m=parseInt(pa[i]||0,10)||0, n=parseInt(pb[i]||0,10)||0; if(m!==n) return m-n; }
+    return 0;
+  }
+  function newer(e){
+    if(!e) return false;
+    if(e.code) return e.code > myCode();
+    if(e.version) return cmpVer(e.version, myName()) > 0;
+    return false;
+  }
+  function apply(d){
+    var e = pick(d);
+    st.entry = e;
+    if(!e || !myName()) return;   /* no single version source -> stay silent */
+
+    if(newer(e)){ st.code=e.code||0; setTimeout(show, 1200); }
+  }
+  function check(){
+    if(st.checking) return; st.checking=true;
+    try{
+      fetch(MANIFEST+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
+        .then(function(d){ st.checking=false; apply(d); })
+        .catch(function(){ st.checking=false; });
+    }catch(e){ st.checking=false; }
+  }
+  try {
+    /* v744: a modal that is already open must get out of the way when a player starts (it used to sit on top of the
+       running video at z 2147483000 and swallow every tap). */
+    var mo = new MutationObserver(function(){ if(playerOpen()){ if(st.shown) hide(); return; } show(); });
+    mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  } catch(e){}
+  try{
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') softUpdate(); });
+    window.addEventListener('webOSRelaunch',function(){ softUpdate(); });
+    window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted) softUpdate(); });
+  }catch(e){}
+  /* "app updated" notice: once, when the running version differs from the last one seen */
+  (function(){
+    var K='ayt_seen_ver';
+    try{
+      var name=myName()||'', code=myCode()||0;
+      if(!name && !code) return;
+      var cur=name+'|'+code, seen=localStorage.getItem(K)||'';
+      try{ localStorage.setItem(K,cur); }catch(e1){}
+      if(!seen||seen===cur) return;
+      var d=document.createElement('div');
+      d.id='ayupd-toast'; d.className='nolang'; d.setAttribute('dir','rtl');
+      d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483600;background:#12305e;color:#eaf3ff;font-family:inherit;font-size:13px;font-weight:800;text-align:center;padding:10px 14px;direction:rtl;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:opacity .6s';
+      d.textContent='\u062a\u0645 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u062a\u0637\u0628\u064a\u0642'+(name?' \u2014 \u0627\u0644\u0625\u0635\u062f\u0627\u0631 '+name:'');
+      (document.body||document.documentElement).appendChild(d);
+      setTimeout(function(){ try{ d.style.opacity='0'; setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },700); }catch(e2){} },5000);
+    }catch(e){}
+  })();
+  function hideSelfInstall(){
+    try{
+      if(!(window.AYInfo && (window.AYInfo.version || window.AYInfo.platform))) return;
+      var as=document.querySelectorAll('a.dl[data-aydl]');
+      for(var i=0;i<as.length;i++){ if(as[i].style.display!=='none') as[i].style.display='none'; }
+    }catch(e){}
+  }
+  setInterval(hideSelfInstall, 1500);
+  window.AYUpd = {check:check, show:show, hide:hide, snooze:snooze, state:st, pick:pick, platform:platform, softUpdate:softUpdate, permanentLink:permanentLink};
+  setTimeout(check, 2500);
+  setInterval(check, CHECK_MS);
+  setInterval(function(){ if(playerOpen()){ if(st.shown) hide(); return; } if(st.pending && !st.shown) show(); }, 3000);
+  setInterval(function(){ if(!playerOpen()) show(); }, 60*1000);
+})();
+</script>
+
+<script>
+/* theme file: fetch, validate, cache. Any failure keeps the bundled theme. */
+(function(){
+  var URL='https://yasin-lab-calc.github.io/ahmed-yasin-tv/theme.json';
+  function run(){
+    try{
+      fetch((window.AY_THEME_URL||URL)+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
+        .then(function(t){
+          var v=window.AYTheme&&window.AYTheme.clean(t);
+          if(!v) return;
+          try{['accent','background','surface','text','muted','border'].forEach(function(k){delete v[k];});}catch(e){}
+          window.AYTheme.apply(v);
+          try{ localStorage.setItem(window.AYTheme.key, JSON.stringify(v)); }catch(e){}
+        }).catch(function(){});
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run,{once:true}); else setTimeout(run,0);
+})();
+</script>
+
+
+<style>
+.ayh{--bg:#0F141A;--card:#111a2e;--line:#22304f;--ink:#eaf1ff;--mut:#8fa2c4;--accent:#5b9dff;--onaccent:#04122B;
+ direction:ltr;text-align:right;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+ font-weight:700;line-height:1.8;padding:16px 14px 30px;max-width:760px;margin:0 auto;box-sizing:border-box}
+.ayh *{box-sizing:border-box}
+.ayh h1{font-size:20px;margin:4px 0 4px;font-weight:900}
+.ayh h2{font-size:16px;margin:22px 0 8px;font-weight:900;color:var(--accent)}
+.ayh p{margin:6px 0;font-size:14px}
+.ayh .sub{color:var(--mut);font-size:12.5px}
+.ayh .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0}
+.ayh ol{margin:6px 0;padding:0 22px 0 0}
+.ayh li{font-size:13.5px;margin-bottom:5px}
+.ayh details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:10px 0;overflow:hidden}
+.ayh summary{cursor:pointer;padding:12px 14px;font-size:15px;font-weight:900;list-style:none;display:flex;align-items:center;gap:8px}
+.ayh summary::-webkit-details-marker{display:none}
+.ayh summary::after{content:"+";margin-inline-start:auto;color:var(--accent);font-size:20px;line-height:1}
+.ayh details[open] summary::after{content:"\2212"}
+.ayh .in{padding:0 14px 12px}

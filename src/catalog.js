@@ -1,0 +1,617 @@
+/* Catalogue screens: films (get_vod_streams) and series (get_series).
+   One file for both; the page says which list it wants in <body data-catalog>.
+   The grid is built at its final size first, so posters land without a shift. */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var on = function (el, ev, fn) { if (el) el.addEventListener(ev, fn, false); };
+
+  var pl = window.AYStore ? window.AYStore.active() : null;
+  if (!pl) { location.replace('index.html'); return; }
+
+  var kind = document.body.getAttribute('data-catalog') || 'films';
+  var isSeries = kind === 'series';
+  var SKELETON = 18;
+  var state = { all: [], cat: 'all', sort: 'new', cats: [], chunks: 0, shown: 0, win: 0 };
+  /* the two settings this screen honours, read once */
+  var SET = function (k, d) { return (window.AYShell && window.AYShell.setting) ? window.AYShell.setting(k, d) : d; };
+  if (kind === 'films') {
+    var vs0 = SET('vodSort', 'new');
+    if (vs0 === 'rate' || vs0 === 'name' || vs0 === 'new') state.sort = vs0;
+  }
+  var SHOW_RATE = SET('showRate', true) !== false;
+  /* the sort bar has to show the order the screen is actually in, not the
+     first button in the markup */
+  (function syncSortBar() {
+    var btns = $$('.cat-sort-btn'), i;
+    for (i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-on', btns[i].getAttribute('data-sort') === state.sort);
+    }
+  })();
+
+  /* a year may arrive as 2021, as Arabic-Indic digits, or inside a date: read
+     the digits whatever their script, so ordering by year is not silently
+     thrown away on a panel that writes them in Arabic */
+  function yr(v) {
+    var t = String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    }).replace(/[\u06F0-\u06F9]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x06F0);
+    });
+    var m = t.match(/\d{4}/);
+    return m ? Number(m[0]) : (Number(t.replace(/[^0-9]/g, '')) || 0);
+  }
+  var arNum = window.AYShell.arNum;
+
+  function countText(n) {
+    var word = isSeries ? 'مسلسل' : 'فيلم';
+    if (n === 0) return 'لا توجد نتائج';
+    if (n === 1) return word + ' واحد';
+    if (n === 2) return word + 'ان';
+    if (n <= 10) return arNum(n) + ' ' + (isSeries ? 'مسلسلات' : 'أفلام');
+    return arNum(n) + ' ' + word;
+  }
+
+  function skeleton() {
+    var h = '', i;
+    for (i = 0; i < SKELETON; i++) {
+      h += '<article class="pc"><div class="pc-poster sk"></div><span class="pc-name sk"></span>' +
+        (isSeries ? '<span class="pc-meta sk"></span>' : '') + '</article>';
+    }
+    $('#cat-grid').innerHTML = h;
+  }
+
+  function cardHTML(it) {
+    var meta = '';
+    if (isSeries) {
+      meta = '<span class="pc-meta">' + seasonsText(it.seasons) + ' · ' + episodesText(it.episodes) + '</span>';
+    }
+    return '<article class="pc" data-id="' + it.id + '">' +
+      '<div class="pc-poster">' +
+        (SHOW_RATE && it.rating ? '<span class="pc-rate">★ ' + it.rating + '</span>' : '') +
+        '<span class="pc-letter">' + letterOf(it.name) + '</span>' +
+        '<img referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" src="' + it.cover + '">' +
+      '</div>' +
+      '<span class="pc-name">' + it.name + '</span>' + meta +
+    '</article>';
+  }
+
+  /* the letter that stands in for a poster that never arrived: never a broken
+     image icon, never alt text */
+  function letterOf(n) {
+    var t = String(n == null ? '' : n).replace(/^[\s\u064B-\u0652]+/, '');
+    return t ? t.charAt(0) : '•';
+  }
+
+  function seasonsText(n) {
+    n = Number(n) || 0;
+    if (n === 0) return 'موسم واحد';
+    if (n === 1) return 'موسم واحد';
+    if (n === 2) return 'موسمان';
+    if (n <= 10) return arNum(n) + ' مواسم';
+    return arNum(n) + ' موسم';
+  }
+
+  function episodesText(n) {
+    n = Number(n) || 0;
+    if (n === 1) return 'حلقة واحدة';
+    if (n === 2) return 'حلقتان';
+    if (n <= 10) return arNum(n) + ' حلقات';
+    return arNum(n) + ' حلقة';
+  }
+
+  /* only the groups this section really has items in, so a film list never
+     offers a series group and the other way round */
+  function chipsHTML(cats, items) {
+    var h = '<button class="cat-chip is-on" type="button" data-cat="all">الكل</button>', i, used = {};
+    for (i = 0; i < items.length; i++) used[String(items[i].cat)] = 1;
+    for (i = 0; i < cats.length; i++) {
+      var id = String(cats[i].category_id);
+      if (!used[id]) continue;
+      h += '<button class="cat-chip" type="button" data-cat="' + id + '">' + cats[i].category_name + '</button>';
+    }
+    return h;
+  }
+
+  function visible() {
+    var list = state.all.filter(function (it) {
+      return state.cat === 'all' || String(it.cat) === state.cat;
+    });
+    if (!isSeries) {
+      if (state.sort === 'name') list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+      else if (state.sort === 'rate') list.sort(function (a, b) { return Number(b.rating) - Number(a.rating); });
+      else list.sort(function (a, b) {
+        /* newest first from the panel's own add date, read in whatever shape
+           it sends it; when there is no date at all the year decides, then the
+           id, instead of leaving the order to chance */
+        var da = window.AYShell.addedTs(a.added), db = window.AYShell.addedTs(b.added);
+        if (da !== db) return db - da;
+        var ya = yr(a.year), yb = yr(b.year);
+        if (ya !== yb) return yb - ya;
+        return window.AYShell.idOf(b) - window.AYShell.idOf(a);
+      });
+    }
+    return list;
+  }
+
+  /* ---------- windowing ----------
+     A panel can answer with a thousand films. Every card in the DOM is what
+     makes a genre change and a scroll cost real work on a TV box or an old
+     receiver, so the grid holds one screen plus a screen of margin on each
+     side and the rows above and below are carried by the grid's own padding.
+     The list stays the source of truth and the DOM is a window onto it, so
+     opening a film, sorting, the chips, the count and the back button all keep
+     working exactly as they did. */
+  var WIN = { list: [], cols: 3, rowH: 0, start: -1, end: -1, srow: -1, erow: -1,
+              baseTop: 0, baseBottom: 0, guard: 0 };
+
+  function gridEl() { return $('#cat-grid'); }
+
+  /* the grid's own padding, read once, before anything is written to it */
+  function winBase(g) {
+    if (WIN.baseTop || WIN.baseBottom) return;
+    var cs = getComputedStyle(g);
+    WIN.baseTop = parseFloat(cs.paddingTop) || 0;
+    WIN.baseBottom = parseFloat(cs.paddingBottom) || 0;
+  }
+
+  function winCols(g) {
+    var t = '';
+    try { t = getComputedStyle(g).gridTemplateColumns || ''; } catch (e) {}
+    var n = t.split(/\s+/).filter(Boolean).length;
+    return n > 0 ? n : 1;
+  }
+
+  /* the height of one row, measured from two real cards, never assumed */
+  function winRowH(g) {
+    var kids = g.children, d = 0;
+    if (kids.length > WIN.cols) {
+      d = kids[WIN.cols].getBoundingClientRect().top - kids[0].getBoundingClientRect().top;
+    }
+    if (d > 1) return d;
+    if (WIN.rowH) return WIN.rowH;
+    var h = kids.length ? kids[0].getBoundingClientRect().height : 0;
+    var gap = parseFloat(getComputedStyle(g).rowGap) || 16;
+    return (h || 200) + gap;
+  }
+
+  function winMeasure(g) {
+    winBase(g);
+    WIN.cols = winCols(g);
+    WIN.rowH = winRowH(g);
+  }
+
+  /* the rows the screen can see right now */
+  function winVisible(n) {
+    var rows = Math.ceil(n / WIN.cols);
+    var sc = $('#scroll'), g = gridEl();
+    var st = sc ? sc.scrollTop : 0;
+    var vh = sc ? sc.clientHeight : (window.innerHeight || 720);
+    var gTop = 0;
+    if (sc && g) gTop = g.getBoundingClientRect().top - sc.getBoundingClientRect().top + st;
+    var vf = Math.floor((st - gTop - WIN.baseTop) / WIN.rowH);
+    var vl = Math.floor((st + vh - gTop - WIN.baseTop) / WIN.rowH);
+    if (vf < 0) vf = 0;
+    if (vl < vf) vl = vf;
+    if (vf > rows - 1) vf = rows - 1;
+    if (vl > rows - 1) vl = rows - 1;
+    return { rows: rows, vf: vf, vl: vl, vh: vh };
+  }
+
+  function cardsHTML(list, a, b) {
+    var h = '', i;
+    for (i = a; i < b && i < list.length; i++) h += cardHTML(list[i]);
+    return h;
+  }
+
+  function winPaint(force) {
+    var g = gridEl(), list = WIN.list;
+    if (!g || !list.length) return;
+    if (!WIN.rowH) winMeasure(g);
+    var v = winVisible(list.length);
+    /* a screen of rows on each side. The band is only rebuilt when the screen
+       walks out of it, not on every scroll frame: scrolling inside the band
+       costs two measurements and nothing else. */
+    var margin = Math.max(2, Math.ceil(v.vh / WIN.rowH));
+    var srow, erow;
+    if (!force && WIN.srow >= 0 && v.vf >= WIN.srow && v.vl <= WIN.erow - 1 &&
+        WIN.srow >= v.vf - margin - 1) {
+      srow = WIN.srow; erow = WIN.erow;
+    } else {
+      srow = Math.max(0, v.vf - margin);
+      erow = Math.min(v.rows, v.vl + 1 + margin);
+      if (erow <= srow) erow = Math.min(v.rows, srow + 1);
+    }
+    if (!force && srow === WIN.srow && erow === WIN.erow) return;
+
+    var s = srow * WIN.cols;
+    var e = Math.min(list.length, erow * WIN.cols);
+    /* the height is set before the cards are swapped, so a rebuild in the
+       middle of a scroll never collapses the page and loses the position */
+    g.style.paddingTop = (WIN.baseTop + srow * WIN.rowH) + 'px';
+    g.style.paddingBottom = (WIN.baseBottom + (v.rows - erow) * WIN.rowH) + 'px';
+
+    if (force || WIN.start < 0 || s >= WIN.end || e <= WIN.start) {
+      g.innerHTML = cardsHTML(list, s, e);
+    } else {
+      if (s < WIN.start) g.insertAdjacentHTML('afterbegin', cardsHTML(list, s, WIN.start));
+      if (e > WIN.end) g.insertAdjacentHTML('beforeend', cardsHTML(list, WIN.end, e));
+      var i, dropTop = s - WIN.start, dropEnd = WIN.end - e;
+      for (i = 0; i < dropTop; i++) if (g.firstElementChild) g.removeChild(g.firstElementChild);
+      for (i = 0; i < dropEnd; i++) if (g.lastElementChild) g.removeChild(g.lastElementChild);
+    }
+    WIN.start = s; WIN.end = e; WIN.srow = srow; WIN.erow = erow;
+
+    /* the first window may have been sized from the skeletons; once real cards
+       are there, the row height is read again and the band is redrawn once */
+    if (!WIN.guard) {
+      var m = winRowH(g);
+      if (m > 1 && Math.abs(m - WIN.rowH) > 1) {
+        WIN.rowH = m;
+        WIN.guard = 1;
+        winPaint(true);
+        WIN.guard = 0;
+      }
+    }
+  }
+
+  /* a new list: measure the grid, then paint the window that covers the screen */
+  function winSet(list) {
+    var g = gridEl();
+    WIN.list = list || [];
+    WIN.start = -1; WIN.end = -1; WIN.srow = -1; WIN.erow = -1;
+    if (!WIN.list.length) return;
+    if (g) winMeasure(g);
+    winPaint(true);
+    if (window.AYPerf) window.AYPerf.mark();
+  }
+
+  /* nothing to show: the spacers go away with the list */
+  function winClear() {
+    var g = gridEl();
+    WIN.list = [];
+    WIN.start = -1; WIN.end = -1; WIN.srow = -1; WIN.erow = -1;
+    if (g) { g.style.paddingTop = ''; g.style.paddingBottom = ''; }
+  }
+
+  /* the scroll only has to move the window when the screen leaves it */
+  var winRaf = 0;
+  function onWinScroll() {
+    if (winRaf) return;
+    winRaf = requestAnimationFrame(function () {
+      winRaf = 0;
+      if (WIN.list.length) winPaint(false);
+    });
+  }
+
+  function render() {
+    var list = visible();
+    if (!list.length) {
+      winClear();
+      $('#cat-grid').innerHTML = '<p class="cat-empty">لا يوجد شيء في هذا القسم.</p>';
+    } else {
+      winSet(list);
+    }
+    $('#cat-count').textContent = countText(list.length);
+    document.body.setAttribute('data-count', String(list.length));
+  }
+
+  function open(id) {
+    var it = null, i;
+    for (i = 0; i < state.all.length; i++) if (String(state.all[i].id) === String(id)) it = state.all[i];
+    if (!it) return;
+    if (isSeries) { location.href = 'detail.html?id=' + encodeURIComponent(it.id); return; }
+    /* films open their own work-detail page; the player starts from there */
+    location.href = 'film.html?id=' + encodeURIComponent(it.id);
+  }
+
+  /* ---------- wiring ---------- */
+  on($('#cat-chips'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this && !t.getAttribute('data-cat')) t = t.parentNode;
+    if (!t || t === this) return;
+    state.cat = t.getAttribute('data-cat');
+    $$('.cat-chip').forEach(function (c) { c.classList.toggle('is-on', c === t); });
+    render();
+  });
+
+  on($('#cat-sort'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this && !t.getAttribute('data-sort')) t = t.parentNode;
+    if (!t || t === this) return;
+    state.sort = t.getAttribute('data-sort');
+    $$('.cat-sort-btn').forEach(function (c) { c.classList.toggle('is-on', c === t); });
+    render();
+  });
+
+  on($('#cat-grid'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this) {
+      if (t.getAttribute && t.getAttribute('data-id')) { open(t.getAttribute('data-id')); return; }
+      t = t.parentNode;
+    }
+  });
+
+  on($('#btn-shuffle'), 'click', function () {
+    for (var i = state.all.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = state.all[i]; state.all[i] = state.all[j]; state.all[j] = tmp;
+    }
+    state.sort = 'shuffle';
+    $$('.cat-sort-btn').forEach(function (c) { c.classList.remove('is-on'); });
+    render();
+  });
+
+  /* ---------- probe for the measuring harness ---------- */
+  window.__cls = 0;
+  try {
+    new PerformanceObserver(function (list) {
+      list.getEntries().forEach(function (e) { if (!e.hadRecentInput) window.__cls += e.value; });
+    }).observe({ type: 'layout-shift', buffered: true });
+  } catch (e) {}
+
+  window.__probe = function () {
+    var R = function (el) {
+      if (!el) return null;
+      var r = el.getBoundingClientRect();
+      return { x: +r.left.toFixed(2), y: +r.top.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2) };
+    };
+    var grid = $('#cat-grid');
+    var posters = $$('.pc-poster', grid);
+    var cols = 0;
+    if (posters.length) {
+      var y0 = posters[0].getBoundingClientRect().top, i;
+      for (i = 0; i < posters.length; i++) if (Math.abs(posters[i].getBoundingClientRect().top - y0) < 2) cols++;
+    }
+    return {
+      vw: window.innerWidth, vh: window.innerHeight,
+      scrollW: document.documentElement.scrollWidth,
+      cls: +window.__cls.toFixed(4),
+      count: document.body.getAttribute('data-count'),
+      cols: cols,
+      firstPoster: R(posters[0]),
+      firstName: R($('.pc-name', grid)),
+      gridW: grid ? +grid.getBoundingClientRect().width.toFixed(2) : 0,
+      dock: R($('.dock')),
+      scrollH: $('#scroll') ? $('#scroll').scrollHeight : 0,
+      scrollClient: $('#scroll') ? $('#scroll').clientHeight : 0
+    };
+  };
+
+  on($('#scroll'), 'scroll', onWinScroll, { passive: true });
+  on(window, 'resize', function () {
+    WIN.rowH = 0;
+    WIN.start = -1; WIN.end = -1; WIN.srow = -1; WIN.erow = -1;
+    if (WIN.list.length) winPaint(true);
+  });
+
+  window.AYShell.init(kind === 'series' ? 'series' : 'films');
+  skeleton();
+
+  /* ---------- the list: cache first, then streamed in pieces ---------- */
+  var CKEY = 'aytv.list.v1.' + (pl.id || 'x') + '.' + kind;
+  var ACTION = isSeries ? 'get_series' : 'get_vod_streams';
+  var CATS = isSeries ? 'get_series_categories' : 'get_vod_categories';
+
+  function mapItem(it) {
+    if (isSeries) {
+      return { id: it.series_id, name: it.name, cover: it.cover, cat: it.category_id,
+        seasons: it.seasons, episodes: it.episodes, rating: it.rating, added: it.added };
+    }
+    return { id: it.stream_id, name: it.name, cover: it.stream_icon, cat: it.category_id,
+      rating: it.rating, added: it.added, direct: it.direct_source || '' };
+  }
+
+  /* The catalogue cache lives in IndexedDB, in chunks: localStorage caps at a
+     few megabytes and the old guard (a string under 2,000,000 characters)
+     meant a big library was never cached at all, so every open was cold. A
+     small copy still goes to localStorage for the first synchronous paint. */
+  var IDB_NAME = 'aytv.cat', IDB_STORE = 'lists';
+  function idbOpen(cb) {
+    try {
+      var r = indexedDB.open(IDB_NAME, 1);
+      r.onupgradeneeded = function () { try { r.result.createObjectStore(IDB_STORE); } catch (e) {} };
+      r.onsuccess = function () { cb(r.result); };
+      r.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+  }
+  function idbSet(kindKey, items) {
+    idbOpen(function (db) {
+      if (!db) return;
+      try {
+        var CH = 300, tx = db.transaction(IDB_STORE, 'readwrite'), st = tx.objectStore(IDB_STORE), i;
+        st.put({ ts: Date.now(), count: items.length, chunks: Math.ceil(items.length / CH) || 1 }, kindKey + ':meta');
+        for (i = 0; i < items.length; i += CH) st.put(items.slice(i, i + CH), kindKey + ':' + (i / CH));
+        tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+        tx.onerror = function () { try { db.close(); } catch (e) {} };
+      } catch (e) {}
+    });
+  }
+  function idbGet(kindKey, cb) {
+    idbOpen(function (db) {
+      if (!db) { cb(null); return; }
+      try {
+        var tx = db.transaction(IDB_STORE, 'readonly'), st = tx.objectStore(IDB_STORE);
+        var mq = st.get(kindKey + ':meta');
+        mq.onerror = function () { cb(null); };
+        mq.onsuccess = function () {
+          var meta = mq.result;
+          if (!meta || !meta.chunks) { cb(null); return; }
+          var out = [], left = meta.chunks, i;
+          var fin = function () {
+            if (--left) return;
+            var flat = [], j;
+            for (j = 0; j < out.length; j++) if (out[j]) flat = flat.concat(out[j]);
+            cb(flat.length ? { ts: meta.ts, items: flat } : null);
+          };
+          for (i = 0; i < meta.chunks; i++) {
+            (function (n) {
+              var rq = st.get(kindKey + ':' + n);
+              rq.onsuccess = function () { out[n] = rq.result || []; fin(); };
+              rq.onerror = function () { out[n] = []; fin(); };
+            })(i);
+          }
+        };
+      } catch (e) { cb(null); }
+    });
+  }
+
+  /* the stored list is written in the shape this screen uses (id, cover, cat)
+     on a cold load and in the panel's shape (stream_id, stream_icon) on a
+     silent refresh. Reading it through mapItem turned every stored row into
+     {id: undefined}: the second visit had no id on any card and no poster.
+     One reader accepts both shapes instead of trusting one. */
+  function fromCache(it) {
+    if (it && it.id !== undefined && it.id !== null && it.id !== '') return it;
+    return mapItem(it);
+  }
+
+  function cacheGet() {
+    try {
+      var o = JSON.parse(localStorage.getItem(CKEY));
+      if (o && o.list && o.list.length) return o.list;
+    } catch (e) {}
+    return null;
+  }
+  /* writing a thousand films back to the device is not urgent: it happens
+     when the browser is idle, never on the frame that opened the screen */
+  function cacheSet(list) {
+    /* the full list always goes to IndexedDB; the small copy for the first
+       paint is written only when it fits, and both happen off the critical
+       path */
+    var write = function () {
+      idbSet(kind, list);
+      try {
+        var small = list.length > 240 ? list.slice(0, 240) : list;
+        var s = JSON.stringify({ ts: Date.now(), list: small });
+        if (s.length < 1500000) localStorage.setItem(CKEY, s);
+      } catch (e) {}
+    };
+    if (window.requestIdleCallback) requestIdleCallback(write, { timeout: 2000 });
+    else setTimeout(write, 300);
+  }
+
+  function appendCards(items) {
+    if (!items.length) return;
+    /* the list arrives in the panel's own order. When the chosen order is not
+       that one, the screen has to show the order it says it is showing: sort
+       what has arrived and paint it, instead of appending as it lands. */
+    if (state.sort !== 'new') { render(); document.body.setAttribute('data-loaded', '1'); return; }
+    winSet(state.all);
+    document.body.setAttribute('data-loaded', '1');
+    document.body.setAttribute('data-count', String(state.all.length));
+    document.body.setAttribute('data-chunks', String(state.chunks));
+    var c = $('#cat-count');
+    if (c) c.textContent = countText(state.all.length);
+  }
+
+  var silentBuf = null;
+  /* mapping a thousand panel rows is real work; it happens a slice at a time so
+     no single frame carries the whole library */
+  function onChunk(items) {
+    if (silentBuf) { silentBuf = silentBuf.concat(items); return; }
+    var i = 0;
+    (function slice() {
+      var end = Math.min(items.length, i + 150), mapped = [], k;
+      for (k = i; k < end; k++) mapped.push(mapItem(items[k]));
+      state.all = state.all.concat(mapped);
+      state.chunks++;
+      appendCards(mapped);
+      i = end;
+      if (i < items.length) setTimeout(slice, 12);
+    })();
+  }
+
+  function loadCats(done) {
+    window.AYData.api(pl, CATS, function (err, cats) {
+      if (!err && Array.isArray(cats) && cats.length) {
+        state.cats = cats;
+        $('#cat-chips').innerHTML = chipsHTML(cats, state.all);
+      }
+      if (done) done();
+    });
+  }
+
+  /* one automatic retry, and the error card only after both attempts */
+  var keep = [];
+  function onWalk(items) {
+    state.all = items.map(mapItem);
+    state.chunks++;
+    render();
+  }
+
+  function fetchOnce(attempt) {
+    /* categories first, then one small request per category: the whole list in
+       one answer is what a weak line waits on. A panel that ignores
+       category_id is caught by the walk itself and answered with one plain
+       request instead. */
+    function walkOrWhole() {
+      var walk = isSeries ? window.AYData.seriesByCats : window.AYData.vodByCats;
+      /* the walk hands over the whole list so far after each category, so the
+         screen is set to that list rather than adding it again */
+      if (state.cats && state.cats.length && walk) { walk(pl, state.cats, onWalk, done); return; }
+      window.AYData.streamList(pl, ACTION, onChunk, done);
+    }
+    function done(err) {
+      if (!err) {
+        cacheSet(silentBuf || state.all);
+        if (silentBuf) { silentBuf = null; return; }
+        loadCats();
+        document.body.setAttribute('data-loaded', '1');
+        document.body.setAttribute('data-count', String(state.all.length));
+        $('#cat-count').textContent = countText(state.all.length);
+        if (window.AYShell && window.AYShell.saveCounts && state.all.length) {
+          if (isSeries) window.AYShell.saveCounts(null, null, state.all.length);
+          else window.AYShell.saveCounts(null, state.all.length, null);
+        }
+        return;
+      }
+      if (attempt < 2) {
+        keep = state.all.slice();          /* whatever already reached the screen */
+        state.all = []; state.shown = 0; state.chunks = 0;
+        fetchOnce(attempt + 1);
+        return;
+      }
+      if (keep.length || state.all.length) {
+        /* some of the list is on screen: keep it, never cover it with an error */
+        if (!state.all.length) { state.all = keep; render(); }
+        document.body.setAttribute('data-loaded', '1');
+        document.body.setAttribute('data-partial', '1');
+        return;
+      }
+      /* the skeletons are cards as far as failCard is concerned, so a dead
+         panel left the screen shimmering forever with no word and no retry.
+         Nothing real is on the grid here, so the placeholders go first. */
+      var g0 = $('#cat-grid');
+      if (g0 && !g0.querySelector('.pc-name:not(.sk)')) g0.innerHTML = '';
+      if (window.AYShell.failCard('#cat-grid', window.AYShell.errText(err, 'تعذّر جلب القائمة من السيرفر.'))) $('#cat-count').textContent = '—';
+    }
+    if (state.cats && state.cats.length) { walkOrWhole(); return; }
+    loadCats(function () { walkOrWhole(); });
+  }
+
+  var cached = cacheGet();
+  if (cached) {
+    state.all = cached.map(fromCache);
+    appendCards(state.all);
+    document.body.setAttribute('data-cache', '1');
+    /* the small copy above is only the first paint: the full list comes from
+       IndexedDB straight after it, so a big library is warm on open */
+    idbGet(kind, function (full) {
+      if (!full || !full.items || full.items.length <= state.all.length) return;
+      state.all = full.items.map(fromCache);
+      render();
+      document.body.setAttribute('data-cache', 'full');
+    });
+    loadCats();
+    /* the screen is already filled from the device: the network is only a
+       background refresh, and a slow one changes nothing on screen */
+    var age = 0;
+    try { age = Date.now() - (JSON.parse(localStorage.getItem(CKEY)).ts || 0); } catch (e) { age = 1e9; }
+    if (age > 600000) { silentBuf = []; fetchOnce(1); }
+  } else {
+    fetchOnce(1);
+  }
+})();

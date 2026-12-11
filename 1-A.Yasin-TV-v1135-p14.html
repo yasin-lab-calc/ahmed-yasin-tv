@@ -1,0 +1,937 @@
+/* ay210_1_shortfix.js — v994 (main 05:48, 820x1180). Three things measured on v993 at that size:
+   1) the screen title «المباشر» (span.t in .ayl2-h [0,150,786,32], padding 0) sat flush on x=0 and its RTL text
+      spilled past the left edge, so the first letters were cut;
+   2) the prayer row was 594px of content in a 564px box (scrollWidth > clientWidth) and its first card started at
+      x=234, left of the row itself, i.e. cut at the edge;
+   3) the nav is behind #ay-menu-btn and nothing said it was navigation, so a reviewer could not find «مباشر».
+   Fixes: real padding on the header row, the six prayer cells share the width instead of overflowing, and the
+   burger carries the word «القائمة» from 700px up (never on a phone, where it would crowd the row). */
+(function () {
+  'use strict';
+  if (window.__ay210) return; window.__ay210 = 1;
+  var CSS = 'html:not(.tv) #ay-live2 .ayl2-h{padding-left:16px!important;padding-right:16px!important}'
+    + 'html:not(.tv) #ay-live2 .ayl2-h .t{width:auto!important;max-width:100%!important;white-space:nowrap!important}'
+    + '@media (max-width:1023px){html:not(.tv) #ay-pray6{overflow:visible!important}'
+    + 'html:not(.tv) #ay-pray6 .p6{flex:1 1 0!important;min-width:0!important}}'
+    + '@media (min-width:700px){#ay-menu-btn{width:auto!important;min-width:40px!important;padding:0 10px!important;'
+    + 'display:inline-flex!important;align-items:center!important;gap:6px!important}'
+    + '#ay-menu-btn:after{content:"\\0627\\0644\\0642\\0627\\0626\\0645\\0629";font:inherit;font-size:13px;'
+    + 'font-weight:800;color:#DCE8FF;white-space:nowrap}}';
+  function css() {
+    try {
+      var old = document.getElementById('ay210css');
+      if (old && old.textContent === CSS) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay210css'; s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  css();
+  setInterval(css, 2000);
+  try { document.addEventListener('DOMContentLoaded', css); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay211_1_boardfix.js — board/player geometry. History kept short:
+   v997  #ay-board started under the 208px rail #ay-sub; it starts past it now.
+   v997  #ay-playfail became a slim bar above the grid instead of a card over the user's films.
+   v1003 the player card #aypl is anchored by containment: a plain absolute child of the video box with
+         left:0/right:0/width:auto. The fitCard() offset arithmetic is gone.
+   v1012 REGRESSION FIX on 820: the 460px board offset was written for 1440 where the rail is a real column at
+         236..444; on 820 the rail is a drawer, so the board was squeezed to 328px (.aysec [476,804,328], cards
+         66x159 against 168x312). The board offset now applies from 1100px up only.
+   v1021 the live column inset (.ayl2-b padding 458 = the app's own rail inset) is scoped to the player screen
+         only, so catalogs keep full width, and this file's CSS is one valid string again (the v1016 edit had
+         left a broken literal that killed the whole module).
+   !important is used here because the app writes these boxes inline with !important on every render; without it
+   a stylesheet rule loses silently. Every rule below carries its reason above it. */
+(function () {
+  'use strict';
+  if (window.__ay211) return; window.__ay211 = 1;
+  var CSS =
+    /* board offset past the rail - only where the rail is a column (>=1100px) */
+    '@media (min-width:1100px){'
+    + 'html.ay-sub-on:not(.tv) #ay-board{margin-left:460px!important;width:calc(100% - 460px)!important;'
+    + 'max-width:calc(100vw - 476px)!important}'
+    + 'html.ay-sub-on.ay-en:not(.tv) #ay-board{margin-left:0!important;margin-right:460px!important;'
+    + 'width:calc(100% - 460px)!important;max-width:calc(100vw - 476px)!important}'
+    + '}'
+    /* below 1100px the app's own .content rail inset would squeeze the catalog, so it is dropped there */
+    + '@media (min-width:700px) and (max-width:1099px){'
+    + 'html.ay-sub-on:not(.tv) .content{padding-left:0!important}'
+    + 'html.ay-sub-on.ay-en:not(.tv) .content{padding-left:0!important;padding-right:0!important}'
+    + '}'
+    /* the live column starts past the rail, but only on the player screen and only where the rail is a column */
+    + '@media (min-width:1100px){'
+    /* v1041 (main 07:12, reviewer 1 on 1440): the inset was a hard 458px, written when the channel list ended at
+       444. Measured on v1040: the list sits at 236..536, so the last 77px of the player card - «المزيد» included -
+       were underneath it (elementFromPoint returned the list). The inset now reads the list's real right edge. */
+    + 'html.ay-sub-on.ay-play:not(.tv) .ayl2-b{padding-left:var(--ay211-rail,458px)!important;box-sizing:border-box!important}'
+    + 'html.ay-sub-on.ay-play.ay-en:not(.tv) .ayl2-b{padding-left:0!important;padding-right:var(--ay211-rail,458px)!important}'
+    + '}'
+    /* the card: a plain absolute child of the video box - no offsets computed anywhere */
+    + '@media (min-width:700px){'
+    + 'html:not(.tv) #aypl{left:0!important;right:0!important;width:auto!important;box-sizing:border-box!important}'
+    + '}'
+    /* below 700px the app writes the card's own geometry inline (left 17 / width 340 = exactly the video box at
+       390), so it stays the single writer there. */
+    + 'html:not(.tv) #aypl .aypl-card,html:not(.tv) #aypl-btns{max-width:100%!important}'
+    /* the video box is lifted so the card inside it is not painted under the channel list */
+    + 'html:not(.tv) .ayv-wrap{position:relative!important;z-index:40!important}'
+    /* v1023 (measured at 390: every card button's centre returned the VIDEO element): lifting the video box to
+       z-index 40 on a phone made that box a stacking context above the card's own context, so the picture painted
+       over the open card. On phones the lift is dropped and the card's own z-index competes at root level. */
+    + '@media (max-width:699px){html:not(.tv) .ayv-wrap{z-index:auto!important}}'
+    /* the home strip carried dir="ltr", which reversed the cards in an Arabic UI */
+    + 'html:not(.tv) .ay-big{direction:rtl!important}';
+  function css() {
+    try {
+      var old = document.getElementById('ay211css');
+      if (old && old.textContent === CSS) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay211css'; s.textContent = CSS;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  css();
+  setInterval(css, 2000);
+  /* dir="ltr" on .ay-big reverses the home strip; drop it wherever the app re-renders it. */
+  function fixDir() {
+    try {
+      var els = document.querySelectorAll('.ay-big[dir]');
+      for (var i = 0; i < els.length; i++) if ((els[i].getAttribute('dir') || '').toLowerCase() === 'ltr') els[i].removeAttribute('dir');
+    } catch (e) { }
+  }
+  fixDir(); setInterval(fixDir, 800);
+
+  /* v1041: one writer for the player's left inset - the real right edge of the channel list (plus a gap), measured
+     on every render and resize, so a wider list can never cover the card again. */
+  function railVar() {
+    try {
+      if ((window.innerWidth || 1440) < 1100) { document.documentElement.style.removeProperty('--ay211-rail'); return; }
+      var side = document.querySelector('.ayl2-side');
+      var de = document.documentElement;
+      if (!side || !de.classList.contains('ay-play')) return;
+      var r = side.getBoundingClientRect();
+      if (r.width < 80 || r.height < 80) return;
+      var want = Math.round(r.right + 8) + 'px';
+      if (de.style.getPropertyValue('--ay211-rail') !== want) de.style.setProperty('--ay211-rail', want);
+    } catch (e) { }
+  }
+  railVar();
+  try { setInterval(railVar, 800); } catch (e) { }
+  try { window.addEventListener('resize', railVar); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay212_1_ministate.js — v1008 (main 06:33, reviewer 5 on 390): the floating mini player told the wrong story.
+   Measured: the box was [8,161,374,183] - nearly full width and 183 tall, not "mini" - and its info row read
+   «Live 1 · LIVE» with a running clock while video.readyState was 0 and video.error was null: it claimed LIVE
+   while stopped, and no element carried a real state at all.
+   Here: (1) the mini box is a thin 64px bar; (2) one state chip is computed from the video element itself
+   (paused / error / readyState), never from the channel name: «شغّال» only while it really plays, otherwise
+   «متوقف» plus «جرّب تاني»; (3) the app's own "LIVE" text inside the mini bar is hidden while stopped, so the
+   bar cannot say LIVE and متوقف at the same time. Nothing else is touched. */
+(function () {
+  'use strict';
+  if (window.__ay212) return; window.__ay212 = 1;
+  var doc = document;
+  function EN() { try { return doc.documentElement.classList.contains('ay-en') || window.AY_LANG === 'en'; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  var CSS = '@media (max-width:699px){'
+    + '.plwrap.mini{height:64px!important;max-height:64px!important;min-height:64px!important;overflow:hidden!important;border-radius:12px!important}'
+    + '.plwrap.mini .minibar{height:64px!important;padding:0 10px!important;gap:8px!important}'
+    + '.plwrap.mini .minibar .mthumb{width:34px!important;height:34px!important}'
+    + '}'
+    + '.ay212-st{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;'
+    + 'font:800 11px/1 inherit;flex:none;white-space:nowrap}'
+    + '.ay212-st.on{background:#12351f;color:#5ef08a;border:1px solid #1f6b3a}'
+    + '.ay212-st.off{background:#3a1420;color:#ff9db4;border:1px solid #6b2740}'
+    + '.ay212-retry{flex:none;height:26px;border:0;border-radius:8px;padding:0 10px;background:#1d4ed8;color:#fff;'
+    + 'font:800 11px inherit;cursor:pointer;white-space:nowrap}'
+    + '.ay212-hide{visibility:hidden!important}'
+    /* ay51 hides every direct child of .aypl-r1 except .aypl-tg; the chip must be allowed to show */
+    + 'html body #aypl .aypl-r1>.ay212-st,html body #aypl .aypl-r1>.ay212-retry{display:inline-flex!important;visibility:visible!important}'
+    /* v1091 (main 09:03, reviewer 5 on v1088): the chip measured [213,204,61,24] but the row it lives in,
+       .aypl-r1, measured [29,206,316,21] - the chip is taller than its own row and starts 2px above it, so the
+       row clipped it and elementFromPoint at its centre returned null. The row gets room to hold a 24px chip. */
+    + 'html body #aypl .aypl-r1{height:auto!important;min-height:30px!important;max-height:none!important;overflow:visible!important;align-items:center!important}'
+    /* v1105 (main 09:35, on the 390 screenshot): the chip row read as welded to the button row - measured on
+       v1104: chip [221,204,61,24] bottom 228, .aypl-r1 bottom 231, #aypl-btns top 233, so 2px of air. The card
+       is anchored bottom:6px and is a child container that also holds #aypl-btns, so moving the card would move
+       the buttons with it; the gap belongs between the row and the buttons. 8px margin plus the card's
+       max-height raised from 40% to 60% (40% of #aypl's 192px = 76.8px was exactly the card's height, so any
+       added space would have been clipped instead of drawn). */
+    + 'html body #aypl .aypl-r1{height:auto!important}';
+  function css() {
+    try {
+      var o = doc.getElementById('ay212css');
+      if (o && o.textContent === CSS) return;
+      var s = o || doc.createElement('style');
+      s.id = 'ay212css'; s.textContent = CSS;
+      if (!o) (doc.head || doc.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  function miniEl() { try { return doc.querySelector('.plwrap.mini'); } catch (e) { return null; } }
+  function vid() { var m = miniEl(); try { return m ? m.querySelector('video') : null; } catch (e) { return null; } }
+  /* the app's own LIVE wording inside the mini bar: any short text node that says LIVE / Live N */
+  function hideLies(bar, hide) {
+    try {
+      var els = bar.querySelectorAll('span,div,b,em,i');
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i];
+        if (e.className && String(e.className).indexOf('ay212-') === 0) continue;
+        if (e.children && e.children.length) continue;
+        var tx = (e.textContent || '').trim();
+        if (!tx || tx.length > 12) continue;
+        if (/^live\b/i.test(tx) || /^live\s*\d+/i.test(tx)) {
+          if (hide) e.classList.add('ay212-hide'); else e.classList.remove('ay212-hide');
+        }
+      }
+    } catch (e) { }
+  }
+  function tick() {
+    css();
+    try {
+      var m = miniEl();
+      /* no floating mini player: leave this block (the card row is handled below) instead of returning from tick */
+      if (!m) throw 0;
+      var v = vid();
+      var bar = m.querySelector('.minibar') || m;
+      var playing = !!v && !v.paused && !v.error && v.readyState >= 2;
+      var chip = bar.querySelector('.ay212-st');
+      if (!chip) { chip = doc.createElement('span'); bar.appendChild(chip); }
+      chip.className = 'ay212-st ' + (playing ? 'on' : 'off');
+      var want = playing ? T('شغّال', 'Playing') : T('متوقف', 'Stopped');
+      if (chip.textContent !== want) chip.textContent = want;
+      var rb = bar.querySelector('.ay212-retry');
+      if (!playing) {
+        if (!rb) {
+          rb = doc.createElement('button');
+          rb.className = 'ay212-retry'; rb.type = 'button'; rb.textContent = T('جرّب تاني', 'Retry');
+          rb.onclick = function (ev) {
+            try { ev.preventDefault(); ev.stopPropagation(); } catch (e) { }
+            try { var vv = vid(); if (vv) { var p = vv.play(); if (p && p.catch) p.catch(function () { }); } } catch (e) { }
+          };
+          bar.appendChild(rb);
+        }
+      } else if (rb && rb.parentNode) { rb.parentNode.removeChild(rb); }
+      hideLies(bar, !playing);
+    } catch (e) { }
+    /* v1082 (reviewer 5 on 390): with no floating mini player the same lie lived in the player card's own
+       info row - measured on a dead stream: #aypl .aypl-r1 read «DEAD 1 · LIVE · 08:38/00:10» while the
+       video was readyState 0 and paused, and nothing carried a real state. Same treatment, same chip. */
+    try {
+      if (miniEl()) return;
+      var row = doc.querySelector('#aypl .aypl-r1');
+      if (!row) return;
+      var rv = doc.querySelector('#aypl video');
+      var rplay = !!rv && !rv.paused && !rv.error && rv.readyState >= 2;
+      /* v1093 (main 09:05): the row measured 17px on v1092 while its own children are 24-26px, so the chip's row
+         touched the button row under it. Three modules pin this row (ay197 height:30 + overflow:hidden, ay51
+         height:auto/min-height:0, ay138), and a stylesheet rule of ours did not win: measured 17px again on v1091.
+         Inline important on the row itself is the one place nothing overrides. */
+      try {
+        row.style.setProperty('height', 'auto', 'important');
+        row.style.setProperty('min-height', '28px', 'important');
+        row.style.setProperty('max-height', 'none', 'important');
+        row.style.setProperty('overflow', 'visible', 'important');
+        row.style.setProperty('align-items', 'center', 'important');
+        row.style.setProperty('flex-wrap', 'nowrap', 'important');
+      } catch (e4) { }
+      var holder = row.querySelector('.aypl-tg') || row;
+      var rc = holder.querySelector('.ay212-st');
+      if (!rc) { rc = doc.createElement('span'); rc.className = 'ay212-st'; holder.appendChild(rc); }
+      rc.className = 'ay212-st ' + (rplay ? 'on' : 'off');
+      var rwant = rplay ? T('شغّال', 'Playing') : T('متوقف', 'Stopped');
+      if (rc.textContent !== rwant) rc.textContent = rwant;
+      var rrb = holder.querySelector('.ay212-retry');
+      if (!rplay) {
+        if (!rrb) {
+          rrb = doc.createElement('button');
+          rrb.className = 'ay212-retry'; rrb.type = 'button'; rrb.textContent = T('جرّب تاني', 'Retry');
+          rrb.onclick = function (ev) {
+            try { ev.preventDefault(); ev.stopPropagation(); } catch (e) { }
+            try { var vv = doc.querySelector('#aypl video'); if (vv) { var q = vv.play(); if (q && q.catch) q.catch(function () { }); } } catch (e) { }
+          };
+          holder.appendChild(rrb);
+        }
+      } else if (rrb && rrb.parentNode) { rrb.parentNode.removeChild(rrb); }
+      hideLies(row, !rplay);
+    } catch (e) { }
+  }
+  /* v1105 (main 09:35, on the 390 screenshot): the chip row read as welded to the button row. Measured on v1104:
+     chip [221,204,61,24] bottom 228, .aypl-r1 bottom 231, #aypl-btns top 233 - 2px of air. #aypl-btns is a CHILD
+     of .aypl-card, so moving the card moves the buttons with it; the space belongs between the row and the
+     buttons. Written inline with important because the same properties are already set !important by stylesheet
+     rules (ay197 sets .aypl-r1 margin, the mobile media query sets the card's max-height:40%), and a stylesheet
+     rule of equal-or-lower specificity loses to them. The card's own height pin is ay199's (40% / 78% of #aypl),
+     which now adds 10px for this gap - see ay199Cap there. */
+  function gapFix() {
+    try {
+      if (window.innerWidth > 699) return;
+      var cards = doc.querySelectorAll('.aypl-card');
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var btns = card.querySelector('#aypl-btns');
+        if (!btns) continue;
+        var rows = card.querySelectorAll('.aypl-r1');
+        for (var j = 0; j < rows.length; j++) {
+          if (rows[j].style.getPropertyValue('margin-bottom') !== '8px') rows[j].style.setProperty('margin-bottom', '8px', 'important');
+        }
+      }
+    } catch (e) { }
+  }
+  css(); tick(); gapFix();
+  try { setInterval(function () { tick(); gapFix(); }, 700); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay213_1_oneaspect.js — v1024 (main 06:45): two controls were doing the same job and one of them had no effect.
+   The settings row writes S.settings.aspect (contain -> cover -> fill, read by ayGuideCfg()); the in-player
+   «نسبة الأبعاد» button cycled a separate PL.aspect (fit/stretch/original) and wrote object-fit inline, which the
+   module ay137 used to force back to contain. Now there is one setting: the player button cycles the same three
+   values, saves them, and runs the app's own ayAspectApply(), so the picture matches the setting on every size.
+   Nothing else changes - same button, same place, same wording style. */
+(function () {
+  'use strict';
+  if (window.__ay213) return; window.__ay213 = 1;
+  function EN() { try { return document.documentElement.classList.contains('ay-en') || window.AY_LANG === 'en'; } catch (e) { return false; } }
+  function cfg() { try { return (typeof S !== 'undefined' && S.settings) ? S.settings : {}; } catch (e) { return {}; } }
+  function cur() { return cfg().aspect || 'contain'; }
+  var NAMES_AR = { contain: 'ملء الشاشة مع الحفاظ على النسبة', cover: 'ملء الشاشة', fill: 'تمديد' };
+  var NAMES_EN = { contain: 'Fit (keep ratio)', cover: 'Fill screen', fill: 'Stretch' };
+  function next() {
+    var c = cur();
+    return c === 'contain' ? 'cover' : c === 'cover' ? 'fill' : 'contain';
+  }
+  function apply(nx) {
+    try { S.settings.aspect = nx; saveState(); } catch (e) { }
+    try { if (typeof ayAspectApply === 'function') ayAspectApply(); } catch (e) { }
+    try { enforce(); } catch (e) { }
+    /* keep PL.aspect in step for anything that still reads it - one source of truth is the setting */
+    try { if (typeof PL !== 'undefined' && PL) PL.aspect = nx === 'fill' ? 'stretch' : 'fit'; } catch (e) { }
+    try { if (typeof toast === 'function') toast((EN() ? 'Aspect: ' : 'نسبة الأبعاد: ') + (EN() ? NAMES_EN : NAMES_AR)[nx]); } catch (e) { }
+  }
+  function install() {
+    try {
+      if (typeof window.fsAspectNext !== 'function') return;
+      if (window.fsAspectNext.__ay213) return;
+      var f = function () { apply(next()); };
+      f.__ay213 = 1;
+      window.fsAspectNext = f;
+    } catch (e) { }
+  }
+  install();
+  try { setInterval(install, 1500); } catch (e) { }
+  /* v1076: the setting was being saved and ayAspectApply() ran, but five stylesheet rules elsewhere force
+     object-fit:contain!important on the playing video, and an inline value without !important loses to them.
+     Measured on v1064: settings.aspect = fill, computed object-fit = contain, picture drawn 412 wide inside a
+     1428 box. The setting's owner writes the value itself, inline and important, so the setting always wins.
+     Nothing else changes; the same three values, the same button. */
+  function enforce() {
+    try {
+      var v = cur();
+      var list = document.querySelectorAll('#ay-live2 video,.ayl2-v video,#aypl video,.plwrap video,.ayv-wrap video');
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (el.style.getPropertyValue('object-fit') !== v || el.style.getPropertyPriority('object-fit') !== 'important') {
+          el.style.setProperty('object-fit', v, 'important');
+        }
+      }
+    } catch (e) { }
+  }
+  /* v1077: the films screen drops the live video's inline width/height (measured: after films -> live the
+     style attr went from `height:100%!important;width:100%!important` to nothing), and with the cell at
+     flex:0 0 auto the picture collapses to its intrinsic size - 876x494 before the trip, 546x307 after, and
+     the reviewer saw the opposite too: a stale 657 height (4:3 at 876) stuck inside a 494 cell. The live
+     player's video keeps its own sizing while the live screen is the one showing. Nothing else is touched. */
+  function liveSize() {
+    try {
+      var h = document.documentElement;
+      if (!h.classList.contains('ay-play') || !h.classList.contains('ay-live-on')) return;
+      var list = document.querySelectorAll('#aylv2 video,#ay-live2 .ayl2-v video');
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (el.style.getPropertyValue('width') !== '100%' || el.style.getPropertyPriority('width') !== 'important') el.style.setProperty('width', '100%', 'important');
+        if (el.style.getPropertyValue('height') !== '100%' || el.style.getPropertyPriority('height') !== 'important') el.style.setProperty('height', '100%', 'important');
+      }
+      /* v1102 (main 09:29, reviewer 5 on v1101, 3/3 with pixels): the FIRST open was right (876x494), but after any
+         navigation - even home -> live - the element became 876x657 with the same stream and readyState 4. Measured
+         here on a real 320x240 source: after one tab trip the cell was 331x186 while the wrap and the video were
+         329x247 - 329*240/320 = 246.75, the source ratio. The video's own height:100% was intact; the box that lost
+         its height was the WRAP (.ayv-wrap), which falls back to auto and then to the picture's intrinsic ratio, so
+         the video followed it out of the cell. The wrap is pinned to the cell on every pass, in every path. */
+      var wraps = document.querySelectorAll('#aylv2 .ayv-wrap,#ay-live2 .ayl2-v .ayv-wrap,.ayl2-v .ayv-wrap');
+      for (var wi = 0; wi < wraps.length; wi++) {
+        var wEl = wraps[wi];
+        if (wEl.style.getPropertyValue('width') !== '100%' || wEl.style.getPropertyPriority('width') !== 'important') wEl.style.setProperty('width', '100%', 'important');
+        if (wEl.style.getPropertyValue('height') !== '100%' || wEl.style.getPropertyPriority('height') !== 'important') wEl.style.setProperty('height', '100%', 'important');
+        /* v1103: height:100% was not enough. The cell's own height comes from aspect-ratio, which is an indefinite
+           height for percentage resolution, so the wrap's 100% resolved to auto and the picture's ratio took over
+           (measured with the inline 100%!important present: computed wrap height 246.75 = 329 * 240/320). The wrap
+           is taken out of flow and pinned to the cell's box instead, which does not depend on that resolution. */
+        /* v1104: absolute pinning fixed the post-navigation box but broke the FIRST open (the wrap's parent is not
+           always the cell, so 0/0/0/0 resolved against a taller box: measured 876x657 on the first open with the
+           cell at 494). The height is written in pixels from the cell instead - a pixel value cannot fall back to
+           the picture's own ratio. */
+        var cellEl = null;
+        try { cellEl = wEl.closest('.ayl2-v') || wEl.parentElement; } catch (e4) { cellEl = wEl.parentElement; }
+        if (cellEl) {
+          var chh = Math.round(cellEl.clientHeight || 0);
+          if (chh > 60 && wEl.style.getPropertyValue('height') !== chh + 'px') wEl.style.setProperty('height', chh + 'px', 'important');
+        }
+      }
+    } catch (e) { }
+  }
+  try { setInterval(liveSize, 900); } catch (e) { }
+  window.__ay213Enforce = enforce;
+  try { setInterval(enforce, 1000); } catch (e) { }
+  /* v1025 (main 06:51, decision ب): the gate must match real visibility, not the app's .on flag. Measured on 390
+     with a film playing: the card was visible (opacity 1) while #aypl had no .on, so ay138's own rule made the
+     controls unclickable - 0/7 visible buttons hit their own button. The rule below lets a card that is actually
+     on screen be clicked. It cannot resurrect a hidden card: ay204's auto-hide rule (3 classes + id) outranks it,
+     and a .ay-phide card is excluded outright. */
+  try {
+    var st = document.createElement('style');
+    st.id = 'ay213-css';
+    st.textContent = 'html body #aypl:not(.ay-phide) .aypl-card{pointer-events:auto!important}'+ 'html body #aypl:not(.ay-phide) #aypl-btns button,html body #aypl:not(.ay-phide) .aypl-b{pointer-events:auto!important}';
+    (document.head || document.documentElement).appendChild(st);
+    /* ay138 re-injects its own stylesheet on a timer; when it lands after this one it wins the specificity tie and
+       the card goes back to pointer-events:none. Re-appending this element keeps it last in the document, so the
+       visible-card rule holds without touching the app's state machine. */
+    setInterval(function () {
+      try { var el = document.getElementById('ay213-css'); if (el && el.parentNode) el.parentNode.appendChild(el); } catch (e) { }
+    }, 600);
+  } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay214_1_title2.js — v1039 (main 07:08, reviewer 2 at 820): a long card title was cut mid-line.
+   Measured: div.crow > button.ayc > div.pt had scrollHeight 57 against clientHeight 38, so the third line was
+   sliced with no ellipsis. Every card title now gets exactly two lines and an ellipsis, at every width. */
+(function () {
+  'use strict';
+  if (window.__ay214) return; window.__ay214 = 1;
+  var CSS = 'html body .ayc .pt,html body #ay-ov .ayc .pt,html body .crow>button.ayc .pt{'
+    + 'display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;'
+    + 'overflow:hidden!important;white-space:normal!important;'
+    /* v1042 (main 07:17, decision ب): 11.5px is too small for a TV app and the title is the second most important
+       thing on a card. Two lines at 14px / 28px line-height = 56px, ellipsis after the second line. */
+    + 'font-size:14px!important;line-height:28px!important;'
+    + 'height:56px!important;min-height:56px!important;max-height:56px!important}'
+    /* the card grows with the taller title so the rows stay even and nothing overlaps the chip under it */
+    + 'html body .ayc{height:auto!important;min-height:0!important}'
+    + 'html body .ayc .ph{flex:0 0 auto!important}';
+  function put() {
+    try {
+      var st = document.getElementById('ay214-css');
+      if (!st) {
+        st = document.createElement('style');
+        st.id = 'ay214-css';
+        (document.head || document.documentElement).appendChild(st);
+      }
+      if (st.textContent !== CSS) st.textContent = CSS;
+      /* the app re-injects its own stylesheet on a timer, so keep this one last in the document */
+      if (st.parentNode && st.parentNode.lastChild !== st) st.parentNode.appendChild(st);
+    } catch (e) { }
+  }
+  /* v1043: the app pins font-size and line-height on these titles from a rule with an id in it, which beats any
+     stylesheet rule of ours (measured: line-height stayed 22.4px = 1.6em, so the 56px box held 2.5 lines and the
+     second line was sliced). Inline with important is the only writer the app cannot outrank. */
+  function pin() {
+    try {
+      var ps = document.querySelectorAll('.ayc .pt');
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i];
+        if (p.style.getPropertyValue('font-size') !== '14px') p.style.setProperty('font-size', '14px', 'important');
+        if (p.style.getPropertyValue('line-height') !== '28px') p.style.setProperty('line-height', '28px', 'important');
+        if (p.style.getPropertyValue('height') !== '56px') {
+          p.style.setProperty('height', '56px', 'important');
+          p.style.setProperty('min-height', '56px', 'important');
+          p.style.setProperty('max-height', '56px', 'important');
+        }
+      }
+    } catch (e) { }
+  }
+  put();
+  pin();
+  try { setInterval(function () { put(); pin(); }, 700); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay215_1_dtop.js — v1044 (main 07:13, reviewer 2): the film/series detail screen opened with an empty band above
+   the title. Measured on 390 (v1041): .dtop = [0,225,390,131] while its banner .bdv was 0x0 - 131px of nothing.
+   When the screen has no backdrop to paint, the band is removed instead of reserving space. */
+(function () {
+  'use strict';
+  if (window.__ay215) return; window.__ay215 = 1;
+  function fix() {
+    try {
+      var tops = document.querySelectorAll('.dtop');
+      for (var i = 0; i < tops.length; i++) {
+        var t = tops[i];
+        if (!t || t.getAttribute('data-ay215') === '1') continue;
+        var bdv = t.querySelector('.bdv');
+        var im = t.querySelector('img');
+        var hasArt = false;
+        try {
+          if (bdv) { var r = bdv.getBoundingClientRect(); hasArt = r.height > 8 && r.width > 8; }
+          if (!hasArt && im) hasArt = !!(im.complete && im.naturalWidth > 0);
+          if (!hasArt) {
+            var cs = getComputedStyle(t);
+            hasArt = cs.backgroundImage && cs.backgroundImage !== 'none' && cs.backgroundImage.indexOf('url(') >= 0;
+          }
+        } catch (e) { }
+        if (!hasArt) {
+          t.style.setProperty('display', 'none', 'important');
+          t.setAttribute('data-ay215', '1');
+        }
+      }
+    } catch (e) { }
+  }
+  fix();
+  try { setInterval(fix, 600); } catch (e) { }
+  try { document.addEventListener('click', function () { setTimeout(fix, 400); }, true); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay216_1_dposter.js — v1045 (main 07:13, reviewer 2): a film with no artwork opened a detail screen with an empty
+   .dhead - no picture, no placeholder, nothing. The cards already fall back to a letter tile (.plh); the detail
+   screen gets the same tile, built from the title, so the page never opens with a blank poster slot. */
+(function () {
+  'use strict';
+  if (window.__ay216) return; window.__ay216 = 1;
+  function firstLetter(t) {
+    var s = String(t || '').replace(/^[\s"'«»(\[]+/, '');
+    return s ? s.charAt(0) : '?';
+  }
+  function fix() {
+    try {
+      var head = document.querySelector('.dhead');
+      if (!head) return;
+      var img = head.querySelector('img.po, img');
+      var ok = !!(img && img.complete && img.naturalWidth > 0);
+      var have = head.querySelector('.ay-dfb');
+      if (ok) { if (have) have.parentNode.removeChild(have); return; }
+      if (have) return;
+      var h2 = head.querySelector('h2');
+      var tile = document.createElement('div');
+      tile.className = 'ay-dfb';
+      tile.setAttribute('aria-hidden', 'true');
+      tile.textContent = firstLetter(h2 ? h2.textContent : '');
+      var g = Math.round(120 + (String(h2 ? h2.textContent : '').length % 5) * 8);
+      tile.style.cssText = 'flex:0 0 auto;width:84px;height:120px;border-radius:12px;display:flex;align-items:center;'
+        + 'justify-content:center;font:900 34px/1 system-ui;color:#cfe0ff;'
+        + 'background:linear-gradient(150deg,hsl(' + g + ',46%,34%),hsl(' + ((g + 26) % 360) + ',18%,15%));'
+        + 'border:1px solid rgba(165,200,255,.16);margin-inline-end:10px';
+      head.insertBefore(tile, head.firstChild);
+    } catch (e) { }
+  }
+  fix();
+  try { setInterval(fix, 700); } catch (e) { }
+  try { document.addEventListener('click', function () { setTimeout(fix, 500); }, true); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay217_1_chipfix.js — v1046 (main 07:13, reviewer 2): the season chip «الموسم الأول» was painted with a transparent
+   background and a near-black text colour (measured bg rgba(0,0,0,0), fg rgb(4,18,43)) - unreadable. The rule: a chip
+   on a transparent background must carry light text, or it gets a background. This keeps the app's own colours and
+   only repairs the unreadable pair, on the detail head and on any other chip row. */
+(function () {
+  'use strict';
+  if (window.__ay217) return; window.__ay217 = 1;
+  var LIGHT = '#cfe0ff';
+  function alphaOf(bg) {
+    var m = /rgba?\(([^)]+)\)/.exec(bg || '');
+    if (!m) return 1;
+    var p = m[1].split(',').map(function (x) { return parseFloat(x); });
+    return p.length > 3 ? p[3] : 1;
+  }
+  function lum(c) {
+    var m = /rgba?\(([^)]+)\)/.exec(c || '');
+    if (!m) return 0;
+    var p = m[1].split(',').map(function (x) { return parseFloat(x); });
+    return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255;
+  }
+  function fix() {
+    try {
+      var sel = '.dhead button,.dhead .chip,.dhead [data-a="season"],.chips > *,.seasons button,.seasons > *,.sea > *,.sea button,[data-season-btn]';
+      var els = document.querySelectorAll(sel);
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i];
+        var cs = getComputedStyle(e);
+        var a = alphaOf(cs.backgroundColor);
+        if (a < 0.2 && lum(cs.color) < 0.5) {
+          e.style.setProperty('color', LIGHT, 'important');
+          if (e.style.getPropertyValue('border') === '') {
+            e.style.setProperty('border', '1px solid rgba(165,200,255,.35)', 'important');
+          }
+        }
+      }
+    } catch (e) { }
+  }
+  fix();
+  try { setInterval(fix, 700); } catch (e) { }
+  try { document.addEventListener('click', function () { setTimeout(fix, 350); }, true); } catch (e) { }
+})();
+
+</script>
+<script>
+/* v1052 (parent 07:33): app.html carried two conflicting useCol() definitions - one in the VOD section and one in
+   the live2 section - so the column decision depended on which closure asked. One writer now: AYUSE_COL keeps the
+   stricter rule (width >= 700 AND height >= 520), so a 460-tall viewport gets the full-width player. */
+(function () {
+  window.AYUSE_COL = function () {
+    try {
+      if (document.documentElement.classList.contains("tv")) return true;
+      return (window.innerWidth || 0) >= 700 && (window.innerHeight || 0) >= 520;
+    } catch (e) { return true; }
+  };
+})();
+
+</script>
+<script>
+/* v1053 (parent 07:36 + 07:38): the live screen's split (player + channel list) could land in the wrong
+   direction - the reviewer saw the list at x 951..1383 and the player column collapsed to 2x2, while the healthy
+   state has the list at 236..536 and the player 878 wide. #ay-live2 carries direction:rtl and html.ay-en flips it
+   to ltr, so the same flex row produced two different orders. Pin the row to one order and give the player column
+   a floor so it can never collapse, whatever else writes to this container. */
+(function () {
+  var css = ''
+    + '#ay-live2 .ayl2-b{direction:ltr!important}'
+    + '#ay-live2 .ayl2-b > *{min-width:0!important}'
+    + '#ay-live2 .ayl2-main{flex:1 1 auto!important;min-width:min(360px,100%)!important}'
+    + '#ay-live2 .ayl2-side{flex:0 0 clamp(280px,21vw,380px)!important;max-width:380px!important}'
+    + '#ay-live2 .ayl2-main > *{direction:rtl!important}'
+    + 'html.ay-en #ay-live2 .ayl2-main > *{direction:ltr!important}'
+    + '#ay-live2 .ayl2-v{min-height:140px!important}';
+  function add() {
+    var s = document.getElementById('ay219-livemin');
+    if (!s) { s = document.createElement('style'); s.id = 'ay219-livemin'; document.head.appendChild(s); }
+    s.textContent = css;
+  }
+  try { add(); } catch (e) {}
+  try { new MutationObserver(function () { if (!document.getElementById('ay219-livemin')) add(); }).observe(document.head, { childList: true }); } catch (e) {}
+})();
+
+</script>
+<script>
+/* v1054 (parent 07:38): the live split was decided once, at mount. Shrinking a playing player from 1440x900 to
+   1440x460 left the old column layout behind (video [1,270,505,285] inside a 1430-wide column, 235px of it under
+   the 236px rail). A fresh load at 460 was fine. Rebuild the screen when the viewport crosses the breakpoints or
+   changes size, debounced, and only when the live screen is mounted. */
+(function () {
+  if (window.__ay220) return;
+  window.__ay220 = 1;
+  var t = null, lastW = window.innerWidth, lastH = window.innerHeight;
+  function refit() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w === lastW && h === lastH) return;
+    lastW = w; lastH = h;
+    try {
+      if (!document.getElementById('ay-live2')) return;
+      if (window.render) window.render();
+    } catch (e) {}
+  }
+  function queue() { clearTimeout(t); t = setTimeout(refit, 160); }
+  window.addEventListener('resize', queue, true);
+  try {
+    var mqs = [matchMedia('(max-width:699px)'), matchMedia('(max-height:520px)')];
+    for (var i = 0; i < mqs.length; i++) {
+      if (mqs[i].addEventListener) mqs[i].addEventListener('change', queue);
+      else if (mqs[i].addListener) mqs[i].addListener(queue);
+    }
+  } catch (e) {}
+})();
+
+</script>
+<script>
+/* v1055 (07:40): measured on v1054 at 1440x900 with a live channel playing - document.elementFromPoint at
+   (720,450), (300,300) and (1000,100) all returned a full-screen VIDEO inside `.plwrap` (z-index 80, box
+   [0,0,1440,900], readyState 0, src ending /live///NaN.ts) sitting on top of the whole app, while the working
+   player (#aylv2 video, 876x494, readyState 4, 1920x1080) played underneath it. That is the reviewer's "blank
+   screen with sound". A stale full-screen player layer is left mounted; the in-page live player then opens
+   behind it. Hide and pause any `.plwrap` that does not host the live player whenever a channel is opened. */
+(function () {
+  if (window.__ay221) return;
+  window.__ay221 = 1;
+  function clearStale() {
+    try {
+      if (!document.getElementById('aylv2')) return;
+      var wraps = document.querySelectorAll('.plwrap');
+      for (var i = 0; i < wraps.length; i++) {
+        var w = wraps[i];
+        if (w.querySelector('#aylv2')) continue;
+        w.style.setProperty('display', 'none', 'important');
+        var vs = w.querySelectorAll('video');
+        for (var k = 0; k < vs.length; k++) { try { vs[k].pause(); } catch (e) {} }
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== document && !(t.getAttribute && t.getAttribute('data-a') === 'playlive')) t = t.parentNode;
+    if (t && t !== document) { setTimeout(clearStale, 40); setTimeout(clearStale, 300); }
+  }, true);
+  document.addEventListener('playing', function () { setTimeout(clearStale, 40); }, true);
+})();
+
+</script>
+<script>
+/* ay222_1_nanurl.js — v1112 (queue item "منع بناء URL بـNaN"): no request may be built from a broken parameter.
+   Measured cause: callers pass whatever id they hold - `A.epgFor(p, { id: chId })` with chId null, a channel object
+   without an id, or a number that came out NaN - and the provider URL is then assembled with "NaN" or "undefined"
+   inside it. The server answers with an error page, the app shows an empty EPG, and nothing says why.
+   This wraps window.api (the same pattern ay172 uses on fetch): if any parameter is missing, not finite, or the
+   literal "NaN"/"undefined"/"null", the call is refused before a URL is built, the reason is written to
+   __ayErrLog as {k:'badparam'}, and the caller's promise resolves with an empty object - the same shape a failed
+   call already gives it. Nothing else is touched, and a valid call is passed through unchanged. */
+(function () {
+  'use strict';
+  if (window.__ay222) return; window.__ay222 = 1;
+  /* v1120: an empty string is a legitimate parameter value (an "all categories" filter), so it is NOT bad. Only a
+     missing value, a non-finite number, or the literal text of a broken value counts. */
+  var BAD = { 'nan': 1, 'undefined': 1, 'null': 1 };
+  function bad(v) {
+    if (v === undefined || v === null) return true;
+    if (typeof v === 'number') return !isFinite(v);
+    if (typeof v === 'string') {
+      var s = v.trim().toLowerCase();
+      return !!BAD[s];
+    }
+    if (typeof v === 'boolean') return false;
+    return false;
+  }
+  function check(params) {
+    if (!params || typeof params !== 'object') return null;
+    for (var k in params) {
+      if (!Object.prototype.hasOwnProperty.call(params, k)) continue;
+      if (bad(params[k])) return k;
+    }
+    return null;
+  }
+  function install() {
+    var o = window.api;
+    if (!o || o.__ay222) return;
+    var w = function (pl, action, params, opts) {
+      var k = check(params);
+      if (k) {
+        try { (window.__ayErrLog = window.__ayErrLog || []).push({ k: 'badparam', action: String(action || ''), field: k, val: (typeof params[k]) + ':' + String(params[k]).slice(0, 16), at: Date.now() }); } catch (e) { }
+        return Promise.resolve({});
+      }
+      /* the action is left alone: some callers reach this through a different signature, and refusing a call whose
+         action this wrapper cannot read would break a request that works (measured: 14 refusals with no action). */
+
+      try { window.__ay222Pass = (window.__ay222Pass || 0) + 1; } catch (e) { }
+      return o.apply(this, arguments);
+    };
+    w.__ay222 = 1;
+    window.api = w;
+  }
+  install();
+  /* the app re-assigns window.api when a portal is chosen (ay113), so the wrapper is re-installed if it goes. */
+  try { setInterval(install, 1500); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay223_1_fitscreen.js — v1125. Reviewer 4 on v1119: at 390 the page scrolled 136px on all 14 screens, and the
+   cause is a height, not a scrollbar. Measured on v1124 at 390x844: `#app` is 906px tall on an 844px viewport,
+   because `#app{min-height:100vh}` plus `.screen{min-height:100vh}` sit BELOW the 62px status bar (#ay-sbar 52px +
+   10px gap). 62 + 844 = 906, so the screen always hangs past the bottom edge; on a phone whose browser chrome
+   shrinks the viewport further, the same 906px overflows by more (906 - 770 = 136, the number the reviewer saw).
+   Fix: the screen's minimum height is the space that is actually left under the bar, written to `--ayavail` and
+   re-measured when the viewport, the bar, or the screen changes. Television layout (`html.tv`) is untouched - it
+   has its own rail and never had this bar on top. No inline `!important` is used: `html:not(.tv) .screen` simply
+   outranks the plain `.screen` rule in app.html. */
+(function () {
+  'use strict';
+  if (window.__ay223) return; window.__ay223 = 1;
+  var st = document.createElement('style');
+  st.id = 'ay223-fit';
+  st.textContent = 'html:not(.tv) .screen{min-height:var(--ayavail,100vh)}';
+  (document.head || document.documentElement).appendChild(st);
+  var last = -1;
+  function fit() {
+    try {
+      var root = document.documentElement;
+      if (root.classList.contains('tv')) { if (last !== -2) { root.style.removeProperty('--ayavail'); last = -2; } return; }
+      var sc = document.querySelector('#app > .screen') || document.querySelector('#app .screen');
+      if (!sc) return;
+      var top = Math.round(sc.getBoundingClientRect().top);
+      if (top < 0) return;
+      var avail = Math.max(240, Math.round(window.innerHeight - top));
+      if (avail === last) return;
+      last = avail;
+      root.style.setProperty('--ayavail', avail + 'px');
+    } catch (e) { }
+  }
+  window.__ay223fit = fit;
+  fit();
+  try { window.addEventListener('resize', fit, { passive: true }); } catch (e) { window.addEventListener('resize', fit); }
+  try { window.addEventListener('orientationchange', fit, { passive: true }); } catch (e) { }
+  /* the status bar changes height with the screen (52 on play, 64 on phone, 80 on tablet) and its own module writes
+     that inline, so watch the element itself rather than guessing a number. */
+  try {
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { fit(); });
+      var hook = function () { var b = document.getElementById('ay-sbar'); if (b) { ro.observe(b); fit(); } };
+      hook();
+      var n = 0, t = setInterval(function () { hook(); if (++n > 40) clearInterval(t); }, 500);
+    }
+  } catch (e) { }
+  /* a screen swap re-creates `.screen`, so re-measure shortly after any change inside #app. */
+  try {
+    var app = document.getElementById('app');
+    if (app && window.MutationObserver) {
+      new MutationObserver(function () { fit(); }).observe(app, { childList: true });
+    }
+  } catch (e) { }
+  try { setInterval(fit, 900); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay224_1_homehero.js — v1131. Ahmed (video 10:23, relayed 10:26) wants the home screen to follow IPTV Smart's
+   home: a wide hero banner at the top, then the rows. Measured on v1128 at 390: our home starts with the greeting,
+   the subscription chip, the big section tiles and the small chips, and has no hero at all.
+   This adds the hero ABOVE the first row and touches nothing else - no row is removed, moved or restyled, so the
+   rule «مفيش حاجة تتشال أو تتحرك أو تختفي» still holds while the missing piece is filled in. The hero takes the
+   first real card of the first row: its own poster and its own title, and clicking it opens that same item, so
+   there is no invented data and no second code path to the player. */
+(function () {
+  'use strict';
+  if (window.__ay224) return; window.__ay224 = 1;
+  var st = document.createElement('style');
+  st.id = 'ay224-hero';
+  st.textContent = ''
+    /* the app already HAS a home hero (.ayhero with .art/.kick/.ttl/.meta/.b1/.b2). It is hidden on every non-TV
+       layout by app.html's `html:not(.tv) .ayhero{display:none!important}` (line 16240), which is why the home
+       screen starts with the greeting instead of a banner. This raises specificity only - no second component. */
+    + 'html:not(.tv) .ayhero.ayhero{display:block!important}';
+  (document.head || document.documentElement).appendChild(st);
+  function EN() { try { return (window.AY_LANG === 'en') || document.documentElement.classList.contains('ay-en'); } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  function home() {
+    try { return !!(window.R && R.name === 'home'); } catch (e) { return false; }
+  }
+  function build() {
+    try {
+      if (!home()) return;
+      var host = document.querySelector('#live-body') || document.querySelector('.screen .content');
+      if (!host) return;
+      var hero = host.querySelector('.ayhero');
+      if (!hero) return;
+      var sec = host.querySelector('.aysec');
+      var card = sec ? sec.querySelector('.ayc') : null;
+      var img = card ? card.querySelector('img') : null;
+      var tEl = card ? card.querySelector('.pt') : null;
+      /* the hero's fanart and title come from the first card of the first row - the app's own item, its own poster,
+         its own title, and its own click target. Nothing invented, and no data is copied into a second store. */
+      if (img && img.src) {
+        var fan = hero.querySelector('.fan img') || hero.querySelector('.fan');
+        if (fan && fan.tagName === 'IMG' && fan.src !== img.src) fan.src = img.src;
+      }
+      var ttl = hero.querySelector('.ttl');
+      if (ttl && !String(ttl.textContent || '').trim() && tEl) ttl.textContent = String(tEl.textContent || '').trim();
+      var kick = hero.querySelector('.kick');
+      if (kick && !String(kick.textContent || '').trim()) kick.textContent = T('مختار لك', 'Featured for you');
+      var b1 = hero.querySelector('.b1');
+      if (b1 && !String(b1.textContent || '').trim()) b1.textContent = T('شاهد الآن', 'Watch now');
+      if (b1 && card && !b1.__ay224) {
+        b1.__ay224 = 1;
+        b1.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); try { card.click(); } catch (e) { } });
+      }
+    } catch (e) { }
+  }
+  window.__ay224build = build;
+  build();
+  var t = 0;
+  try {
+    if (window.MutationObserver) {
+      new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = 0; build(); }, 120); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
+  } catch (e) { }
+  try { setInterval(build, 1200); } catch (e) { }
+})();
+
+</script>
+<script>
+/* v1063 (parent 07:50): fix at the source, one decision per box.
+   1. #ay-live2 sat in a single column of the #live-body.live3 grid (210/547/476) instead of spanning it -
+      measured 798 wide at 1280 instead of 1265, and the player inherited the loss (the 574 card).
+   2. The video's height came from the source: 872x490 inside an 874x340 box.
+   The list's own display is decided in ay51/ay72 now (side hidden while a channel plays unless the drawer is
+   open), so nothing here touches it. */
+(function () {
+  if (window.__ay226) return;
+  window.__ay226 = 1;
+  var css = ''
+    + 'html #live-body.live3 #ay-live2,html #live-body.live3>#ay-live2{grid-column:1/-1!important;width:100%!important;min-width:0!important}'
+    + 'html.ay-play #ay-live2 .ayl2-v{aspect-ratio:16/9!important;width:100%!important;height:auto!important;max-height:100%!important;overflow:hidden!important}'
+    + 'html.ay-play #ay-live2 video{width:100%!important;height:100%!important;object-fit:contain!important;max-height:100%!important}';
+  function add() {
+    var s = document.getElementById('ay226-livefit');
+    if (!s) { s = document.createElement('style'); s.id = 'ay226-livefit'; document.head.appendChild(s); }
+    s.textContent = css;
+  }
+  try { add(); } catch (e) {}
+  try { new MutationObserver(function () { if (!document.getElementById('ay226-livefit')) add(); }).observe(document.head, { childList: true }); } catch (e) {}
+})();
+
+</script>
+<script>
+/* ay302_1_mobbottom.js — the bottom tab bar (#ay-mnav, fixed, z 9990, 77 tall at 390x844) covered the last
+   row of the live channel list: measured on 390x844 the list ended at y=806 while the bar starts at 767, and
+   with nothing left to scroll the last row and its «⋯» button could not be touched - elementFromPoint over
+   the row returned the bar, not the row. This gives the live list a bottom padding equal to the bar's real
+   height + 8, so its last row can always be scrolled clear of the bar. Mobile only (<=699px); no other box,
+   no other screen, no new control. */
+(function () {
+  if (window.__ay302) return; window.__ay302 = 1;
+  function barH() {
+    try {
+      var b = document.getElementById('ay-mnav');
+      if (b) { var r = b.getBoundingClientRect(); if (r.height > 20) return Math.round(r.height); }
+    } catch (e) { }
+    return 72;
+  }
+  function css() {
+    var pad = barH() + 8;
+    return '@media (max-width:699px){'
+      + '#ay-live2 .ayl2-list{padding-bottom:' + pad + 'px!important}'
+      + '#ay-live2 .ayl2-side{padding-bottom:' + pad + 'px!important}'
+      + '}';
+  }
+  function inject() {
+    try {
+      var t = css();
+      var old = document.getElementById('ay302-css');
+      if (old && old.textContent === t) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay302-css'; s.textContent = t;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  inject();
+  try { setInterval(inject, 1200); } catch (e) { }
+  try { window.addEventListener('resize', inject); } catch (e) { }
+})();
+
+</script>
+<script>/* ay-css-audit: an unclosed @media block silently swallows every rule after it. */
+(function(){try{var bad=[],n=0;var sh=document.styleSheets;for(var i=0;i<sh.length;i++){var rs;try{rs=sh[i].cssRules}catch(e){continue}if(!rs)continue;
+for(var j=0;j<rs.length;j++){var r=rs[j];if(r.type===4&&r.cssRules&&r.cssRules.length>28){bad.push([i,j,(r.conditionText||'').slice(0,60),r.cssRules.length]);}}}
+window.__AY_CSS_AUDIT=bad;if(bad.length){console.warn('AY-CSS suspicious media block',JSON.stringify(bad));}}catch(e){}})();
+</script>
+</body>
+</html>

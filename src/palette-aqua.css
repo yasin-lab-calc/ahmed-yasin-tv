@@ -1,0 +1,64 @@
+/* palette أزرق أكوا */
+:root {
+  --bg: #06101F;
+  --bg-2: #0A1728;
+  --surface-1: #0F2036;
+  --surface-2: #142B46;
+  --surface-3: #1B3A5C;
+  --line: #1F3F63;
+  --line-2: #2C5580;
+  --line-3: #3E6E9E;
+  --tint-1: #0A2C4F;
+  --accent: #3B9EFF;
+  --accent-2: #16C7D9;
+  --accent-3: #1770C9;
+  --accent-soft: rgba(59,158,255,0.16);
+  --accent-a0: rgba(59,158,255,0.0);
+  --accent-a3: rgba(59,158,255,0.03);
+  --accent-a5: rgba(59,158,255,0.05);
+  --accent-a7: rgba(59,158,255,0.07);
+  --accent-a10: rgba(59,158,255,0.1);
+  --accent-a12: rgba(59,158,255,0.12);
+  --accent-a13: rgba(59,158,255,0.13);
+  --accent-a14: rgba(59,158,255,0.14);
+  --accent-a15: rgba(59,158,255,0.15);
+  --accent-a16: rgba(59,158,255,0.16);
+  --accent-a18: rgba(59,158,255,0.18);
+  --accent-a20: rgba(59,158,255,0.2);
+  --accent-a22: rgba(59,158,255,0.22);
+  --accent-a30: rgba(59,158,255,0.3);
+  --accent-a32: rgba(59,158,255,0.32);
+  --accent-a35: rgba(59,158,255,0.35);
+  --accent-a38: rgba(59,158,255,0.38);
+  --accent-a40: rgba(59,158,255,0.4);
+  --accent-a42: rgba(59,158,255,0.42);
+  --accent-a45: rgba(59,158,255,0.45);
+  --accent-a50: rgba(59,158,255,0.5);
+  --accent-a55: rgba(59,158,255,0.55);
+  --accent-a60: rgba(59,158,255,0.6);
+  --bg-a0: rgba(6,16,31,0.0);
+  --bg-a15: rgba(6,16,31,0.15);
+  --bg-a45: rgba(6,16,31,0.45);
+  --bg-a55: rgba(6,16,31,0.55);
+  --bg-a60: rgba(6,16,31,0.6);
+  --bg-a66: rgba(6,16,31,0.66);
+  --bg-a72: rgba(6,16,31,0.72);
+  --bg-a78: rgba(6,16,31,0.78);
+  --bg-a80: rgba(6,16,31,0.8);
+  --surface-a55: rgba(15,32,54,0.55);
+  --surface-a62: rgba(15,32,54,0.62);
+  --surface-a72: rgba(15,32,54,0.72);
+  --surface-a78: rgba(15,32,54,0.78);
+  --surface-a92: rgba(15,32,54,0.92);
+  --surface-a94: rgba(15,32,54,0.94);
+  --surface-a96: rgba(15,32,54,0.96);
+  --fg: #FFFFFF;
+  --fg-2: #D8E6F7;
+  --fg-3: #B7CBE3;
+  --meta: #8FA8C4;
+  --dim: #6B85A2;
+  --err: #E8736B;
+  --ok: #3FC7A4;
+}
+
+html body { background-image: radial-gradient(130% 70% at 50% 0%, #14406B 0%, #0A1B31 46%, #06101F 100%); background-repeat: no-repeat; background-attachment: fixed; }

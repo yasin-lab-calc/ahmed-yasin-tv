@@ -1,0 +1,342 @@
+   sliced with no ellipsis. Every card title now gets exactly two lines and an ellipsis, at every width. */
+(function () {
+  'use strict';
+  if (window.__ay214) return; window.__ay214 = 1;
+  var CSS = 'html body .ayc .pt,html body #ay-ov .ayc .pt,html body .crow>button.ayc .pt{'
+    + 'display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;'
+    + 'overflow:hidden!important;white-space:normal!important;'
+    /* v1042 (main 07:17, decision ب): 11.5px is too small for a TV app and the title is the second most important
+       thing on a card. Two lines at 14px / 28px line-height = 56px, ellipsis after the second line. */
+    + 'font-size:14px!important;line-height:28px!important;'
+    + 'height:56px!important;min-height:56px!important;max-height:56px!important}'
+    /* the card grows with the taller title so the rows stay even and nothing overlaps the chip under it */
+    + 'html body .ayc{height:auto!important;min-height:0!important}'
+    + 'html body .ayc .ph{flex:0 0 auto!important}';
+  function put() {
+    try {
+      var st = document.getElementById('ay214-css');
+      if (!st) {
+        st = document.createElement('style');
+        st.id = 'ay214-css';
+        (document.head || document.documentElement).appendChild(st);
+      }
+      if (st.textContent !== CSS) st.textContent = CSS;
+      /* the app re-injects its own stylesheet on a timer, so keep this one last in the document */
+      if (st.parentNode && st.parentNode.lastChild !== st) st.parentNode.appendChild(st);
+    } catch (e) { }
+  }
+  /* v1043: the app pins font-size and line-height on these titles from a rule with an id in it, which beats any
+     stylesheet rule of ours (measured: line-height stayed 22.4px = 1.6em, so the 56px box held 2.5 lines and the
+     second line was sliced). Inline with important is the only writer the app cannot outrank. */
+  function pin() {
+    try {
+      var ps = document.querySelectorAll('.ayc .pt');
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i];
+        if (p.style.getPropertyValue('font-size') !== '14px') p.style.setProperty('font-size', '14px', 'important');
+        if (p.style.getPropertyValue('line-height') !== '28px') p.style.setProperty('line-height', '28px', 'important');
+        if (p.style.getPropertyValue('height') !== '56px') {
+          p.style.setProperty('height', '56px', 'important');
+          p.style.setProperty('min-height', '56px', 'important');
+          p.style.setProperty('max-height', '56px', 'important');
+        }
+      }
+    } catch (e) { }
+  }
+  put();
+  pin();
+  try { setInterval(function () { put(); pin(); }, 700); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay215_1_dtop.js — v1044 (main 07:13, reviewer 2): the film/series detail screen opened with an empty band above
+   the title. Measured on 390 (v1041): .dtop = [0,225,390,131] while its banner .bdv was 0x0 - 131px of nothing.
+   When the screen has no backdrop to paint, the band is removed instead of reserving space. */
+(function () {
+  'use strict';
+  if (window.__ay215) return; window.__ay215 = 1;
+  function fix() {
+    try {
+      var tops = document.querySelectorAll('.dtop');
+      for (var i = 0; i < tops.length; i++) {
+        var t = tops[i];
+        if (!t || t.getAttribute('data-ay215') === '1') continue;
+        var bdv = t.querySelector('.bdv');
+        var im = t.querySelector('img');
+        var hasArt = false;
+        try {
+          if (bdv) { var r = bdv.getBoundingClientRect(); hasArt = r.height > 8 && r.width > 8; }
+          if (!hasArt && im) hasArt = !!(im.complete && im.naturalWidth > 0);
+          if (!hasArt) {
+            var cs = getComputedStyle(t);
+            hasArt = cs.backgroundImage && cs.backgroundImage !== 'none' && cs.backgroundImage.indexOf('url(') >= 0;
+          }
+        } catch (e) { }
+        if (!hasArt) {
+          t.style.setProperty('display', 'none', 'important');
+          t.setAttribute('data-ay215', '1');
+        }
+      }
+    } catch (e) { }
+  }
+  fix();
+  try { setInterval(fix, 600); } catch (e) { }
+  try { document.addEventListener('click', function () { setTimeout(fix, 400); }, true); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay216_1_dposter.js — v1045 (main 07:13, reviewer 2): a film with no artwork opened a detail screen with an empty
+   .dhead - no picture, no placeholder, nothing. The cards already fall back to a letter tile (.plh); the detail
+   screen gets the same tile, built from the title, so the page never opens with a blank poster slot. */
+(function () {
+  'use strict';
+  if (window.__ay216) return; window.__ay216 = 1;
+  function firstLetter(t) {
+    var s = String(t || '').replace(/^[\s"'«»(\[]+/, '');
+    return s ? s.charAt(0) : '?';
+  }
+  function fix() {
+    try {
+      var head = document.querySelector('.dhead');
+      if (!head) return;
+      var img = head.querySelector('img.po, img');
+      var ok = !!(img && img.complete && img.naturalWidth > 0);
+      var have = head.querySelector('.ay-dfb');
+      if (ok) { if (have) have.parentNode.removeChild(have); return; }
+      if (have) return;
+      var h2 = head.querySelector('h2');
+      var tile = document.createElement('div');
+      tile.className = 'ay-dfb';
+      tile.setAttribute('aria-hidden', 'true');
+      tile.textContent = firstLetter(h2 ? h2.textContent : '');
+      var g = Math.round(120 + (String(h2 ? h2.textContent : '').length % 5) * 8);
+      tile.style.cssText = 'flex:0 0 auto;width:84px;height:120px;border-radius:12px;display:flex;align-items:center;'
+        + 'justify-content:center;font:900 34px/1 system-ui;color:#cfe0ff;'
+        + 'background:linear-gradient(150deg,hsl(' + g + ',46%,34%),hsl(' + ((g + 26) % 360) + ',18%,15%));'
+        + 'border:1px solid rgba(165,200,255,.16);margin-inline-end:10px';
+      head.insertBefore(tile, head.firstChild);
+    } catch (e) { }
+  }
+  fix();
+  try { setInterval(fix, 700); } catch (e) { }
+  try { document.addEventListener('click', function () { setTimeout(fix, 500); }, true); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay217_1_chipfix.js — v1046 (main 07:13, reviewer 2): the season chip «الموسم الأول» was painted with a transparent
+   background and a near-black text colour (measured bg rgba(0,0,0,0), fg rgb(4,18,43)) - unreadable. The rule: a chip
+   on a transparent background must carry light text, or it gets a background. This keeps the app's own colours and
+   only repairs the unreadable pair, on the detail head and on any other chip row. */
+(function () {
+  'use strict';
+  if (window.__ay217) return; window.__ay217 = 1;
+  var LIGHT = '#cfe0ff';
+  function alphaOf(bg) {
+    var m = /rgba?\(([^)]+)\)/.exec(bg || '');
+    if (!m) return 1;
+    var p = m[1].split(',').map(function (x) { return parseFloat(x); });
+    return p.length > 3 ? p[3] : 1;
+  }
+  function lum(c) {
+    var m = /rgba?\(([^)]+)\)/.exec(c || '');
+    if (!m) return 0;
+    var p = m[1].split(',').map(function (x) { return parseFloat(x); });
+    return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255;
+  }
+  function fix() {
+    try {
+      var sel = '.dhead button,.dhead .chip,.dhead [data-a="season"],.chips > *,.seasons button,.seasons > *,.sea > *,.sea button,[data-season-btn]';
+      var els = document.querySelectorAll(sel);
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i];
+        var cs = getComputedStyle(e);
+        var a = alphaOf(cs.backgroundColor);
+        if (a < 0.2 && lum(cs.color) < 0.5) {
+          e.style.setProperty('color', LIGHT, 'important');
+          if (e.style.getPropertyValue('border') === '') {
+            e.style.setProperty('border', '1px solid rgba(165,200,255,.35)', 'important');
+          }
+        }
+      }
+    } catch (e) { }
+  }
+  fix();
+  try { setInterval(fix, 700); } catch (e) { }
+  try { document.addEventListener('click', function () { setTimeout(fix, 350); }, true); } catch (e) { }
+})();
+
+</script>
+<script>
+/* v1052 (parent 07:33): app.html carried two conflicting useCol() definitions - one in the VOD section and one in
+   the live2 section - so the column decision depended on which closure asked. One writer now: AYUSE_COL keeps the
+   stricter rule (width >= 700 AND height >= 520), so a 460-tall viewport gets the full-width player. */
+(function () {
+  window.AYUSE_COL = function () {
+    try {
+      if (document.documentElement.classList.contains("tv")) return true;
+      return (window.innerWidth || 0) >= 700 && (window.innerHeight || 0) >= 520;
+    } catch (e) { return true; }
+  };
+})();
+
+</script>
+<script>
+/* v1053 (parent 07:36 + 07:38): the live screen's split (player + channel list) could land in the wrong
+   direction - the reviewer saw the list at x 951..1383 and the player column collapsed to 2x2, while the healthy
+   state has the list at 236..536 and the player 878 wide. #ay-live2 carries direction:rtl and html.ay-en flips it
+   to ltr, so the same flex row produced two different orders. Pin the row to one order and give the player column
+   a floor so it can never collapse, whatever else writes to this container. */
+(function () {
+  var css = ''
+    + '#ay-live2 .ayl2-b{direction:ltr!important}'
+    + '#ay-live2 .ayl2-b > *{min-width:0!important}'
+    + '#ay-live2 .ayl2-main{flex:1 1 auto!important;min-width:min(360px,100%)!important}'
+    + '#ay-live2 .ayl2-side{flex:0 0 clamp(280px,21vw,380px)!important;max-width:380px!important}'
+    + '#ay-live2 .ayl2-main > *{direction:rtl!important}'
+    + 'html.ay-en #ay-live2 .ayl2-main > *{direction:ltr!important}'
+    + '#ay-live2 .ayl2-v{min-height:140px!important}';
+  function add() {
+    var s = document.getElementById('ay219-livemin');
+    if (!s) { s = document.createElement('style'); s.id = 'ay219-livemin'; document.head.appendChild(s); }
+    s.textContent = css;
+  }
+  try { add(); } catch (e) {}
+  try { new MutationObserver(function () { if (!document.getElementById('ay219-livemin')) add(); }).observe(document.head, { childList: true }); } catch (e) {}
+})();
+
+</script>
+<script>
+/* v1054 (parent 07:38): the live split was decided once, at mount. Shrinking a playing player from 1440x900 to
+   1440x460 left the old column layout behind (video [1,270,505,285] inside a 1430-wide column, 235px of it under
+   the 236px rail). A fresh load at 460 was fine. Rebuild the screen when the viewport crosses the breakpoints or
+   changes size, debounced, and only when the live screen is mounted. */
+(function () {
+  if (window.__ay220) return;
+  window.__ay220 = 1;
+  var t = null, lastW = window.innerWidth, lastH = window.innerHeight;
+  function refit() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w === lastW && h === lastH) return;
+    lastW = w; lastH = h;
+    try {
+      if (!document.getElementById('ay-live2')) return;
+      if (window.render) window.render();
+    } catch (e) {}
+  }
+  function queue() { clearTimeout(t); t = setTimeout(refit, 160); }
+  window.addEventListener('resize', queue, true);
+  try {
+    var mqs = [matchMedia('(max-width:699px)'), matchMedia('(max-height:520px)')];
+    for (var i = 0; i < mqs.length; i++) {
+      if (mqs[i].addEventListener) mqs[i].addEventListener('change', queue);
+      else if (mqs[i].addListener) mqs[i].addListener(queue);
+    }
+  } catch (e) {}
+})();
+
+</script>
+<script>
+/* v1055 (07:40): measured on v1054 at 1440x900 with a live channel playing - document.elementFromPoint at
+   (720,450), (300,300) and (1000,100) all returned a full-screen VIDEO inside `.plwrap` (z-index 80, box
+   [0,0,1440,900], readyState 0, src ending /live///NaN.ts) sitting on top of the whole app, while the working
+   player (#aylv2 video, 876x494, readyState 4, 1920x1080) played underneath it. That is the reviewer's "blank
+   screen with sound". A stale full-screen player layer is left mounted; the in-page live player then opens
+   behind it. Hide and pause any `.plwrap` that does not host the live player whenever a channel is opened. */
+(function () {
+  if (window.__ay221) return;
+  window.__ay221 = 1;
+  function clearStale() {
+    try {
+      if (!document.getElementById('aylv2')) return;
+      var wraps = document.querySelectorAll('.plwrap');
+      for (var i = 0; i < wraps.length; i++) {
+        var w = wraps[i];
+        if (w.querySelector('#aylv2')) continue;
+        w.style.setProperty('display', 'none', 'important');
+        var vs = w.querySelectorAll('video');
+        for (var k = 0; k < vs.length; k++) { try { vs[k].pause(); } catch (e) {} }
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== document && !(t.getAttribute && t.getAttribute('data-a') === 'playlive')) t = t.parentNode;
+    if (t && t !== document) { setTimeout(clearStale, 40); setTimeout(clearStale, 300); }
+  }, true);
+  document.addEventListener('playing', function () { setTimeout(clearStale, 40); }, true);
+})();
+
+</script>
+<script>
+/* v1063 (parent 07:50): fix at the source, one decision per box.
+   1. #ay-live2 sat in a single column of the #live-body.live3 grid (210/547/476) instead of spanning it -
+      measured 798 wide at 1280 instead of 1265, and the player inherited the loss (the 574 card).
+   2. The video's height came from the source: 872x490 inside an 874x340 box.
+   The list's own display is decided in ay51/ay72 now (side hidden while a channel plays unless the drawer is
+   open), so nothing here touches it. */
+(function () {
+  if (window.__ay226) return;
+  window.__ay226 = 1;
+  var css = ''
+    + 'html #live-body.live3 #ay-live2,html #live-body.live3>#ay-live2{grid-column:1/-1!important;width:100%!important;min-width:0!important}'
+    + 'html.ay-play #ay-live2 .ayl2-v{aspect-ratio:16/9!important;width:100%!important;height:auto!important;max-height:100%!important;overflow:hidden!important}'
+    + 'html.ay-play #ay-live2 video{width:100%!important;height:100%!important;object-fit:contain!important;max-height:100%!important}';
+  function add() {
+    var s = document.getElementById('ay226-livefit');
+    if (!s) { s = document.createElement('style'); s.id = 'ay226-livefit'; document.head.appendChild(s); }
+    s.textContent = css;
+  }
+  try { add(); } catch (e) {}
+  try { new MutationObserver(function () { if (!document.getElementById('ay226-livefit')) add(); }).observe(document.head, { childList: true }); } catch (e) {}
+})();
+
+</script>
+<script>
+/* ay302_1_mobbottom.js — the bottom tab bar (#ay-mnav, fixed, z 9990, 77 tall at 390x844) covered the last
+   row of the live channel list: measured on 390x844 the list ended at y=806 while the bar starts at 767, and
+   with nothing left to scroll the last row and its «⋯» button could not be touched - elementFromPoint over
+   the row returned the bar, not the row. This gives the live list a bottom padding equal to the bar's real
+   height + 8, so its last row can always be scrolled clear of the bar. Mobile only (<=699px); no other box,
+   no other screen, no new control. */
+(function () {
+  if (window.__ay302) return; window.__ay302 = 1;
+  function barH() {
+    try {
+      var b = document.getElementById('ay-mnav');
+      if (b) { var r = b.getBoundingClientRect(); if (r.height > 20) return Math.round(r.height); }
+    } catch (e) { }
+    return 72;
+  }
+  function css() {
+    var pad = barH() + 8;
+    return '@media (max-width:699px){'
+      + '#ay-live2 .ayl2-list{padding-bottom:' + pad + 'px!important}'
+      + '#ay-live2 .ayl2-side{padding-bottom:' + pad + 'px!important}'
+      + '}';
+  }
+  function inject() {
+    try {
+      var t = css();
+      var old = document.getElementById('ay302-css');
+      if (old && old.textContent === t) return;
+      var s = old || document.createElement('style');
+      s.id = 'ay302-css'; s.textContent = t;
+      if (!old) (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  inject();
+  try { setInterval(inject, 1200); } catch (e) { }
+  try { window.addEventListener('resize', inject); } catch (e) { }
+})();
+
+</script>
+<script>/* ay-css-audit: an unclosed @media block silently swallows every rule after it. */
+(function(){try{var bad=[],n=0;var sh=document.styleSheets;for(var i=0;i<sh.length;i++){var rs;try{rs=sh[i].cssRules}catch(e){continue}if(!rs)continue;
+for(var j=0;j<rs.length;j++){var r=rs[j];if(r.type===4&&r.cssRules&&r.cssRules.length>28){bad.push([i,j,(r.conditionText||'').slice(0,60),r.cssRules.length]);}}}
+window.__AY_CSS_AUDIT=bad;if(bad.length){console.warn('AY-CSS suspicious media block',JSON.stringify(bad));}}catch(e){}})();
+</script>
+</body>
+      </html>

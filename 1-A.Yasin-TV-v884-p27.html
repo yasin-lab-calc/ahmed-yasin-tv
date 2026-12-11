@@ -1,0 +1,212 @@
+      if (h && !h.__ay199obs) { h.__ay199obs = 1; new MutationObserver(function () { build(); }).observe(h, { childList: true, subtree: true }); }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch (e) { }
+  try { setInterval(build, 500); } catch (e) { }
+  try { window.addEventListener('resize', function () { try { document.documentElement.classList.remove('ay-more'); } catch (e) { } hideT = null; build(); }); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v875: the subscription chip on the home screen.
+   Main (1:59): the first paint showed an English "Subscription not active" before the saved subscription had loaded,
+   in an Arabic app. Two things are fixed here without touching the app's own render:
+     1. the empty state reads as a sentence in the app's language and tells the user what to do;
+     2. the chip stays invisible until either a subscription is known or 2.5s have passed, so a slow load cannot
+        flash "no subscription" at someone who has one.
+   The app re-renders the home, so the text is re-applied on every mutation. */
+(function () {
+  'use strict';
+  if (window.__ay200) return; window.__ay200 = 1;
+  var T0 = Date.now();
+  var AR = '\u0645\u0641\u064a\u0634 \u0627\u0634\u062a\u0631\u0627\u0643 \u0645\u062a\u0633\u062c\u0651\u0644 \u2014 \u0636\u064a\u0641 \u0642\u0627\u0626\u0645\u062a\u0643 \u0645\u0646 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a';
+  var EN = 'No subscription saved - add your list from Settings';
+  function isEN() {
+    try { return document.documentElement.classList.contains('ay-en') || localStorage.getItem('ayt_lang') === 'en'; }
+    catch (e) { return false; }
+  }
+  function acct() {
+    try { return (window.S && S.acct && (S.acct.exp || S.acct.status)) ? S.acct : null; } catch (e) { return null; }
+  }
+  function emptyText(t) {
+    return /^\s*(\u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643 \u063a\u064a\u0631 \u0645\u062a\u0641\u0639\u0651\u0644|Subscription not active)\s*$/.test(t || '');
+  }
+  function openAdd() {
+    try {
+      var s = document.querySelector('[data-ay-nav="settings"],.ay-item[data-ay-nav="settings"]');
+      if (s) { s.click(); }
+      setTimeout(function () {
+        try {
+          var cands = document.querySelectorAll('button,a,[role="button"]');
+          for (var i = 0; i < cands.length; i++) {
+            var tx = (cands[i].textContent || '').trim();
+            if (tx === '\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629' || tx === '\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u0623\u0648 \u062a\u0628\u062f\u064a\u0644\u0647\u0627' || tx === 'Add list') {
+              cands[i].click();
+              return;
+            }
+          }
+        } catch (e) { }
+      }, 700);
+    } catch (e) { }
+  }
+  function fix() {
+    try {
+      var chip = document.querySelector('.ay-chip');
+      if (!chip) return;
+      var a = acct();
+      var t = (chip.textContent || '').trim();
+      if (emptyText(t)) {
+        if (!a && (Date.now() - T0) < 2500) {
+          chip.style.setProperty('visibility', 'hidden', 'important');
+          return;
+        }
+        chip.style.removeProperty('visibility');
+        chip.textContent = isEN() ? EN : AR;
+        chip.style.setProperty('cursor', 'pointer', 'important');
+        if (!chip.__ay200) {
+          chip.__ay200 = 1;
+          chip.addEventListener('click', openAdd, true);
+        }
+      } else if (a) {
+        chip.style.removeProperty('visibility');
+      }
+    } catch (e) { }
+  }
+  fix();
+  try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) { }
+  try { setInterval(fix, 600); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v878: the first-run screen on a TV remote.
+   Measured by reviewer 5 (TV mode): Enter on a tab (هاتفك / تلفاز آخر / Xtream / M3U) switches the form but leaves
+   focus on BODY (3/3), and the M3U fields (#u-name, #f-url, #f-xmltv, #f-epg) cannot be reached with the arrows at
+   all - 6 ArrowDown presses walked the sidebar instead. The same form inside Settings works (4 ArrowDown = name ->
+   host -> user -> pass), so this only has to move focus into the new panel and give the fields a simple grid. */
+(function () {
+  'use strict';
+  if (window.__ay201) return; window.__ay201 = 1;
+  var PANELS = ['l-tv2', 'l-phone', 'l-xt', 'l-m3u'];
+  function isTV() {
+    try { return document.documentElement.classList.contains('tv') || window.AY_TV === true; } catch (e) { return false; }
+  }
+  function vis(e) {
+    try { var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.offsetParent !== null; } catch (x) { return false; }
+  }
+  function activePanel() {
+    for (var i = 0; i < PANELS.length; i++) {
+      var el = document.getElementById(PANELS[i]);
+      if (el && el.style.display !== 'none' && vis(el)) return el;
+    }
+    return null;
+  }
+  function fields() {
+    var p = activePanel();
+    if (!p) return [];
+    return [].slice.call(p.querySelectorAll('input,select,textarea')).filter(vis);
+  }
+  function loginVisible() {
+    try {
+      var a = document.getElementById('l-tabs') || document.getElementById('l-tabs2');
+      return !!(a && vis(a));
+    } catch (e) { return false; }
+  }
+  function chips() {
+    return [].slice.call(document.querySelectorAll('#l-tabs .chip,#l-tabs2 .chip')).filter(vis);
+  }
+  function focusFirst() {
+    try {
+      var f = fields();
+      if (!f.length) return false;
+      f[0].focus();
+      try { f[0].scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { }
+      return true;
+    } catch (e) { return false; }
+  }
+  function moveField(dir) {
+    var f = fields();
+    if (!f.length) return false;
+    var i = f.indexOf(document.activeElement);
+    if (i < 0) { f[0].focus(); return true; }
+    var n = f[i + dir];
+    if (!n) return false;
+    n.focus();
+    try { n.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { }
+    return true;
+  }
+  function moveChip(dir) {
+    var c = chips();
+    if (!c.length) return false;
+    var i = c.indexOf(document.activeElement);
+    if (i < 0) { c[0].focus(); return true; }
+    var n = c[i + dir] || c[i];
+    n.focus();
+    try { n.click(); } catch (e) { }
+    return true;
+  }
+  /* Enter on a tab: the app switches the panel, then focus is ours to place. */
+  try {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      while (t && t !== document.body) {
+        if (t.getAttribute && t.getAttribute('data-a') === 'ptype') { setTimeout(focusFirst, 140); return; }
+        t = t.parentNode;
+      }
+    }, true);
+  } catch (e) { }
+  try {
+    document.addEventListener('keydown', function (ev) {
+      if (!isTV()) return;
+      var k = ev.key;
+      /* v879: Escape and Backspace did nothing on this screen (reviewer 5, 2/2) because no keyboard handler was
+         attached to it. They now take the same exit the «إلغاء» button takes. */
+      if (k === 'Escape' || k === 'Backspace') {
+        if (!loginVisible()) return;
+        var cancel = document.querySelector('[data-a="ph-cancel"]');
+        if (cancel) {
+          ev.preventDefault(); ev.stopPropagation();
+          cancel.click();
+        }
+        return;
+      }
+      if (k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+      var t = document.activeElement;
+      if (!t || t === document.body) {
+        if (k === 'ArrowDown' && focusFirst()) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      var isChip = !!(t.classList && t.classList.contains('chip'));
+      var isField = /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName);
+      if (isChip && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+        if (moveChip(k === 'ArrowRight' ? 1 : -1)) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      if (isChip && k === 'ArrowDown') {
+        if (focusFirst()) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      if (isField) {
+        if (k === 'ArrowDown') { if (moveField(1)) { ev.preventDefault(); ev.stopPropagation(); } return; }
+        if (k === 'ArrowUp') { if (!moveField(-1)) { var c = chips(); var on = document.querySelector('#l-tabs .chip.on,#l-tabs2 .chip.on') || c[0]; if (on) { on.focus(); ev.preventDefault(); ev.stopPropagation(); } } return; }
+      }
+    }, true);
+  } catch (e) { }
+  /* When the login screen is re-rendered, keep focus on a field instead of dropping it to BODY. */
+  try {
+    new MutationObserver(function () {
+      if (!isTV()) return;
+      if (!document.activeElement || document.activeElement === document.body) {
+        if (activePanel()) focusFirst();
+      }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch (e) { }
+})();
+
+</script>
+<script>/* ay-css-audit: an unclosed @media block silently swallows every rule after it. */
+(function(){try{var bad=[],n=0;var sh=document.styleSheets;for(var i=0;i<sh.length;i++){var rs;try{rs=sh[i].cssRules}catch(e){continue}if(!rs)continue;
+for(var j=0;j<rs.length;j++){var r=rs[j];if(r.type===4&&r.cssRules&&r.cssRules.length>28){bad.push([i,j,(r.conditionText||'').slice(0,60),r.cssRules.length]);}}}
+window.__AY_CSS_AUDIT=bad;if(bad.length){console.warn('AY-CSS suspicious media block',JSON.stringify(bad));}}catch(e){}})();
+</script>
+</body>
+</html>

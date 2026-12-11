@@ -1,0 +1,310 @@
+/* Floating player. Landscape UI at any orientation, everything floating,
+   controls hide themselves after 8s and come back on the first touch. */
+
+body.is-player { overflow: hidden; background: #000; }
+
+.stage {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+/* the picture sits inside the stage with a margin: the page behind stays
+   visible around it, which is what makes it a floating player */
+.video {
+  position: absolute;
+  top: 8px; right: 8px; bottom: 8px; left: 8px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.video .poster {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+/* ---------- control layer ---------- */
+.ui {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  opacity: 1;
+  transition: opacity 0.22s ease;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.62) 100%);
+}
+.ui.hidden { opacity: 0; pointer-events: none; }
+
+/* ---------- top ---------- */
+.top {
+  /* --diag-h is the height of the diagnostic strip above it, so the two never
+     sit on top of each other */
+  position: absolute; top: calc(16px + var(--diag-h, 0px)); left: 26px; right: 16px;
+  display: flex; align-items: center; gap: 10px;
+  direction: ltr;              /* map 59-64: chip top-left, rotate/PiP top-right */
+}
+.top .chip { direction: rtl; }
+.top .time { direction: ltr; unicode-bidi: isolate; }
+.chip {
+  display: flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 10px 0 4px;
+  border-radius: 999px;
+  background: var(--surface-a78);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: var(--fg); font-size: 11.5px;
+  backdrop-filter: blur(8px);
+}
+.chip-thumb {
+  width: 26px; height: 26px; border-radius: 50%;
+  object-fit: cover; background: var(--card-2);
+}
+.time {
+  font-size: 12px; color: var(--fg);
+  direction: ltr;
+  background: var(--surface-a62);
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+.top-end { margin-inline-start: auto; display: flex; gap: 8px; }
+
+.rbtn {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface-a72);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: var(--fg);
+  backdrop-filter: blur(8px);
+}
+.rbtn:active { background: var(--accent-a20); }
+
+/* ---------- centre column ---------- */
+.center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 14px;
+}
+.cbtn {
+  position: relative;
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--fg);
+  background: var(--surface-a55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+}
+.cbtn b {
+  position: absolute; bottom: 3px; left: 0; right: 0;
+  font-size: 8px; font-weight: 700; color: var(--gold); text-align: center;
+}
+.cbtn.play {
+  width: 64px; height: 64px;
+  background: linear-gradient(180deg, var(--gold), var(--gold-2));
+  color: var(--bg);
+  border: 0;
+  box-shadow: 0 10px 26px var(--accent-a30);
+}
+.cbtn.play svg { margin-inline-start: 2px; }
+
+.handle {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, 84px);
+  width: 64px; height: 64px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+  display: grid; place-items: center; gap: 4px;
+  align-content: center;
+}
+.handle i {
+  display: block; width: 22px; height: 2px; border-radius: 1px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- bottom ---------- */
+.bottom {
+  position: absolute; bottom: 16px; left: 26px; right: 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  direction: ltr;              /* map 65-66: four buttons bottom-left, menu bottom-right */
+}
+.bl { direction: rtl; }
+.menu-btn { direction: rtl; }
+.bl { display: flex; gap: 10px; align-items: center; }
+.menu-btn {
+  display: flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 12px;
+  border-radius: 999px;
+  background: var(--surface-a78);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: var(--fg); font-size: 12px;
+}
+
+/* ---------- vertical progress on the left edge + short volume bar ---------- */
+.pbar {
+  position: absolute; left: 8px; top: 64px; bottom: 64px;
+  width: 4px; border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  touch-action: none;
+}
+.p-fill {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 0%;
+  border-radius: 2px;
+  background: var(--fg);
+}
+.p-dot {
+  position: absolute; left: 50%; bottom: 0;
+  width: 12px; height: 12px; margin-left: -6px; margin-bottom: -6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--accent-a55);
+}
+.vbar {
+  position: relative;
+  width: 74px; height: 4px; border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  touch-action: none;
+  align-self: center;
+}
+.v-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 80%; border-radius: 2px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- sheet ---------- */
+.sheet {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background: rgba(0, 0, 0, 0.68);
+  display: flex; align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(2px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+.sheet.is-on { opacity: 1; pointer-events: auto; }
+.sheet-panel {
+  width: min(560px, 92vw);
+  margin-bottom: 14px;
+  border-radius: 18px;
+  background: rgba(14, 14, 18, 0.96);
+  border: 1px solid var(--line);
+  padding: 12px;
+}
+.sheet-tabs { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.stab {
+  height: 32px; padding: 0 14px; border-radius: 999px;
+  background: var(--card-2); border: 1px solid var(--line-2);
+  color: var(--meta); font-size: 12px; font-weight: 600;
+}
+.stab.is-on { background: linear-gradient(180deg, var(--gold), var(--gold-2)); color: var(--bg); border-color: transparent; }
+.sx { margin-inline-start: auto; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--meta); }
+.sheet-opts { display: grid; gap: 2px; max-height: 46vh; overflow-y: auto; }
+.opt {
+  display: flex; align-items: center; gap: 10px;
+  height: 40px; padding: 0 10px; border-radius: 10px;
+  color: var(--fg); font-size: 13px; text-align: start;
+}
+.opt .dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--line-2);
+  flex: 0 0 auto;
+}
+.opt.is-on .dot { border-color: var(--gold); background: radial-gradient(circle, var(--gold) 45%, transparent 46%); }
+.opt.is-on { background: var(--accent-a10); }
+
+/* ---------- portrait phones: keep the landscape arrangement, tighter ---------- */
+@media (max-width: 700px) {
+  .chip span { display: none; }
+  .chip { padding: 0 4px; }
+  .center { gap: 8px; }
+  .cbtn { width: 42px; height: 42px; }
+  .cbtn.play { width: 56px; height: 56px; }
+  .bl .rbtn { width: 30px; height: 30px; }
+  .menu-btn span { font-size: 11px; }
+}
+
+/* ---------- a channel that is off air ---------- */
+.offstate {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 3;
+  display: grid; place-items: center;
+  background: var(--bg-a72);
+  backdrop-filter: blur(3px);
+}
+.offstate[hidden] { display: none; }
+.off-card {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 22px 26px;
+  border-radius: 18px;
+  background: var(--surface-a92);
+  border: 1px solid var(--line-2);
+  text-align: center;
+  max-width: 76vw;
+}
+.off-name {
+  font-size: 15px; font-weight: 700; color: var(--fg);
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.off-badge {
+  height: 24px; padding: 0 12px;
+  border-radius: 999px;
+  background: var(--accent-a14);
+  border: 1px solid var(--accent-a45);
+  color: var(--gold);
+  font-size: 12px; font-weight: 700; line-height: 22px;
+}
+.off-msg { margin: 0; font-size: 13px; color: var(--fg-2); line-height: 1.6; }
+.off-back {
+  height: 34px; padding: 0 16px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--line-2);
+  color: var(--fg); font-size: 12.5px;
+}
+body.is-off .center, body.is-off .handle, body.is-off #pbar { opacity: 0.25; pointer-events: none; }
+
+/* honest note when the browser cannot play HLS on its own */
+.hls-warn { position: fixed; inset-inline: 12px; bottom: 96px; z-index: 60; max-width: 420px;
+  display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px;
+  background: var(--surface-a94); border: 1px solid var(--line-2); }
+.hls-warn b { font-size: 12.5px; color: var(--fg); font-weight: 600; }
+.hls-warn span { font-size: 11px; color: var(--meta); line-height: 1.6; }
+.hls-warn button { justify-self: start; margin-top: 2px; height: 32px; padding: 0 14px; border-radius: 9px;
+  border: 1px solid var(--line-3); background: var(--surface-2); color: var(--fg); font: inherit; font-size: 11.5px; cursor: pointer; }
+
+/* the counter always reads current / total, whatever the UI language */
+#time { direction: ltr; unicode-bidi: isolate; }
+
+/* the two honest states of the player page: waiting for the shell's player,
+   and a failure that names its reason instead of a frozen poster */
+.play-wait, .play-err {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 12; width: min(420px, calc(100% - 40px));
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 16px 18px; border-radius: 16px;
+  background: rgba(6,16,31,0.92); border: 1px solid var(--line-2);
+  box-shadow: 0 24px 60px -30px #000; text-align: center;
+  backdrop-filter: blur(6px);
+}
+.play-wait b, .play-err b { font-size: 15px; color: var(--fg); }
+.play-wait span, .play-err span { font-size: 12.5px; color: var(--meta); line-height: 1.5; }
+.play-err .pe-r { color: var(--fg-2); font-size: 13px; }
+.play-err .pe-url { font-size: 11px; color: var(--dim); word-break: break-all; }
+.play-err .pe-btn {
+  margin-top: 4px; height: 40px; border-radius: 999px; border: 0;
+  background: var(--accent); color: var(--bg); font: inherit; font-weight: 700; font-size: 13.5px;
+}
+.play-err .pe-ghost { background: transparent; border: 1px solid var(--line-2); color: var(--fg); }
+.play-err { position: absolute; }
+.play-err .pe-x {
+  position: absolute; top: 6px; left: 8px; width: 30px; height: 30px;
+  border: 0; border-radius: 50%; background: transparent; color: var(--meta);
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.play-err .pe-x:hover { color: var(--fg); background: rgba(255,255,255,0.06); }
+
+/* the diagnostic strip: outside the player card, so a message the shell draws
+   over the middle of the screen cannot hide it */
+#pdiag{position:fixed;top:0;left:0;right:0;z-index:80;padding:4px 8px;
+  font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#D2E3F6;
+  background:rgba(6,16,31,.92);border-bottom:1px solid #34597B;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -1,0 +1,10 @@
+/* Arabic name face: IBM Plex Sans Arabic 600, subset to Arabic only, bundled offline. */
+@font-face {
+  font-family: "Yasin AR";
+  src: url("../fonts/yasin-ar.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+200C-200F, U+061F, U+0640, U+0020, U+00A0;
+}
+.name-ar { font-family: "Yasin AR", var(--font); font-weight: 600; }

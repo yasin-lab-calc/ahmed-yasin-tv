@@ -1,0 +1,695 @@
+/* Xtream Codes client. ES5 + XHR on purpose (old Android WebViews).
+
+   Every player_api request goes through one queue: one request open at a
+   time, the next starting only after the previous one has been answered or
+   given up. Resellers commonly allow a single concurrent connection, and a
+   second parallel call is then refused while the first is still running,
+   which reads on screen as "the rows fail and the hero works". */
+(function (g) {
+  'use strict';
+
+  /* host and password in one place: the stored host already carries its scheme,
+     and the password lives in AYStore (masked at rest), never on the player object */
+  function hostOf(pl) {
+    var h = String(pl.host || '').replace(/\/+$/, '');
+    if (h && !/^https?:\/\//i.test(h)) h = 'http://' + h;
+    return h;
+  }
+  function cred(pl) {
+    var p = '';
+    try { p = window.AYStore.password(pl.id) || ''; } catch (e) { p = ''; }
+    return p || pl.pass || '';
+  }
+  function baseUrl(pl) {
+    return hostOf(pl) + '/player_api.php?username=' + encodeURIComponent(pl.user) +
+      '&password=' + encodeURIComponent(cred(pl));
+  }
+
+  /* ---------- the queue ---------- */
+  /* The panel states how many connections the subscription allows
+     (user_info.max_connections) and how many are busy right now
+     (user_info.active_cons). The app never opens more than what is left,
+     and never more than one when the panel says nothing. */
+  var q = [], LOG = [], LOGMAX = 80;
+  var running = 0;
+  var capInfo = { max: 0, act: 0, at: 0 };
+  var CKEY = 'aytv.cap.v1';
+
+  try {
+    var stored = JSON.parse(localStorage.getItem(CKEY));
+    if (stored && stored.max > 0 && (Date.now() - (stored.at || 0)) < 86400000) {
+      capInfo = stored;
+    }
+  } catch (e) {}
+
+  function capNow() {
+    if (!capInfo.max) return 1;
+    return Math.max(1, capInfo.max - (Number(capInfo.act) || 0));
+  }
+  function learn(j) {
+    var ui = j && j.user_info;
+    if (!ui) return;
+    var m = Number(ui.max_connections), a = Number(ui.active_cons);
+    if (!isFinite(m) || m <= 0) return;
+    capInfo = { max: m, act: isFinite(a) ? a : 0, at: Date.now() };
+    try { localStorage.setItem(CKEY, JSON.stringify(capInfo)); } catch (e) {}
+  }
+
+  function note(action, ms, outcome) {
+    LOG.push({ a: action || 'info', ms: ms, r: outcome });
+    if (LOG.length > LOGMAX) LOG.shift();
+  }
+  function pump() {
+    while (running < capNow() && q.length) {
+      var job = q.shift();
+      running++;
+      job(function release() {
+        running--;
+        setTimeout(pump, 60);          /* a short gap: some panels count the socket */
+      });
+    }
+  }
+  function enqueue(job, front) {
+    if (front) q.unshift(job); else q.push(job);
+    pump();
+  }
+  function depth() { return q.length + running; }
+
+  /* ---------- one request ---------- */
+  function get(url, timeout, cb) {
+    var xhr = new XMLHttpRequest(), done = false, t0 = Date.now();
+    function once(err, text) { if (done) return; done = true; cb(err, text, Date.now() - t0); }
+    try { xhr.open('GET', url, true); } catch (e) { once({ status: 0, net: true }); return xhr; }
+    xhr.timeout = timeout;
+    xhr.onload = function () {
+      if (xhr.status < 200 || xhr.status >= 300) { once({ status: xhr.status }); return; }
+      once(null, xhr.responseText);
+    };
+    xhr.onerror = function () { once({ status: 0, net: true }); };
+    xhr.ontimeout = function () { once({ status: 0, timeout: true }); };
+    xhr.onabort = function () { once({ status: 0, abort: true }); };
+    try { xhr.send(); } catch (e) { once({ status: 0, net: true }); }
+    return xhr;
+  }
+
+  /* a failure worth one more try: the line dropped, the panel was busy, or
+     the answer was cut. A 401/403 is a real refusal and is not retried. */
+  function transient(err) {
+    if (!err) return false;
+    if (err.net || err.timeout || err.abort || err.parse) return true;
+    if (err.status === 0 || err.status === 408 || err.status === 429) return true;
+    return err.status >= 500;
+  }
+
+  /* the panel refusing because every connection is busy: this is the
+     documented answer, and it deserves its own words on screen */
+  function isBusy(err, text, j) {
+    if (err) {
+      if (err.status === 401 || err.status === 403 || err.status === 429) return true;
+      return false;
+    }
+    if (j && j.user_info && Number(j.user_info.auth) === 0) return true;
+    if (typeof text === 'string' && text.indexOf('USER_ALREADY_CONNECTED') > -1) return true;
+    return false;
+  }
+  function busyError() {
+    return { limit: true, max: capInfo.max || 0 };
+  }
+
+  /* action: the player_api action, or '' for the account call.
+     opts.extra: more query parameters, already encoded.
+     opts.tries: attempts (default 2). opts.timeout: ms (default 20000).
+     opts.priority: put it at the head of the queue (a screen is waiting on it).
+     opts.budget: 'play' for anything a screen needs before it can show. */
+  function api(pl, action, cb, opts) {
+    opts = opts || {};
+    var tries = opts.tries || 2;
+    var timeout = opts.timeout || (opts.budget === 'play' ? 8000 : 20000);
+    var url = baseUrl(pl) + (action ? '&action=' + action : '') + (opts.extra || '');
+    var attempt = 0;
+    enqueue(function (release) {
+      function go() {
+        attempt++;
+        get(url, timeout, function (err, text, ms) {
+          if (err) {
+            note(action, ms, err.status ? 'http ' + err.status : (err.timeout ? 'timeout' : 'net'));
+            if (isBusy(err)) { release(); cb(busyError()); return; }
+            if (transient(err) && attempt < tries) { setTimeout(go, 900 * attempt); return; }
+            release();
+            cb(err);
+            return;
+          }
+          if (typeof text === 'string' && text.indexOf('USER_ALREADY_CONNECTED') > -1) {
+            note(action, ms, 'busy');
+            release();
+            cb(busyError());
+            return;
+          }
+          var j = null, tp = performance.now();
+          try { j = JSON.parse(text); } catch (e) { j = null; }
+          if (window.AYPerf && window.AYPerf.parse) window.AYPerf.parse(performance.now() - tp);
+          if (j === null) {
+            note(action, ms, 'unparsable');
+            if (attempt < tries) { setTimeout(go, 900 * attempt); return; }
+            release();
+            cb({ parse: true });
+            return;
+          }
+          learn(j);
+          if (j.user_info && Number(j.user_info.auth) === 0) {
+            note(action, ms, 'auth 0');
+            release();
+            cb(busyError());
+            return;
+          }
+          if (!j || (!Array.isArray(j) && !opts.obj && !j.user_info)) {
+            note(action, ms, 'empty');
+            release();
+            cb({ empty: true });
+            return;
+          }
+          note(action, ms, Array.isArray(j) ? 'ok ' + j.length : 'ok');
+          release();
+          cb(null, j);
+        });
+      }
+      go();
+    }, opts.priority);
+  }
+
+  /* the stream address for a channel: the server's own direct link when it
+     gives one, otherwise the panel's standard /live/user/pass/id.m3u8 shape */
+  /* A panel can put a live-shaped link in a film's or an episode's
+     direct_source field — his panel does exactly that, which is how a film
+     reached ExoPlayer on the live path and died with 3003. A direct link is
+     only used when it is the right kind of link for the item. */
+  function sameKindDirect(u, kind) {
+    if (!u) return false;
+    var s = String(u), m = s.match(/^https?:\/\/[^\/]+(\/[^?#]*)/i), p = m ? m[1] : s;
+    if (kind === 'movie') return /\/movie\//i.test(p);
+    if (kind === 'series') return /\/series\//i.test(p);
+    if (kind === 'live') return /\/live\//i.test(p);
+    return true;
+  }
+
+  /* LIVE: /live/<user>/<pass>/<id>.<m3u8|ts>. Its own builder, its own
+     extension rule (the interface switch), never used for anything else. */
+  function liveAddress(pl, ch) {
+    if (ch && sameKindDirect(ch.direct_source, 'live')) return ch.direct_source;
+    var host = hostOf(pl);
+    /* the panel serves the same channel as HLS or as MPEGTS, and which one
+       works is a per-device fact, so the switch decides the address */
+    var ext = '.m3u8';
+    try {
+      if (window.AYShell && window.AYShell.setting && window.AYShell.setting('streamIface', 'm3u8') === 'ts') ext = '.ts';
+    } catch (e) {}
+    return host + '/live/' + encodeURIComponent(pl.user) + '/' +
+      encodeURIComponent(cred(pl)) + '/' + ch.stream_id + ext;
+  }
+  var liveUrl = liveAddress;
+
+  /* the film's own address on the panel: /movie/user/pass/id.ext, with the
+     server's direct link when it sends one */
+  /* The addresses a film could live at, in the order worth trying. A panel
+     stores one file per title under its own extension, and the extension is
+     not always in the list: the film info carries it, the list often does not.
+     Guessing mkv when the panel holds mp4 answers 404 on every film, so the
+     candidates are built from what the panel actually said, and the plain mp4
+     and mkv shapes are kept as the last resort to try, not as an answer. */
+  function vodCandidates(pl, it) {
+    var out = [], seen = {}, ext = [], host = hostOf(pl);
+    function push(u) {
+      if (!u) return;
+      if (seen[u]) return;
+      seen[u] = 1; out.push(u);
+    }
+    /* the panel's direct link is not a candidate for a film */
+    var list = [];
+    var given = (it && it.container_extension) ? String(it.container_extension).replace(/^\./, '').toLowerCase() : '';
+    if (given) list.push(given);
+    if (list.indexOf('mp4') < 0) list.push('mp4');
+    if (list.indexOf('mkv') < 0) list.push('mkv');
+    for (var i = 0; i < list.length; i++) {
+      /* one builder for the film path: the candidate is the same address with
+         another extension, never a hand-built copy */
+      push(vodAddress(pl, { stream_id: it && (it.stream_id != null ? it.stream_id : it.id), container_extension: list[i] }));
+    }
+    return out;
+  }
+
+  /* ask each candidate what it answers, and hand back the first one that is
+     really there. One short range request per candidate, never a full file. */
+  function resolveList(cands, cb) {
+    var i = 0, log = [];
+    function next() {
+      if (i >= cands.length) {
+        /* nothing answered a plain success: if any check could not run, the
+           address is not proven wrong, so the first candidate still goes to
+           the player instead of refusing to play */
+        cb(cands[0] || '', log);
+        return;
+      }
+      var u = cands[i++];
+      probe(u, function (status) {
+        log.push({ u: u, s: status });
+        if (status === 200 || status === 206) { cb(u, log); return; }
+        if (!status) { cb(u, log); return; }
+        next();
+      });
+    }
+    next();
+  }
+
+  function vodResolve(pl, it, cb) {
+    resolveList(vodCandidates(pl, it), function (u, log) { cb(u, u, log); });
+  }
+
+  /* an episode lives under /series/ and carries the same trap: the season list
+     often has no extension, and a made-up one answers 404 for every episode */
+  function epCandidates(pl, ep) {
+    var out = [], seen = {}, host = hostOf(pl), list = [];
+    function push(u) { if (!u || seen[u]) return; seen[u] = 1; out.push(u); }
+    /* nor for an episode */
+    var given = (ep && ep.container_extension) ? String(ep.container_extension).replace(/^\./, '').toLowerCase() : '';
+    if (given) list.push(given);
+    if (list.indexOf('mp4') < 0) list.push('mp4');
+    if (list.indexOf('mkv') < 0) list.push('mkv');
+    for (var i = 0; i < list.length; i++) {
+      push(epAddress(pl, { id: ep && (ep.id != null ? ep.id : ep.stream_id), container_extension: list[i] }));
+    }
+    return out;
+  }
+
+  /* EPISODE: /series/<user>/<pass>/<id>.<ext>, the panel's own extension */
+  function epAddress(pl, ep) {
+    /* same rule for episodes: built from the panel's data, never direct_source */
+    var host = hostOf(pl);
+    var given = (ep && ep.container_extension) ? String(ep.container_extension).replace(/^\./, '').toLowerCase() : '';
+    var ext = given || 'mkv';
+    if (!given) note('ep.no-ext', 0, 'id ' + String(ep && (ep.id != null ? ep.id : ep.stream_id)));
+    var id = ep && (ep.id != null ? ep.id : ep.stream_id);
+    return host + '/series/' + encodeURIComponent(pl.user) + '/' +
+      encodeURIComponent(cred(pl)) + '/' + encodeURIComponent(id) + '.' + ext;
+  }
+
+  function epResolve(pl, ep, cb) {
+    resolveList(epCandidates(pl, ep), function (u, log) { cb(u, u, log); });
+  }
+
+  /* A status we can trust, or nothing at all. The two are not the same thing:
+     the app is served over https and a reseller panel is usually plain http,
+     so a request from the page is blocked before any status comes back, and a
+     panel that answers without a CORS header is unreadable from here as well.
+     Reading "no answer" as "the address is wrong" made every candidate fail
+     and left the player with nothing to play. */
+  function probe(u, done) {
+    var N = window.AYNative;
+    if (N && typeof N.httpGet === 'function') {
+      var raw;
+      try { raw = N.httpGet(u); } catch (e) { raw = null; }
+      done(readStatus(raw));
+      return;
+    }
+    /* no shell: a plain browser, where the page can only read its own origin.
+       An unreadable answer is reported as unknown, never as a failure. */
+    var x, finished = false;
+    function end(st) { if (finished) return; finished = true; done(st); }
+    try {
+      x = new XMLHttpRequest();
+      x.open('GET', u, true);
+      try { x.setRequestHeader('Range', 'bytes=0-2047'); } catch (e) {}
+      x.timeout = 6000;
+      x.onload = function () { end(x.status); };
+      x.onerror = function () { end(0); };
+      x.ontimeout = function () { end(0); };
+      x.send();
+    } catch (e) { end(0); }
+  }
+
+  /* the shell's httpGet is OkHttp behind the bridge: it has no mixed-content
+     rule and no CORS. It answers either a status, a small text body, or a JSON
+     object with the status in it; anything unreadable counts as unknown. */
+  function readStatus(raw) {
+    if (raw === null || raw === undefined || raw === '') return 0;
+    if (typeof raw === 'number') return raw;
+    var t = String(raw).trim();
+    if (/^[0-9]{3}$/.test(t)) return Number(t);
+    var m = t.match(/"?status"?\s*[:=]\s*([0-9]{3})/i);
+    if (m) return Number(m[1]);
+    if (t.charAt(0) === '{') return 0;
+    return 200;
+  }
+
+
+  /* Before an address is handed to the player: does it answer, is it the right
+     kind of body, and does an HLS playlist really start with #EXTM3U. A page
+     that cannot read the answer says "unreadable", never "failed". */
+  function checkPlayable(u, cb) {
+    var out = { url: u, status: '', type: '', ok: true, why: '' };
+    if (!u) { out.ok = false; out.why = 'no-address'; cb(out); return; }
+    var isHls = /\.m3u8(\?|$)/i.test(String(u));
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', u, true);
+      x.setRequestHeader('Range', 'bytes=0-2047');
+      x.timeout = 7000;
+      x.onload = function () {
+        out.status = String(x.status);
+        try { out.type = String(x.getResponseHeader('content-type') || ''); } catch (e) { out.type = ''; }
+        if (x.status !== 200 && x.status !== 206) { out.ok = false; out.why = 'http ' + x.status; }
+        else if (isHls) {
+          var head = String(x.responseText || '').replace(/^\s+/, '');
+          if (head.indexOf('#EXTM3U') !== 0) { out.ok = false; out.why = 'hls-not-playlist'; }
+        } else if (out.type && !/^(video\/|audio\/|application\/octet-stream|binary\/octet-stream)/i.test(out.type)) {
+          out.ok = false; out.why = 'type ' + out.type;
+        }
+        cb(out);
+      };
+      x.onerror = x.ontimeout = function () {
+        out.status = 'unreadable'; out.type = ''; out.ok = true; out.why = 'unreadable';
+        cb(out);
+      };
+      x.send();
+    } catch (e) {
+      out.status = 'unreadable'; out.ok = true; out.why = 'unreadable'; cb(out);
+    }
+  }
+
+  /* VOD: /movie/<user>/<pass>/<id>.<ext>, and the extension is the one the
+     panel reports for this item — never a guess, never the live path. */
+  function vodAddress(pl, it) {
+    /* no direct_source for films at all: there is no rule that tells a valid
+       one from a broken one, so the address is always built from the panel's
+       own data with the container it reports */
+
+    var host = hostOf(pl);
+    var given = (it && it.container_extension) ? String(it.container_extension).replace(/^\./, '').toLowerCase() : '';
+    /* the panel's own extension; when it sends none, mkv (the same fallback
+       the native player uses) and a line in the log saying so */
+    var ext = given || 'mkv';
+    if (!given) note('vod.no-ext', 0, 'id ' + String(it && (it.stream_id != null ? it.stream_id : it.id)));
+    var id = it && (it.stream_id != null ? it.stream_id : it.id);
+    return host + '/movie/' + encodeURIComponent(pl.user) + '/' +
+      encodeURIComponent(cred(pl)) + '/' + encodeURIComponent(id) + '.' + ext;
+  }
+  var vodUrl = vodAddress;
+
+  /* the address for a film we only hold an id for: ask the panel for that
+     film's own record, take its container, then verify the address */
+  function vodById(pl, id, cb) {
+    api(pl, 'get_vod_info', function (err, j) {
+      var md = (j && (j.movie_data || j.info)) || {};
+      var it = { stream_id: id, container_extension: md.container_extension || '',
+        direct_source: md.direct_source || '' };
+      vodResolve(pl, it, function (u) { cb(u || '', it); });
+    }, { obj: true, priority: 'high', budget: 'play', tries: 1 });
+  }
+
+  /* A list streamed in pieces: every complete object that arrives is handed
+     over at once, so a slow line can start showing posters before the whole
+     payload lands. Falls back to a plain request when the answer is not an
+     array (an error object, for example). */
+  function streamList(pl, action, onChunk, cb) {
+    var url = baseUrl(pl) + '&action=' + action;
+    var FIRST = 6, BATCH = 12, next = FIRST;
+    var buf = '', out = [], sent = 0, finished = false;
+    var pos = 0, depthN = 0, start = -1, inStr = false, esc = false;
+    var t0 = Date.now(), rel = null;
+
+    function take(frag) {
+      var o = null;
+      try { o = JSON.parse(frag); } catch (e) { o = null; }
+      if (o && o.name) out.push(o);
+    }
+    function drain() {
+      for (; pos < buf.length; pos++) {
+        var ch = buf.charAt(pos);
+        if (inStr) {
+          if (esc) esc = false;
+          else if (ch === '\\') esc = true;
+          else if (ch === '"') inStr = false;
+          continue;
+        }
+        if (ch === '"') { inStr = true; continue; }
+        if (ch === '{') { if (depthN === 0) start = pos; depthN++; continue; }
+        if (ch === '}') {
+          if (depthN > 0) depthN--;
+          if (depthN === 0 && start >= 0) {
+            take(buf.slice(start, pos + 1));
+            start = -1;
+            if (out.length - sent >= next) {
+              onChunk(out.slice(sent));
+              sent = out.length;
+              next = BATCH;
+            }
+          }
+          continue;
+        }
+      }
+    }
+    function done(err, list) {
+      if (finished) return;
+      finished = true;
+      if (rel) rel();
+      if (err) note(action, Date.now() - t0, err.status ? 'http ' + err.status : 'net');
+      else note(action, Date.now() - t0, 'ok ' + out.length);
+      cb(err, list);
+    }
+
+    enqueue(function (release) {
+      rel = release;
+      var xhr = new XMLHttpRequest();
+      try { xhr.open('GET', url, true); } catch (e) { done({ status: 0, net: true }); return; }
+      xhr.timeout = 30000;
+      xhr.onprogress = function () {
+        if (xhr.responseText && xhr.responseText.length > buf.length) {
+          buf = xhr.responseText;
+          drain();
+        }
+      };
+      xhr.onload = function () {
+        if (finished) return;
+        if (xhr.status < 200 || xhr.status >= 300) { done({ status: xhr.status }); return; }
+        buf = xhr.responseText || '';
+        drain();
+        if (!out.length) {
+          var j = null, t0 = (window.performance || {}).now ? performance.now() : 0;
+          try { j = JSON.parse(buf); } catch (e) { j = null; }
+          if (window.AYPerf && t0) window.AYPerf.parse(performance.now() - t0);
+          if (!Array.isArray(j) || !j.length) { done({ empty: true }); return; }
+          for (var k = 0; k < j.length; k++) if (j[k] && j[k].name) out.push(j[k]);
+        }
+        if (out.length > sent) { onChunk(out.slice(sent)); sent = out.length; }
+        done(null, out);
+      };
+      xhr.onerror = xhr.ontimeout = function () { done({ status: 0, net: true }); };
+      try { xhr.send(); } catch (e) { done({ status: 0, net: true }); }
+    });
+  }
+
+  function listOf(j) {
+    if (!Array.isArray(j)) return [];
+    return j.filter(function (x) { return x && x.name; });
+  }
+
+  function vod(pl, cb, opts) {
+    api(pl, 'get_vod_streams', function (err, j) {
+      if (err || !Array.isArray(j)) { cb(err || { empty: true }); return; }
+      cb(null, listOf(j));
+    }, opts);
+  }
+
+
+  function series(pl, cb, opts) {
+    api(pl, 'get_series', function (err, j) {
+      if (err || !Array.isArray(j)) { cb(err || { empty: true }); return; }
+      cb(null, listOf(j));
+    }, opts);
+  }
+
+  /* The series list one category at a time, the same shape as the film walk:
+     a small answer per category fills the screen early on a weak line, and a
+     category that fails does not stop the others. */
+  function seriesByCats(pl, cats, onBatch, cb) {
+    var ids = [], k;
+    for (k = 0; k < (cats || []).length; k++) {
+      if (cats[k] && cats[k].category_id != null && cats[k].category_id !== '') ids.push(String(cats[k].category_id));
+    }
+    if (!ids.length) { series(pl, cb); return; }
+    var all = [], seen = {}, sigPrev = '', fails = 0, i = 0, stopped = false;
+    function finish(err) { if (stopped) return; stopped = true; cb(err, all); }
+    function next() {
+      if (stopped) return;
+      if (i >= ids.length) { finish(null); return; }
+      var cid = ids[i++];
+      api(pl, 'get_series', function (err, j) {
+        if (stopped) return;
+        if (err) {
+          fails++;
+          if (fails >= 2 && !all.length) { finish(err); return; }
+          next();
+          return;
+        }
+        var items = listOf(j), added = 0, n;
+        var sig = items.length ? items[0].series_id + ':' + items[items.length - 1].series_id + ':' + items.length : '';
+        if (sig && sig === sigPrev) { whole(); return; }
+        sigPrev = sig;
+        for (n = 0; n < items.length; n++) {
+          var id = String(items[n].series_id);
+          if (seen[id]) continue;
+          seen[id] = 1;
+          all.push(items[n]);
+          added++;
+        }
+        if (added && onBatch) onBatch(all.slice());
+        next();
+      }, { extra: '&category_id=' + encodeURIComponent(cid) });
+    }
+    function whole() {
+      series(pl, function (err, items) {
+        if (stopped) return;
+        if (err || !items || !items.length) { finish(err || { empty: true }); return; }
+        all = items;
+        if (onBatch) onBatch(all.slice());
+        finish(null);
+      });
+    }
+    next();
+  }
+
+  /* The film list one category at a time. A single get_vod_streams for the
+     whole panel is one big response that a weak line waits on for a long
+     time; per category each answer is small, and the screen fills as they
+     arrive. A category that fails does not stop the others. */
+  function vodByCats(pl, cats, onBatch, cb) {
+    var ids = [], k;
+    for (k = 0; k < (cats || []).length; k++) {
+      if (cats[k] && cats[k].category_id != null && cats[k].category_id !== '') ids.push(String(cats[k].category_id));
+    }
+    if (!ids.length) { vod(pl, cb); return; }
+
+    var all = [], seen = {}, sigPrev = '', fails = 0, i = 0, stopped = false;
+    function finish(err) { if (stopped) return; stopped = true; cb(err, all); }
+
+    function next() {
+      if (stopped) return;
+      if (i >= ids.length) { finish(null); return; }
+      var cid = ids[i++];
+      api(pl, 'get_vod_streams', function (err, j) {
+        if (stopped) return;
+        if (err) {
+          fails++;
+          /* nothing on screen yet and two categories refused: the panel is
+             not answering, let the screen show its retry card */
+          if (fails >= 2 && !all.length) { finish(err); return; }
+          next();
+          return;
+        }
+        var items = listOf(j), added = 0, n;
+        /* a panel that ignores category_id answers every category with the
+           whole list: caught on the second identical answer, then one plain
+           request is used instead of twenty copies */
+        var sig = items.length ? items[0].stream_id + ':' + items[items.length - 1].stream_id + ':' + items.length : '';
+        if (sig && sig === sigPrev) { wholeList(); return; }
+        sigPrev = sig;
+        for (n = 0; n < items.length; n++) {
+          var id = String(items[n].stream_id);
+          if (seen[id]) continue;
+          seen[id] = 1;
+          all.push(items[n]);
+          added++;
+        }
+        if (added && onBatch) onBatch(all.slice());
+        next();
+      }, { extra: '&category_id=' + encodeURIComponent(cid) });
+    }
+    function wholeList() {
+      vod(pl, function (err, items) {
+        if (stopped) return;
+        if (err || !items || !items.length) { finish(all.length ? null : (err || { empty: true })); return; }
+        all = items;
+        if (onBatch) onBatch(all.slice());
+        finish(null);
+      });
+    }
+    next();
+  }
+
+  g.AYData = {
+    api: api,
+    hostOf: hostOf,
+    liveUrl: liveUrl,
+    streamList: streamList,
+    vodByCats: vodByCats,
+    seriesByCats: seriesByCats,
+    queueDepth: depth,
+    cap: capNow,
+    capMax: function () { return capInfo.max || 0; },
+    learnAccount: function (pl, cb) {
+      api(pl, '', function (err, j) { cb(err, j); }, { priority: true, budget: 'play', tries: 1 });
+    },
+    log: function () { return LOG.slice(); },
+    clearLog: function () { LOG = []; },
+
+    liveCats: function (pl, cb) {
+      api(pl, 'get_live_categories', function (err, list) {
+        cb(err, Array.isArray(list) ? list : []);
+      });
+    },
+    liveAddress: liveAddress,
+    vodAddress: vodAddress,
+    epAddress: epAddress,
+    vodById: vodById,
+    checkPlayable: checkPlayable,
+    vodUrl: vodUrl,
+    vodCandidates: vodCandidates,
+    vodResolve: vodResolve,
+    epCandidates: epCandidates,
+    epResolve: epResolve,
+    live: function (pl, cb) {
+      api(pl, 'get_live_streams', function (err, list) {
+        if (err || !Array.isArray(list)) { cb(err || { empty: true }); return; }
+        cb(null, listOf(list));
+      });
+    },
+    /* the listings for one channel; a panel may answer with epg_listings */
+    epg: function (pl, id, cb) {
+      api(pl, 'get_short_epg', function (err, j) {
+        if (err) { cb(err); return; }
+        var list = (j && j.epg_listings) || (Array.isArray(j) ? j : []);
+        cb(null, Array.isArray(list) ? list : []);
+      }, { extra: '&stream_id=' + encodeURIComponent(id), tries: 1, obj: true, priority: true, budget: 'play' });
+    },
+    vod: vod,
+    series: function (pl, cb) {
+      api(pl, 'get_series', function (err, list) {
+        if (err || !Array.isArray(list)) { cb(err || { empty: true }); return; }
+        cb(null, listOf(list));
+      });
+    },
+    vodInfo: function (pl, id, cb) {
+      api(pl, 'get_vod_info', function (err, j) {
+        if (err) { cb(err); return; }
+        if (!j || !j.info) { cb({ empty: true }); return; }
+        cb(null, j);
+      }, { extra: '&vod_id=' + encodeURIComponent(id), obj: true, priority: true, budget: 'play' });
+    },
+    seriesInfo: function (pl, id, cb) {
+      api(pl, 'get_series_info', function (err, j) {
+        if (err) { cb(err); return; }
+        if (!j) { cb({ empty: true }); return; }
+        cb(null, j);
+      }, { extra: '&series_id=' + encodeURIComponent(id), obj: true, priority: true, budget: 'play' });
+    },
+    seriesCats: function (pl, cb) {
+      api(pl, 'get_series_categories', function (err, list) {
+        cb(err, Array.isArray(list) ? list : []);
+      });
+    },
+    vodCats: function (pl, cb) {
+      api(pl, 'get_vod_categories', function (err, list) {
+        cb(err, Array.isArray(list) ? list : []);
+      });
+    }
+  };
+})(window);

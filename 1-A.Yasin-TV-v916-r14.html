@@ -1,0 +1,2220 @@
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d) { closeSheet(); return; }
+      var b = ev.target.closest("[data-ayfg]");
+      if (!b) return;
+      if (b.getAttribute("data-ayfg") === "no") { closeSheet(); return; }
+      var inp = d.querySelector("#ayfg-in");
+      var nm = (inp && inp.value || "").trim();
+      if (!nm) { if (inp) inp.focus(); return; }
+      var id = "g" + Date.now().toString(36);
+      groups().push({ id: id, name: nm });
+      save(); closeSheet(); setAct(id);
+    });
+    d.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { var ok = d.querySelector('[data-ayfg="ok"]'); if (ok) ok.click(); }
+      if (ev.key === "Escape") closeSheet();
+    });
+    var i0 = d.querySelector("#ayfg-in"); if (i0) i0.focus();
+  }
+
+  function membersSheet() {
+    css(); closeSheet();
+    var g = act(), all = mine();
+    var sel = {};
+    all.forEach(function (f) { if ((f.g || "fav") === g) sel[f.type + "|" + f.id] = 1; });
+    var d = doc.createElement("div");
+    d.id = "ayfg-sheet";
+    var rows = all.map(function (f) {
+      var k = f.type + "|" + f.id, on = !!sel[k];
+      return '<button class="it' + (on ? " on" : "") + '" data-ayfg-it="' + esc(k) + '"><span class="bx2">' + (on ? "✓" : "") + '</span><span>' + esc(f.name || f.id) + '</span></button>';
+    }).join("") || '<div class="it" style="opacity:.6">' + T("مفيش مفضلة لسه", "No favourites yet") + '</div>';
+    d.innerHTML = '<div class="bx"><div class="hd">' + T("عناصر مجموعة ", "Items in ") + esc(gname(g)) + '</div>' +
+      '<div class="ls">' + rows + '</div>' +
+      '<div class="rw"><button class="p" data-ayfg="ok">' + T("حفظ", "Save") + '</button><button class="x" data-ayfg="no">' + T("إلغاء", "Cancel") + '</button></div></div>';
+    doc.body.appendChild(d);
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d) { closeSheet(); return; }
+      var it = ev.target.closest("[data-ayfg-it]");
+      if (it) {
+        var k = it.getAttribute("data-ayfg-it");
+        if (sel[k]) delete sel[k]; else sel[k] = 1;
+        it.classList.toggle("on");
+        var b2 = it.querySelector(".bx2"); if (b2) b2.textContent = sel[k] ? "✓" : "";
+        return;
+      }
+      var b = ev.target.closest("[data-ayfg]");
+      if (!b) return;
+      if (b.getAttribute("data-ayfg") === "no") { closeSheet(); return; }
+      all.forEach(function (f) {
+        var k = f.type + "|" + f.id;
+        if (sel[k]) f.g = g;
+        else if ((f.g || "fav") === g) f.g = "fav";
+      });
+      save(); closeSheet(); paint();
+      try { if (typeof screenFavs === "function") screenFavs(); } catch (e) { }
+    });
+  }
+
+  function paint() {
+    try {
+      css();
+      var list = doc.getElementById("fav-list");
+      if (!list) return;
+      var host = list.parentNode;
+      var gs = groups(), a = act();
+      var sig = gs.map(function (g) { return g.id + ":" + g.name + ":" + countOf(g.id); }).join("|") + "::" + a;
+      var el = host.querySelector(".ayfg");
+      if (!el) {
+        el = doc.createElement("div");
+        el.className = "ayfg";
+        host.insertBefore(el, list);
+      }
+      if (el.getAttribute("data-sig") === sig) return;
+      el.setAttribute("data-sig", sig);
+      el.innerHTML = gs.map(function (g) {
+        return '<button class="chip' + (g.id === a ? " on" : "") + '" data-ayfg-g="' + esc(g.id) + '">' + esc(g.name) + ' <span style="opacity:.7">' + countOf(g.id) + '</span></button>';
+      }).join("") +
+        '<button class="chip add" data-ayfg-new="1">+ ' + T("مجموعة", "Group") + '</button>' +
+        '<button class="chip mem" data-ayfg-mem="1">' + T("عناصر المجموعة", "Group items") + '</button>';
+    } catch (e) { }
+  }
+
+  doc.addEventListener("click", function (ev) {
+    var g = ev.target.closest && ev.target.closest("[data-ayfg-g]");
+    if (g) { ev.preventDefault(); ev.stopPropagation(); setAct(g.getAttribute("data-ayfg-g")); return; }
+    var n = ev.target.closest && ev.target.closest("[data-ayfg-new]");
+    if (n) { ev.preventDefault(); ev.stopPropagation(); newGroupSheet(); return; }
+    var m = ev.target.closest && ev.target.closest("[data-ayfg-mem]");
+    if (m) { ev.preventDefault(); ev.stopPropagation(); membersSheet(); return; }
+  }, true);
+
+  win.__ayFavGroups = paint;
+  setInterval(paint, 1200);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 4 item 26: create a channel group (name + pick channels + save).
+   Groups live where the long channel list already reads them (TVL.x.grp, saved by chxSave), so the group
+   shows up as a chip there with no extra rendering. The picker is reachable from the live screen and it also
+   replaces the old auto-named «مجموعتي N» with a name the user types. */
+(function () {
+  var doc = document, win = window;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || win.AY_LANG === "en"; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function X() { try { if (!TVL.x || !TVL.x.grp) TVL.x = TVL.x || { lock: {}, hide: {}, num: {}, grp: {} }; return TVL.x; } catch (e) { return null; } }
+  function save() { try { chxSave(); } catch (e) { } }
+  function channels() {
+    var out = [];
+    try {
+      var src = (TVL.list && TVL.list.length) ? TVL.list : ((win.AYDATA && AYDATA.live) || []);
+      src.forEach(function (c) {
+        var id = c.id != null ? c.id : c.stream_id;
+        if (id == null) return;
+        out.push({ id: id, name: c.name || String(id) });
+      });
+    } catch (e) { }
+    return out;
+  }
+  function repaintGroups() { try { var g = doc.getElementById("tvg"); if (g) g.innerHTML = tvlGroupsHTML(); } catch (e) { } }
+
+  function css() {
+    if (doc.getElementById("aycg-css")) return;
+    var s = doc.createElement("style");
+    s.id = "aycg-css";
+    s.textContent = [
+      ".ayl2-g .chip.cgadd{border-style:dashed;color:#9ec6ff}",
+      "#aycg-sheet{position:fixed;inset:0;background:#000000c4;z-index:2147483647;display:flex;align-items:center;justify-content:center;direction:rtl}",
+      "#aycg-sheet .bx{background:#0b1524;border:1px solid #1c3355;border-radius:16px;padding:16px;width:min(520px,94vw);max-height:88vh;display:flex;flex-direction:column;gap:10px}",
+      "#aycg-sheet .hd{font:900 14px system-ui;color:#eaf1ff}",
+      "#aycg-sheet .sub{font:700 11.5px system-ui;color:#8fa6cc}",
+      "#aycg-sheet input{background:#08101c;border:1px solid #1c3355;border-radius:10px;color:#eaf1ff;font:800 13px system-ui;padding:10px 12px;outline:0}",
+      "#aycg-sheet .ls{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-height:0}",
+      "#aycg-sheet .it{display:flex;align-items:center;gap:8px;background:#0d1a33;border:1px solid #16233f;border-radius:10px;padding:7px 10px;color:#dfe9ff;font:800 12px system-ui;cursor:pointer;min-width:0}",
+      "#aycg-sheet .it.on{border-color:#2F80ED;background:#132a4a}",
+      "#aycg-sheet .it .bx2{flex:0 0 16px;width:16px;height:16px;border-radius:4px;border:1px solid #2F80ED;display:grid;place-items:center;font:900 11px system-ui;color:#fff}",
+      "#aycg-sheet .it.on .bx2{background:#2F80ED}",
+      "#aycg-sheet .it span.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      "#aycg-sheet .rw{display:flex;gap:8px}",
+      "#aycg-sheet .rw button{flex:1;background:#132a4a;border:1px solid #2F80ED;color:#dfe9ff;border-radius:10px;padding:10px;font:900 12.5px system-ui;cursor:pointer}",
+      "#aycg-sheet .rw button.p{background:#2F80ED;color:#fff}",
+      "#aycg-sheet .rw button.x{background:none;border-color:#1c3355;color:#8fa6cc}"
+    ].join("\n");
+    doc.head.appendChild(s);
+  }
+  function close() { var d = doc.getElementById("aycg-sheet"); if (d) d.remove(); }
+
+  function open(name0, preset) {
+    css(); close();
+    var x = X(); if (!x) return;
+    var list = channels(), sel = {};
+    (preset || []).forEach(function (id) { sel[String(id)] = 1; });
+    var d = doc.createElement("div");
+    d.id = "aycg-sheet";
+    var rows = list.map(function (c) {
+      var on = !!sel[String(c.id)];
+      return '<button class="it' + (on ? " on" : "") + '" data-aycg-it="' + esc(c.id) + '"><span class="bx2">' + (on ? "✓" : "") + '</span><span class="nm">' + esc(c.name) + '</span></button>';
+    }).join("");
+    d.innerHTML = '<div class="bx"><div class="hd">' + T("مجموعة قنوات جديدة", "New channel group") + '</div>' +
+      '<input id="aycg-in" placeholder="' + T("اسم المجموعة…", "Group name…") + '" value="' + esc(name0 || "") + '">' +
+      '<div class="sub">' + T("اختار القنوات اللي تدخل المجموعة", "Pick the channels for this group") + '</div>' +
+      '<div class="ls">' + (rows || '<div class="sub">' + T("مفيش قنوات متاحة", "No channels available") + '</div>') + '</div>' +
+      '<div class="rw"><button class="p" data-aycg="ok">' + T("حفظ", "Save") + '</button><button class="x" data-aycg="no">' + T("إلغاء", "Cancel") + '</button></div></div>';
+    doc.body.appendChild(d);
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d) { close(); return; }
+      var it = ev.target.closest("[data-aycg-it]");
+      if (it) {
+        var k = it.getAttribute("data-aycg-it");
+        if (sel[k]) delete sel[k]; else sel[k] = 1;
+        it.classList.toggle("on");
+        var b2 = it.querySelector(".bx2"); if (b2) b2.textContent = sel[k] ? "✓" : "";
+        return;
+      }
+      var b = ev.target.closest("[data-aycg]");
+      if (!b) return;
+      if (b.getAttribute("data-aycg") === "no") { close(); return; }
+      var nm = (d.querySelector("#aycg-in").value || "").trim();
+      if (!nm) { d.querySelector("#aycg-in").focus(); return; }
+      var ids = Object.keys(sel).map(function (k) { return isNaN(Number(k)) ? k : Number(k); });
+      x = X(); if (!x) return;
+      x.grp[nm] = ids;
+      save(); close(); repaintGroups();
+      try { toast(T("اتعملت مجموعة " + nm, "Group created")); } catch (e) { }
+      try { if (typeof tvlPaint === "function") tvlPaint(); } catch (e) { }
+    });
+    d.addEventListener("keydown", function (ev) { if (ev.key === "Escape") close(); });
+    var i0 = d.querySelector("#aycg-in"); if (i0) i0.focus();
+  }
+
+  /* the live screen's category chip row gets a «+ مجموعة قنوات» chip */
+  function chip() {
+    try {
+      var row = doc.querySelector("#ay-live2 .ayl2-h");
+      if (!row) return;
+      if (row.querySelector(".cgadd")) return;
+      var b = doc.createElement("button");
+      b.className = "ayl2-cast cgadd";
+      b.setAttribute("data-aycg-new", "1");
+      b.textContent = "+ " + T("مجموعة قنوات", "Channel group");
+      row.appendChild(b);
+    } catch (e) { }
+  }
+
+  doc.addEventListener("click", function (ev) {
+    var n = ev.target.closest && ev.target.closest("[data-aycg-new]");
+    if (n) { ev.preventDefault(); ev.stopPropagation(); open("", []); return; }
+    /* the long list used to auto-name a group «مجموعتي N»; ask for the name instead */
+    var g = ev.target.closest && ev.target.closest('[data-tv="opt"][data-k="gnew"]');
+    if (g) {
+      ev.preventDefault(); ev.stopPropagation();
+      var chId = null;
+      try { chId = TVL.opt; } catch (e) { }
+      open("", chId != null ? [chId] : []);
+      try { TVL.view = "main"; } catch (e) { }
+      return;
+    }
+  }, true);
+
+  win.__ayGroupNew = open;
+  setInterval(chip, 1200);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 4 item 27: order of the home rows.
+   S.settings.homeOrder = ['recent','top','ser',...]; the rows on the home screen are reordered in the DOM by
+   matching each row header's text, so no renderer had to be rewritten. The control sits in settings, next to
+   the old «ترتيب الصفوف» row that led to a page that never existed. */
+(function () {
+  var doc = document, win = window;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || win.AY_LANG === "en"; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  var DEF = [
+    { k: "cont", ar: "كمّل من حيث وقفت", en: "Continue watching" },
+    { k: "recent", ar: "أضيف مؤخراً", en: "Just arrived" },
+    { k: "watched", ar: "شاهدت مؤخراً", en: "Recently watched" },
+    { k: "favs", ar: "المفضلة", en: "Favourites" },
+    { k: "top", ar: "الأكثر مشاهدة", en: "Most watched" },
+    { k: "ser", ar: "مسلسلات", en: "Series" },
+    { k: "movies", ar: "أفلام", en: "Movies" }
+  ];
+  function keyOf(txt) {
+    var t = String(txt || "");
+    if (t.indexOf("كمّل المشاهدة") >= 0 || t.indexOf("متابعة المشاهدة") >= 0 || t.indexOf("Continue watching") >= 0) return "cont";
+    for (var i = 0; i < DEF.length; i++) {
+      if (t.indexOf(DEF[i].ar) >= 0 || t.indexOf(DEF[i].en) >= 0) return DEF[i].k;
+    }
+    return "";
+  }
+  function order() {
+    var o = null;
+    try { o = S.settings.homeOrder; } catch (e) { }
+    if (!Array.isArray(o) || !o.length) o = DEF.map(function (d) { return d.k; });
+    /* anything new the build added later still shows, at the end */
+    DEF.forEach(function (d) { if (o.indexOf(d.k) < 0) o.push(d.k); });
+    return o;
+  }
+  function setOrder(o) { try { S.settings.homeOrder = o; saveState(); } catch (e) { } }
+
+  function sections() {
+    var all = [].slice.call(doc.querySelectorAll(".aysec"));
+    return all.filter(function (s) { return !!s.querySelector(".aysech"); });
+  }
+  function headText(s) {
+    var h = s.querySelector(".aysech .t") || s.querySelector(".aysech");
+    return h ? String(h.textContent || "").trim() : "";
+  }
+  function apply() {
+    try {
+      var secs = sections();
+      if (secs.length < 2) return;
+      var ord = order();
+      var tagged = secs.map(function (s) { return { s: s, k: keyOf(headText(s)) }; });
+      var known = tagged.filter(function (x) { return x.k && ord.indexOf(x.k) >= 0; });
+      if (!known.length) return;
+      known.sort(function (a, b) { return ord.indexOf(a.k) - ord.indexOf(b.k); });
+      var marks = secs.map(function (s) { var m = doc.createComment("ay27"); s.parentNode.insertBefore(m, s); return m; });
+      /* every section keeps its slot; only the sections we know get re-ordered into the slots in order */
+      var sorted = known.map(function (x) { return x.s; });
+      var unknown = tagged.filter(function (x) { return sorted.indexOf(x.s) < 0; }).map(function (x) { return x.s; });
+      var final = sorted.concat(unknown);
+      final.forEach(function (s, i) { if (marks[i] && marks[i].parentNode) marks[i].parentNode.insertBefore(s, marks[i]); });
+      marks.forEach(function (m) { if (m.parentNode) m.parentNode.removeChild(m); });
+    } catch (e) { }
+  }
+
+  function css() {
+    if (doc.getElementById("ay27-css")) return;
+    var s = doc.createElement("style");
+    s.id = "ay27-css";
+    s.textContent = [
+      "#ay27-sheet{position:fixed;inset:0;background:#000000c4;z-index:2147483647;display:flex;align-items:center;justify-content:center;direction:rtl}",
+      "#ay27-sheet .bx{background:#0b1524;border:1px solid #1c3355;border-radius:16px;padding:16px;width:min(460px,92vw);max-height:86vh;display:flex;flex-direction:column;gap:10px}",
+      "#ay27-sheet .hd{font:900 14px system-ui;color:#eaf1ff}",
+      "#ay27-sheet .sub{font:700 11.5px system-ui;color:#8fa6cc}",
+      "#ay27-sheet .ls{display:flex;flex-direction:column;gap:6px;overflow:auto}",
+      "#ay27-sheet .it{display:flex;align-items:center;gap:8px;background:#0d1a33;border:1px solid #16233f;border-radius:10px;padding:8px 11px;color:#dfe9ff;font:800 12.5px system-ui}",
+      "#ay27-sheet .it span.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      "#ay27-sheet .it button{width:30px;height:28px;border-radius:8px;background:#132a4a;border:1px solid #2F80ED;color:#dfe9ff;font:900 13px system-ui;cursor:pointer}",
+      "#ay27-sheet .rw{display:flex;gap:8px}",
+      "#ay27-sheet .rw button{flex:1;background:#132a4a;border:1px solid #2F80ED;color:#dfe9ff;border-radius:10px;padding:10px;font:900 12.5px system-ui;cursor:pointer}",
+      "#ay27-sheet .rw button.p{background:#2F80ED;color:#fff}",
+      "#ay27-sheet .rw button.x{background:none;border-color:#1c3355;color:#8fa6cc}"
+    ].join("\n");
+    doc.head.appendChild(s);
+  }
+  function close() { var d = doc.getElementById("ay27-sheet"); if (d) d.remove(); }
+
+  function sheet() {
+    css(); close();
+    var ord = order().slice();
+    var labels = {};
+    sections().forEach(function (s) { var k = keyOf(headText(s)); if (k) labels[k] = headText(s); });
+    DEF.forEach(function (d) { if (!labels[d.k]) labels[d.k] = EN() ? d.en : d.ar; });
+    var d = doc.createElement("div");
+    d.id = "ay27-sheet";
+    function draw() {
+      d.innerHTML = '<div class="bx"><div class="hd">' + T("ترتيب صفوف الرئيسية", "Home row order") + '</div>' +
+        '<div class="sub">' + T("حرّك الصف لفوق أو لتحت", "Move a row up or down") + '</div>' +
+        '<div class="ls">' + ord.map(function (k, i) {
+          return '<div class="it"><span class="nm">' + labels[k] + '</span>' +
+            '<button data-ay27="up" data-i="' + i + '">▲</button>' +
+            '<button data-ay27="dn" data-i="' + i + '">▼</button></div>';
+        }).join("") + '</div>' +
+        '<div class="rw"><button class="p" data-ay27="save">' + T("حفظ", "Save") + '</button><button class="x" data-ay27="no">' + T("إلغاء", "Cancel") + '</button></div></div>';
+    }
+    draw();
+    doc.body.appendChild(d);
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d) { close(); return; }
+      var b = ev.target.closest("[data-ay27]");
+      if (!b) return;
+      var k = b.getAttribute("data-ay27");
+      if (k === "no") { close(); return; }
+      if (k === "save") { setOrder(ord); close(); apply(); return; }
+      var i = Number(b.getAttribute("data-i"));
+      var j = k === "up" ? i - 1 : i + 1;
+      if (j < 0 || j >= ord.length) return;
+      var tmp = ord[i]; ord[i] = ord[j]; ord[j] = tmp;
+      draw();
+    });
+    d.addEventListener("keydown", function (ev) { if (ev.key === "Escape") close(); });
+  }
+
+  /* the home screen carries the control: a small chip, because the settings page that was supposed to hold
+     it (the dead «ترتيب الصفوف» row) never had a page behind it. */
+  function inject() {
+    try {
+      if (!doc.querySelector(".ayhome")) return;
+      if (doc.getElementById("ay27-btn")) return;
+      var head = doc.querySelector(".aysec .aysech");
+      if (!head) return;
+      var b = doc.createElement("button");
+      b.id = "ay27-btn";
+      b.setAttribute("data-ay27-open", "1");
+      b.textContent = "⇅ " + T("ترتيب الصفوف", "Row order");
+      b.style.cssText = "margin-inline-start:auto;background:#0d1a33;border:1px solid #2F80ED;color:#cfe2ff;border-radius:999px;padding:5px 12px;font:800 11.5px system-ui;cursor:pointer;flex:0 0 auto";
+      var all = head.querySelector(".all");
+      if (all) { all.style.marginInlineStart = "8px"; head.appendChild(b); }
+      else head.appendChild(b);
+    } catch (e) { }
+  }
+  function dropChip() { try { if (!doc.querySelector(".ayhome")) { var b = doc.getElementById("ay27-btn"); if (b) b.remove(); } } catch (e) { } }
+
+  doc.addEventListener("click", function (ev) {
+    var o = ev.target.closest && ev.target.closest("[data-ay27-open]");
+    if (o) { ev.preventDefault(); ev.stopPropagation(); sheet(); return; }
+  }, true);
+
+  win.__ay27 = apply;
+  setInterval(function () { inject(); dropChip(); apply(); }, 1400);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 5 items 31 + 32: multi-view (2 to 4 squares).
+   The main player is untouched: every square is its own <video> with its own hls.js instance, so nothing here
+   calls destroyHls() and the primary PL.hls is never shared. One square has sound, the rest are muted.
+   Item 32's device guard caps a weak device at two squares and says why. */
+(function () {
+  var doc = document, win = window;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || win.AY_LANG === "en"; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  var MV = { root: null, slots: [] };
+  function pl() { try { return active(); } catch (e) { return null; } }
+  function live() {
+    var out = [];
+    try { out = ((win.AYDATA && AYDATA.live) || []).slice(); } catch (e) { out = []; }
+    if (!out.length) { try { out = (TVL.list || []).slice(); } catch (e2) { } }
+    return out;
+  }
+  function cap() {
+    var cores = 4, lite = false;
+    try { cores = navigator.hardwareConcurrency || 4; } catch (e) { }
+    try { lite = doc.documentElement.classList.contains("lite"); } catch (e) { }
+    return (lite || cores <= 4) ? 2 : 4;
+  }
+  function conn() {
+    var max = 0, cons = 0;
+    try { max = Number(STT.max) || 0; cons = Number(STT.cons) || 0; } catch (e) { }
+    return { max: max, cons: cons };
+  }
+
+  function css() {
+    if (doc.getElementById("aymv-css")) return;
+    var s = doc.createElement("style");
+    s.id = "aymv-css";
+    s.textContent = [
+      "#aymv{position:fixed;inset:0;background:#04070d;z-index:2147483000;display:grid;gap:6px;padding:6px 6px 52px;box-sizing:border-box}",
+      "#aymv.g2{grid-template-columns:1fr 1fr;grid-template-rows:1fr}",
+      "#aymv.g3{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}",
+      "#aymv.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}",
+      "#aymv .cell{position:relative;background:#000;border:1px solid #16233f;border-radius:10px;overflow:hidden;min-width:0;min-height:0}",
+      "#aymv .cell.on{border-color:#2F80ED}",
+      "#aymv video{width:100%;height:100%;object-fit:contain;background:#000;display:block}",
+      "#aymv .lbl{position:absolute;inset-inline-start:8px;top:8px;background:#000000a6;color:#dfe9ff;font:800 11px system-ui;padding:4px 9px;border-radius:999px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      "#aymv .sn{position:absolute;inset-inline-end:8px;top:8px;background:#000000a6;border:1px solid #2F80ED;color:#cfe2ff;border-radius:999px;padding:4px 9px;font:900 11px system-ui;cursor:pointer}",
+      "#aymv .sn.on{background:#2F80ED;color:#fff}",
+      "#aymv .bar{position:absolute;inset-inline-end:8px;bottom:8px;display:flex;gap:6px}",
+      "#aymv .bar button{background:#0d1a33cc;border:1px solid #2F80ED;color:#cfe2ff;border-radius:9px;padding:6px 11px;font:900 11.5px system-ui;cursor:pointer}",
+      "#aymv .top{position:absolute;left:50%;transform:translateX(-50%);bottom:9px;display:flex;gap:6px;z-index:2}",
+      "#aymv .top button{background:#2F80ED;border:0;color:#fff;border-radius:9px;padding:7px 13px;font:900 12px system-ui;cursor:pointer}",
+      "#aymv .top button.x{background:#0d1a33;border:1px solid #2F80ED;color:#cfe2ff}",
+      "#aymv .full{position:absolute;inset:0;z-index:3}",
+      "#aymv .full video{width:100%;height:100%}"
+    ].join("\n");
+    doc.head.appendChild(s);
+  }
+
+  function closeSheet() { var d = doc.getElementById("aymv-sheet"); if (d) d.remove(); }
+  function pick() {
+    css(); closeSheet();
+    var chans = live(), max = Math.min(cap(), 4);
+    var conn0 = conn();
+    if (conn0.max) max = Math.min(max, Math.max(1, conn0.max - conn0.cons + 1));
+    var d = doc.createElement("div");
+    d.id = "aymv-sheet";
+    d.style.cssText = "position:fixed;inset:0;background:#000000c4;z-index:2147483647;display:flex;align-items:center;justify-content:center;direction:rtl";
+    var sel = [];
+    d.innerHTML = '<div style="background:#0b1524;border:1px solid #1c3355;border-radius:16px;padding:16px;width:min(560px,94vw);max-height:88vh;display:flex;flex-direction:column;gap:10px">' +
+      '<div style="font:900 14px system-ui;color:#eaf1ff">' + T("مولتي فيو — اختار لحد " + max + " قنوات", "Multi-view - pick up to " + max) + '</div>' +
+      (max < 4 ? '<div style="font:700 11.5px system-ui;color:#f0b46a">' + T("جهازك ممكن يقطع مع 4، فالأقصى هنا 2", "Your device may struggle with 4, so the cap here is 2") + '</div>' : '') +
+      (conn0.max ? '<div style="font:700 11.5px system-ui;color:#8fa6cc">' + T("حد حسابك " + conn0.max + " اتصالات، والمستخدم " + conn0.cons, "Your plan allows " + conn0.max + " connections, " + conn0.cons + " in use") + '</div>' : '') +
+      '<div class="ls" style="overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>' +
+      '<div style="display:flex;gap:8px"><button data-aymv="ok" style="flex:1;background:#2F80ED;border:0;color:#fff;border-radius:10px;padding:10px;font:900 12.5px system-ui;cursor:pointer">' + T("تشغيل", "Start") + '</button>' +
+      '<button data-aymv="no" style="flex:1;background:none;border:1px solid #1c3355;color:#8fa6cc;border-radius:10px;padding:10px;font:900 12.5px system-ui;cursor:pointer">' + T("إلغاء", "Cancel") + '</button></div></div>';
+    doc.body.appendChild(d);
+    var ls = d.querySelector(".ls");
+    ls.innerHTML = chans.map(function (c) {
+      var id = c.id != null ? c.id : c.stream_id;
+      return '<button class="it" data-aymv-it="' + esc(id) + '" style="display:flex;align-items:center;gap:8px;background:#0d1a33;border:1px solid #16233f;border-radius:10px;padding:7px 10px;color:#dfe9ff;font:800 12px system-ui;cursor:pointer;min-width:0"><span class="bx2" style="flex:0 0 16px;width:16px;height:16px;border-radius:4px;border:1px solid #2F80ED;display:grid;place-items:center;font:900 11px system-ui;color:#fff"></span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(c.name || id) + '</span></button>';
+    }).join("");
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d) { closeSheet(); return; }
+      var it = ev.target.closest("[data-aymv-it]");
+      if (it) {
+        var id = it.getAttribute("data-aymv-it");
+        var i = sel.indexOf(id);
+        if (i >= 0) sel.splice(i, 1);
+        else {
+          if (sel.length >= max) { try { toast(T("الأقصى " + max + " قنوات", "Max " + max + " channels")); } catch (e) { } return; }
+          sel.push(id);
+        }
+        var on = sel.indexOf(id) >= 0;
+        it.style.borderColor = on ? "#2F80ED" : "#16233f";
+        it.style.background = on ? "#132a4a" : "#0d1a33";
+        it.querySelector(".bx2").textContent = on ? "✓" : "";
+        return;
+      }
+      var b = ev.target.closest("[data-aymv]");
+      if (!b) return;
+      if (b.getAttribute("data-aymv") === "no") { closeSheet(); return; }
+      if (!sel.length) { try { toast(T("اختار قناة واحدة على الأقل", "Pick at least one channel")); } catch (e) { } return; }
+      var picked = chans.filter(function (c) { return sel.indexOf(String(c.id != null ? c.id : c.stream_id)) >= 0; });
+      closeSheet();
+      start(picked);
+    });
+  }
+
+  function start(chans) {
+    css(); stop();
+    var p = pl();
+    var root = doc.createElement("div");
+    root.id = "aymv";
+    root.className = chans.length === 1 ? "g2" : ("g" + Math.min(4, chans.length));
+    doc.body.appendChild(root);
+    MV.root = root;
+    var top = doc.createElement("div");
+    top.className = "aymvtop";
+    top.style.cssText = "position:absolute;left:50%;bottom:9px;transform:translateX(-50%);display:flex;gap:6px;z-index:2";
+    top.innerHTML = '<button data-aymv-exit="1">' + T("خروج", "Exit") + '</button>';
+    chans.forEach(function (c, i) {
+      var id = c.id != null ? c.id : c.stream_id;
+      var cell = doc.createElement("div");
+      cell.className = "cell" + (i === 0 ? " on" : "");
+      cell.innerHTML = '<div class="lbl">' + esc(c.name || id) + '</div>' +
+        '<button class="sn' + (i === 0 ? " on" : "") + '" data-aymv-snd="' + i + '">' + (i === 0 ? "🔊" : "🔇") + '</button>';
+      var v = doc.createElement("video");
+      v.playsInline = true;
+      v.setAttribute("playsinline", "");
+      v.muted = i !== 0;
+      v.autoplay = true;
+      cell.appendChild(v);
+      root.appendChild(cell);
+      var slot = { i: i, v: v, h: null, id: id, cell: cell };
+      MV.slots.push(slot);
+      var url = "";
+      try { url = streamUrl(p, "live", { id: id }); } catch (e) { }
+      if (!url) return;
+      try { v.setAttribute("data-ay-src", url); } catch (e) { }
+      var go = function (Hls) {
+        if (!MV.root) return;
+        if (!Hls || !Hls.isSupported()) {
+          v.src = url;
+          try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { }
+          return;
+        }
+        var h = new Hls({ enableWorker: true, lowLatencyMode: false, backBufferLength: 20, maxBufferLength: 16, capLevelToPlayerSize: true });
+        slot.h = h;
+        h.on(Hls.Events.MANIFEST_PARSED, function () {
+          try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { }
+        });
+        h.loadSource(url);
+        h.attachMedia(v);
+      };
+      try {
+        if (win.Hls) go(win.Hls);
+        else if (typeof loadHlsJs === "function") loadHlsJs().then(go).catch(function () { go(null); });
+        else go(null);
+      } catch (e) { go(null); }
+    });
+    root.appendChild(top);
+    root.addEventListener("click", function (ev) {
+      var x = ev.target.closest("[data-aymv-exit]");
+      if (x) { stop(); return; }
+      var s = ev.target.closest("[data-aymv-snd]");
+      if (s) {
+        var i = Number(s.getAttribute("data-aymv-snd"));
+        MV.slots.forEach(function (sl) {
+          var on = sl.i === i;
+          try { sl.v.muted = !on; } catch (e) { }
+          var b = sl.cell.querySelector("[data-aymv-snd]");
+          if (b) { b.textContent = on ? "🔊" : "🔇"; if (on) b.classList.add("on"); else b.classList.remove("on"); }
+          if (sl.cell) { if (on) sl.cell.classList.add("on"); else sl.cell.classList.remove("on"); }
+        });
+        return;
+      }
+      var cell = ev.target.closest(".cell");
+      if (cell && ev.target.tagName !== "BUTTON") {
+        var has = cell.querySelector(".full");
+        if (has) has.remove();
+        else {
+          var f = doc.createElement("div");
+          f.className = "full";
+          cell.appendChild(f);
+        }
+      }
+    });
+  }
+
+  function stop() {
+    MV.slots.forEach(function (s) {
+      try { if (s.h) s.h.destroy(); } catch (e) { }
+      try { s.v.pause(); s.v.removeAttribute("src"); s.v.load(); } catch (e) { }
+    });
+    MV.slots = [];
+    if (MV.root) { MV.root.remove(); MV.root = null; }
+  }
+
+  function chip() {
+    try {
+      var head = doc.querySelector("#ay-live2 .ayl2-h");
+      if (!head) return;
+      if (head.querySelector("[data-aymv-open]")) return;
+      var b = doc.createElement("button");
+      b.className = "ayl2-cast";
+      b.setAttribute("data-aymv-open", "1");
+      b.textContent = "⧉ " + T("مولتي فيو", "Multi-view");
+      head.appendChild(b);
+    } catch (e) { }
+  }
+  doc.addEventListener("click", function (ev) {
+    var o = ev.target.closest && ev.target.closest("[data-aymv-open]");
+    if (o) { ev.preventDefault(); ev.stopPropagation(); pick(); }
+  }, true);
+  win.__ayMV = { start: start, stop: stop, pick: pick, cap: cap };
+  setInterval(chip, 1200);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 5 item 34: connection counter and the provider's limit.
+   The account box shows «بتشغّل X من Y», and multi-view refreshes user_info before it opens and refuses to
+   start when the extra streams would go over the plan's connection limit. */
+(function () {
+  var doc = document, win = window;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || win.AY_LANG === "en"; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  var C34 = { cons: 0, max: 0 };
+  function nums() { return { cons: C34.cons || 0, max: C34.max || 0 }; }
+  function refresh() {
+    return new Promise(function (res) {
+      var p = null;
+      try { p = active(); } catch (e) { }
+      if (!p || typeof api !== "function") { res(false); return; }
+      try {
+        api(p, "user_info").then(function (d) {
+          var u = d && d.user_info;
+          if (u) {
+            C34.cons = parseInt(u.active_cons || 0, 10) || 0;
+            C34.max = parseInt(u.max_connections || 0, 10) || 0;
+          }
+          res(!!u);
+        }).catch(function () { res(false); });
+      } catch (e) { res(false); }
+    });
+  }
+  /* the account box in the side panel */
+  function counter() {
+    try {
+      var n = nums();
+      var el = doc.getElementById("ay34-cons");
+      if (!n.max) { if (el) el.remove(); return; }
+      var txt = T("بتشغّل " + n.cons + " من " + n.max, n.cons + " of " + n.max + " in use");
+      if (!el) {
+        el = doc.createElement("div");
+        el.id = "ay34-cons";
+        el.setAttribute("data-ay34", "1");
+        el.style.cssText = "position:fixed;inset-inline-start:14px;bottom:12px;z-index:50;font:800 11px system-ui;color:#9dd4f5;background:#0d1a33;border:1px solid #1d3760;border-radius:999px;padding:5px 11px";
+        doc.body.appendChild(el);
+      }
+      if (el.textContent !== txt) el.textContent = txt;
+      el.style.color = (n.max && n.cons >= n.max) ? "#f0b46a" : "#9dd4f5";
+    } catch (e) { }
+  }
+  /* wrap the multi-view entry so it refreshes first and respects the limit */
+  function hook() {
+    try {
+      var mv = win.__ayMV;
+      if (!mv || mv.__hooked) return;
+      var pick0 = mv.pick;
+      mv.pick = function () {
+        refresh().then(function (ok) {
+          try { if (!ok) { var n0 = nums(); if (n0.max) toast(T("معرفناش نحدّث عدد الاتصالات، بنستخدم آخر رقم معروف", "Could not refresh connections, using the last known numbers")); } } catch (e) { }
+          pick0();
+        });
+      };
+      var start0 = mv.start;
+      mv.start = function (chans) {
+        var n = nums();
+        var extra = Math.max(0, (chans || []).length - 1);
+        if (n.max && (n.cons + extra) > n.max) {
+          try {
+            toast(T("حد حسابك " + n.max + " اتصالات، اقفل واحدة الأول", "Your plan allows " + n.max + " connections, close one first"));
+          } catch (e) { }
+          return;
+        }
+        return start0(chans);
+      };
+      mv.__hooked = 1;
+    } catch (e) { }
+  }
+  win.__ay34 = { refresh: refresh, counter: counter, nums: nums, set: function (c, m) { C34.cons = c || 0; C34.max = m || 0; counter(); } };
+  setInterval(function () { hook(); counter(); }, 1300);
+  setTimeout(function () { refresh(); }, 2500);
+  setInterval(function () { refresh(); }, 300000);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 5 item 33: the floating mini player.
+   The mini bar can be dragged anywhere on screen, its place is saved in S.settings.miniPos and clamped to the
+   viewport, and it carries its own expand and lock buttons. Phones keep the docked bottom bar. */
+(function () {
+  var doc = document, win = window;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || win.AY_LANG === "en"; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  function css33() {
+    if (doc.getElementById("ay33-css")) return;
+    var s = doc.createElement("style");
+    s.id = "ay33-css";
+    s.textContent = [
+      ".plwrap.mini{overflow:hidden}",
+      ".plwrap.mini .minibar{position:absolute;left:0;right:0;bottom:0;z-index:3;background:#0b1524d9;backdrop-filter:blur(4px)}",
+      ".plwrap.mini .minibar .mthumb{display:none}"
+    ].join("\n");
+    doc.head.appendChild(s);
+  }
+  function mini() { try { return doc.querySelector(".plwrap.mini"); } catch (e) { return null; } }
+  function wide() { try { return win.innerWidth >= 600; } catch (e) { return false; } }
+  function save() { try { saveState(); } catch (e) { } }
+  function pos() { try { var p = S.settings.miniPos; return (p && typeof p.x === "number" && typeof p.y === "number") ? p : null; } catch (e) { return null; } }
+
+  function clampX(x, w) { var max = Math.max(4, win.innerWidth - w - 4); return Math.max(4, Math.min(max, Math.round(x))); }
+  function clampY(y, h) { var max = Math.max(4, win.innerHeight - h - 4); return Math.max(4, Math.min(max, Math.round(y))); }
+
+  function place(el, x, y, w) {
+    el.style.setProperty("position", "fixed", "important");
+    el.style.setProperty("left", x + "px", "important");
+    el.style.setProperty("top", y + "px", "important");
+    el.style.setProperty("right", "auto", "important");
+    el.style.setProperty("bottom", "auto", "important");
+    el.style.setProperty("width", w + "px", "important");
+  }
+
+  var drag = null;
+  function down(ev) {
+    var el = mini();
+    if (!el || !wide()) return;
+    if (ev.target.closest && ev.target.closest("button")) return;
+    var r = el.getBoundingClientRect();
+    drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, w: r.width, h: r.height };
+    place(el, r.left, r.top, r.width);
+    try { el.setPointerCapture(ev.pointerId); } catch (e) { }
+    try { ev.preventDefault(); } catch (e) { }
+  }
+  doc.addEventListener("pointermove", function (ev) {
+    if (!drag) return;
+    var el = mini();
+    if (!el) { drag = null; return; }
+    var x = clampX(ev.clientX - drag.dx, drag.w), y = clampY(ev.clientY - drag.dy, drag.h);
+    place(el, x, y, drag.w);
+  }, true);
+  doc.addEventListener("pointerup", function () {
+    if (!drag) return;
+    var el = mini();
+    drag = null;
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    try { S.settings.miniPos = { x: Math.round(r.left), y: Math.round(r.top) }; save(); } catch (e) { }
+  }, true);
+
+  function lockBtn(el) {
+    var v = el.querySelector("video");
+    var on = el.getAttribute("data-ay33-lock") === "1";
+    var b = el.querySelector("[data-ay33-lock]");
+    if (on) {
+      el.setAttribute("data-ay33-lock", "0");
+      if (b) b.textContent = "🔓";
+      try { if (v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } } catch (e) { }
+      try { toast(T("المصغّر رجع يشتغل", "Mini player resumed")); } catch (e) { }
+    } else {
+      el.setAttribute("data-ay33-lock", "1");
+      if (b) b.textContent = "🔒";
+      try { if (v) v.pause(); } catch (e) { }
+      try { toast(T("المصغّر اتقفل", "Mini player locked")); } catch (e) { }
+    }
+  }
+
+  function enhance() {
+    css33();
+    var el = mini();
+    if (!el) return;
+    var bar = el.querySelector(".minibar");
+    if (bar && !bar.querySelector("[data-ay33-exp]")) {
+      var css = "width:30px;height:30px;border-radius:9px;background:#0d1a33;border:1px solid #2F80ED;color:#cfe2ff;font:900 13px system-ui;cursor:pointer;flex:0 0 auto";
+      var bl = doc.createElement("button");
+      bl.setAttribute("data-ay33-lock", "1");
+      bl.textContent = "🔓";
+      bl.style.cssText = css;
+      bl.title = T("قفل المصغّر", "Lock the mini player");
+      var be = doc.createElement("button");
+      be.setAttribute("data-ay33-exp", "1");
+      be.textContent = "⤢";
+      be.style.cssText = css;
+      be.title = T("تكبير", "Expand");
+      bar.appendChild(bl);
+      bar.appendChild(be);
+      bar.style.cursor = "grab";
+      bar.addEventListener("pointerdown", down);
+    }
+    if (!wide()) return;
+    var p = pos();
+    if (p) {
+      var r0 = el.getBoundingClientRect();
+      place(el, clampX(p.x, r0.width || 340), clampY(p.y, r0.height || 60), Math.round(r0.width || 340));
+    }
+  }
+
+  doc.addEventListener("click", function (ev) {
+    var l = ev.target.closest && ev.target.closest("[data-ay33-lock]");
+    if (l) {
+      ev.preventDefault(); ev.stopPropagation();
+      var el = mini();
+      if (el) lockBtn(el);
+      return;
+    }
+    var e2 = ev.target.closest && ev.target.closest("[data-ay33-exp]");
+    if (e2) {
+      ev.preventDefault(); ev.stopPropagation();
+      try { if (typeof expandPlayer === "function") expandPlayer(); } catch (e) { }
+      return;
+    }
+  }, true);
+
+  win.__ay33 = enhance;
+  setInterval(enhance, 1000);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 6 item 36: the technical text of a failure is recorded and shown only in diagnostics.
+   errCard() now pushes every failure into S.diagErrors (last 50) and shows a plain sentence instead; this
+   module puts a «التشخيص» page into settings so the recorded text has somewhere to be read. */
+(function () {
+  var doc = document, win = window;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || win.AY_LANG === "en"; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function errs() { try { return Array.isArray(S.diagErrors) ? S.diagErrors : []; } catch (e) { return []; } }
+
+  function css() {
+    if (doc.getElementById("ay36-css")) return;
+    var s = doc.createElement("style");
+    s.id = "ay36-css";
+    s.textContent = [
+      "#ay36-sheet{position:fixed;inset:0;background:#000000c4;z-index:2147483647;display:flex;align-items:center;justify-content:center;direction:rtl}",
+      "#ay36-sheet .bx{background:#0b1524;border:1px solid #1c3355;border-radius:16px;padding:16px;width:min(620px,94vw);max-height:86vh;display:flex;flex-direction:column;gap:10px}",
+      "#ay36-sheet .hd{font:900 14px system-ui;color:#eaf1ff}",
+      "#ay36-sheet .sub{font:700 11.5px system-ui;color:#8fa6cc}",
+      "#ay36-sheet .ls{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}",
+      "#ay36-sheet .it{background:#0d1a33;border:1px solid #16233f;border-radius:10px;padding:8px 11px;color:#dfe9ff;font:700 11.5px/1.5 ui-monospace,monospace;word-break:break-word}",
+      "#ay36-sheet .it b{color:#9dd4f5;font-weight:900}",
+      "#ay36-sheet .rw{display:flex;gap:8px}",
+      "#ay36-sheet .rw button{flex:1;background:#132a4a;border:1px solid #2F80ED;color:#dfe9ff;border-radius:10px;padding:10px;font:900 12.5px system-ui;cursor:pointer}",
+      "#ay36-sheet .rw button.x{background:none;border-color:#1c3355;color:#8fa6cc}"
+    ].join("\n");
+    doc.head.appendChild(s);
+  }
+  function close() { var d = doc.getElementById("ay36-sheet"); if (d) d.remove(); }
+  function show() {
+    css(); close();
+    var list = errs().slice(0, 20);
+    var d = doc.createElement("div");
+    d.id = "ay36-sheet";
+    d.innerHTML = '<div class="bx"><div class="hd">' + T("آخر الأخطاء التقنية", "Recent technical errors") + '</div>' +
+      '<div class="sub">' + T("دي بتتسجل هنا بس، والشاشات بتعرض جملة مفهومة بدالها", "Kept here only; the screens show a plain sentence instead") + '</div>' +
+      '<div class="ls">' + (list.length ? list.map(function (x) {
+        var t = "";
+        try { t = new Date(x.t).toLocaleString(); } catch (e) { }
+        return '<div class="it"><b>' + esc(x.kind || x.name || "?") + '</b> · ' + esc(t) + '<br>' + esc(x.msg || "") + (x.det ? '<br>' + esc(x.det) : "") + '</div>';
+      }).join("") : '<div class="it">' + T("مفيش أخطاء مسجلة", "No recorded errors") + '</div>') + '</div>' +
+      '<div class="rw"><button data-ay36="clear">' + T("مسح", "Clear") + '</button><button class="x" data-ay36="no">' + T("إغلاق", "Close") + '</button></div></div>';
+    doc.body.appendChild(d);
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d) { close(); return; }
+      var b = ev.target.closest("[data-ay36]");
+      if (!b) return;
+      var k = b.getAttribute("data-ay36");
+      if (k === "no") { close(); return; }
+      if (k === "clear") { try { S.diagErrors = []; saveState(); } catch (e) { } close(); }
+    });
+    d.addEventListener("keydown", function (ev) { if (ev.key === "Escape") close(); });
+  }
+
+  function install() {
+    try {
+      var A = win.AY46;
+      if (!A || !A.PAGES || !A.PAGES.push) return;
+      if (A.pageBy && A.pageBy("aydiag")) return;
+      A.PAGES.push({
+        id: "aydiag", ar: "التشخيص", en: "Diagnostics",
+        sub_ar: "آخر الأخطاء التقنية", sub_en: "Recent technical errors",
+        rows: [{
+          type: "act", k: "aydiagshow",
+          ar: "آخر الأخطاء", en: "Recent errors",
+          dar: "الكود التقني اللي بيتخزن بدل ما يظهر في الشاشة", den: "The technical text kept out of the screens"
+        }]
+      });
+      A.actions = A.actions || {};
+      A.actions["aydiagshow"] = function () { show(); };
+    } catch (e) { }
+  }
+  win.__ay36 = show;
+  setInterval(install, 1500);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 6 item 40: «try again» on every error card, with three automatic attempts.
+   Every .err card gets a retry button and a small counter; the app re-renders the current screen at 2, 5 and
+   15 seconds on its own, and the manual button clears the schedule and tries immediately. */
+(function () {
+  var doc = document, win = window;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || win.AY_LANG === "en"; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  var STEPS = [2, 5, 15];
+  var timers = [], tries = 0, pending = false, spent = false, lastKey = '';
+  var man = 0;   /* v889: manual attempts on the login form */
+
+  function route() { try { return (typeof R !== "undefined" && R) ? R : null; } catch (e) { return null; } }
+  /* v889: the login form is not a route - screenLogin() draws it while R still points at the screen behind it
+     (usually 'home'). The old rerender() called go(R.name), so the first automatic retry threw the user out of
+     the login form onto the home screen with no playlist and no error card (measured v888 @1440: submit with a
+     dead host -> errCard('cors') -> go('home') at 2s). A wrong password never fixes itself either, and every
+     re-render wiped the typed host/user/pass. So: no automatic retry on the login form, and rerender() refuses
+     to navigate. */
+  function onLogin() {
+    try {
+      var f = doc.getElementById('f-host') || doc.getElementById('f-url') || doc.getElementById('l-btn');
+      if (!f) return false;
+      var r = f.getBoundingClientRect();
+      return r.width > 2 && r.height > 2;
+    } catch (e) { return false; }
+  }
+  function rerender() {
+    if (onLogin()) return false;
+    var r = route();
+    if (!r || !r.name) return false;
+    try { go(r.name, r.params || {}); return true; } catch (e) { return false; }
+  }
+  function clearTimers() { timers.forEach(function (t) { clearTimeout(t); }); timers = []; pending = false; }
+  function label(el, txt) {
+    var s = el.querySelector("[data-ay40c]");
+    if (s && txt != null) s.textContent = txt;
+  }
+  function schedule(el) {
+    clearTimers();
+    tries = 0;
+    pending = true;
+    var i = 0;
+    function step() {
+      /* v889: rerender() replaces the card, so the element this schedule holds is detached on the next tick and
+         the old guard (doc.body.contains(el)) killed the 5s and 15s steps: the counter froze at «محاولة ١ من ٣».
+         Resolve the live card each step instead. */
+      var cur = (el && doc.body.contains(el)) ? el : doc.querySelector(".err");
+      if (!cur) { clearTimers(); return; }
+      el = cur;
+      tries++;
+      label(el, T("محاولة " + tries + " من " + STEPS.length, "Attempt " + tries + " of " + STEPS.length));
+      rerender();
+      i++;
+      if (i < STEPS.length) timers.push(setTimeout(step, STEPS[i] * 1000));
+      else { pending = false; spent = true; }
+    }
+    label(el, T("هيحاول تاني لوحده بعد " + STEPS[0] + " ثانية", "Retrying by itself in " + STEPS[0] + "s"));
+    timers.push(setTimeout(step, STEPS[0] * 1000));
+  }
+  function attach(el) {
+    if (el.getAttribute("data-ay40") === "1") return;
+    el.setAttribute("data-ay40", "1");
+    var b = doc.createElement("button");
+    b.setAttribute("data-ay40btn", "1");
+    b.textContent = T("حاول تاني", "Try again");
+    b.style.cssText = "margin-top:8px;background:#2F80ED;border:0;color:#fff;border-radius:10px;padding:8px 16px;font:900 12.5px system-ui;cursor:pointer";
+    var c = doc.createElement("span");
+    c.setAttribute("data-ay40c", "1");
+    c.style.cssText = "margin-inline-start:10px;font:800 11px system-ui;color:#8fa6cc";
+    el.appendChild(doc.createElement("div")).appendChild(b);
+    el.lastChild.appendChild(c);
+    /* v740: the auto retry re-renders the screen, the new render brings a NEW .err card, and attach() scheduled
+       three more attempts for it - a render every ~2.7s for as long as the error stayed (measured on v739,
+       live screen @1280: #app rebuilt 8 times in 25s, #aylv2 and its Hls instance rebuilt each time).
+       Three automatic attempts per screen; after that the card only shows the counter. */
+    var r0 = route(), key = r0 ? String(r0.name) + JSON.stringify(r0.params || {}) : '';
+    if (key !== lastKey) { lastKey = key; spent = false; }
+    /* a card born from our own auto retry joins the running schedule: schedule() calls clearTimers(), so every
+       new card restarted the 2s step and the 5s and 15s steps never came (render every ~2.7s). */
+    if (onLogin()) {
+      /* v891 (main, reviewer 5): the counter said «محاولة ٣ من ٣» and the button kept retrying (a 4th attempt ran).
+         The promise of three attempts now holds: after the third attempt the button is disabled and the card says
+         what to do next. */
+      if (man >= STEPS.length - 1) {
+        label(el, T('محاولة ' + STEPS.length + ' من ' + STEPS.length + ' — جرّبنا ' + STEPS.length + ' مرات، راجع البيانات أو العنوان',
+          'Attempt ' + STEPS.length + ' of ' + STEPS.length + ' — tried ' + STEPS.length + ' times, check the details or the address'));
+        b.disabled = true; b.style.opacity = '0.55'; b.style.cursor = 'default';
+        return;
+      }
+      var n0 = Math.min(man + 1, STEPS.length);
+      label(el, T('محاولة ' + n0 + ' من ' + STEPS.length, 'Attempt ' + n0 + ' of ' + STEPS.length));
+      return;
+    }
+    if (pending) { label(el, T('محاولة ' + Math.max(tries, 1) + ' من ' + STEPS.length, 'Attempt ' + Math.max(tries, 1) + ' of ' + STEPS.length)); return; }
+    if (spent) { label(el, T('جرّبنا ' + STEPS.length + ' مرات', 'Tried ' + STEPS.length + ' times')); return; }
+    schedule(el);
+  }
+  function paint() {
+    try {
+      var els = doc.querySelectorAll(".err:not([data-ay40])");
+      for (var i = 0; i < els.length; i++) attach(els[i]);
+      if (pending && !doc.querySelector(".err")) clearTimers();
+      if (!doc.querySelector(".err")) man = 0;   /* v889: a fresh error starts the manual count again */
+    } catch (e) { }
+  }
+  doc.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-ay40btn]");
+    if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var el = b.closest(".err");
+    clearTimers(); spent = false;
+    label(el, T("بنحاول…", "Trying…"));
+    if (onLogin()) {
+      /* the login form retries itself: press its own submit so the typed values are kept */
+      if (man >= STEPS.length - 1) return;
+      man++;
+      var sb = doc.getElementById("l-btn") || doc.getElementById("l-btn-m3u");
+      if (sb) { try { sb.click(); } catch (e) { } } else { rerender(); }
+      return;
+    }
+    rerender();
+    if (el) schedule(el);
+  }, true);
+  win.__ay40 = { tries: function () { return tries; }, paint: paint };
+  setInterval(paint, 900);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 6 item 35: the favourites/search screen shows the same empty card the catalog uses
+   (.ay-empty from ay65), bilingual, and its button really works. Nothing else on the screen changes. */
+(function () {
+  var doc = document, win = window;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || localStorage.getItem("ayt_lang") === "en"; } catch (e) { return false; } }
+  var TXT = {
+    favs: ["مفيش حاجة في المفضلة لسه", "Nothing saved to favourites yet",
+           "اضغط «ضيفه للمفضلة» في أي فيلم أو مسلسل، وهو هيظهر هنا.", "Tap \"Add to favourites\" on any film or series and it shows up here.",
+           "افتح القنوات", "Open channels", "live"],
+    recent: ["مفيش مشاهدة سابقة", "Nothing watched yet",
+           "أول ما تشغّل قناة أو تفتح فيلم، هيظهر هنا وتكمل من المكان اللي وقفت عنده.", "Once you play a channel or open a film it appears here, ready to resume.",
+           "افتح القنوات", "Open channels", "live"],
+    prompt: ["اكتب اسم قناة أو فيلم أو مسلسل فوق", "Type a channel, film or series name above",
+           "كل النتائج بتيجي من سيرفرك مباشرة.", "Every result comes straight from your own server.", "", "", ""],
+    nores: ["مفيش نتيجة للبحث ده", "No results for that search",
+           "جرّب اسم أقصر، أو دوّر بالعربي وبالإنجليزي.", "Try a shorter name, or search in both Arabic and English.",
+           "امسح البحث", "Clear search", "clear"]
+  };
+  var IC = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg>';
+  function html(key) {
+    var t = TXT[key] || TXT.favs, en = EN() ? 1 : 0;
+    var btn = t[4] ? '<div class="ae-b"><button class="btn" data-ay35go="' + t[6] + '">' + t[4 + en] + '</button></div>' : "";
+    return '<div class="ay-empty" role="status" data-ayempty="1" data-ay35="1" style="display:flex">' +
+      '<div class="ae-ic">' + IC + '</div>' +
+      '<div class="ae-h">' + t[en] + '</div>' +
+      '<div class="ae-p">' + t[2 + en] + '</div>' + btn + '</div>';
+  }
+  function which() {
+    var ui = null;
+    try { ui = S.ui || {}; } catch (e) { ui = {}; }
+    var q = String(ui.searchQ || "").trim();
+    if (q) return "nores";
+    if (ui.favTab === "recent") return "recent";
+    if (ui.favTab === "live") return "prompt";
+    return "favs";
+  }
+  function fix() {
+    try {
+      var list = document.getElementById("fav-list");
+      if (!list) return;
+      var old = list.querySelector(":scope > .empty");
+      var d = doc.createElement("div");
+      d.innerHTML = html(which());
+      if (old) { list.replaceChild(d.firstChild, old); return; }
+      /* the English build writes the sentence as plain text with no .empty wrapper */
+      if (!list.children.length && String(list.textContent || "").trim()) {
+        list.innerHTML = "";
+        list.appendChild(d.firstChild);
+      }
+    } catch (e) { }
+  }
+  win.__ay35 = fix;
+  var pend = false;
+  try {
+    var mo = new MutationObserver(function () {
+      if (pend) return;
+      pend = true;
+      setTimeout(function () { pend = false; fix(); }, 60);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(fix, 500);
+  } catch (e) { }
+  doc.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-ay35go]") : null;
+    if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var to = b.getAttribute("data-ay35go");
+    try {
+      if (to === "clear") { S.ui.searchQ = ""; var sq = document.getElementById("sq"); if (sq) sq.value = ""; go("fav", {}); return; }
+      go(to, {});
+    } catch (e) { }
+  }, true);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 6 item 37: status and error messages follow the interface language.
+   The app calls toast("نص عربي") from 59 places. Instead of editing every call, this wraps the one
+   toast() function: in the English interface a known Arabic line is shown in English, anything else
+   passes through unchanged. Arabic interface: nothing changes at all. */
+(function () {
+  if (window.__ay88) return; window.__ay88 = 1;
+  function EN() { try { return document.documentElement.classList.contains("ay-en") || localStorage.getItem("ayt_lang") === "en"; } catch (e) { return false; } }
+  var D = {
+    "اكتب رقم صحيح": "Type a valid number",
+    "اتغيّر رقم القناة": "Channel number changed",
+    "اتغير رقم القناة": "Channel number changed",
+    "مش قادر أجيب المجموعات دلوقتي": "Can't load the groups right now",
+    "مفيش مفضلة لسه": "Nothing in favourites yet",
+    "اتشال القفل": "Lock removed",
+    "التطبيق بقى مقفول بالرمز": "The app is now locked with a code",
+    "اتحفظت النسخة الاحتياطية": "Backup saved",
+    "ماختارتش ملف. اختار ملف النسخة الاحتياطية.": "No file chosen. Pick a backup file.",
+    "الجهاز ده مش بيدعم الكاست": "This device doesn't support casting",
+    "الدليل غير متاح": "The guide isn't available",
+    "مؤقت النوم: مقفول": "Sleep timer: off",
+    "خلص مؤقت النوم، التشغيل اتوقف": "Sleep timer finished, playback stopped",
+    "الصورة في صورة مش متاحة": "Picture in picture isn't available",
+    "مفيش حلقات للبرنامج ده": "No episodes for this show",
+    "القناة دي مفيهاش أرشيف": "This channel has no catch-up",
+    "بنجرب محرك تاني للتشغيل": "Trying another player engine",
+    "القناة دي بتقطع، بنجرب رابط تاني": "This channel keeps dropping, trying another link",
+    "تم تسجيل الدخول": "Signed in",
+    "الترجمة اتفعلت من المحفوظات، من غير تحميل جديد": "Subtitles on from the saved file, no new download",
+    "الترجمة اتفعلت من المحفوظات": "Subtitles on from the saved file",
+    "الترجمة اتقفلت": "Subtitles off",
+    "الملف ده مفيهوش ترجمة مفهومة": "That file has no readable subtitles",
+    "مقدرتش أقرا الملف": "Couldn't read that file",
+    "اتمسح الكاش. القايمة هتتحمّل من جديد": "Cache cleared. The list will load again",
+    "أرقام القنوات رجعت الأصلية": "Channel numbers back to default",
+    "تعذّر": "Failed",
+    "مؤقت النوم اتلغى": "Sleep timer cancelled",
+    "مؤقت النوم خلص: التشغيل اتوقف": "Sleep timer finished: playback stopped",
+    "مقدرتش أشغّل الحلقة": "Couldn't play that episode",
+    "المشاهدة السابقة مش متاحة للبرنامج ده": "Resume isn't available for this show",
+    "مفيش قناة سابقة": "No previous channel",
+    "مش قادر أوصل للوسيط، بحاول تاني…": "Can't reach the server, trying again…",
+    "مفيش قائمة شغالة هنا": "No active playlist here",
+    "اتنقلت القائمة من التلفاز الآخر ✔": "Playlist moved from the other TV ✔",
+    "اتفك قفل القناة": "Channel lock removed",
+    "القناة اتقفلت بكود الأطفال": "Channel locked with the kids code",
+    "رجع الرقم الأصلي": "Back to the original number",
+    "اكتب اسم الشخص": "Type the person's name",
+    "كلمة السر 8 حروف على الأقل": "Password must be at least 8 characters",
+    "اتغيرت كلمة السر": "Password changed",
+    "اتشال من القائمة": "Removed from the list",
+    "الصق المفتاح الأول": "Paste the key first",
+    "المفتاح اتقرا — تقدر تعدّل القائمة": "Key read — you can edit the list now",
+    "اتحفظت التعديلات": "Changes saved",
+    "اتضافت القائمة": "Playlist added",
+    "اتمسحت القائمة": "Playlist deleted",
+    "اكتب كلمة سر من 4 حروف أو أرقام على الأقل": "Type a password of at least 4 letters or digits",
+    "اتحفظت كلمة السر — التطبيق بقى محمي": "Password saved — the app is protected now",
+    "المدينة اتغيرت": "City changed",
+    "اتشالت من متابعة المشاهدة": "Removed from continue watching",
+    "التطبيق بقى مفتوح للكل": "The app is open to everyone now",
+    "تحميل ملف الترجمة متاح جوه المشغل": "Loading a subtitle file is available inside the player",
+    "اتحفظ كود القفل": "Lock code saved",
+    "القفل شغّال دلوقتي": "The lock is on now",
+    "اتشال قفل الأطفال": "Kids lock removed",
+    "التخزين على الجهاز مقفول في المتصفح ده، فالقوائم مش هتتحفظ بعد الإغلاق.": "Local storage is blocked in this browser, so playlists won't be saved after you close it.",
+    "مفتاح TMDB اتحفظ وشغّال": "TMDB key saved and working",
+    "مفتاح TMDB اتمسح": "TMDB key removed",
+    "حصلت مشكلة، جرّب تاني": "Something went wrong, try again",
+    "حصلت مشكلة": "Something went wrong"
+  };
+  function wrap() {
+    try {
+      var orig = window.toast;
+      if (typeof orig !== "function" || orig.__ay88) return;
+      var f = function (msg) {
+        try {
+          if (EN()) { var k = String(msg == null ? "" : msg).trim(); if (D[k]) msg = D[k]; }
+        } catch (e) { }
+        return orig(msg);
+      };
+      f.__ay88 = 1;
+      window.toast = f;
+    } catch (e) { }
+  }
+  wrap();
+  setInterval(wrap, 1500);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 7 item 42: a real «وضع التصحيح» switch.
+   Off (default) nothing changes. On, a small panel sits at the bottom-left and lists the last 50 recorded
+   errors live, so a problem can be watched while it happens instead of hunting through the diagnostics page.
+   The switch lives on the existing «التشخيص» page and survives a reload like every other setting. */
+(function () {
+  var doc = document, win = window;
+  if (win.__ay89) return; win.__ay89 = 1;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || win.AY_LANG === "en"; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function G(k, d) { try { return win.AY46 ? win.AY46.G(k, d) : d; } catch (e) { return d; } }
+  function errs() { try { return Array.isArray(S.diagErrors) ? S.diagErrors : []; } catch (e) { return []; } }
+  function on() { return G("debugMode", false) === true; }
+
+  function css() {
+    if (doc.getElementById("ay89-css")) return;
+    var s = doc.createElement("style"); s.id = "ay89-css";
+    s.textContent = [
+      "#ay89-panel{position:fixed;left:10px;bottom:10px;z-index:2147483000;width:min(340px,86vw);max-height:44vh;display:flex;flex-direction:column;background:#0b1524f2;border:1px solid #2F80ED;border-radius:12px;box-shadow:0 12px 30px #000a;direction:ltr;overflow:hidden}",
+      "#ay89-panel .h{display:flex;align-items:center;gap:8px;padding:7px 9px;background:#132a4a;color:#dfe9ff;font:900 11px system-ui}",
+      "#ay89-panel .h b{flex:1;font:900 11px system-ui}",
+      "#ay89-panel .h button{background:none;border:1px solid #2f4a72;color:#9fb6d4;border-radius:7px;padding:2px 7px;font:800 10px system-ui;cursor:pointer}",
+      "#ay89-panel .l{overflow:auto;padding:6px;display:flex;flex-direction:column;gap:4px}",
+      "#ay89-panel .i{background:#0d1a33;border-radius:7px;padding:5px 7px;color:#cfe0f7;font:700 10px/1.45 ui-monospace,monospace;word-break:break-word}",
+      "#ay89-panel .i u{color:#9dd4f5;text-decoration:none;font-weight:900}",
+      "#ay89-panel .e{color:#8fa6cc;font:800 10px system-ui;padding:6px}"
+    ].join("\n");
+    doc.head.appendChild(s);
+  }
+  function paint() {
+    if (!on()) { var old = doc.getElementById("ay89-panel"); if (old) old.remove(); return; }
+    css();
+    var p = doc.getElementById("ay89-panel");
+    if (!p) {
+      p = doc.createElement("div"); p.id = "ay89-panel";
+      doc.body.appendChild(p);
+      p.addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-ay89]") : null;
+        if (!b) return;
+        var k = b.getAttribute("data-ay89");
+        if (k === "x") { p.style.display = "none"; return; }
+        if (k === "c") { try { S.diagErrors = []; saveState(); } catch (e) { } }
+      });
+    }
+    var list = errs().slice(0, 50);
+    var rows = list.length ? list.map(function (x) {
+      var t = ""; try { t = new Date(x.t).toLocaleTimeString(); } catch (e) { }
+      return '<div class="i"><u>' + esc(x.kind || x.name || "?") + "</u> " + esc(t) + "<br>" + esc(String(x.msg || "").slice(0, 200)) + "</div>";
+    }).join("") : '<div class="e">' + T("مفيش أخطاء مسجلة", "No recorded errors") + "</div>";
+    p.innerHTML = '<div class="h"><b>' + T("لوحة التصحيح", "Debug panel") + " · " + list.length + '</b>' +
+      '<button data-ay89="c">' + T("مسح", "Clear") + '</button><button data-ay89="x">' + T("إخفاء", "Hide") + "</button></div>" +
+      '<div class="l">' + rows + "</div>";
+  }
+  function install() {
+    try {
+      var A = win.AY46;
+      if (!A || !A.PAGES || !A.PAGES.push) return;
+      var page = null;
+      for (var i = 0; i < A.PAGES.length; i++) if (A.PAGES[i] && A.PAGES[i].id === "aydiag") { page = A.PAGES[i]; break; }
+      if (!page) {
+        page = { id: "aydiag", ar: "التشخيص", en: "Diagnostics", sub_ar: "آخر الأخطاء التقنية", sub_en: "Recent technical errors", rows: [] };
+        A.PAGES.push(page);
+      }
+      page.rows = page.rows || [];
+      /* one switch only: if any page already carries this key, leave that one alone */
+      var has = false;
+      for (var pi = 0; pi < A.PAGES.length && !has; pi++) {
+        var rr = (A.PAGES[pi] && A.PAGES[pi].rows) || [];
+        for (var j = 0; j < rr.length; j++) if (rr[j] && rr[j].k === "debugMode") { has = true; break; }
+      }
+      if (!has) page.rows.unshift({
+        type: "sw", k: "debugMode", dflt: false,
+        ar: "لوحة التصحيح", en: "Debug panel",
+        dar: "لوحة صغيرة تحت الشمال بآخر 50 خطأ", den: "A small panel with the last 50 errors"
+      });
+      /* the settings switch handler falls back to `true` when a key was never written, which would make the
+         first tap turn the mode off. Write the default once so the first tap turns it on. */
+      try {
+        if (typeof S !== 'undefined' && S && S.settings && S.settings.debugMode === undefined) { S.settings.debugMode = false; try { saveState(); } catch (e) { } }
+      } catch (e) { }
+      if (!A.__ay89hooked) {
+        var prev = A.after;
+        A.after = function (k, v) {
+          try { if (prev) prev(k, v); } catch (e) { }
+          try { if (String(k) === "debugMode") paint(); } catch (e) { }
+        };
+        A.__ay89hooked = 1;
+      }
+    } catch (e) { }
+  }
+  install();
+  setInterval(install, 1500);
+  setInterval(paint, 1200);
+  setTimeout(paint, 800);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 7 item 43: test the live channels themselves, not just the playlist.
+   Opens a sheet, tries the first N channels four at a time with a 4s timeout each, keeps a live «تم/الكل»
+   counter, and ends with «شغالة X · مش شغالة Y» plus a button that filters the list to the dead ones. */
+(function () {
+  var doc = document, win = window;
+  if (win.__ay90) return; win.__ay90 = 1;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || win.AY_LANG === "en"; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+
+  function css() {
+    if (doc.getElementById("ay90-css")) return;
+    var s = doc.createElement("style"); s.id = "ay90-css";
+    s.textContent = [
+      "#ay90{position:fixed;inset:0;background:#000000c4;z-index:2147483646;display:flex;align-items:center;justify-content:center;direction:rtl}",
+      "#ay90 .bx{background:#0b1524;border:1px solid #1c3355;border-radius:16px;padding:16px;width:min(660px,94vw);max-height:88vh;display:flex;flex-direction:column;gap:10px}",
+      "#ay90 .hd{font:900 15px system-ui;color:#eaf1ff}",
+      "#ay90 .sub{font:700 11.5px system-ui;color:#8fa6cc}",
+      "#ay90 .bar{height:8px;border-radius:99px;background:#16233f;overflow:hidden}",
+      "#ay90 .bar i{display:block;height:100%;background:#2F80ED;width:0;transition:width .2s}",
+      "#ay90 .cnt{font:900 12px system-ui;color:#9dd4f5}",
+      "#ay90 .ls{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:4px}",
+      "#ay90 .r{display:flex;gap:8px;align-items:center;background:#0d1a33;border-radius:9px;padding:6px 9px;font:800 11.5px system-ui;color:#dfe9ff}",
+      "#ay90 .r b{flex:1;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      "#ay90 .r .ok{color:#4ade80}#ay90 .r .no{color:#ff7a7a}#ay90 .r .ms{color:#8fa6cc;font-weight:700}",
+      "#ay90 .ft{display:flex;gap:8px}",
+      "#ay90 .ft button{flex:1;background:#132a4a;border:1px solid #2F80ED;color:#dfe9ff;border-radius:10px;padding:10px;font:900 12.5px system-ui;cursor:pointer}",
+      "#ay90 .ft button.x{background:none;border-color:#1c3355;color:#8fa6cc}"
+    ].join("\n");
+    doc.head.appendChild(s);
+  }
+
+  /* ask the app itself for the channel list, the same way the live screen does */
+  function channels() {
+    return new Promise(function (res) {
+      try {
+        var pl = (typeof active === "function") ? active() : null;
+        if (typeof getLive !== "function" || typeof normAll !== "function" || typeof normLive !== "function") { res([]); return; }
+        Promise.resolve(getLive(pl)).then(function (d) {
+          var arr = normAll(d, normLive) || [];
+          var out = [];
+          for (var i = 0; i < arr.length; i++) {
+            var c = arr[i], u = "";
+            try { u = (typeof streamUrl === "function") ? streamUrl(pl, "live", c) : (c.url || ""); } catch (e) { u = c.url || ""; }
+            if (u) out.push({ name: c.name || String(c.id), url: u });
+          }
+          res(out);
+        }).catch(function () { res([]); });
+      } catch (e) { res([]); }
+    });
+  }
+  function urlOf(c) { return c.url || c.stream || c.direct || ""; }
+
+  function run(list) {
+    if (!list.length) return;
+    var box = doc.getElementById("ay90");
+    var res = [], done = 0, alive = 0;
+    function paint() {
+      var pct = Math.round(done / list.length * 100);
+      var bar = box.querySelector(".bar i"); if (bar) bar.style.width = pct + "%";
+      var cnt = box.querySelector(".cnt"); if (cnt) cnt.textContent = done + " / " + list.length;
+      var ls = box.querySelector(".ls");
+      if (ls) ls.innerHTML = res.map(function (r) {
+        return '<div class="r"><b>' + esc(r.name) + '</b><span class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "✓" : "✗") + '</span><span class="ms">' + r.ms + "ms</span></div>";
+      }).join("");
+    }
+    function one(c) {
+      var u = urlOf(c), t0 = Date.now();
+      var ctl = null, to = null;
+      try { ctl = new AbortController(); } catch (e) { ctl = null; }
+      var p = new Promise(function (resolve) {
+        to = setTimeout(function () { try { ctl && ctl.abort(); } catch (e) { } resolve({ ok: false, ms: Date.now() - t0 }); }, 4000);
+        var opt = { method: "GET", cache: "no-store" };
+        if (ctl) opt.signal = ctl.signal;
+        fetch(u, opt).then(function (r) {
+          clearTimeout(to);
+          resolve({ ok: !!r && (r.ok || r.status === 0 || r.status === 206), ms: Date.now() - t0 });
+        }).catch(function () { clearTimeout(to); resolve({ ok: false, ms: Date.now() - t0 }); });
+      });
+      return p.then(function (r) {
+        res.push({ name: c.name || u, ok: r.ok, ms: r.ms });
+        if (r.ok) alive++;
+        done++; paint();
+      });
+    }
+    var idx = 0;
+    function next() {
+      if (idx >= list.length) {
+        win.__ay90last = res.map(function (r) { return { name: r.name, ok: r.ok }; });
+        var ft = box.querySelector(".ft");
+        if (ft) ft.innerHTML = '<button data-ay90="dead">' + T("اعرض المش شغالة", "Show the dead ones") + '</button><button class="x" data-ay90="no">' + T("إغلاق", "Close") + '</button>';
+        var sub = box.querySelector(".sub");
+        if (sub) sub.textContent = T("شغالة " + alive + " · مش شغالة " + (list.length - alive), "Working " + alive + " · dead " + (list.length - alive));
+        return;
+      }
+      var batch = list.slice(idx, idx + 4); idx += 4;
+      Promise.all(batch.map(one)).then(next);
+    }
+    next();
+  }
+
+  function open() {
+    css();
+    var old = doc.getElementById("ay90"); if (old) old.remove();
+    var box = doc.createElement("div"); box.id = "ay90";
+    box.innerHTML = '<div class="bx"><div class="hd">' + T("فحص القنوات المباشرة", "Test live channels") + '</div>' +
+      '<div class="sub">' + T("بنجرّب أول 40 قناة، أربعة في نفس الوقت، وكل واحدة لها 4 ثواني", "Testing the first 40 channels, four at a time, 4 seconds each") + '</div>' +
+      '<div class="bar"><i></i></div><div class="cnt">0 / 40</div><div class="ls"></div>' +
+      '<div class="ft"><button class="x" data-ay90="no">' + T("إغلاق", "Close") + '</button></div></div>';
+    doc.body.appendChild(box);
+    box.addEventListener("click", function (ev) {
+      if (ev.target === box) { box.remove(); return; }
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-ay90]") : null;
+      if (!b) return;
+      var k = b.getAttribute("data-ay90");
+      if (k === "no") { box.remove(); return; }
+      if (k === "dead") {
+        var dead = (win.__ay90last || []).filter(function (r) { return !r.ok; });
+        var ls = box.querySelector(".ls");
+        if (ls) ls.innerHTML = dead.length ? dead.map(function (r) {
+          return '<div class="r"><b>' + esc(r.name) + '</b><span class="no">✗</span></div>';
+        }).join("") : '<div class="r"><b>' + T("مفيش قنوات مش شغالة", "No dead channels") + '</b></div>';
+      }
+    });
+    box.querySelector(".sub").textContent = T("بنجيب قايمة القنوات…", "Loading the channel list…");
+    channels().then(function (list) {
+      if (!list.length) {
+        box.querySelector(".sub").textContent = T("مفيش قنوات محمّلة — افتح المباشر الأول", "No channels loaded — open Live first");
+        return;
+      }
+      box.querySelector(".sub").textContent = T("بنجرّب أول " + Math.min(40, list.length) + " قناة، أربعة في نفس الوقت، وكل واحدة لها 4 ثواني", "Testing the first " + Math.min(40, list.length) + " channels, four at a time, 4 seconds each");
+      run(list.slice(0, 40));
+    });
+  }
+
+  function install() {
+    try {
+      var A = win.AY46;
+      if (!A || !A.PAGES) return;
+      if (A.__ay90hooked) return;
+      A.actions = A.actions || {};
+      A.actions["ay90test"] = function () { open(); };
+      var want = ["channels", "playback", "aydiag"], page = null;
+      for (var w = 0; w < want.length && !page; w++) {
+        for (var i = 0; i < A.PAGES.length; i++) if (A.PAGES[i] && A.PAGES[i].id === want[w]) { page = A.PAGES[i]; break; }
+      }
+      if (page) {
+        page.rows = page.rows || [];
+        var has = false;
+        for (var j = 0; j < page.rows.length; j++) if (page.rows[j] && page.rows[j].k === "ay90test") { has = true; break; }
+        if (!has) page.rows.push({
+          type: "act", k: "ay90test",
+          ar: "فحص القنوات بالتقدّم", en: "Channel scan with progress",
+          dar: "يجرّب أول 40 قناة ويقولك شغالة قد إيه", den: "Tries the first 40 channels and tells you how many work"
+        });
+      }
+      A.__ay90hooked = 1;
+    } catch (e) { }
+  }
+  win.__ay90test = open;
+  install();
+  setInterval(install, 1500);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 7 item 44: «اللغة» turns up in the settings search.
+   The language row is a raw HTML row, so the search (which only reads ar/en text fields) never saw it.
+   This wraps the search: when the query is about language, the language row is put at the top of the
+   results, with the same two buttons the settings screen uses (data-lang), so it switches right there. */
+(function () {
+  var win = window, doc = document;
+  if (win.__ay91) return; win.__ay91 = 1;
+  function EN() { try { return win.AY46 && win.AY46.EN ? win.AY46.EN() : false; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  var WORDS = ["لغة", "لغه", "اللغه", "اللغة", "language", "lang", "عربي", "عربية", "انجليزي", "إنجليزي", "arabic", "english"];
+  function rowHTML() {
+    var en = EN();
+    var on = 'padding:8px 12px;border-radius:11px;font-family:inherit;font-weight:900;font-size:12px;border:1px solid var(--ay-accent,#4C8EFE);background:var(--ay-accent,#4C8EFE);color:#04122B';
+    var off = 'padding:8px 12px;border-radius:11px;font-family:inherit;font-weight:900;font-size:12px;border:1px solid #26344f;background:#0a1220;color:#cfdcf6';
+    return '<div class="ay-r" style="gap:8px"><div style="flex:1;min-width:0">' +
+      '<div class="st">' + T("اللغة", "Language") + '</div>' +
+      '<div class="sd">' + T("لغة التطبيق والقوائم", "App and menu language") + '</div></div>' +
+      '<div style="display:flex;gap:6px;flex:none">' +
+      '<button data-lang="ar" style="' + (en ? off : on) + '">' + T("عربي", "Arabic") + '</button>' +
+      '<button data-lang="en" style="' + (en ? on : off) + '">' + T("إنجليزي", "English") + '</button>' +
+      '</div></div>';
+  }
+  function install() {
+    try {
+      var A = win.AY46;
+      if (!A || !A.searchHTML || A.__ay91wrapped) return;
+      var prev = A.searchHTML;
+      A.searchHTML = function (q) {
+        var out;
+        try { out = prev(q); } catch (e) { out = ""; }
+        var ql = String(q || "").toLowerCase();
+        var hit = false;
+        for (var i = 0; i < WORDS.length; i++) if (ql.indexOf(WORDS[i].toLowerCase()) >= 0) { hit = true; break; }
+        if (!hit) return out;
+        var card = '<div class="ay-sechead">' + T("اللغة", "Language") + '</div><div class="ay-card">' + rowHTML() + '</div>';
+        /* when the rest of the search found nothing, drop its «no results» card so the page isn't confusing */
+        if (/ay-mini/.test(out) && (out.indexOf(T("مفيش نتايج", "No results")) >= 0)) out = "";
+        return card + out;
+      };
+      A.__ay91wrapped = 1;
+    } catch (e) { }
+  }
+  install();
+  setInterval(install, 1200);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - wave 8 item 48: «مين بيشاهد» profiles.
+   The app already has a people list (PPL). This uses it as the roster: when there is more than one person,
+   the app asks who is watching before the home screen, and each person keeps their own favourites, history
+   and resume positions. Switching saves the current person's buckets first, so nothing is lost. */
+(function () {
+  var doc = document, win = window;
+  if (win.__ay92) return; win.__ay92 = 1;
+  function EN() { try { return doc.documentElement.classList.contains("ay-en") || localStorage.getItem("ayt_lang") === "en"; } catch (e) { return false; } }
+  function T(a, e) { return EN() ? e : a; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+
+  function roster() {
+    var out = [], seen = {};
+    try {
+      var rem = (PPL && PPL.remote && PPL.remote.people) || [];
+      for (var i = 0; i < rem.length; i++) {
+        var p = rem[i];
+        if (!p || !p.id) continue;
+        var nm = "";
+        try { nm = (PPL.names && PPL.names[p.id]) || ""; } catch (e) { }
+        out.push({ id: String(p.id), name: nm || (EN() ? "Profile " : "بروفايل ") + (out.length + 1) });
+        seen[String(p.id)] = 1;
+      }
+    } catch (e) { }
+    if (!out.length) {
+      try {
+        var n = (PPL && PPL.names) || {};
+        for (var k in n) if (Object.prototype.hasOwnProperty.call(n, k) && !seen[String(k)]) out.push({ id: String(k), name: String(n[k] || k) });
+      } catch (e) { }
+    }
+    return out;
+  }
+  function store() { try { if (!S.settings.profData || typeof S.settings.profData !== "object") S.settings.profData = {}; return S.settings.profData; } catch (e) { return {}; } }
+  function ensure() { store(); }
+  function stash(pid) {
+    if (!pid) return;
+    ensure();
+    store()[pid] = {
+      favs: (S.favs || []).slice(),
+      recent: (S.recent || []).slice(),
+      progress: Object.assign({}, S.progress || {})
+    };
+  }
+  function activate(pid) {
+    ensure();
+    var prev = S.settings.activeProf || null;
+    if (prev && prev !== pid) stash(prev);
+    var d = store()[pid] || { favs: [], recent: [], progress: {} };
+    S.favs = (d.favs || []).slice();
+    S.recent = (d.recent || []).slice();
+    S.progress = Object.assign({}, d.progress || {});
+    S.settings.activeProf = pid;
+    try { saveState(); } catch (e) { }
+    try { go("home", {}); } catch (e) { }
+  }
+  function css() {
+    if (doc.getElementById("ay92-css")) return;
+    var s = doc.createElement("style"); s.id = "ay92-css";
+    s.textContent = "#ay92{position:fixed;inset:0;background:#050b16f2;z-index:2147483001;display:flex;align-items:center;justify-content:center;direction:rtl}" +
+      "#ay92 .bx{width:min(560px,92vw);background:#0b1524;border:1px solid #1c3355;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}" +
+      "#ay92 .hd{font:900 16px system-ui;color:#eaf1ff;text-align:center}" +
+      "#ay92 .sub{font:700 11.5px system-ui;color:#8fa6cc;text-align:center;margin-bottom:4px}" +
+      "#ay92 .p{display:flex;align-items:center;gap:10px;background:#0d1a33;border:1px solid #16233f;border-radius:14px;padding:12px 14px;cursor:pointer;color:#dfe9ff;font:900 14px system-ui;width:100%;text-align:start}" +
+      "#ay92 .p:hover{border-color:#2F80ED}" +
+      "#ay92 .av{width:34px;height:34px;border-radius:50%;background:#16233f;color:#9dd4f5;display:grid;place-items:center;font:900 14px system-ui;flex:none}" +
+      "#ay92 .x{background:none;border:1px solid #1c3355;color:#8fa6cc;border-radius:10px;padding:9px;font:900 12px system-ui;cursor:pointer;margin-top:2px}";
+    doc.head.appendChild(s);
+  }
+  function picker() {
+    var list = roster();
+    if (list.length < 2) return false;
+    css();
+    var old = doc.getElementById("ay92"); if (old) old.remove();
+    var d = doc.createElement("div"); d.id = "ay92";
+    d.innerHTML = '<div class="bx"><div class="hd">' + T("مين بيشاهد؟", "Who's watching?") + '</div>' +
+      '<div class="sub">' + T("كل واحد له مفضلته وسجل مشاهدته", "Each person keeps their own favourites and history") + '</div>' +
+      list.map(function (p, i) {
+        return '<button class="p" data-ay92="' + esc(p.id) + '"><span class="av">' + esc(String(p.name || "?").slice(0, 1)) + '</span><span>' + esc(p.name) + '</span></button>';
+      }).join("") +
+      '<button class="x" data-ay92="__skip">' + T("كمّل من غير ما تغيّر", "Continue without switching") + '</button></div>';
+    doc.body.appendChild(d);
+    d.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-ay92]") : null;
+      if (!b) return;
+      var id = b.getAttribute("data-ay92");
+      d.remove();
+      if (id === "__skip") return;
+      activate(id);
+    });
+    return true;
+  }
+  function install() {
+    try {
+      var A = win.AY46;
+      if (!A || !A.PAGES || A.__ay92) return;
+      var page = null;
+      for (var i = 0; i < A.PAGES.length; i++) if (A.PAGES[i] && A.PAGES[i].id === "general") { page = A.PAGES[i]; break; }
+      if (!page) return;
+      page.rows = page.rows || [];
+      for (var j = 0; j < page.rows.length; j++) if (page.rows[j] && page.rows[j].k === "ay92who") return;
+      page.rows.unshift({
+        type: "act", k: "ay92who",
+        ar: "مين بيشاهد", en: "Who's watching",
+        dar: "بدّل البروفايل — لكل واحد مفضلته وسجله", den: "Switch profile — each keeps their own favourites and history"
+      });
+      A.actions = A.actions || {};
+      A.actions["ay92who"] = function () {
+        if (!picker()) { try { toast(T("مفيش بروفايلات تانية لسه", "No other profiles yet")); } catch (e) { } }
+      };
+      A.__ay92 = 1;
+    } catch (e) { }
+  }
+  win.__ay92pick = picker;
+  win.__ay92activate = activate;
+  install();
+  setInterval(install, 1500);
+  setTimeout(function () {
+    try { if (!S.settings.activeProf) picker(); } catch (e) { }
+  }, 1400);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - item 49: app PIN lock hardening
+   - escalating delay after repeated wrong PINs (ladder lives in pplTryFail)
+   - «نسيت الكود» on the lock screen: clears the PIN only, after confirmation
+     (playlist password when one exists), never touches favourites
+   - auto-lock when coming back from the background after N minutes
+   - settings row «قفل تلقائي بعد» on the الرقابة الأبوية page */
+(function () {
+  'use strict';
+  var win = window;
+  function tx(ar, en) { try { return T(ar, en); } catch (e) { return ar; } }
+  function say(t) { try { toast(t); } catch (e) { } }
+  function repaint() { try { render(); } catch (e) { } }
+
+  /* ---------- settings row ---------- */
+  function installRow() {
+    try {
+      var A = win.AY46;
+      if (!A || !A.PAGES || A.__ay93) return;
+      var page = null;
+      for (var i = 0; i < A.PAGES.length; i++) if (A.PAGES[i] && A.PAGES[i].id === 'parental') { page = A.PAGES[i]; break; }
+      if (!page || !page.rows) return;
+      for (var j = 0; j < page.rows.length; j++) if (page.rows[j] && page.rows[j].k === 'appLockMin') return;
+      var row = {
+        type: 'cy', k: 'appLockMin',
+        ar: 'قفل تلقائي بعد', en: 'Auto-lock after',
+        dar: 'لما ترجع للتطبيق من الخلفية', den: 'When you come back from the background',
+        dflt: '5',
+        opts: [['0', 'فورًا', 'Immediately'], ['5', '5 دقايق', '5 minutes'], ['15', '15 دقيقة', '15 minutes'], ['60', 'ساعة', '1 hour']]
+      };
+      var at = -1;
+      for (var m = 0; m < page.rows.length; m++) if (page.rows[m] && page.rows[m].k === 'pinremove') { at = m; break; }
+      if (at >= 0) page.rows.splice(at + 1, 0, row); else page.rows.push(row);
+      A.__ay93 = 1;
+    } catch (e) { }
+  }
+
+  /* ---------- forgot code ---------- */
+  function lockMinutes() {
+    var v = null;
+    try { v = S.settings ? S.settings.appLockMin : null; } catch (e) { v = null; }
+    if (v === null || v === undefined || v === '') return 5;
+    var n = Number(v);
+    return isFinite(n) && n >= 0 ? n : 5;
+  }
+  function clearPin() {
+    try { setAccessOpen(); } catch (e) { try { S.access = { mode: 'open', hash: '', salt: '' }; } catch (e2) { } }
+    try { S.unlocked = true; } catch (e) { }
+    try { if (win.pplTryReset) win.pplTryReset(); } catch (e) { }
+    try { saveState(); } catch (e) { }
+    try { R = { name: S.playlists.length ? 'home' : 'login', params: {} }; } catch (e) { }
+    try { STACK.length = 0; } catch (e) { }
+    repaint();
+    say(tx('اتشال كود القفل. المفضلة والبيانات زي ما هي.', 'PIN removed. Favourites and data are untouched.'));
+  }
+  function firstPassedPlaylist() {
+    try {
+      var l = S.playlists || [];
+      for (var i = 0; i < l.length; i++) if (l[i] && l[i].pass) return l[i];
+    } catch (e) { }
+    return null;
+  }
+  function forgotSheet() {
+    var pl = firstPassedPlaylist();
+    var body = '<div style="font-size:15.5px;font-weight:900">' + tx('نسيت الكود؟', 'Forgot the PIN?') + '</div>'
+      + '<div class="sub" style="font-size:11px;line-height:1.7;margin:6px 0 12px">'
+      + tx('هيتشال كود القفل بس. المفضلة وسجل المشاهدة والقوايم مش هتتمسح.',
+        'Only the PIN is removed. Favourites, watch history and playlists stay as they are.')
+      + (pl ? '<br>' + tx('عشان نتأكد إنك صاحب الجهاز، اكتب كود القايمة «' + (pl.name || '') + '».',
+        'To confirm this is your device, type the playlist password for "' + (pl.name || '') + '".') : '')
+      + '</div>';
+    if (pl) {
+      body += '<label class="field"><span class="lbl">' + tx('كود القايمة', 'Playlist password') + '</span>'
+        + '<input class="input ltr" id="ay93-pw" type="password" autocapitalize="off" spellcheck="false" style="text-align:center"></label>'
+        + '<div id="ay93-msg" class="sub" style="font-size:10.5px;color:#ff9a9a;min-height:16px"></div>'
+        + '<button class="btn" id="ay93-ok" style="margin-top:6px">' + tx('شيل القفل', 'Remove the PIN') + '</button>'
+        + '<button class="btn ghost" data-a="sheet-x" style="margin-top:8px">' + tx('إلغاء', 'Cancel') + '</button>';
+    } else {
+      body += '<button class="btn" id="ay93-ok">' + tx('أيوه، شيل القفل', 'Yes, remove the PIN') + '</button>'
+        + '<button class="btn ghost" data-a="sheet-x" style="margin-top:8px">' + tx('إلغاء', 'Cancel') + '</button>';
+    }
+    try { sheet(body); } catch (e) { return; }
+    setTimeout(function () {
+      var ok = document.getElementById('ay93-ok');
+      if (ok) ok.addEventListener('click', function () {
+        var m = document.getElementById('ay93-msg');
+        if (pl) {
+          var inp = document.getElementById('ay93-pw');
+          var v = inp ? inp.value : '';
+          if (!v || v !== pl.pass) { if (m) m.textContent = tx('الكود غلط، جرّب تاني.', 'Wrong password, try again.'); return; }
+        }
+        try { closeSheet(); } catch (e) { }
+        clearPin();
+      });
+      var i2 = document.getElementById('ay93-pw');
+      if (i2) { try { i2.focus(); } catch (e) { } }
+    }, 120);
+  }
+
+  /* ---------- lock-screen button ---------- */
+  var STY = 'ay93-style';
+  function styleOn(on) {
+    try {
+      var st = document.getElementById(STY);
+      if (on && !st) {
+        st = document.createElement('style');
+        st.id = STY;
+        st.textContent = 'body.ay93lock .screen .content.plain .center{display:block!important}'
+          + 'body.ay93lock .screen .content.plain{padding-top:26px!important}'
+          + 'body.ay93lock .ay-resume-bar,body.ay93lock #ay-resume-bar{display:none!important}';
+        document.head.appendChild(st);
+      }
+      if (on) document.body.classList.add('ay93lock'); else document.body.classList.remove('ay93lock');
+      var bars = document.querySelectorAll('.ay-resume-bar, #ay-resume-bar');
+      for (var i = 0; i < bars.length; i++) {
+        try { if (on) bars[i].style.setProperty('display', 'none', 'important'); else bars[i].style.removeProperty('display'); } catch (e) { }
+      }
+    } catch (e) { }
+  }
+  function installForgot() {
+    try {
+      var inp = document.getElementById('lock-pass');
+      if (!inp) { styleOn(false); return; }
+      styleOn(true);
+      if (document.getElementById('ay93-forgot')) return;
+      var card = inp.closest ? inp.closest('.card') : null;
+      if (!card || !card.parentNode) return;
+      var b = document.createElement('button');
+      b.className = 'btn ghost';
+      b.id = 'ay93-forgot';
+      b.style.marginTop = '10px';
+      b.style.width = '100%';
+      b.textContent = tx('نسيت الكود؟', 'Forgot the PIN?');
+      b.addEventListener('click', forgotSheet);
+      card.parentNode.insertBefore(b, card.nextSibling);
+    } catch (e) { }
+  }
+
+  /* ---------- auto-lock after the app was in the background ---------- */
+  var hiddenAt = 0;
+  function relock(now) {
+    try {
+      if (!(S.access && S.access.mode === 'locked' && S.access.hash)) return false;
+      if (S.unlocked === false) return false;
+      if (!hiddenAt) return false;
+      var mins = lockMinutes();
+      if (now - hiddenAt < mins * 60000) return false;
+      S.unlocked = false;
+      try { R = { name: 'lock', params: {} }; } catch (e) { }
+      repaint();
+      return true;
+    } catch (e) { return false; }
+  }
+  win.__ay93relock = relock;
+  win.__ay93bg = function (ms) { hiddenAt = Date.now() - (ms || 0); var r = relock(Date.now()); hiddenAt = 0; return r; };
+  document.addEventListener('visibilitychange', function () {
+    try {
+      if (document.hidden || document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      if (hiddenAt) { relock(Date.now()); hiddenAt = 0; }
+    } catch (e) { }
+  });
+
+  function tick() { installRow(); installForgot(); }
+  win.__ay93forgot = forgotSheet;
+  tick();
+  setInterval(tick, 900);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - item 49 (revised by Ahmed): «تفعيلات الكود وتوليد الكود»
+   The app opens with no code. From settings the owner generates one code per person with a duration,
+   an allowed device count and an optional transfer, sees a log of every code (device, activation,
+   expiry, remaining), and can extend or revoke any code at any time. The owner's own PIN stays
+   separate from these codes. */
+(function () {
+  'use strict';
+  if (window.__ay96) return;
+  window.__ay96 = 1;
+
+  var DEV_KEY = 'ayt_dev';
+  function tx(ar, en) { try { return (String(window.AY_LANG || '').toLowerCase().indexOf('en') === 0) ? en : ar; } catch (e) { return ar; } }
+  function say(t) { try { toast(t); } catch (e) { } }
+  function persist() { try { saveState(); } catch (e) { } }
+  function list() {
+    try {
+      if (!Array.isArray(S.settings.guestCodes)) S.settings.guestCodes = [];
+      return S.settings.guestCodes;
+    } catch (e) { return []; }
+  }
+  function devId() {
+    try {
+      var d = localStorage.getItem(DEV_KEY);
+      if (!d) { d = 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); localStorage.setItem(DEV_KEY, d); }
+      return d;
+    } catch (e) { return 'd0'; }
+  }
+  function devLabel() {
+    try {
+      var u = String(navigator.userAgent || '');
+      if (/Android TV|TV/i.test(u)) return tx('تليفزيون أندرويد', 'Android TV');
+      if (/Android/i.test(u)) return tx('موبايل أندرويد', 'Android phone');
+      if (/iPhone|iPad/i.test(u)) return 'iPhone / iPad';
+      if (/Windows/i.test(u)) return 'Windows';
+      if (/Mac/i.test(u)) return 'Mac';
+      return tx('جهاز', 'Device');
+    } catch (e) { return tx('جهاز', 'Device'); }
+  }
+  function code6() {
+    var a = [];
+    try { var u = new Uint8Array(6); crypto.getRandomValues(u); for (var i = 0; i < 6; i++) a.push(String(u[i] % 10)); }
+    catch (e) { for (var j = 0; j < 6; j++) a.push(String(Math.floor(Math.random() * 10))); }
+    return a.join('');
+  }
+  function fmt(d) {
+    try { return new Date(d).toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { return '-'; }
+  }
+  function left(ms) {
+    var n = Math.ceil((ms - Date.now()) / 864e5);
+    if (n < 0) return tx('منتهي', 'expired');
+    if (n === 0) return tx('آخر يوم', 'last day');
+    return n + tx(' يوم', ' days');
+  }
+  function stateOf(g) {
+    if (g.on === false) return { k: 'revoked', ar: 'ملغي', en: 'Revoked' };
+    if (g.exp && g.exp < Date.now()) return { k: 'expired', ar: 'منتهي', en: 'Expired' };
+    if (!g.deviceList || !g.deviceList.length) return { k: 'new', ar: 'لسه ما اتفعلش', en: 'Not activated yet' };
+    return { k: 'active', ar: 'شغال', en: 'Active' };
+  }
+
+  /* ---------- issue / extend / revoke ---------- */
+  function issue(o) {
+    var days = Number(o.days || 30);
+    var g = {
+      id: 'g' + Date.now().toString(36),
+      code: code6(),
+      name: String(o.name || '').trim(),
+      days: days,
+      maxDev: Math.max(1, Number(o.maxDev || 1)),
+      allowMove: !!o.allowMove,
+      at: 0,
+      exp: 0,
+      on: true,
+      deviceList: [],
+      extended: 0
+    };
+    list().push(g);
+    persist();
+    return g;
+  }
+  function extend(id, days) {
+    var l = list();
+    for (var i = 0; i < l.length; i++) if (l[i].id === id) {
+      var base = l[i].exp && l[i].exp > Date.now() ? l[i].exp : Date.now();
+      l[i].exp = base + Number(days || 30) * 864e5;
+      l[i].extended = (l[i].extended || 0) + 1;
+      persist();
+      return true;
+    }
+    return false;
+  }
+  function revoke(id) {
+    var l = list();
+    for (var i = 0; i < l.length; i++) if (l[i].id === id) { l[i].on = false; persist(); return true; }
+    return false;
+  }
+
+  /* ---------- activation on a device ---------- */
+  function find(code) {
+    var l = list(), c = String(code || '').trim();
+    for (var i = 0; i < l.length; i++) if (l[i] && String(l[i].code) === c) return l[i];
+    return null;
+  }
+  function activate(code) {
+    var g = find(code);
+    if (!g) return { ok: false, msg: tx('الكود مش موجود', 'Unknown code') };
+    var st = stateOf(g);
+    if (st.k === 'revoked') return { ok: false, msg: tx('الكود ده ملغي. كلّم صاحب الجهاز.', 'This code was revoked.') };
+    if (st.k === 'expired') return { ok: false, msg: tx('الكود ده انتهت مدته. محتاج تمديد.', 'This code has expired.') };
+    var me = devId();
+    g.deviceList = g.deviceList || [];
+    for (var i = 0; i < g.deviceList.length; i++) if (g.deviceList[i].id === me) return { ok: true };
+    if (g.deviceList.length >= (g.maxDev || 1)) {
+      if (!g.allowMove) {
+        return { ok: false, msg: tx('الكود ده مستخدم على ' + g.deviceList.length + ' جهاز ووصل للحد. مش مسموح بجهاز زيادة.', 'This code already uses its ' + g.deviceList.length + ' device(s). No extra device allowed.') };
+      }
+      g.deviceList = []; /* transfer: the old device stops working, the new one takes over */
+    }
+    g.deviceList.push({ id: me, label: devLabel(), at: Date.now() });
+    if (!g.at) { g.at = Date.now(); g.exp = Date.now() + Number(g.days || 30) * 864e5; }
+    persist();
+    return { ok: true, moved: g.allowMove && g.deviceList.length === 1 };
+  }
+  window.__ayGuest = { list: list, add: issue, activate: activate, check: async function (c) { return activate(c).ok; } };
+
+  /* ---------- page ---------- */
+  var STY = 'ay96-style';
+  function css() {
+    if (document.getElementById(STY)) return;
+    var s = document.createElement('style');
+    s.id = STY;
+    s.textContent = '#ay96{position:fixed;inset:0;z-index:9998;background:#071120f5;display:flex;align-items:flex-start;justify-content:center;padding:22px 12px;overflow:auto;direction:rtl}'
+      + '#ay96 .bx{width:100%;max-width:760px;background:#0d1b2e;border:1px solid #1e2b45;border-radius:16px;padding:16px}'
+      + '#ay96 h3{margin:0 0 4px;font-size:17px;font-weight:900;color:#eaf1ff}'
+      + '#ay96 .sub{font-size:11.5px;color:#9fb0cc;line-height:1.7;margin-bottom:10px}'
+      + '#ay96 .frm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}'
+      + '#ay96 label{font-size:10.5px;color:#8ea6c8;display:block;margin-bottom:3px}'
+      + '#ay96 input,#ay96 select{width:100%;background:#0b1424;color:#cfe0f5;border:1px solid #1e2b45;border-radius:10px;padding:9px;font-size:12.5px;font-family:inherit}'
+      + '#ay96 .b1{background:#2F80ED;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:12.5px;cursor:pointer}'
+      + '#ay96 .b2{background:transparent;color:#9fb6d4;border:1px solid #24405f;border-radius:10px;padding:7px 11px;font-weight:800;font-size:11.5px;cursor:pointer}'
+      + '#ay96 .b3{background:#3a1620;color:#ffb4c0;border:1px solid #6b2436;border-radius:10px;padding:7px 11px;font-weight:800;font-size:11.5px;cursor:pointer}'
+      + '#ay96 .new{margin:8px 0 12px;padding:12px;border:1px dashed #2F80ED80;border-radius:12px;text-align:center}'
+      + '#ay96 .new b{display:block;font-size:26px;letter-spacing:7px;color:#9cc3ff;margin:6px 0}'
+      + '#ay96 table{width:100%;border-collapse:collapse;font-size:11px;color:#cfe0f5}'
+      + '#ay96 th{text-align:right;font-size:10px;color:#8ea6c8;font-weight:800;padding:6px 4px;border-bottom:1px solid #1e2b45}'
+      + '#ay96 td{padding:7px 4px;border-bottom:1px solid #16243a;vertical-align:middle}'
+      + '#ay96 .cd{font-weight:900;letter-spacing:2px;color:#9cc3ff}'
+      + '#ay96 .ok{color:#7ee0a8}#ay96 .bad{color:#ff9a9a}#ay96 .warn{color:#ffd27a}'
+      + '#ay96 .acts{display:flex;gap:6px;flex-wrap:wrap}'
+      + '#ay96 .dev{font-size:10px;color:#8ea6c8}'
+      + 'body.ay96on #ay-resume-bar{display:none!important}';
+    document.head.appendChild(s);
+  }
+  function close() { try { var e = document.getElementById('ay96'); if (e) e.remove(); document.body.classList.remove('ay96on'); } catch (e) { } }
+
+  function draw() {
+    var box = document.querySelector('#ay96 .bx');
+    if (!box) return;
+    var l = list();
+    var h = '<h3>' + tx('تفعيلات الكود وتوليد الكود', 'Code activation and generation') + '</h3>'
+      + '<div class="sub">' + tx('كل كود لشخص: له مدة وعدد أجهزة، وتقدر تمدده أو تلغيه أو تسمح بنقله لجهاز تاني. كودك الأساسي (قفل التطبيق) منفصل.',
+        'One code per person with a duration and a device limit. Extend, revoke or allow a move any time. Your own PIN is separate.') + '</div>';
+    h += '<div class="frm">'
+      + '<div><label>' + tx('اسم الشخص', 'Person') + '</label><input id="ay96-nm"></div>'
+      + '<div><label>' + tx('مدة الكود', 'Duration') + '</label><select id="ay96-du">'
+      + '<option value="30">' + tx('30 يوم', '30 days') + '</option>'
+      + '<option value="90">' + tx('3 شهور', '3 months') + '</option>'
+      + '<option value="365">' + tx('سنة', '1 year') + '</option></select></div>'
+      + '<div><label>' + tx('عدد الأجهزة', 'Devices allowed') + '</label><input id="ay96-dv" type="number" min="1" max="9" value="1"></div>'
+      + '<div><label>' + tx('النقل لجهاز تاني', 'Move to another device') + '</label><select id="ay96-mv">'
+      + '<option value="1">' + tx('مسموح', 'Allowed') + '</option>'
+      + '<option value="0">' + tx('مقفول', 'Not allowed') + '</option></select></div></div>';
+    h += '<button class="b1" id="ay96-gen">' + tx('توليد كود', 'Generate code') + '</button>';
+    h += '<div id="ay96-newbox"></div>';
+    h += '<div style="margin-top:12px"><div class="sub" style="margin:0 0 4px">' + tx('سجل الأكواد', 'Code log') + '</div>';
+    if (!l.length) h += '<div class="sub" style="text-align:center;padding:12px 0">' + tx('مفيش أكواد لسه.', 'No codes yet.') + '</div>';
+    else {
+      h += '<table><tr><th>' + tx('الكود', 'Code') + '</th><th>' + tx('الاسم', 'Name') + '</th><th>' + tx('الجهاز', 'Device') + '</th><th>' + tx('التفعيل', 'Activated') + '</th><th>' + tx('الانتهاء', 'Expires') + '</th><th>' + tx('فاضل', 'Left') + '</th><th></th></tr>';
+      for (var i = 0; i < l.length; i++) {
+        var g = l[i], st = stateOf(g);
+        var cls = st.k === 'active' ? 'ok' : st.k === 'expired' ? 'bad' : st.k === 'revoked' ? 'bad' : 'warn';
+        var dev = (g.deviceList && g.deviceList.length) ? (g.deviceList[0].label + (g.maxDev > 1 ? ' (' + g.deviceList.length + '/' + g.maxDev + ')' : '')) : tx('—', '—');
+        h += '<tr><td class="cd">' + String(g.code) + '</td><td>' + String(g.name || '-') + '</td><td class="dev">' + dev + '</td>'
+          + '<td>' + (g.at ? fmt(g.at) : tx('—', '—')) + '</td><td>' + (g.exp ? fmt(g.exp) : tx('—', '—')) + '</td>'
+          + '<td class="' + cls + '">' + (g.exp ? left(g.exp) : tx('لسه', 'pending')) + (g.on === false ? ' · ' + tx('ملغي', 'revoked') : '') + '</td>'
+          + '<td><div class="acts">'
+          + '<button class="b2" data-ext="' + g.id + '">' + tx('تمديد', 'Extend') + '</button>'
+          + (g.on === false ? '' : '<button class="b3" data-rev="' + g.id + '">' + tx('إلغاء', 'Revoke') + '</button>')
+          + '</div></td></tr>';
+      }
+      h += '</table>';
+    }
+    h += '</div><div style="display:flex;gap:8px;margin-top:12px"><button class="b2" id="ay96-close" style="flex:1">' + tx('إغلاق', 'Close') + '</button></div>';
+    box.innerHTML = h;
+
+    var gen = document.getElementById('ay96-gen');
+    if (gen) gen.onclick = function () {
+      var nm = (document.getElementById('ay96-nm') || {}).value || '';
+      var du = (document.getElementById('ay96-du') || {}).value || '30';
+      var dv = (document.getElementById('ay96-dv') || {}).value || '1';
+      var mv = (document.getElementById('ay96-mv') || {}).value === '1';
+      if (!String(nm).trim()) { say(tx('اكتب اسم الشخص الأول', 'Type the person name first')); return; }
+      var g = issue({ name: nm, days: du, maxDev: dv, allowMove: mv });
+      var nb = document.getElementById('ay96-newbox');
+      if (nb) nb.innerHTML = '<div class="new"><div class="sub" style="margin:0">' + tx('كود ' + g.name + ' — ' + du + ' يوم، ' + g.maxDev + ' جهاز' + (mv ? '، النقل مسموح' : ''), 'Code for ' + g.name + ' — ' + du + ' days, ' + g.maxDev + ' device(s)' + (mv ? ', move allowed' : '')) + '</div><b>' + g.code + '</b>'
+        + '<button class="b2" id="ay96-copy">' + tx('انسخ', 'Copy') + '</button></div>';
+      var cp = document.getElementById('ay96-copy');
+      if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(g.code); say(tx('اتنسخ', 'Copied')); } catch (e) { say(g.code); } };
+      var keep = nb ? nb.innerHTML : '';
+      draw();
+      var nb2 = document.getElementById('ay96-newbox');
+      if (nb2 && keep) nb2.innerHTML = keep;
+      var cp2 = document.getElementById('ay96-copy');
+      if (cp2) cp2.onclick = function () { try { navigator.clipboard.writeText(g.code); say(tx('اتنسخ', 'Copied')); } catch (e) { say(g.code); } };
+    };
+    var cl = document.getElementById('ay96-close');
+    if (cl) cl.onclick = close;
+    var exts = box.querySelectorAll('[data-ext]');
+    for (var e1 = 0; e1 < exts.length; e1++) exts[e1].onclick = function () {
+      extend(this.getAttribute('data-ext'), 30);
+      say(tx('اتمدد 30 يوم', 'Extended by 30 days'));
+      draw();
+    };
+    var revs = box.querySelectorAll('[data-rev]');
+    for (var r1 = 0; r1 < revs.length; r1++) revs[r1].onclick = function () {
+      revoke(this.getAttribute('data-rev'));
+      say(tx('الكود اتلغى', 'Code revoked'));
+      draw();
+    };
+  }
+  function open() { css(); close(); try { document.body.classList.add('ay96on'); } catch (e) { } var d = document.createElement('div'); d.id = 'ay96'; d.innerHTML = '<div class="bx"></div>'; document.body.appendChild(d); draw(); }
+  window.__ay96open = open;
+
+  function installRow() {
+    try {
+      var A = window.AY46;
+      if (!A || !A.PAGES || A.__ay96) return;
+      var page = null;
+      for (var i = 0; i < A.PAGES.length; i++) if (A.PAGES[i] && A.PAGES[i].id === 'parental') { page = A.PAGES[i]; break; }
+      if (!page || !page.rows) return;
+      for (var j = 0; j < page.rows.length; j++) if (page.rows[j] && page.rows[j].k === 'codepage') return;
+      var row = { type: 'act', k: 'codepage', ar: 'تفعيلات الكود وتوليد الكود', en: 'Code activation and generation', dar: 'كود لكل شخص، مدة وأجهزة وسجل', den: 'One code per person: duration, devices, log' };
+      var at = -1;
+      for (var m = 0; m < page.rows.length; m++) if (page.rows[m] && page.rows[m].k === 'pinremove') { at = m; break; }
+      if (at >= 0) page.rows.splice(at + 1, 0, row); else page.rows.push(row);
+      A.actions = A.actions || {};
+      A.actions.codepage = open;
+      A.__ay96 = 1;
+    } catch (e) { }
+  }
+  installRow();
+  setInterval(installRow, 1200);
+})();
+
+</script>
+<script>
+/* A.Yasin TV - item 52: a lock code per channel.
+   S.settings.chanPins[stream_id] = {salt, hash, name}. lockGate asks for that channel's own code first
+   and only then falls back to the general kids code. A locked channel asks before it plays; every other
+   channel opens as usual; the code survives closing the app. */
+(function () {
+  'use strict';
+  if (window.__ay97) return;
+  window.__ay97 = 1;
+  function tx(ar, en) { try { return (String(window.AY_LANG || '').toLowerCase().indexOf('en') === 0) ? en : ar; } catch (e) { return ar; } }
+  function say(t) { try { toast(t); } catch (e) { } }
+  function pins() {
+    try { if (!S.settings.chanPins || typeof S.settings.chanPins !== 'object') S.settings.chanPins = {}; return S.settings.chanPins; }
+    catch (e) { return {}; }
+  }
+  function persist() { try { saveState(); } catch (e) { } }
+  function isLocked(id) { try { return !!pins()[String(id)]; } catch (e) { return false; } }
+
+  async function setPin(id, code, name) {
+    var salt = randSalt();
+    var h = await hashPass(String(code), salt);
+    pins()[String(id)] = { salt: salt, hash: h, name: String(name || ''), at: Date.now() };
+    persist();
+  }
+  function clearPin(id) { try { delete pins()[String(id)]; persist(); } catch (e) { } }
+
+  /* ---------- ask for the channel code ---------- */
+  function ask(id, fn) {
+    var p = null;
+    try { p = pins()[String(id)]; } catch (e) { p = null; }
+    var nm = (p && p.name) || '';
+    var body = '<div style="font-size:15.5px;font-weight:900">' + tx('القناة مقفولة', 'Channel locked') + '</div>'
+      + '<div class="sub" style="font-size:11px;margin:5px 0 10px">' + (nm ? esc(nm) + ' — ' : '') + tx('اكتب كود القناة عشان تشتغل.', 'Type this channel\'s code to play it.') + '</div>'
+      + '<label class="field"><span class="lbl">' + tx('كود القناة', 'Channel code') + '</span><input class="input ltr" id="ay97-in" type="password" inputmode="numeric" maxlength="8" style="text-align:center;letter-spacing:6px"></label>'
+      + '<div id="ay97-msg" class="sub" style="font-size:10.5px;color:#ff9a9a;min-height:16px"></div>'
+      + '<button class="btn" id="ay97-ok" style="margin-top:6px">' + tx('فتح', 'Open') + '</button>'
+      + '<button class="btn ghost" data-a="sheet-x" style="margin-top:8px">' + tx('إلغاء', 'Cancel') + '</button>';
+    try { sheet(body); } catch (e) { return; }
+    setTimeout(function () {
+      var inp = document.getElementById('ay97-in');
+      if (inp) { try { inp.focus(); } catch (e) { } }
+      var ok = document.getElementById('ay97-ok');
+      if (!ok) return;
+      ok.addEventListener('click', async function () {
+        var v = ((document.getElementById('ay97-in') || {}).value || '').trim();
+        var m = document.getElementById('ay97-msg');
+        if (!v) { if (m) m.textContent = tx('اكتب الكود', 'Type the code'); return; }
+        var h = await hashPass(v, (p && p.salt) || '');
+        if (!p || h !== p.hash) { if (m) m.textContent = tx('الكود غلط', 'Wrong code'); return; }
+        try { closeSheet(); } catch (e) { }
+        try { LOCKOK[String(id)] = 1; } catch (e) { }
+        say(tx('اتفتحت', 'Unlocked'));
+        try { fn(); } catch (e) { }
+      });
+    }, 120);
+  }
+  window.__ay97ask = ask;
+  window.__ay97 = { pins: pins, setPin: setPin, clearPin: clearPin, isLocked: isLocked, ask: ask };
+
+  /* ---------- panel: pick a channel and give it a code ---------- */
+  var STY = 'ay97-style';
+  function css() {
+    if (document.getElementById(STY)) return;
+    var s = document.createElement('style');
+    s.id = STY;
+    s.textContent = '#ay97{position:fixed;inset:0;z-index:9997;background:#071120f5;display:flex;align-items:flex-start;justify-content:center;padding:22px 12px;overflow:auto;direction:rtl}'
+      + '#ay97 .bx{width:100%;max-width:700px;background:#0d1b2e;border:1px solid #1e2b45;border-radius:16px;padding:16px}'
+      + '#ay97 h3{margin:0 0 4px;font-size:17px;font-weight:900;color:#eaf1ff}'
+      + '#ay97 .sub{font-size:11.5px;color:#9fb0cc;line-height:1.7;margin-bottom:10px}'
+      + '#ay97 input{width:100%;background:#0b1424;color:#cfe0f5;border:1px solid #1e2b45;border-radius:10px;padding:9px;font-size:12.5px;font-family:inherit;margin-bottom:8px}'
+      + '#ay97 .row{display:flex;align-items:center;gap:8px;background:#101f36;border:1px solid #1e2b45;border-radius:12px;padding:9px 12px;margin-bottom:6px}'
+      + '#ay97 .row .nm{flex:1;font-size:12.5px;font-weight:800;color:#eaf1ff}'
+      + '#ay97 button{font-family:inherit;cursor:pointer;background:transparent;color:#9fb6d4;border:1px solid #24405f;border-radius:10px;padding:7px 11px;font-weight:800;font-size:11.5px}'
+      + '#ay97 button.on{background:#2F80ED;color:#fff;border-color:#2F80ED}'
+      + '#ay97 button.off{background:#3a1620;color:#ffb4c0;border-color:#6b2436}'
+      + 'body.ay97on #ay-resume-bar{display:none!important}';
+    document.head.appendChild(s);
+  }
+  function close() { try { var e = document.getElementById('ay97'); if (e) e.remove(); document.body.classList.remove('ay97on'); } catch (e) { } }
+  function chans() {
+    try {
+      var l = (typeof getLive === 'function' && active()) ? null : null;
+      var src = (window.LASTLIVE && window.LASTLIVE.length) ? window.LASTLIVE : null;
+      if (src) return src;
+    } catch (e) { }
+    return [];
+  }
+  async function draw() {
+    var box = document.querySelector('#ay97 .bx');
+    if (!box) return;
+    var pl = null;
+    try { pl = active(); } catch (e) { }
+    var list = [];
+    try { list = await getLive(pl) || []; } catch (e) { list = []; }
+    var q = String((window.__ay97q || '')).trim();
+    var p = pins();
+    var h = '<h3>' + tx('أقفال القنوات بكود خاص', 'Per-channel codes') + '</h3>'
+      + '<div class="sub">' + tx('اختار قناة واكتب لها كود. القناة دي هتطلبه قبل ما تشتغل، والباقي بيفتح عادي.', 'Pick a channel and give it a code. That channel asks for it before playing; the rest open as usual.') + '</div>'
+      + '<input id="ay97-q" placeholder="' + tx('دوّر على قناة', 'Search a channel') + '" value="' + String(q) + '">';
+    var shown = 0;
+    for (var i = 0; i < list.length && shown < 40; i++) {
+      var c = list[i];
+      if (!c || !c.name) continue;
+      if (q && String(c.name).indexOf(q) < 0) continue;
+      shown++;
+      var has = !!p[String(c.stream_id)];
+      h += '<div class="row"><div class="nm">' + esc(c.name) + '</div>'
+        + (has ? '<button class="off" data-clr="' + c.stream_id + '">' + tx('شيل القفل', 'Remove') + '</button>'
+          : '<button class="on" data-set="' + c.stream_id + '" data-nm="' + esc(c.name) + '">' + tx('قفل بكود', 'Lock') + '</button>')
+        + '</div>';
+    }
+    if (!shown) h += '<div class="sub" style="text-align:center;padding:12px 0">' + tx('مفيش قنوات مطابقة.', 'No matching channels.') + '</div>';
+    h += '<div style="margin-top:10px"><button id="ay97-close" style="width:100%">' + tx('إغلاق', 'Close') + '</button></div>';
+    box.innerHTML = h;
+    var qi = document.getElementById('ay97-q');
+    if (qi) qi.addEventListener('input', function () { window.__ay97q = this.value; draw(); });
+    var cl = document.getElementById('ay97-close');
+    if (cl) cl.onclick = close;
+    var sets = box.querySelectorAll('[data-set]');
+    for (var s1 = 0; s1 < sets.length; s1++) sets[s1].onclick = function () {
+      var id = this.getAttribute('data-set'), nm = this.getAttribute('data-nm');
+      sheet('<div style="font-size:15px;font-weight:900">' + tx('كود القناة', 'Channel code') + '</div>'
+        + '<div class="sub" style="font-size:11px;margin:4px 0 10px">' + esc(nm) + '</div>'
+        + '<input class="input ltr" id="ay97-new" type="password" inputmode="numeric" maxlength="8" style="text-align:center;letter-spacing:6px">'
+        + '<div id="ay97-nmsg" class="sub" style="font-size:10.5px;color:#ff9a9a;min-height:16px"></div>'
+        + '<button class="btn" id="ay97-save">' + tx('حفظ', 'Save') + '</button>'
+        + '<button class="btn ghost" data-a="sheet-x" style="margin-top:8px">' + tx('إلغاء', 'Cancel') + '</button>');
+      setTimeout(function () {
+        var sv = document.getElementById('ay97-save');
+        if (!sv) return;
+        sv.addEventListener('click', async function () {
+          var v = ((document.getElementById('ay97-new') || {}).value || '').trim();
+          var m = document.getElementById('ay97-nmsg');
+          if (!/^\d{4,8}$/.test(v)) { if (m) m.textContent = tx('الكود 4 أرقام على الأقل', 'At least 4 digits'); return; }
+          await setPin(id, v, nm);
+          try { closeSheet(); } catch (e) { }
+          say(tx('القناة اتقفلت بكود', 'Channel locked'));
+          draw();
+        });
+      }, 120);
+    };
+    var clrs = box.querySelectorAll('[data-clr]');
+    for (var c1 = 0; c1 < clrs.length; c1++) clrs[c1].onclick = function () {
+      clearPin(this.getAttribute('data-clr'));
+      say(tx('اتشال القفل', 'Lock removed'));
+      draw();
+    };
+  }
+
+  /* ---------- «قنوات مقفولة»: the list itself asks for the code ---------- */
+  async function anyPinMatches(code) {
+    var p = pins();
+    var ids = Object.keys(p);
+    for (var i = 0; i < ids.length; i++) {
+      var h = await hashPass(String(code), p[ids[i]].salt || '');
+      if (h === p[ids[i]].hash) return ids[i];
+    }
+    return null;
+  }
+  function lockedPanel() {
+    css();
+    close();
+    try { document.body.classList.add('ay97on'); } catch (e) { }
+    var d = document.createElement('div');
+    d.id = 'ay97';
+    d.innerHTML = '<div class="bx"></div>';
+    document.body.appendChild(d);
+    var box = d.querySelector('.bx');
+    var p = pins();
+    var ids = Object.keys(p);
+    var h = '<h3>' + tx('قنوات مقفولة', 'Locked channels') + '</h3>'
+      + '<div class="sub">' + tx('دي القنوات اللي قافلها بكود. تقدر تفتح أي واحدة أو تشيل قفلها.', 'These are the channels you locked. Open one or remove its lock.') + '</div>';
+    if (!ids.length) h += '<div class="sub" style="text-align:center;padding:12px 0">' + tx('مفيش قنوات مقفولة.', 'No locked channels.') + '</div>';
+    for (var i = 0; i < ids.length; i++) {
+      var g = p[ids[i]];
+      h += '<div class="row"><div class="nm">' + esc(g.name || ids[i]) + '</div>'
+        + '<button class="on" data-play="' + ids[i] + '">' + tx('فتح', 'Open') + '</button>'
+        + '<button class="off" data-unl="' + ids[i] + '">' + tx('شيل القفل', 'Remove lock') + '</button></div>';
+    }
+    h += '<div style="margin-top:10px"><button id="ay97-close" style="width:100%">' + tx('إغلاق', 'Close') + '</button></div>';
+    box.innerHTML = h;
+    var cl = document.getElementById('ay97-close');
+    if (cl) cl.onclick = close;
+    var plays = box.querySelectorAll('[data-play]');
+    for (var a = 0; a < plays.length; a++) plays[a].onclick = function () {

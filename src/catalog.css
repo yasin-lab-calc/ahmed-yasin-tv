@@ -1,0 +1,121 @@
+/* Catalogue screens (films, series): header with the count, sort row, genre
+   chips, and a poster grid. The chrome is shared, see chrome.css. */
+
+.cat-head { padding: 6px var(--pad) 0; }
+.cat-title { margin: 0; height: 27px; line-height: 27px; font-size: 20px; font-weight: 800; }
+.cat-count { margin: 0; height: 17px; line-height: 17px; font-size: 12px; color: var(--meta); }
+
+/* ---------- sort row ---------- */
+.cat-sort {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px var(--pad) 0;
+}
+.cat-sort-lbl { font-size: 11.5px; color: var(--meta); margin-inline-end: 2px; }
+.cat-sort-btn {
+  height: 28px; padding: 0 11px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--meta);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cat-sort-btn.is-on { border-color: var(--accent-a50); color: var(--gold); background: var(--accent-a10); }
+
+/* ---------- genre chips ---------- */
+.cat-chips {
+  display: flex; gap: 8px;
+  overflow-x: auto; overflow-y: hidden;
+  padding: 10px var(--pad) 2px;
+  scrollbar-width: none;
+}
+.cat-chips::-webkit-scrollbar { display: none; }
+.cat-chip {
+  flex: 0 0 auto;
+  height: 30px; padding: 0 13px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--meta);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.cat-chip.is-on {
+  background: var(--accent-a14);
+  border-color: var(--accent-a45);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* ---------- poster grid: no numbers, the name sits under the poster ---------- */
+.cat-grid {
+  display: grid;
+  gap: 16px 10px;
+  padding: 14px var(--pad) calc(var(--h-dock) + 26px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (min-width: 520px) { .cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .cat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 14px; } }
+@media (min-width: 1100px) { .cat-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+
+.pc { display: flex; flex-direction: column; min-width: 0; }
+.pc-poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+.pc-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pc-name {
+  margin-top: 7px; height: 34px;
+  font-size: 13px; line-height: 17px; font-weight: 500;
+  color: var(--fg);
+  overflow: hidden;
+}
+.pc-meta {
+  margin-top: 2px; height: 15px; line-height: 15px;
+  font-size: 11.5px; color: var(--meta);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pc-rate {
+  position: absolute; top: 6px; left: 6px; z-index: 2;
+  height: 18px; padding: 0 6px;
+  border-radius: 5px;
+  background: var(--bg-a78);
+  color: var(--gold);
+  font-size: 10px; font-weight: 700; line-height: 18px;
+  direction: ltr;
+}
+
+.cat-empty {
+  grid-column: 1 / -1;
+  padding: 30px 0;
+  text-align: center;
+  color: var(--meta);
+  font-size: 13px;
+}
+
+@media (min-width: 900px) {
+  .cat-title { font-size: 24px; height: 32px; line-height: 32px; }
+  .cat-count { font-size: 12.5px; }
+  .pc-name { font-size: 14px; height: 36px; line-height: 18px; }
+  .pc-meta { font-size: 12px; height: 16px; line-height: 16px; }
+}
+
+/* offscreen cards are not laid out or painted until they come close: a library
+   of a thousand films costs the same as one screen of them */
+.pc { contain: content; }
+
+/* «أسماء محتوى أكبر»: bigger names, and the box grows with them so nothing
+   is ever cut */
+.big-names .pc-name { font-size: 14.5px; line-height: 19px; height: 38px; }
+.big-names .pc-meta { font-size: 12px; }
+
+/* a poster that fails leaves its letter, never a broken-image icon */
+.pc-letter { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
+  font: 800 38px/1 inherit; color: rgba(210,227,246,.78); letter-spacing: .02em;
+  background: linear-gradient(160deg, #12263C, #0A1729); }
+.pc-poster img { position: relative; z-index: 1; }

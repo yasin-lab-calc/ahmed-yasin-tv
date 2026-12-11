@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- A.Yasin TV - boot screen. This file is the source of the published index.html (v745).
+     PUBLISHER: when you publish a new build, set the three values together with the app file:
+       window.APP_VER, window.APP_CODE and PARTS[0] (the built app file, renamed as the site keeps it).
+     Language: the screen and the app use one rule (Ahmed, 2026-12-08) - with nothing saved, take the device
+     language: Arabic when the FIRST language is Arabic, otherwise English. A saved choice always wins. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>A.Yasin TV</title>
+<script>
+/* the same rule as the app: saved choice, else the device's first language */
+window.AY_BOOT_LANG = (function () {
+  try {
+    var v = localStorage.getItem('ayt_lang');
+    if (v === 'en' || v === 'ar') return v;
+    var L = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < L.length; i++) {
+      var s = String(L[i] || '').toLowerCase();
+      if (!s) continue;
+      return s.indexOf('ar') === 0 ? 'ar' : 'en';
+    }
+  } catch (e) { }
+  return 'ar';
+})();
+try {
+  document.documentElement.lang = window.AY_BOOT_LANG;
+  document.documentElement.dir = window.AY_BOOT_LANG === 'en' ? 'ltr' : 'rtl';
+  /* seed the app's key so the first render cannot disagree with this screen (no Arabic-then-English flash) */
+  if (localStorage.getItem('ayt_lang') !== 'ar' && localStorage.getItem('ayt_lang') !== 'en') {
+    localStorage.setItem('ayt_lang', window.AY_BOOT_LANG);
+  }
+} catch (e) { }
+window.APP_VER = "3.6.0"; window.APP_CODE = 1350; window.AY_BUILD = "v1350";
+</script>
+<style>
+html,body{margin:0;padding:0;height:100%;background:#0b0b12;color:#e9e9f2;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+#ay-boot{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;text-align:center;padding:24px;box-sizing:border-box}
+.ay-spin{width:38px;height:38px;border:3px solid #2a2a3a;border-top-color:#4da3ff;border-radius:50%;animation:ay-rot .9s linear infinite}
+@keyframes ay-rot{to{transform:rotate(360deg)}}
+.ay-t{font-size:17px;line-height:1.7;max-width:520px}
+.ay-s{font-size:13px;color:#9a9ab0}
+.ay-btn{margin-top:6px;background:#4da3ff;color:#06101c;border:0;border-radius:10px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="ay-boot">
+  <div class="ay-spin"></div>
+  <div class="ay-t" id="ay-t">…</div>
+  <div class="ay-s">A.Yasin TV</div>
+</div>
+<noscript><div id="ay-ns" style="padding:24px;text-align:center"></div></noscript>
+<script>
+(function () {
+  var TXT = {
+    ar: {
+      load: 'جاري تحميل التطبيق…',
+      fail: 'تعذّر تحميل التطبيق.<br>تأكد إن الجهاز متصل بالإنترنت، وبعدين جرّب تاني.',
+      part: 'الجزء المطلوب: ',
+      retry: 'إعادة المحاولة',
+      noscript: 'لازم تشغّل الجافاسكربت في المتصفح عشان التطبيق يفتح.'
+    },
+    en: {
+      load: 'Loading the app…',
+      fail: 'The app could not load.<br>Check that this device is online, then try again.',
+      part: 'Part requested: ',
+      retry: 'Try again',
+      noscript: 'JavaScript must be enabled in the browser for the app to open.'
+    }
+  };
+  var T = TXT[window.AY_BOOT_LANG] || TXT.ar;
+  var boot = document.getElementById('ay-boot');
+  var tEl = document.getElementById('ay-t');
+  if (tEl) tEl.textContent = T.load;
+  var ns = document.getElementById('ay-ns');
+  if (ns) ns.textContent = T.noscript;
+
+  var BASE = "https://yasin-lab-calc.github.io/ahmed-yasin-tv/";
+  /* v766: the part URL carried only the version+code, so every build shared one cache key and a browser or a CDN
+     could serve an older part under it (reviewer 5: 1 of 5 loads rendered the old layout). BUILD must be set to the
+     published build tag on every publish; it is part of both the file name and the query. */
+  var BUILD = "v1350";
+  var PARTS = ["1-A.Yasin-TV-v1350-p01.html", "1-A.Yasin-TV-v1350-p02.html", "1-A.Yasin-TV-v1350-p03.html", "1-A.Yasin-TV-v1350-p04.html", "1-A.Yasin-TV-v1350-p05.html"];
+  var Q = "?v=" + APP_VER + "-" + APP_CODE + "-" + BUILD;
+  var TOTAL_MS = 45000, TRY_MS = 20000, WAITS = [700, 1500], MAX_TRY = 3;
+  var got = new Array(PARTS.length), left = PARTS.length, dead = false, done = false;
+
+  function fail(name) {
+    if (done) return;
+    dead = true;
+    boot.innerHTML = '<div class="ay-t">' + T.fail + '</div>' +
+      '<div class="ay-s">' + T.part + name + '</div>' +
+      '<button class="ay-btn" id="ay-retry"></button>';
+    var b = document.getElementById('ay-retry');
+    if (b) { b.textContent = T.retry; b.onclick = function () { location.reload(); }; }
+  }
+
+  function start() {
+    done = true;
+    var html = got.join("");
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  function loadPart(idx, name, attempt) {
+    var ctrl = null, timer = null, opts = { cache: "no-store" };
+    try {
+      ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, TRY_MS);
+    } catch (e) { ctrl = null; }
+    return fetch(BASE + name + Q + "&r=" + attempt, opts).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function (txt) {
+      if (timer) clearTimeout(timer);
+      if (!txt) throw new Error("empty");
+      return txt;
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      if (dead || done || attempt >= MAX_TRY) throw err;
+      return new Promise(function (res) {
+        setTimeout(res, WAITS[attempt - 1] || 1500);
+      }).then(function () { return loadPart(idx, name, attempt + 1); });
+    });
+  }
+
+  PARTS.forEach(function (name, idx) {
+    loadPart(idx, name, 1).then(function (txt) {
+      if (dead || done) return;
+      got[idx] = txt;
+      left--;
+      if (left === 0) start();
+    }).catch(function () {
+      fail(name);
+    });
+  });
+
+  setTimeout(function () {
+    if (!done && !dead) fail(PARTS.join(" / "));
+  }, TOTAL_MS);
+})();
+</script>
+</body>
+</html>

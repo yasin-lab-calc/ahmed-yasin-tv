@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wtest</title>
+<style>
+body{background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:16px}
+h1{font-size:22px;margin:0 0 12px}
+.box{background:#131c2e;border:1px solid #24314d;border-radius:12px;padding:14px;margin:0 0 12px}
+.t{font-size:15px;color:#9fb0d0;margin:0 0 6px;word-break:break-all}
+.v{font-size:22px;font-weight:700;line-height:1.35;word-break:break-word}
+.ok{color:#39d98a}.bad{color:#ff6b6b}.wait{color:#f0c040}
+.small{font-size:14px;color:#8fa2c4;word-break:break-all;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>اختبار الشبكة</h1>
+<div class="box"><div class="t">navigator.onLine</div><div class="v" id="online">…</div></div>
+<div class="box"><div class="t">userAgent</div><div class="v small" id="ua">…</div></div>
+<div class="box"><div class="t">1) worker: ?u=http://sawa2025.vip/player_api.php?...</div><div class="v wait" id="r1">بيحاول…</div><div class="small" id="d1"></div></div>
+<div class="box"><div class="t">2) v1459 folder</div><div class="v wait" id="r2">بيحاول…</div><div class="small" id="d2"></div></div>
+<div class="box"><div class="t">3) google generate_204</div><div class="v wait" id="r3">بيحاول…</div><div class="small" id="d3"></div></div>
+<script>
+document.getElementById('online').textContent = String(navigator.onLine);
+document.getElementById('ua').textContent = navigator.userAgent;
+function show(i, ok, main, detail){
+  var e=document.getElementById('r'+i); e.textContent=main; e.className='v '+(ok?'ok':'bad');
+  document.getElementById('d'+i).textContent=detail;
+}
+async function t(i, url, head){
+  var t0=Date.now();
+  try{
+    var r=await fetch(url, {cache:'no-store', mode:'cors'});
+    var txt='';
+    try{ txt=await r.text(); }catch(e){ txt='[مقدرتش أقرأ الجسم]'; }
+    var ms=Date.now()-t0;
+    show(i, r.ok||r.status<400, 'status ' + r.status + ' · ' + ms + 'ms', (head?'':'' ) + (txt||'').slice(0,60));
+  }catch(err){
+    var ms=Date.now()-t0;
+    show(i, false, (err && err.name ? err.name : 'Error') + ' · ' + ms + 'ms', (err && err.message ? err.message : String(err)).slice(0,120));
+  }
+}
+t(1, 'https://ay-xproxy.chemistahmedyasin.workers.dev/?u=' + encodeURIComponent('http://sawa2025.vip/player_api.php?username=test&password=test'));
+t(2, 'https://yasin-lab-calc.github.io/ahmed-yasin-tv/v1459/');
+t(3, 'https://www.google.com/generate_204');
+</script>
+</body>
+</html>

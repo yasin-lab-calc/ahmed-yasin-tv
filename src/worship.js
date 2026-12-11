@@ -1,0 +1,331 @@
+/* Worship section: hub, prayer times, Quran, Quran radio, and the three
+   worship settings pages. Data is local and static for now; nothing here
+   needs a network call, so it works offline. */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var on = function (el, ev, fn) { if (el) el.addEventListener(ev, fn, false); };
+
+  var pl = window.AYStore ? window.AYStore.active() : null;
+  if (!pl) { location.replace('index.html'); return; }
+
+  window.AYShell.init('worship');
+  var arNum = window.AYShell.arNum;
+  var PAGE = document.body.getAttribute('data-page');
+
+  /* prayer times come from the device: src/prayer.js, offline */
+  var SET = 'aytv.settings.v1';
+
+  function settings() {
+    try { return JSON.parse(localStorage.getItem(SET)) || {}; } catch (e) { return {}; }
+  }
+  function saveSettings(o) {
+    try { localStorage.setItem(SET, JSON.stringify(o)); } catch (e) {}
+  }
+  function city() {
+    var list = window.AYPrayer.cities, k = settings().wCity, i;
+    for (i = 0; i < list.length; i++) if (list[i].k === k) return list[i];
+    return list[0];
+  }
+  function prayerList() {
+    var c = city();
+    var t = window.AYPrayer.times(new Date(), c.lat, c.lng, 'egypt');
+    return [
+      { k: 'fajr', t: 'الفجر', at: t.fajr.text, ampm: t.fajr.ampm },
+      { k: 'sun', t: 'الشروق', at: t.sunrise.text, ampm: t.sunrise.ampm },
+      { k: 'dhuhr', t: 'الظهر', at: t.dhuhr.text, ampm: t.dhuhr.ampm },
+      { k: 'asr', t: 'العصر', at: t.asr.text, ampm: t.asr.ampm },
+      { k: 'maghrib', t: 'المغرب', at: t.maghrib.text, ampm: t.maghrib.ampm },
+      { k: 'isha', t: 'العشاء', at: t.isha.text, ampm: t.isha.ampm }
+    ];
+  }
+  var PRAYERS = prayerList();
+
+  var SURAHS = [
+    { n: 1, t: 'الفاتحة', a: 'مكية', v: 7 },
+    { n: 2, t: 'البقرة', a: 'مدنية', v: 286 },
+    { n: 3, t: 'آل عمران', a: 'مدنية', v: 200 },
+    { n: 18, t: 'الكهف', a: 'مكية', v: 110 },
+    { n: 36, t: 'يس', a: 'مكية', v: 83 },
+    { n: 55, t: 'الرحمن', a: 'مدنية', v: 78 },
+    { n: 67, t: 'الملك', a: 'مكية', v: 30 },
+    { n: 112, t: 'الإخلاص', a: 'مكية', v: 4 }
+  ];
+
+  var RADIO = [
+    { t: 'إذاعة القرآن الكريم', s: 'بث مباشر من القاهرة', on: true },
+    { t: 'راديو القرآن — تلاوات', s: 'تلاوات متتابعة', on: false },
+    { t: 'إذاعة التفسير', s: 'تفسير متجدد', on: false },
+    { t: 'إذاعة الأدعية', s: 'أدعية وأذكار', on: false }
+  ];
+
+  function ic(p, w) {
+    return '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  }
+
+  /* ---------- prayer times ---------- */
+  function nowMin() {
+    var d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
+  function toMin(hhmm) {
+    var p = hhmm.split(':');
+    return Number(p[0]) * 60 + Number(p[1]);
+  }
+  function nextPrayer() {
+    PRAYERS = prayerList();
+    var n = nowMin(), i;
+    for (i = 0; i < PRAYERS.length; i++) {
+      if (toMin(PRAYERS[i].at) > n) return { p: PRAYERS[i], next: true, left: toMin(PRAYERS[i].at) - n };
+    }
+    return { p: PRAYERS[0], next: true, left: 1440 - n + toMin(PRAYERS[0].at), tomorrow: true };
+  }
+  /* Arabic counts: 1 ساعة · 2 ساعتان · 3-10 ساعات · 11+ ساعة */
+  function unit(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return arNum(n) + ' ' + few;
+    return arNum(n) + ' ' + many;
+  }
+  function leftText(m) {
+    var h = Math.floor(m / 60), mm = m % 60;
+    var parts = [];
+    if (h > 0) parts.push(unit(h, 'ساعة', 'ساعتان', 'ساعات', 'ساعة'));
+    parts.push(unit(mm, 'دقيقة', 'دقيقتان', 'دقائق', 'دقيقة'));
+    return parts.join(' و');
+  }
+
+  function renderHub() {
+    var nx = nextPrayer();
+    $('#w-next-name').textContent = nx.p.t + (nx.tomorrow ? ' (بكرة)' : '');
+    $('#w-next-time').textContent = arNum(nx.p.at) + ' ' + nx.p.ampm;
+    $('#w-next-left').textContent = 'باقي ' + leftText(nx.left);
+
+    var cards = [
+      { t: 'القرآن الكريم', s: 'قراءة وتلاوة', go: 'w_quran', ic: '<path d="M5 5h6a2 2 0 0 1 2 2v12H5zM19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4z"/>' },
+      { t: 'راديو القرآن', s: 'بث مباشر', go: 'w_radio', ic: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="m7 9 9-4"/><circle cx="8" cy="14.5" r="2.2"/>' },
+      { t: 'مواقيت الصلاة', s: 'بموقعك', go: 'w_times', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/>' },
+      { t: 'الأذكار', s: 'صباح ومساء وبعد الصلاة', go: 'adhkar', ic: '<path d="M12 3v18M8 21h8M9 10a3 3 0 0 1 6 0v11"/>' },
+      { t: 'الأدعية', s: 'أدعية مأثورة', go: 'dua', ic: '<path d="M4 6h7a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H4zM20 6h-5a2 2 0 0 0-2 2v11a2 2 0 0 1 2-2h5z"/>' },
+      { t: 'القبلة', s: 'اتجاه الكعبة', go: 'qibla', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M12 7.5 9.5 11M12 7.5 14.5 11"/><circle cx="12" cy="12" r="1.4"/>' }
+    ];
+    var h = '', i;
+    for (i = 0; i < cards.length; i++) {
+      var soon = cards[i].go === 'adhkar' || cards[i].go === 'dua' || cards[i].go === 'qibla';
+      h += '<button class="w-card' + (soon ? ' is-soon' : '') + '" type="button" data-go="' + cards[i].go + '">' +
+        '<span class="w-card-ic">' + ic(cards[i].ic, 20) + '</span>' +
+        '<span class="w-card-t">' + cards[i].t + (soon ? '<span class="w-soon">غير جاهز بعد</span>' : '') + '</span>' +
+        '<span class="w-card-s">' + cards[i].s + '</span></button>';
+    }
+    var extra = [
+      { go: 'w_display', t: 'العرض', s: 'خط المصحف', ic: '<path d="M5 6h14M12 6v13M9 19h6"/>' },
+      { go: 'w_sound', t: 'الصوت', s: 'الأذان والتلاوة', ic: '<path d="M11 5 6.5 9H4v6h2.5L11 19zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>' },
+      { go: 'w_net', t: 'الشبكة', s: 'التحميل', ic: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16"/>' }
+    ];
+    h += '</div><div class="w-set">';
+    for (i = 0; i < extra.length; i++) {
+      h += '<button class="w-set-row" type="button" data-go="' + extra[i].go + '">' +
+        '<span class="w-set-ic">' + ic(extra[i].ic, 16) + '</span>' +
+        '<span class="w-set-txt"><span class="w-set-t">' + extra[i].t + '</span>' +
+        '<span class="w-set-s">' + extra[i].s + '</span></span>' +
+        '<span class="w-set-arrow"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></button>';
+    }
+    h += '</div>';
+    $('#w-cards').innerHTML = h;
+  }
+
+  function renderTimes() {
+    var nx = nextPrayer(), h = '', i;
+    for (i = 0; i < PRAYERS.length; i++) {
+      var p = PRAYERS[i], isNext = p.k === nx.p.k;
+      h += '<div class="w-pray' + (isNext ? ' is-next' : '') + '">' +
+        '<span class="w-pray-t">' + p.t + '</span>' +
+        '<span class="w-pray-at">' + arNum(p.at) + ' <span class="w-pray-ap">' + p.ampm + '</span></span>' +
+        (isNext ? '<span class="w-pray-chip">الجاية</span>' : '') + '</div>';
+    }
+    $('#w-prays').innerHTML = h;
+    $('#w-left').textContent = 'باقي ' + leftText(nx.left) + ' على ' + nx.p.t;
+    var chips = '', list = window.AYPrayer.cities, i2;
+    for (i2 = 0; i2 < list.length; i2++) {
+      chips += '<button class="w-chip' + (list[i2].k === city().k ? ' is-on' : '') +
+        '" type="button" data-city="' + list[i2].k + '">' + list[i2].t + '</button>';
+    }
+    $('#w-city').innerHTML = chips;
+  }
+
+  /* The surah list comes from the text that ships inside the app: all 114 of
+     them. A hand-written shortlist leaves most of the book unreachable, so the
+     list is derived from the same data the reader reads. */
+  var QSURAHS = (function () {
+    var q = window.QURAN_UTHMANI, out = [], i, s;
+    if (q && q.surahs && q.surahs.length) {
+      for (i = 0; i < q.surahs.length; i++) {
+        s = q.surahs[i];
+        out.push({ n: s.n, t: s.name, a: s.type === 'Medinan' ? 'مدنية' : 'مكية', v: s.ayahs_count });
+      }
+      return out;
+    }
+    return SURAHS;
+  })();
+
+  /* the app's rule for digits: English numerals, so they match the reader */
+  function num(n) { return String(n); }
+
+  /* matching ignores the marks and the alef/ya/ta forms people type */
+  function plain(s) {
+    return String(s).replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+      .replace(/\s+/g, '');
+  }
+
+  function renderQuran() {
+    var box = $('#w-qsearch'), term = box ? plain(box.value) : '';
+    var h = '', i, s, shown = 0;
+    for (i = 0; i < QSURAHS.length; i++) {
+      s = QSURAHS[i];
+      if (term && plain(s.t).indexOf(term) < 0 && String(s.n).indexOf(term) < 0) continue;
+      shown++;
+      h += '<button class="w-row" type="button" data-sura="' + s.n + '">' +
+        '<span class="w-num">' + num(s.n) + '</span>' +
+        '<span class="w-row-txt"><span class="w-row-t">سورة ' + s.t + '</span>' +
+        '<span class="w-row-s">' + s.a + ' · ' + num(s.v) + ' آية</span></span>' +
+        '<span class="w-row-arrow">' + ic('<path d="M15 5l-7 7 7 7"/>', 14) + '</span></button>';
+    }
+    if (!shown) h = '<p class="w-notice">لا توجد سورة بهذا الاسم أو الرقم.</p>';
+    $('#w-list').innerHTML = h;
+    var c = $('#w-count');
+    if (c) c.innerHTML = term ? 'عرض <bdi dir="ltr">' + shown + '</bdi> من <bdi dir="ltr">' + QSURAHS.length + '</bdi>' : '';
+  }
+
+  function renderRadio() {
+    var h = '<p class="w-notice">بث المحطات غير جاهز بعد: الأسماء معروضة، والتشغيل قيد الإعداد.</p>', i;
+    for (i = 0; i < RADIO.length; i++) {
+      var r = RADIO[i];
+      h += '<button class="w-row w-station' + (r.on ? ' is-on' : '') + '" type="button" data-st="' + i + '">' +
+        '<span class="w-eq"><i></i><i></i><i></i></span>' +
+        '<span class="w-row-txt"><span class="w-row-t">' + r.t + '</span>' +
+        '<span class="w-row-s">' + r.s + '</span></span>' +
+        '<span class="w-play">' + ic(r.on ? '<rect x="7" y="5" width="3.5" height="14"/><rect x="13.5" y="5" width="3.5" height="14"/>' : '<path d="M8 5.5v13l11-6.5z"/>', 16) + '</span></button>';
+    }
+    $('#w-list').innerHTML = h;
+  }
+
+
+  /* ---- worship settings pages: display / sound / network ----
+     The display page writes the same keys the Quran reader reads (qFont,
+     qFace, qNight), so those three really work. Everything that would save a
+     key nothing reads is marked soon and saves nothing. */
+  var OPTS = {
+    display: [
+      { t: 'حجم خط المصحف', k: 'qFont', def: 'md', o: [{ k: 'sm', t: 'صغير' }, { k: 'md', t: 'وسط' }, { k: 'lg', t: 'كبير' }] },
+      { t: 'نوع الخط', k: 'qFace', def: 'o', o: [{ k: 'o', t: 'عثماني' }, { k: 'n', t: 'نسخ' }] },
+      { t: 'سطوع شاشة المصحف', k: 'wBright', soon: 1, def: 'm', o: [{ k: 'l', t: 'خفيف' }, { k: 'm', t: 'متوسط' }, { k: 'h', t: 'عالي' }] },
+      { t: 'وضع ليلي للمصحف', k: 'qNight', type: 'sw', def: 'on' }
+    ],
+    sound: [
+      { t: 'الأذان', s: 'يعمل مع دخول الوقت', k: 'wAdhan', soon: 1, type: 'sw', def: 'on' },
+      { t: 'المؤذن', k: 'wMuezzin', soon: 1, def: 'makkah', o: [{ k: 'makkah', t: 'الحرم المكي' }, { k: 'madinah', t: 'المدينة' }, { k: 'aqsa', t: 'الأقصى' }] },
+      { t: 'صوت التلاوة', k: 'wVoice', soon: 1, def: 'husary', o: [{ k: 'husary', t: 'الحصري' }, { k: 'minshawi', t: 'المنشاوي' }, { k: 'basit', t: 'عبد الباسط' }] },
+      { t: 'تلاوة بعد الأذان', s: 'دقيقتين تلاوة', k: 'wAfter', soon: 1, type: 'sw', def: 'off' },
+      { t: 'مستوى صوت الأذان', k: 'wVol', soon: 1, def: 'm', o: [{ k: 'l', t: 'منخفض' }, { k: 'm', t: 'متوسط' }, { k: 'h', t: 'عالي' }] }
+    ],
+    net: [
+      { t: 'التحميل على الواي فاي فقط', s: 'لا يستهلك باقة الهاتف', k: 'wWifi', soon: 1, type: 'sw', def: 'on' },
+      { t: 'جودة التحميل', k: 'wQ', soon: 1, def: 'm', o: [{ k: 'l', t: 'منخفضة' }, { k: 'm', t: 'متوسطة' }, { k: 'h', t: 'عالية' }] },
+      { t: 'المحمّل من التلاوات', s: 'لا توجد تلاوات محمّلة بعد', k: 'wSize', soon: 1, type: 'info', v: '—' }
+    ]
+  };
+
+  function renderOpts(which) {
+    var defs = OPTS[which], st = settings(), h = '', i, j;
+    for (i = 0; i < defs.length; i++) {
+      var d = defs[i], cur = st[d.k] || d.def, soon = !!d.soon, at = soon ? ' data-soon="1"' : '';
+      if (d.type === 'sw') {
+        h += '<div class="w-set"><button class="w-set-row' + (soon ? ' is-soon' : '') + '" type="button" data-sw="' + d.k + '"' + at + '>' +
+          '<span class="w-set-txt"><span class="w-set-t">' + d.t + '</span>' +
+          (soon ? '<span class="st-soon">غير جاهز بعد</span>' : '') +
+          (d.s ? '<span class="w-set-s">' + d.s + '</span>' : '') + '</span>' +
+          '<span class="st-sw' + (!soon && cur === 'on' ? ' is-on' : '') + '"></span></button></div>';
+        continue;
+      }
+      if (d.type === 'info') {
+        h += '<div class="w-set"><div class="w-set-row' + (soon ? ' is-soon' : '') + '"><span class="w-set-txt"><span class="w-set-t">' + d.t + '</span>' +
+          (soon ? '<span class="st-soon">غير جاهز بعد</span>' : '') +
+          '<span class="w-set-s">' + d.s + '</span></span><span class="w-opt-v">' + d.v + '</span></div></div>';
+        continue;
+      }
+      h += '<div class="w-opt' + (soon ? ' is-soon' : '') + '"><div class="w-opt-h">' + d.t +
+        (soon ? '<span class="st-soon">غير جاهز بعد</span>' : '') + '</div><div class="w-opt-c">';
+      for (j = 0; j < d.o.length; j++) {
+        h += '<button class="w-chip' + (!soon && d.o[j].k === cur ? ' is-on' : '') + '" type="button" data-opt="' + d.k +
+          '" data-val="' + d.o[j].k + '"' + at + '>' + d.o[j].t + '</button>';
+      }
+      h += '</div></div>';
+    }
+    $('#w-main').innerHTML = h;
+  }
+
+  if (PAGE === 'display') renderOpts('display');
+  if (PAGE === 'sound') renderOpts('sound');
+  if (PAGE === 'net') renderOpts('net');
+
+  if (PAGE === 'hub') renderHub();
+  if (PAGE === 'times') renderTimes();
+  if (PAGE === 'quran') {
+    renderQuran();
+    on($('#w-qsearch'), 'input', renderQuran);
+    on($('#w-qsearch'), 'search', renderQuran);
+  }
+  if (PAGE === 'radio') renderRadio();
+
+  on($('#w-back'), 'click', function () {
+    if (history.length > 1) history.back(); else location.href = 'home.html';
+  });
+
+  on($('#w-city'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this && !t.getAttribute('data-city')) t = t.parentNode;
+    if (!t || t === this) return;
+    var st = settings();
+    st.wCity = t.getAttribute('data-city');
+    saveSettings(st);
+    renderTimes();
+  });
+
+  var body = $('#w-main');
+  if (body) on(body, 'click', function (e) {
+    var t = e.target;
+    while (t && t !== body && !t.getAttribute('data-go') && !t.getAttribute('data-sura') && !t.getAttribute('data-st')) t = t.parentNode;
+    if (!t || t === body) return;
+    var go = t.getAttribute('data-go');
+    if (go) {
+      if (go === 'w_quran' || go === 'w_radio' || go === 'w_times' ||
+          go === 'w_display' || go === 'w_sound' || go === 'w_net') { location.href = go + '.html'; return; }
+      window.AYShell.toast('غير جاهز بعد');
+      return;
+    }
+    if (t.getAttribute('data-sura')) { location.href = 'quran.html?n=' + encodeURIComponent(t.getAttribute('data-sura')); return; }
+    if (t.getAttribute('data-st')) window.AYShell.toast('غير جاهز بعد');
+  });
+  var optBody = $('#w-main');
+  if (optBody) on(optBody, 'click', function (e) {
+    var t = e.target;
+    while (t && t !== optBody && !t.getAttribute('data-opt') && !t.getAttribute('data-sw')) t = t.parentNode;
+    if (!t || t === optBody) return;
+    var st = settings(), which = PAGE;
+    if (t.getAttribute('data-soon')) { window.AYShell.toast('غير جاهز بعد'); return; }
+    if (t.getAttribute('data-sw')) {
+      var k = t.getAttribute('data-sw');
+      st[k] = (st[k] === 'on' || (!st[k] && (OPTS[which] || []).some(function (d) { return d.k === k && d.def === 'on'; }))) ? 'off' : 'on';
+      saveSettings(st); renderOpts(which); window.AYShell.toast(st[k] === 'on' ? 'اتفتح' : 'تم الإيقاف');
+      return;
+    }
+    st[t.getAttribute('data-opt')] = t.getAttribute('data-val');
+    saveSettings(st); renderOpts(which); window.AYShell.toast('تم الحفظ');
+  });
+})();

@@ -1,0 +1,351 @@
+/* Splash, lock, people, playlists (catlist), sections (sec), about. */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var on = function (el, ev, fn) { if (el) el.addEventListener(ev, fn, false); };
+  var PAGE = document.body.getAttribute('data-page');
+  var arNum = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); }); };
+
+  var KEY = 'aytv.settings.v1';
+  function settings() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function ic(p, w) {
+    return '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  }
+  var ARROW = '<span class="pg-arrow"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>';
+
+  /* ---------- splash ---------- */
+  if (PAGE === 'splash') {
+    var pl = window.AYStore ? window.AYStore.active() : null;
+    setTimeout(function () { location.replace(pl ? 'home.html' : 'index.html'); }, 1500);
+    return;
+  }
+
+  /* ---------- lock ---------- */
+  if (PAGE === 'lock') {
+    var pin = '';
+    var DOTS = $('#lk-dots'), MSG = $('#lk-msg');
+    function paint() {
+      var h = '', i;
+      for (i = 0; i < 4; i++) h += '<span class="lk-dot' + (i < pin.length ? ' is-on' : '') + '"></span>';
+      DOTS.innerHTML = h;
+    }
+    function tap(n) {
+      if (pin.length >= 4) return;
+      pin += String(n);
+      paint();
+      MSG.textContent = '';
+      if (pin.length === 4) {
+        setTimeout(function () {
+          if (pin === '1234') { location.replace('home.html'); }
+          else { MSG.textContent = 'الكود غير صحيح، حاول مرة أخرى'; pin = ''; paint(); }
+        }, 220);
+      }
+    }
+    var keys = '', i;
+    for (i = 1; i <= 9; i++) keys += '<button class="lk-key" type="button" data-k="' + i + '">' + arNum(i) + '</button>';
+    keys += '<button class="lk-key lk-ghost" type="button" data-k="del">حذف</button>' +
+      '<button class="lk-key" type="button" data-k="0">0</button>' +
+      '<button class="lk-key lk-ghost" type="button" data-k="forgot">نسيت؟</button>';
+    $('#lk-pad').innerHTML = keys;
+    paint();
+    on($('#lk-pad'), 'click', function (e) {
+      var t = e.target;
+      while (t && t !== this && !t.getAttribute('data-k')) t = t.parentNode;
+      if (!t || t === this) return;
+      var k = t.getAttribute('data-k');
+      if (k === 'del') { pin = pin.slice(0, -1); paint(); return; }
+      if (k === 'forgot') { MSG.textContent = 'اطلب من المالك كودًا جديدًا'; return; }
+      tap(k);
+    });
+    return;
+  }
+
+  /* ---------- shared chrome for the rest ---------- */
+  window.AYShell.init(PAGE);
+  on($('#pg-back'), 'click', function () {
+    if (history.length > 1) history.back(); else location.href = 'settings.html';
+  });
+
+  function rows(list) {
+    var h = '', i;
+    for (i = 0; i < list.length; i++) h += list[i];
+    return '<div class="pg-rows">' + h + '</div>';
+  }
+
+  /* ---------- about ---------- */
+  if (PAGE === 'about') {
+    $('#pg-body').innerHTML =
+      '<div class="pg-hero"><span class="pg-logo"><svg class="logo-svg" viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(0.00,67.50) scale(1.00000)"><g transform="translate(0.00,-81.00)"><g transform="translate(-21.390,-181.599) scale(0.516023)" fill="currentColor" stroke="currentColor" stroke-width="0.0" stroke-linejoin="round"><g transform="translate(120.000,850.500)"><path d="M 77.09375 0 C 74.894531 0 72.992188 -0.796875 71.390625 -2.390625 C 69.796875 -3.992188 69 -5.894531 69 -8.09375 L 69 -67.203125 L 1.5 -200.703125 C 1.300781 -201.097656 1.148438 -201.546875 1.046875 -202.046875 C 0.953125 -202.546875 0.90625 -203 0.90625 -203.40625 C 0.90625 -205.195312 1.550781 -206.742188 2.84375 -208.046875 C 4.144531 -209.347656 5.695312 -210 7.5 -210 L 63.90625 -210 C 67.90625 -210 70.90625 -209 72.90625 -207 C 74.90625 -205 76.101562 -203.5 76.5 -202.5 L 106.5 -142.203125 L 136.5 -202.5 C 136.894531 -203.5 138.09375 -205 140.09375 -207 C 142.09375 -209 145.09375 -210 149.09375 -210 L 205.5 -210 C 207.300781 -210 208.847656 -209.347656 210.140625 -208.046875 C 211.441406 -206.742188 212.09375 -205.195312 212.09375 -203.40625 C 212.09375 -203 212.039062 -202.546875 211.9375 -202.046875 C 211.84375 -201.546875 211.695312 -201.097656 211.5 -200.703125 L 144 -67.203125 L 144 -8.09375 C 144 -5.894531 143.195312 -3.992188 141.59375 -2.390625 C 140 -0.796875 138.101562 0 135.90625 0 Z M 77.09375 0 "/></g><g transform="translate(303.000,850.500)"><path d="M 63.296875 3 C 51.898438 3 41.800781 0.898438 33 -3.296875 C 24.195312 -7.492188 17.34375 -13.191406 12.4375 -20.390625 C 7.539062 -27.597656 5.09375 -35.703125 5.09375 -44.703125 C 5.09375 -59.296875 11.039062 -70.742188 22.9375 -79.046875 C 34.84375 -87.347656 50.796875 -93.195312 70.796875 -96.59375 L 102.59375 -101.703125 L 102.59375 -102 C 102.59375 -107.195312 102.144531 -110.992188 101.25 -113.390625 C 100.351562 -115.796875 97.800781 -117 93.59375 -117 C 90.800781 -117 88.550781 -116.445312 86.84375 -115.34375 C 85.144531 -114.25 83.296875 -112.703125 81.296875 -110.703125 C 79.097656 -108.503906 76.300781 -107.40625 72.90625 -107.40625 L 21.90625 -107.40625 C 19.90625 -107.40625 18.253906 -108.003906 16.953125 -109.203125 C 15.648438 -110.398438 15.097656 -112 15.296875 -114 C 15.492188 -117.800781 17.09375 -122.25 20.09375 -127.34375 C 23.09375 -132.445312 27.742188 -137.398438 34.046875 -142.203125 C 40.347656 -147.003906 48.445312 -151.003906 58.34375 -154.203125 C 68.25 -157.398438 80.203125 -159 94.203125 -159 C 107.796875 -159 119.644531 -157.546875 129.75 -154.640625 C 139.851562 -151.742188 148.203125 -147.546875 154.796875 -142.046875 C 161.398438 -136.546875 166.347656 -129.742188 169.640625 -121.640625 C 172.941406 -113.546875 174.59375 -104.398438 174.59375 -94.203125 L 174.59375 -8.09375 C 174.59375 -5.894531 173.789062 -3.992188 172.1875 -2.390625 C 170.59375 -0.796875 168.695312 0 166.5 0 L 114 0 C 111.800781 0 109.898438 -0.796875 108.296875 -2.390625 C 106.703125 -3.992188 105.90625 -5.894531 105.90625 -8.09375 L 105.90625 -16.5 C 103.101562 -12.5 99.550781 -9.046875 95.25 -6.140625 C 90.945312 -3.242188 86.09375 -1 80.6875 0.59375 C 75.289062 2.195312 69.492188 3 63.296875 3 Z M 84 -41.40625 C 88 -41.40625 91.445312 -42.203125 94.34375 -43.796875 C 97.25 -45.398438 99.5 -47.953125 101.09375 -51.453125 C 102.695312 -54.953125 103.5 -59.300781 103.5 -64.5 L 103.5 -64.796875 L 85.796875 -60.90625 C 80.597656 -59.695312 77.097656 -58.09375 75.296875 -56.09375 C 73.492188 -54.09375 72.59375 -51.992188 72.59375 -49.796875 C 72.59375 -48.398438 73.039062 -47.050781 73.9375 -45.75 C 74.84375 -44.445312 76.144531 -43.394531 77.84375 -42.59375 C 79.550781 -41.800781 81.601562 -41.40625 84 -41.40625 Z M 84 -41.40625 "/></g><g transform="translate(490.000,850.500)"><path d="M 86.703125 3 C 72.296875 3 60.039062 1.550781 49.9375 -1.34375 C 39.84375 -4.25 31.644531 -7.953125 25.34375 -12.453125 C 19.050781 -16.953125 14.40625 -21.648438 11.40625 -26.546875 C 8.40625 -31.453125 6.800781 -35.90625 6.59375 -39.90625 C 6.394531 -42.101562 7.046875 -44 8.546875 -45.59375 C 10.046875 -47.195312 11.796875 -48 13.796875 -48 L 66 -48 C 66.195312 -48 66.394531 -48 66.59375 -48 C 66.800781 -48 67.003906 -48 67.203125 -48 C 69.796875 -47.800781 72.144531 -46.953125 74.25 -45.453125 C 76.351562 -43.953125 78.550781 -42.5 80.84375 -41.09375 C 83.144531 -39.695312 85.796875 -39 88.796875 -39 C 90.398438 -39 91.953125 -39.398438 93.453125 -40.203125 C 94.953125 -41.003906 95.703125 -42.101562 95.703125 -43.5 C 95.703125 -45.300781 95.148438 -46.898438 94.046875 -48.296875 C 92.953125 -49.703125 90.253906 -51.15625 85.953125 -52.65625 C 81.648438 -54.15625 74.5 -55.800781 64.5 -57.59375 C 55.300781 -59.394531 46.5 -62.195312 38.09375 -66 C 29.695312 -69.800781 22.847656 -75.097656 17.546875 -81.890625 C 12.242188 -88.691406 9.59375 -97.296875 9.59375 -107.703125 C 9.59375 -116.296875 12.492188 -124.492188 18.296875 -132.296875 C 24.097656 -140.097656 32.648438 -146.5 43.953125 -151.5 C 55.253906 -156.5 69.101562 -159 85.5 -159 C 97.894531 -159 108.894531 -157.597656 118.5 -154.796875 C 128.101562 -151.992188 136.253906 -148.394531 142.953125 -144 C 149.648438 -139.601562 154.796875 -134.90625 158.390625 -129.90625 C 161.992188 -124.90625 163.894531 -120.300781 164.09375 -116.09375 C 164.300781 -113.894531 163.703125 -111.992188 162.296875 -110.390625 C 160.898438 -108.796875 159.300781 -108 157.5 -108 L 110.09375 -108 C 109.695312 -108 109.195312 -108 108.59375 -108 C 108 -108 107.5 -108 107.09375 -108 C 104.300781 -108 101.800781 -108.75 99.59375 -110.25 C 97.394531 -111.75 95.195312 -113.25 93 -114.75 C 90.800781 -116.25 88.203125 -117 85.203125 -117 C 83.796875 -117 82.441406 -116.546875 81.140625 -115.640625 C 79.847656 -114.742188 79.203125 -113.597656 79.203125 -112.203125 C 79.203125 -110.597656 79.800781 -109.046875 81 -107.546875 C 82.195312 -106.046875 85.09375 -104.644531 89.6875 -103.34375 C 94.289062 -102.050781 101.796875 -100.601562 112.203125 -99 C 126.597656 -97 138.09375 -93.296875 146.6875 -87.890625 C 155.289062 -82.492188 161.441406 -76.296875 165.140625 -69.296875 C 168.847656 -62.296875 170.703125 -55.394531 170.703125 -48.59375 C 170.703125 -38 167.453125 -28.800781 160.953125 -21 C 154.453125 -13.195312 144.953125 -7.242188 132.453125 -3.140625 C 119.953125 0.953125 104.703125 3 86.703125 3 Z M 86.703125 3 "/></g><g transform="translate(667.000,850.500)"><path d="M 21.59375 0 C 19.394531 0 17.492188 -0.796875 15.890625 -2.390625 C 14.296875 -3.992188 13.5 -5.894531 13.5 -8.09375 L 13.5 -147.90625 C 13.5 -150.101562 14.296875 -152 15.890625 -153.59375 C 17.492188 -155.195312 19.394531 -156 21.59375 -156 L 75.296875 -156 C 77.492188 -156 79.394531 -155.195312 81 -153.59375 C 82.601562 -152 83.40625 -150.101562 83.40625 -147.90625 L 83.40625 -8.09375 C 83.40625 -5.894531 82.601562 -3.992188 81 -2.390625 C 79.394531 -0.796875 77.492188 0 75.296875 0 Z M 23.09375 -172.5 C 20.894531 -172.5 18.992188 -173.296875 17.390625 -174.890625 C 15.796875 -176.492188 15 -178.394531 15 -180.59375 L 15 -216.90625 C 15 -219.101562 15.796875 -221 17.390625 -222.59375 C 18.992188 -224.195312 20.894531 -225 23.09375 -225 L 73.796875 -225 C 75.992188 -225 77.894531 -224.195312 79.5 -222.59375 C 81.101562 -221 81.90625 -219.101562 81.90625 -216.90625 L 81.90625 -180.59375 C 81.90625 -178.394531 81.101562 -176.492188 79.5 -174.890625 C 77.894531 -173.296875 75.992188 -172.5 73.796875 -172.5 Z M 23.09375 -172.5 "/></g><g transform="translate(764.000,850.500)"><path d="M 21.59375 0 C 19.394531 0 17.492188 -0.796875 15.890625 -2.390625 C 14.296875 -3.992188 13.5 -5.894531 13.5 -8.09375 L 13.5 -147.90625 C 13.5 -150.101562 14.296875 -152 15.890625 -153.59375 C 17.492188 -155.195312 19.394531 -156 21.59375 -156 L 74.09375 -156 C 76.300781 -156 78.203125 -155.195312 79.796875 -153.59375 C 81.398438 -152 82.203125 -150.101562 82.203125 -147.90625 L 82.203125 -138 C 87.203125 -143.800781 94.097656 -148.75 102.890625 -152.84375 C 111.691406 -156.945312 121.394531 -159 132 -159 C 142.195312 -159 151.695312 -156.597656 160.5 -151.796875 C 169.300781 -146.992188 176.453125 -139.59375 181.953125 -129.59375 C 187.453125 -119.59375 190.203125 -106.695312 190.203125 -90.90625 L 190.203125 -8.09375 C 190.203125 -5.894531 189.398438 -3.992188 187.796875 -2.390625 C 186.203125 -0.796875 184.300781 0 182.09375 0 L 124.796875 0 C 122.597656 0 120.695312 -0.796875 119.09375 -2.390625 C 117.5 -3.992188 116.703125 -5.894531 116.703125 -8.09375 L 116.703125 -88.796875 C 116.703125 -94.203125 115.398438 -98.300781 112.796875 -101.09375 C 110.203125 -103.894531 106.503906 -105.296875 101.703125 -105.296875 C 96.898438 -105.296875 93.195312 -103.894531 90.59375 -101.09375 C 88 -98.300781 86.703125 -94.203125 86.703125 -88.796875 L 86.703125 -8.09375 C 86.703125 -5.894531 85.898438 -3.992188 84.296875 -2.390625 C 82.703125 -0.796875 80.800781 0 78.59375 0 Z M 21.59375 0 "/></g></g></g><g transform="translate(256,270.48) scale(1.19176) translate(-264.50,-173.00)"><g transform="translate(256,160)"><path d="M -108 0 Q 0 70 108 0" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"/><path d="M 141.2 -21.5 L 124.9 26.0 L 91.1 -26.0 Z" fill="currentColor"/></g></g></g></svg></span>' +
+      '<span class="pg-hero-t">Yasin Play</span><span class="pg-hero-s">نسخة البناء 1.0 · بلا إعلانات</span></div>' +
+      rows([
+        '<div class="pg-row"><span class="pg-ic">' + ic('<path d="M12 3v18M8 21h8M9 10a3 3 0 0 1 6 0v11"/>') + '</span>' +
+        '<span class="pg-txt"><span class="pg-t">المالك والمطوّر</span><span class="pg-s">Ahmed Yasin</span></span></div>',
+        '<button class="pg-row" type="button" data-go="wa"><span class="pg-ic">' + ic('<path d="M4 20l1.4-4A8 8 0 1 1 9 19.3z"/>') + '</span>' +
+        '<span class="pg-txt"><span class="pg-t">تواصل واتساب</span><span class="pg-s pg-ltr" dir="ltr">+20 106 734 5171</span></span>' + ARROW + '</button>',
+        '<button class="pg-row" type="button" data-go="tel"><span class="pg-ic">' + ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>') + '</span>' +
+        '<span class="pg-txt"><span class="pg-t">اتصال</span><span class="pg-s pg-ltr" dir="ltr">+20 106 734 5171</span></span>' + ARROW + '</button>',
+        '<button class="pg-row" type="button" data-go="update"><span class="pg-ic">' + ic('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>') + '</span>' +
+        '<span class="pg-txt"><span class="pg-t">تحديث التطبيق</span><span class="pg-s">آخر نسخة 1.0</span></span>' + ARROW + '</button>',
+        '<button class="pg-row" type="button" data-go="exitlog"><span class="pg-ic">' + ic('<path d="M4 6h16M4 12h10M4 18h7"/>') + '</span>' +
+        '<span class="pg-txt"><span class="pg-t">سجل الخروج</span><span class="pg-s">ليه التطبيق بيتقفل على جهازك</span></span>' + ARROW + '</button>'
+      ]) +
+      '<p class="pg-foot">بيانات القنوات والأفلام من اشتراك Xtream الخاص بك، والتطبيق لا يبيع أي بيانات لأي جهة على الإنترنت.</p>';
+
+    /* the two contact buttons really open WhatsApp and the dialer */
+    on($('#pg-body'), 'click', function (e) {
+      var t = e.target, row = t.closest ? t.closest('[data-go]') : null;
+      if (!row) return;
+      var k = row.getAttribute('data-go');
+      if (k === 'wa') { e.stopPropagation(); location.href = 'https://wa.me/201067345171'; }
+      else if (k === 'tel') { e.stopPropagation(); location.href = 'tel:+201067345171'; }
+      else if (k === 'update') { e.stopPropagation(); window.AYShell.toast('أنت على آخر نسخة'); }
+      else if (k === 'exitlog') { e.stopPropagation(); showExitLog(); }
+    });
+  }
+
+  /* the exit record, on the screen and copyable: a log nobody can read is not
+     a log. The text is already stripped of the server, the user and the pass. */
+  function showExitLog() {
+    var box = document.getElementById('exit-log');
+    if (box) { box.parentNode.removeChild(box); return; }
+    var api = window.AYExit;
+    var txt = api ? api.text() : 'لا يوجد سجل.';
+    box = document.createElement('div');
+    box.id = 'exit-log';
+    box.className = 'exit-log';
+    box.innerHTML = '<p class="exit-log-t">آخر المرات اللي قفل فيها</p>' +
+      '<pre class="exit-log-pre">' + txt.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>' +
+      '<div class="exit-log-btns">' +
+        '<button class="pg-row exit-copy" type="button"><span class="pg-txt"><span class="pg-t">نسخ السجل</span></span></button>' +
+        '<button class="pg-row exit-clear" type="button"><span class="pg-txt"><span class="pg-t">مسح السجل</span></span></button>' +
+      '</div>';
+    var body = document.getElementById('pg-body');
+    if (body) body.appendChild(box);
+    var cp = box.querySelector('.exit-copy'), cl = box.querySelector('.exit-clear');
+    if (cp) cp.onclick = function () {
+      var t = api ? api.text() : '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { window.AYShell.toast('تم نسخ السجل'); },
+          function () { window.AYShell.toast('تعذّر النسخ'); });
+      } else { window.AYShell.toast('تعذّر النسخ'); }
+    };
+    if (cl) cl.onclick = function () {
+      if (api) api.clear();
+      window.AYShell.toast('تم مسح السجل');
+      showExitLog();
+      showExitLog();
+    };
+  }
+
+  /* ---------- account ---------- */
+  if (PAGE === 'account') {
+    var apl = window.AYStore ? window.AYStore.active() : null;
+    function arDate(sec) {
+      var d = new Date(Number(sec) * 1000), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+      return arNum(p2(d.getDate())) + '/' + arNum(p2(d.getMonth() + 1)) + '/' + arNum(d.getFullYear());
+    }
+    function arClock(d) {
+      var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'ص' : 'م';
+      h = h % 12; if (h === 0) h = 12;
+      return arNum(h) + ':' + arNum((m < 10 ? '0' : '') + m) + ' ' + ap;
+    }
+    /* a count that has not arrived yet is a dash, not a zero: an empty box
+       reads as a broken screen, a dash reads as "still loading" */
+    function nOr(v) { return (v === null || v === undefined || v === '' || isNaN(Number(v))) ? '—' : arNum(Number(v)); }
+    function paintAccount(ui, si, counts) {
+      var name = 'Ahmed Yasin';
+      var st = (ui && ui.status) || '';
+      var exp = ui && ui.exp_date ? Number(ui.exp_date) : 0;
+      var days = exp ? Math.max(0, Math.ceil((exp * 1000 - Date.now()) / 86400000)) : 0;
+      /* active means the expiry is still ahead; a missing answer from the
+         panel is not "expired", so the row says it could not read the state */
+      var live2 = (!exp || exp * 1000 > Date.now()) && st.toLowerCase() !== 'disabled' && st.toLowerCase() !== 'banned';
+      var h = '';
+      h += '<div class="pg-hero"><span class="ac-av">' + name.charAt(0) + '</span>' +
+        '<span class="pg-hero-t">' + name + '</span>' +
+        '<span class="pg-hero-s">' + (apl && apl.name ? apl.name : '') + '</span></div>';
+      h += '<div class="ac-nums">' +
+        '<div class="ac-num"><b>' + nOr(counts.live) + '</b><span>قنوات</span></div>' +
+        '<div class="ac-num"><b>' + nOr(counts.vod) + '</b><span>أفلام</span></div>' +
+        '<div class="ac-num"><b>' + nOr(counts.series) + '</b><span>مسلسلات</span></div></div>';
+      h += rows([
+        '<div class="pg-row"><span class="pg-ic">' + ic('<circle cx="12" cy="12" r="8"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>') + '</span>' +
+        '<span class="pg-txt"><span class="pg-t">إعدادات الحساب</span><span class="pg-s">' +
+        (!ui ? 'تعذّر قراءة حالة الاشتراك' :
+          live2 ? 'الاشتراك مفعّل' + (exp ? ' · ينتهي بعد ' + arNum(days) + ' يوم' : '') :
+          'الاشتراك منتهي' + (exp ? ' · انتهى في ' + arDate(exp) : '')) + '</span></span></div>',
+        '<div class="pg-row"><span class="pg-ic">' + ic('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>') + '</span>' +
+        '<span class="pg-txt"><span class="pg-t">آخر تحديث</span><span class="pg-s">' + arClock(new Date()) + '</span></span></div>'
+      ]);
+      var pr = [
+        ['اسم المستخدم', ui && ui.username ? ui.username : '—'],
+        ['حالة الحساب', !ui ? '—' : live2 ? 'مفعّل' : 'منتهي'],
+        ['تاريخ الانتهاء', exp ? arDate(exp) + ' · باقي ' + arNum(days) + ' يوم' : '—'],
+        ['تاريخ الإنشاء', ui && ui.created_at ? arDate(ui.created_at) : '—'],
+        ['حساب تجريبي', ui && String(ui.is_trial) === '1' ? 'نعم' : 'لأ'],
+        ['الاتصالات النشطة', arNum(ui && ui.active_cons ? ui.active_cons : 0)],
+        ['الحد الأقصى للاتصالات', arNum(ui && ui.max_connections ? ui.max_connections : 1)],
+        ['الاتصالات المتاحة', arNum(Math.max(0, (Number(ui && ui.max_connections) || 1) - (Number(ui && ui.active_cons) || 0)))],
+        ['Auth', ui && String(ui.auth) === '1' ? 'Accepted' : '—']
+      ];
+      var inner = '', i;
+      for (i = 0; i < pr.length; i++) {
+        inner += '<div class="ac-prow"><span>' + pr[i][0] + '</span><b>' + pr[i][1] + '</b></div>';
+      }
+      h += '<button class="pg-row ac-more" type="button" data-ac="prov"><span class="pg-ic">' + ic('<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/>') + '</span>' +
+        '<span class="pg-txt"><span class="pg-t">حساب المزوّد</span><span class="pg-s pg-ltr" dir="ltr">' + (apl ? String(apl.host || '').replace(/^https?:\/\//, '').replace(/\/+$/, '') : '') + '</span></span>' +
+        '<span class="pg-arrow ac-chev">' + ic('<path d="M6 9l6 6 6-6"/>', 15) + '</span></button>' +
+        '<div class="ac-prov" id="ac-prov" hidden>' + inner + '</div>';
+      $('#pg-body').innerHTML = h;
+    }
+    var counts = { live: null, vod: null, series: null };
+    /* the counts the channel and catalog screens already measured, so the
+       boxes are filled before the panel answers */
+    try {
+      var cc = JSON.parse(localStorage.getItem('aytv.counts.v1')) || {};
+      if (cc.live) counts.live = Number(cc.live);
+      if (cc.vod) counts.vod = Number(cc.vod);
+      if (cc.series) counts.series = Number(cc.series);
+    } catch (e) {}
+    function keep() {
+      if (window.AYShell && window.AYShell.saveCounts) window.AYShell.saveCounts(counts.live, counts.vod, counts.series);
+    }
+    if (apl && window.AYData) {
+      window.AYData.api(apl, '', function (e0, j) {
+        var ui = j && j.user_info ? j.user_info : null, si = j && j.server_info ? j.server_info : null;
+        paintAccount(ui, si, counts);
+        window.AYData.live(apl, function (e1, l1) {
+          if (!e1 && l1) { counts.live = l1.length; keep(); paintAccount(ui, si, counts); }
+        });
+        window.AYData.vod(apl, function (e2, l2) {
+          if (!e2 && l2 && l2.length) { counts.vod = l2.length; keep(); paintAccount(ui, si, counts); }
+        });
+        window.AYData.series(apl, function (e3, l3) {
+          if (!e3 && l3) { counts.series = l3.length; keep(); paintAccount(ui, si, counts); }
+        });
+      });
+    } else {
+      paintAccount(null, null, counts);
+    }
+    on($('#pg-body'), 'click', function (e) {
+      var t = e.target, row = t.closest ? t.closest('[data-ac]') : null;
+      if (!row) return;
+      var box = $('#ac-prov');
+      box.hidden = !box.hidden;
+      row.classList.toggle('is-open', !box.hidden);
+    });
+  }
+
+  /* ---------- people ---------- */
+  if (PAGE === 'people') {
+    var people = settings().people || [
+      { n: 'أحمد', c: '4821', owner: true },
+      { n: 'سارة', c: '7350', owner: false }
+    ];
+    function paintPeople() {
+      var h = '', i;
+      for (i = 0; i < people.length; i++) {
+        h += '<div class="pg-row"><span class="pg-ic">' + ic('<circle cx="12" cy="9" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/>') + '</span>' +
+          '<span class="pg-txt"><span class="pg-t">' + people[i].n + (people[i].owner ? ' <span class="pg-tag">المالك</span>' : '') + '</span>' +
+          '<span class="pg-s">الكود ' + people[i].c + '</span></span>' +
+          '<button class="pg-del" type="button" data-del="' + i + '" aria-label="حذف">حذف</button></div>';
+      }
+      h += '<button class="pg-row pg-add" type="button" data-add="1"><span class="pg-ic">' + ic('<path d="M12 5v14M5 12h14"/>') + '</span>' +
+        '<span class="pg-txt"><span class="pg-t">أضف شخص</span><span class="pg-s">اسم وكود من 4 أرقام</span></span></button>';
+      $('#pg-body').innerHTML = rows([h]) + '<p class="pg-foot">كل شخص يفتح التطبيق بشفرة الدخول الخاصة به، وتبقى المفضلة والقوائم محفوظة على الجهاز.</p>';
+    }
+    paintPeople();
+    on($('#pg-body'), 'click', function (e) {
+      var t = e.target;
+      var del = t.closest ? t.closest('[data-del]') : null;
+      if (del) {
+        var idx = Number(del.getAttribute('data-del'));
+        if (people[idx].owner) { window.AYShell.toast('لا يمكن حذف المالك'); return; }
+        people.splice(idx, 1);
+        var st = settings(); st.people = people; save(st);
+        paintPeople(); window.AYShell.toast('اتشال');
+        return;
+      }
+      if (t.closest && t.closest('[data-add]')) {
+        var code = arNum(String(Math.floor(1000 + Math.random() * 9000)));
+        people.push({ n: 'شخص جديد', c: code, owner: false });
+        var st2 = settings(); st2.people = people; save(st2);
+        paintPeople(); window.AYShell.toast('اتضاف بكود ' + code);
+      }
+    });
+  }
+
+  /* ---------- playlists ---------- */
+  if (PAGE === 'catlist') {
+    var pls = settings().playlists || [
+      { n: 'قائمتي الأساسية', h: 'example.tv:8080', on: true },
+      { n: 'قائمة المنزل', h: 'home.example.tv:8080', on: false }
+    ];
+    function paintPl() {
+      var h = '', i;
+      for (i = 0; i < pls.length; i++) {
+        h += '<button class="pg-row" type="button" data-pl="' + i + '">' +
+          '<span class="pg-ic' + (pls[i].on ? ' is-on' : '') + '">' + ic('<path d="M4 7h16M4 12h16M4 17h10"/>') + '</span>' +
+          '<span class="pg-txt"><span class="pg-t">' + pls[i].n + (pls[i].on ? ' <span class="pg-tag">شغالة</span>' : '') + '</span>' +
+          '<span class="pg-s">' + pls[i].h + '</span></span>' +
+          (pls[i].on ? '' : ARROW) + '</button>';
+      }
+      h += '<button class="pg-row pg-add" type="button" data-add="1"><span class="pg-ic">' + ic('<path d="M12 5v14M5 12h14"/>') + '</span>' +
+        '<span class="pg-txt"><span class="pg-t">أضف قائمة</span><span class="pg-s">رابط السيرفر والمستخدم</span></span></button>';
+      $('#pg-body').innerHTML = rows([h]) +
+        '<p class="pg-foot">تبديل القائمة يعيد تحميل القنوات والأفلام، وتبقى المفضلة كما هي.</p>';
+    }
+    paintPl();
+    on($('#pg-body'), 'click', function (e) {
+      var t = e.target;
+      var row = t.closest ? t.closest('[data-pl]') : null;
+      if (row) {
+        var i2 = Number(row.getAttribute('data-pl')), j;
+        for (j = 0; j < pls.length; j++) pls[j].on = (j === i2);
+        var st = settings(); st.playlists = pls; save(st);
+        paintPl(); window.AYShell.toast('اتبدلت القائمة');
+        return;
+      }
+      if (t.closest && t.closest('[data-add]')) window.AYShell.toast('قريبًا');
+    });
+  }
+
+  /* ---------- sections ---------- */
+  if (PAGE === 'sec') {
+    var SECTIONS = [
+      { k: 'live', t: 'مباشر', s: 'شبكة القنوات' },
+      { k: 'films', t: 'أفلام', s: 'كتالوج الأفلام' },
+      { k: 'series', t: 'مسلسلات', s: 'كتالوج المسلسلات' },
+      { k: 'guide', t: 'الجدول', s: 'دليل البرامج' },
+      { k: 'fav', t: 'المفضلة', s: 'القنوات المحفوظة' },
+      { k: 'radio', t: 'الراديو', s: 'محطات الراديو' },
+      { k: 'worship', t: 'القرآن والعبادات', s: 'القرآن والمواقيت' }
+    ];
+    var hidden = settings().hiddenSections || [];
+    function paintSec() {
+      var h = '', i, on2;
+      for (i = 0; i < SECTIONS.length; i++) {
+        on2 = hidden.indexOf(SECTIONS[i].k) === -1;
+        h += '<button class="pg-row" type="button" data-sec="' + SECTIONS[i].k + '">' +
+          '<span class="pg-ic">' + ic('<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/>') + '</span>' +
+          '<span class="pg-txt"><span class="pg-t">' + SECTIONS[i].t + '</span><span class="pg-s">' + SECTIONS[i].s + '</span></span>' +
+          '<span class="st-sw' + (on2 ? ' is-on' : '') + '"></span></button>';
+      }
+      $('#pg-body').innerHTML = rows([h]) +
+        '<p class="pg-foot">المفتاح المفتوح: القسم ظاهر في الشريط، والمقفول: القسم مخفي. يمكنك إعادته في أي وقت من هنا.</p>';
+    }
+    paintSec();
+    on($('#pg-body'), 'click', function (e) {
+      var t = e.target;
+      var row = t.closest ? t.closest('[data-sec]') : null;
+      if (!row) return;
+      var k = row.getAttribute('data-sec'), idx = hidden.indexOf(k);
+      if (idx === -1) hidden.push(k); else hidden.splice(idx, 1);
+      var st = settings(); st.hiddenSections = hidden; save(st);
+      paintSec(); window.AYShell.toast(idx === -1 ? 'اتخفي' : 'اتظهر');
+    });
+  }
+})();

@@ -1,0 +1,168 @@
+/* Home screen: hero and card rows. The chrome (top bar, dock, drawer, sheet,
+   skeleton) lives in chrome.css and is shared with every other screen. */
+
+/* ---------- hero ---------- */
+.hero {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 4px 0 0;
+}
+/* three posters across the whole width, all the same size, sliding one place
+   at a time; the middle one is the title under the strip */
+.hero-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  padding: 0 8px;
+  margin-bottom: 10px;
+}
+.hero-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  max-height: min(46dvh, 420px);
+  border-radius: 18px;
+  cursor: pointer;
+}
+.hero-poster {
+  width: 100%; height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--card-2);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.hero-slot.is-mid .hero-poster { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 26px var(--accent-a7); }
+.hero-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero-play {
+  position: absolute; left: 10px; bottom: 10px;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: linear-gradient(180deg, var(--gold), var(--gold-2));
+  color: var(--bg);
+  box-shadow: 0 8px 22px var(--accent-a32);
+}
+.hero-play svg { margin-inline-start: 3px; }
+.hero-alt {
+  position: absolute; right: 10px; bottom: 10px;
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface-a72);
+  border: 1px solid var(--line-2);
+  color: var(--fg);
+  backdrop-filter: blur(6px);
+}
+.hero-title {
+  margin: 0; height: 24px; line-height: 24px;
+  font-size: 17px; font-weight: 700; text-align: center;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hero-meta {
+  margin: 0; height: 17px; line-height: 17px;
+  font-size: 12px; color: var(--meta); text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hero-dots { display: flex; gap: 5px; height: 8px; margin-top: 7px; align-items: center; }
+.hero-dots i {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--line-2); display: block;
+}
+.hero-dots i.on { background: var(--gold); width: 14px; border-radius: 3px; }
+
+/* the stored copy is on screen and the refresh failed: one quiet line */
+.stale-note {
+  margin: 0 0 6px; padding: 6px 10px;
+  font-size: 11.5px; line-height: 16px; text-align: center;
+  color: var(--meta);
+  background: rgba(255, 176, 32, 0.08);
+  border: 1px solid rgba(255, 176, 32, 0.22);
+  border-radius: 10px;
+}
+
+/* ---------- tablet: same hero shape as the phone, just bigger ---------- */
+@media (min-width: 900px) {
+  :root { --card-w: 156px; --h-top: 60px; --h-dock: 84px; }
+  .hero { padding: 8px var(--pad) 0; }
+  /* the poster card takes a real share of the tablet width instead of a stamp */
+  /* on a landscape tablet the card is measured by height, so the title, the
+     rating and the first row all stay above the fold */
+  .hero-strip { gap: 12px; padding: 0 12px; margin-bottom: 12px; }
+  .hero-slot, .hero-poster { border-radius: 22px; }
+  .hero-slot { max-height: min(40dvh, 400px); }
+  .hero-play { left: 12px; bottom: 12px; width: 52px; height: 52px; }
+  .hero-alt { right: 12px; bottom: 12px; width: 42px; height: 42px; }
+  .hero-title { font-size: 22px; height: 30px; line-height: 30px; }
+  .hero-meta { font-size: 13px; height: 18px; line-height: 18px; }
+  .row { margin-top: 20px; }
+  .row-title { font-size: 16px; }
+  .card-name { font-size: 12.5px; }
+}
+
+/* ---------- rows ---------- */
+.row { margin-top: 16px; }
+.row-head {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 24px; padding: 0 var(--pad);
+}
+.row-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.row-title svg { color: var(--accent-2); }
+/* «عرض ›» on the left of the row header: the whole section as its own screen */
+.row-more {
+  display: flex; align-items: center; gap: 3px;
+  height: 24px; padding: 0 9px;
+  border-radius: 999px;
+  color: var(--meta);
+  background: var(--card-2);
+  border: 1px solid var(--line-2);
+  font: inherit; font-size: 11.5px; font-weight: 600;
+}
+.row-track {
+  display: flex; gap: 10px;
+  overflow-x: auto; overflow-y: hidden;
+  padding: 6px var(--pad) 2px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.row-track::-webkit-scrollbar { display: none; }
+
+.card { flex: 0 0 auto; width: var(--card-w); scroll-snap-align: start; }
+.card-poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+.card-poster img { display: block; width: 100%; height: 100%; object-fit: cover;
+  /* the poster sits above its fallback letter: the letter is what shows when a
+     poster fails, not a mark painted over every poster that worked */
+  position: relative; z-index: 1; }
+.card-num {
+  position: absolute; bottom: 2px; inset-inline-start: 8px;
+  font-size: 30px; font-weight: 800; line-height: 1;
+  color: rgba(255, 255, 255, 0.30);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+.card-name {
+  height: 32px; margin-top: 6px;
+  font-size: 11.5px; line-height: 16px;
+  overflow: hidden; color: var(--fg);
+}
+
+/* resume card: progress line at the foot of the poster, remaining time on it */
+.card-bar {
+  position: absolute; inset-inline: 0; bottom: 0; height: 3px;
+  background: rgba(255, 255, 255, 0.20);
+}
+.card-bar i { display: block; height: 100%; background: var(--accent); }
+.card-left {
+  position: absolute; inset-inline-end: 6px; bottom: 8px;
+  font-size: 9.5px; line-height: 1; padding: 3px 5px;
+  border-radius: 6px; color: #FFFFFF;
+  background: rgba(4, 10, 18, 0.72);
+}
+
+/* the card number waits for the poster */
+.card-poster.sk .card-num { visibility: hidden; }
+.poster, .card { content-visibility: auto; contain-intrinsic-size: 132px 210px; }

@@ -1,0 +1,139 @@
+/* Settings: the account card first, then grouped rows with switches. */
+
+.st-head { padding: 6px var(--pad) 0; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; }
+.st-head .st-title { grid-column: 2; }
+.st-head .st-count { grid-column: 2; grid-row: 2; }
+.st-back { grid-row: 1 / span 2; }
+.st-title { margin: 0; height: 27px; line-height: 27px; font-size: 20px; font-weight: 800; }
+.st-count { margin: 0; height: 17px; line-height: 17px; font-size: 12px; color: var(--meta); }
+
+.st-card {
+  margin: 14px var(--pad) 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  display: grid; gap: 3px;
+}
+.st-acc-name { font-size: 16px; font-weight: 700; color: var(--fg); }
+.st-acc-role { font-size: 10.5px; color: var(--meta); }
+.st-acc-rows {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 10px;
+  margin-top: 10px;
+}
+.st-acc-k { font-size: 11.5px; color: var(--meta); }
+.st-acc-v { font-size: 11.5px; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.st-group { margin-top: 18px; }
+.st-group-title { padding: 0 var(--pad); height: 20px; font-size: 12px; color: var(--meta); }
+.st-rows-card { margin: 12px var(--pad) 0; display: grid; gap: 1px; background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.st-rows-card .st-row { background: var(--surface-1); padding-inline: 14px; }
+.st-rows-card .st-row:active { background: var(--surface-3); }
+
+.st-rows {
+  margin: 8px var(--pad) 0;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.st-row {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 48px;
+  padding: 8px 13px;
+  text-align: start;
+}
+.st-row + .st-row { border-top: 1px solid var(--line); }
+.st-row-ic { flex: 0 0 auto; color: var(--meta); display: grid; place-items: center; width: 20px; }
+.st-row-txt { flex: 1 1 auto; min-width: 0; }
+.st-row-t { display: block; font-size: 13.5px; color: var(--fg); }
+.st-row-s { display: block; margin-top: 2px; font-size: 11px; color: var(--meta); }
+.st-row-v { flex: 0 0 auto; font-size: 12px; color: var(--meta); }
+
+.st-sw {
+  flex: 0 0 auto;
+  width: 44px; height: 26px; border-radius: 999px;
+  background: var(--line-2);
+  position: relative;
+  transition: background 0.15s ease;
+}
+.st-sw::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--fg);
+  transition: transform 0.15s ease;
+}
+.st-sw.is-on { background: var(--fg); }
+.st-sw.is-on::after { transform: translateX(18px); background: var(--surface-1); }
+.st-row:active, .st-row:active .st-row-ic { background: var(--surface-3); }
+.st-row:active .st-sw { transform: scale(.94); }
+.st-sw { transition: background .16s, transform .12s; }
+.st-row { transition: background .12s; }
+/* warnings are the soft red, never the accent */
+.st-warn { color: var(--err); }
+
+.st-foot { margin: 22px 0 0; padding: 0 var(--pad) calc(var(--h-dock) + 26px); font-size: 11px; color: var(--line-2); text-align: center; }
+
+/* back: on every settings page, first thing in the header, same place everywhere */
+.st-back { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 10px 0 11px;
+  border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-1); color: var(--fg);
+  font: inherit; font-size: 12.5px; cursor: pointer; }
+.st-back:active { background: var(--line); transform: scale(.97); }
+/* RTL: back points to the right, the way the reading direction returns */
+.st-back svg { transform: none; }
+
+
+/* wide: the account card fills its width - label on the right, value on the left */
+@media (min-width: 900px) {
+  .st-card { padding: 18px 20px; }
+  .st-acc-rows { grid-template-columns: auto 1fr; gap: 8px 10px; }
+  .st-acc-v { justify-self: end; text-align: end; }
+  .st-acc-name { font-size: 17px; }
+  .st-acc-role { font-size: 11.5px; }
+  .st-acc-k, .st-acc-v { font-size: 12.5px; }
+}
+
+/* a row you can press */
+.st-row.is-tap { cursor: pointer; }
+.st-row.is-tap:active { background: var(--surface-3); }
+.st-arrow { flex: 0 0 auto; color: var(--dim); display: inline-flex; }
+.st-row.is-tap:active .st-arrow { color: var(--fg-3); }
+.st-row.is-danger .st-row-t { color: var(--err); }
+
+/* segmented choice: selected is white and outlined, never gold */
+.st-seg { flex: 0 0 auto; display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--line-2); }
+.st-seg-b { border: 0; background: transparent; color: var(--meta); font: inherit; font-size: 11.5px;
+  padding: 5px 9px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.st-seg-b.is-on { background: var(--fg); color: var(--surface-1); font-weight: 700; }
+.st-seg-b:active { background: var(--line-3); color: var(--fg); }
+.st-seg-b.is-on:active { background: var(--fg-2); }
+
+/* the settings index rows */
+.st-idx { margin: 12px var(--pad) 0; display: grid; gap: 1px; background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.st-idx-row { display: flex; align-items: center; gap: 11px; padding: 12px 14px; background: var(--surface-1);
+  border: 0; width: 100%; text-align: start; color: inherit; font: inherit; cursor: pointer; }
+.st-idx-row:active { background: var(--surface-3); }
+.st-idx-ic { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; background: var(--surface-3);
+  display: grid; place-items: center; color: var(--fg-2); }
+.st-idx-txt { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.st-idx-t { font-size: 13.5px; color: var(--fg); }
+.st-idx-s { font-size: 11px; color: var(--meta); }
+.st-idx-arrow { flex: 0 0 auto; color: var(--dim); }
+
+/* the last row must clear the dock on a phone */
+.st-idx, .st-rows-card { margin-bottom: 4px; }
+#scroll { padding-bottom: calc(var(--h-dock, 76px) + 26px); }
+
+/* switch knob: physical positions so it visibly slides in RTL too */
+.st-sw::after { left: 3px; transform: none; }
+.st-sw.is-on::after { left: 21px; transform: none; }
+
+/* a setting that is not wired yet says so next to its own name */
+.st-soon{display:block;margin-top:5px;width:max-content;padding:1px 7px;border-radius:999px;
+  font-size:10.5px;line-height:1.7;color:#A8BDD4;background:#1A2F45;border:1px solid #34597B;
+  vertical-align:middle;font-weight:400}
+.st-row.is-soon .st-sw,.st-row.is-soon .st-seg{opacity:.42}
+.st-row.is-soon .st-seg-b{color:var(--meta);background:transparent;font-weight:400}

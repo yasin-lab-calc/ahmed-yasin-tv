@@ -1,0 +1,257 @@
+/* EPG screen. Channels run down, time runs across; the two scroll on their own.
+   The preview above plays the channel that is on now, and the clock is the
+   device clock, so it never goes stale. */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var on = function (el, ev, fn) { if (el) el.addEventListener(ev, fn, false); };
+
+  var pl = window.AYStore ? window.AYStore.active() : null;
+  if (!pl) { location.replace('index.html'); return; }
+
+  var arNum = window.AYShell.arNum;
+  var PM = 2.4;                      /* pixels per minute */
+  var HALF = 30;                     /* ruler step, minutes */
+  var CH_W = 138;                    /* channel column width, phone */
+  var WIN_BEFORE = 120, WIN_AFTER = 360;
+  /* the switch decides how far ahead the guide looks, in hours */
+  try {
+    if (window.AYShell && window.AYShell.setting) {
+      var eh = Number(window.AYShell.setting('epgHours', '6'));
+      if (eh === 3 || eh === 6 || eh === 12) WIN_AFTER = eh * 60;
+    }
+  } catch (e) {}
+
+  /* «علّم البرنامج الشغال»: the current programme is marked only while the
+     setting is on */
+  function badgeOn() {
+    try {
+      var v = JSON.parse(localStorage.getItem('aytv.settings.v1')) || {};
+      return ('liveBadge' in v) ? !!v.liveBadge : true;
+    } catch (e) { return true; }
+  }
+
+  var now = Date.now() / 1000;
+  var winStart = Math.floor((now - WIN_BEFORE * 60) / (HALF * 60)) * (HALF * 60);
+  var winEnd = now + WIN_AFTER * 60;
+  var spanPx = (winEnd - winStart) / 60 * PM;
+
+  var state = { all: [], cat: 'all', epg: {}, playing: true, first: null };
+
+  /* the map writes channel numbers as 007, 008: Latin digits read far better
+     at this size than 001, where the zeros are single dots */
+  function pad3(n) {
+    n = String(n);
+    while (n.length < 3) n = '0' + n;
+    return n;
+  }
+
+  function hhmm(ts) {
+    var d = new Date(ts * 1000);
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return arNum(p2(d.getHours()) + ':' + p2(d.getMinutes()));
+  }
+
+  /* ---------- clock under the preview ---------- */
+  var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function tickClock() {
+    var d = new Date();
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    $('#g-date').textContent = DAYS[d.getDay()] + ' ' + arNum(d.getDate()) + ' ' + MONTHS[d.getMonth()];
+    $('#g-time').textContent = arNum(p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()));
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ---------- ruler ---------- */
+  function buildRuler() {
+    var h = '<div class="g-corner">الوقت</div>';
+    var t = winStart;
+    while (t < winEnd) {
+      h += '<div class="g-tick" style="width:' + (HALF * PM) + 'px">' + hhmm(t) + '</div>';
+      t += HALF * 60;
+    }
+    $('#g-ruler').innerHTML = h;
+  }
+
+  /* ---------- rows ---------- */
+  function rowHTML(ch) {
+    return '<div class="g-row" data-id="' + ch.stream_id + '">' +
+      '<div class="g-ch">' +
+        '<span class="g-ch-num">' + pad3(ch.num) + '</span>' +
+        '<span class="g-ch-logo"><img referrerpolicy="no-referrer" alt="" loading="lazy" src="' + ch.stream_icon + '"></span>' +
+        '<span class="g-ch-name">' + ch.name + '</span>' +
+      '</div>' +
+      '<div class="g-cells" style="width:' + spanPx + 'px"></div>' +
+    '</div>';
+  }
+
+  function fillRow(row, ch) {
+    var list = state.epg[ch.stream_id] || [];
+    var cells = $('.g-cells', row);
+    var h = '', i;
+    for (i = 0; i < list.length; i++) {
+      var p = list[i];
+      var s = Number(p.start_timestamp), e = Number(p.stop_timestamp);
+      if (!s || !e) continue;
+      if (e <= winStart || s >= winEnd) continue;
+      var left = Math.max(0, (s - winStart) / 60 * PM);
+      var right = Math.min(spanPx, (e - winStart) / 60 * PM);
+      var isNow = s <= now && now < e && badgeOn();
+      h += '<button class="g-prog' + (isNow ? ' is-now' : '') + '" type="button" data-open="' + ch.stream_id + '"' +
+        ' style="left:' + left.toFixed(1) + 'px;width:' + Math.max(24, right - left - 5).toFixed(1) + 'px">' +
+        '<b>' + p.title + '</b><i>' + hhmm(s) + ' – ' + hhmm(e) + '</i></button>';
+    }
+    cells.innerHTML = h;
+  }
+
+  function render() {
+    var list = state.all.filter(function (ch) {
+      return state.cat === 'all' || String(ch.category_id) === state.cat;
+    });
+    var rows = $('#g-rows'), h = '', i;
+    for (i = 0; i < list.length; i++) h += rowHTML(list[i]);
+    rows.innerHTML = h;
+    $$('.g-row', rows).forEach(function (row) {
+      var id = row.getAttribute('data-id'), ch = null, k;
+      for (k = 0; k < state.all.length; k++) if (String(state.all[k].stream_id) === String(id)) ch = state.all[k];
+      if (ch) fillRow(row, ch);
+    });
+    placeNow();
+  }
+
+  function placeNow() {
+    var line = $('#g-now');
+    var offset = (Date.now() / 1000 - winStart) / 60 * PM;
+    line.style.left = (CH_W + offset).toFixed(1) + 'px';
+  }
+
+  function scrollToNow() {
+    var box = $('#g-epg');
+    var offset = (Date.now() / 1000 - winStart) / 60 * PM;
+    box.scrollLeft = Math.max(0, offset - 60);
+  }
+
+  /* ---------- data ---------- */
+  function loadEpg(list, done) {
+    var i = 0, running = 0, MAX = 5;
+    function next() {
+      while (running < MAX && i < list.length) {
+        (function (ch) {
+          running++;
+          window.AYData.epg(pl, ch.stream_id, function (err, rows) {
+            state.epg[ch.stream_id] = (!err && rows) ? rows : [];
+            running--;
+            if (i >= list.length && running === 0) { done(); return; }
+            next();
+          });
+        })(list[i]);
+        i++;
+      }
+      if (i >= list.length && running === 0) done();
+    }
+    next();
+  }
+
+  /* ---------- preview ---------- */
+  function preview(ch) {
+    state.first = ch;
+    $('#g-logo-img').src = ch.stream_icon;
+    var v = $('#g-video');
+    v.src = window.AYData.liveUrl(pl, ch);
+    v.muted = true;
+    var pr = v.play();
+    if (pr && pr.catch) pr.catch(function () {});
+  }
+
+  on($('#g-pause'), 'click', function () {
+    var v = $('#g-video');
+    state.playing = !state.playing;
+    if (state.playing) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    else v.pause();
+    $('#g-pause-ic').innerHTML = state.playing
+      ? '<path d="M8 5h3.4v14H8zM12.6 5H16v14h-3.4z"/>'
+      : '<path d="M8 5.5v13l11-6.5z"/>';
+  });
+
+  on($('#g-chips'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this && !t.getAttribute('data-cat')) t = t.parentNode;
+    if (!t || t === this) return;
+    state.cat = t.getAttribute('data-cat');
+    $$('.g-chip').forEach(function (c) { c.classList.toggle('is-on', c === t); });
+    render();
+    scrollToNow();
+  });
+
+  on($('#g-rows'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this) {
+      if (t.getAttribute && t.getAttribute('data-open')) {
+        var id = t.getAttribute('data-open'), ch = null, i;
+        for (i = 0; i < state.all.length; i++) if (String(state.all[i].stream_id) === String(id)) ch = state.all[i];
+        if (ch) {
+          location.href = 'player.html?title=' + encodeURIComponent(ch.name) +
+            '&poster=' + encodeURIComponent(ch.stream_icon) +
+            '&src=' + encodeURIComponent(window.AYData.liveUrl(pl, ch)) + '&live=1';
+        }
+        return;
+      }
+      t = t.parentNode;
+    }
+  });
+
+  window.__probe = function () {
+    var box = $('#g-epg'), rows = $$('.g-row');
+    var R = function (el) {
+      if (!el) return null;
+      var r = el.getBoundingClientRect();
+      return { x: +r.left.toFixed(2), y: +r.top.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2) };
+    };
+    return {
+      vw: window.innerWidth, vh: window.innerHeight,
+      scrollW: document.documentElement.scrollWidth,
+      rows: rows.length,
+      progs: $$('.g-prog').length,
+      chCol: R($('.g-ch')),
+      row: R(rows[0]),
+      boxH: box ? +box.clientHeight.toFixed(2) : 0,
+      boxScrollH: box ? box.scrollHeight : 0,
+      boxScrollW: box ? box.scrollWidth : 0,
+      boxLeft: box ? +box.scrollLeft.toFixed(2) : 0,
+      nowLine: R($('#g-now')),
+      ticks: $$('.g-tick').slice(0, 4).map(function (e) { return e.textContent + '@' + Math.round(e.getBoundingClientRect().x); }),
+      nowVisible: (function () { var n = R($('#g-now')); return n ? (n.x > 96 && n.x < window.innerWidth) : false; })(),
+      preview: R($('#g-prev'))
+    };
+  };
+
+  window.AYShell.init('guide');
+  buildRuler();
+  $('#g-now').style.left = CH_W + 'px';
+
+  window.AYData.liveCats(pl, function (e1, cats) {
+    if (cats && cats.length) {
+      var h = '<button class="g-chip is-on" type="button" data-cat="all">الكل</button>', i;
+      for (i = 0; i < cats.length; i++) {
+        h += '<button class="g-chip" type="button" data-cat="' + String(cats[i].category_id) + '">' + cats[i].category_name + '</button>';
+      }
+      $('#g-chips').innerHTML = h;
+    }
+    window.AYData.live(pl, function (err, list) {
+      if (err || !list || !list.length) return;
+      state.all = list;
+      render();
+      preview(list[0]);
+      loadEpg(list, function () {
+        render();
+        scrollToNow();
+        document.body.setAttribute('data-loaded', '1');
+      });
+      setTimeout(scrollToNow, 60);
+    });
+  });
+})();

@@ -1,0 +1,2364 @@
+    for (var i = 0; i < padlen; i += 1) {
+          _base64 += "=";
+        }
+      }
+    };
+    _this.toString = function() {
+      return _base64;
+    };
+    return _this;
+  };
+  var base64DecodeInputStream = function(str) {
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+    var _this = {};
+    _this.read = function() {
+      while (_buflen < 8) {
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw "unexpected end of file./" + _buflen;
+        }
+        var c = _str.charAt(_pos);
+        _pos += 1;
+        if (c == "=") {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/)) {
+          continue;
+        }
+        _buffer = _buffer << 6 | decode(c.charCodeAt(0));
+        _buflen += 6;
+      }
+      var n = _buffer >>> _buflen - 8 & 255;
+      _buflen -= 8;
+      return n;
+    };
+    var decode = function(c) {
+      if (65 <= c && c <= 90) {
+        return c - 65;
+      } else if (97 <= c && c <= 122) {
+        return c - 97 + 26;
+      } else if (48 <= c && c <= 57) {
+        return c - 48 + 52;
+      } else if (c == 43) {
+        return 62;
+      } else if (c == 47) {
+        return 63;
+      } else {
+        throw "c:" + c;
+      }
+    };
+    return _this;
+  };
+  var gifImage = function(width, height) {
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+    var _this = {};
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+    _this.write = function(out) {
+      out.writeString("GIF87a");
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(128);
+      out.writeByte(0);
+      out.writeByte(0);
+      out.writeByte(0);
+      out.writeByte(0);
+      out.writeByte(0);
+      out.writeByte(255);
+      out.writeByte(255);
+      out.writeByte(255);
+      out.writeString(",");
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+      out.writeByte(lzwMinCodeSize);
+      var offset = 0;
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0);
+      out.writeString(";");
+    };
+    var bitOutputStream = function(out) {
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+      var _this2 = {};
+      _this2.write = function(data, length) {
+        if (data >>> length != 0) {
+          throw "length over";
+        }
+        while (_bitLength + length >= 8) {
+          _out.writeByte(255 & (data << _bitLength | _bitBuffer));
+          length -= 8 - _bitLength;
+          data >>>= 8 - _bitLength;
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+        _bitBuffer = data << _bitLength | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+      _this2.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+      return _this2;
+    };
+    var getLZWRaster = function(lzwMinCodeSize) {
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+      var table = lzwTable();
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i));
+      }
+      table.add(String.fromCharCode(clearCode));
+      table.add(String.fromCharCode(endCode));
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+      bitOut.write(clearCode, bitLength);
+      var dataIndex = 0;
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+      while (dataIndex < _data.length) {
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+        if (table.contains(s + c)) {
+          s = s + c;
+        } else {
+          bitOut.write(table.indexOf(s), bitLength);
+          if (table.size() < 4095) {
+            if (table.size() == 1 << bitLength) {
+              bitLength += 1;
+            }
+            table.add(s + c);
+          }
+          s = c;
+        }
+      }
+      bitOut.write(table.indexOf(s), bitLength);
+      bitOut.write(endCode, bitLength);
+      bitOut.flush();
+      return byteOut.toByteArray();
+    };
+    var lzwTable = function() {
+      var _map = {};
+      var _size = 0;
+      var _this2 = {};
+      _this2.add = function(key) {
+        if (_this2.contains(key)) {
+          throw "dup key:" + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+      _this2.size = function() {
+        return _size;
+      };
+      _this2.indexOf = function(key) {
+        return _map[key];
+      };
+      _this2.contains = function(key) {
+        return typeof _map[key] != "undefined";
+      };
+      return _this2;
+    };
+    return _this;
+  };
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y));
+      }
+    }
+    var b = byteArrayOutputStream();
+    gif.write(b);
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+    return "data:image/gif;base64," + base64;
+  };
+  return qrcode2;
+})();
+!(function() {
+  qrcode.stringToBytesFuncs["UTF-8"] = function(s) {
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i = 0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 128) utf8.push(charcode);
+        else if (charcode < 2048) {
+          utf8.push(
+            192 | charcode >> 6,
+            128 | charcode & 63
+          );
+        } else if (charcode < 55296 || charcode >= 57344) {
+          utf8.push(
+            224 | charcode >> 12,
+            128 | charcode >> 6 & 63,
+            128 | charcode & 63
+          );
+        } else {
+          i++;
+          charcode = 65536 + ((charcode & 1023) << 10 | str.charCodeAt(i) & 1023);
+          utf8.push(
+            240 | charcode >> 18,
+            128 | charcode >> 12 & 63,
+            128 | charcode >> 6 & 63,
+            128 | charcode & 63
+          );
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+})();
+(function(factory) {
+  if (typeof define === "function" && define.amd) {
+    define([], factory);
+  } else if (typeof exports === "object") {
+    module.exports = factory();
+  }
+})(function() {
+  return qrcode;
+});
+function b64u(buf) {
+  let s = "";
+  new Uint8Array(buf).forEach((b) => s += String.fromCharCode(b));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function unb64u(t) {
+  t = String(t).replace(/-/g, "+").replace(/_/g, "/");
+  while (t.length % 4) t += "=";
+  const s = atob(t);
+  const a = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+  return a;
+}
+const OS_LS = "ayt_os_v1";
+const OS_DEF = ""; /* APK build injects the default OpenSubtitles key here */
+function osLoad() {
+  var o = {};
+  try {
+    o = JSON.parse(localStorage.getItem(OS_LS) || "{}") || {};
+  } catch (e) {
+    o = {};
+  }
+  if (!o.key && OS_DEF) o.key = OS_DEF;
+  return o;
+}
+function osSave(o) {
+  try {
+    localStorage.setItem(OS_LS, JSON.stringify({ key: o.key || "", token: o.token || "", base: o.base || "", tokenAt: o.tokenAt || 0, lang: o.lang || "ar" }));
+  } catch (e) {
+  }
+}
+const SUBC_LS = "ayt_subcache_v1";
+function subcLoad() {
+  try {
+    return JSON.parse(localStorage.getItem(SUBC_LS) || "{}") || {};
+  } catch (e) {
+    return {};
+  }
+}
+function subcKey() {
+  return (PL.kind || "") + ":" + (PL.item && PL.item.id || "");
+}
+function subcList() {
+  return subcLoad()[subcKey()] || [];
+}
+function subcPut(fid, label, txt) {
+  try {
+    const all = subcLoad();
+    const k = subcKey();
+    const arr = (all[k] || []).filter((x) => x.fid !== String(fid));
+    arr.unshift({ fid: String(fid), label: String(label || "").slice(0, 90), at: Date.now(), txt });
+    all[k] = arr.slice(0, 6);
+    const flat = [];
+    Object.keys(all).forEach((kk) => all[kk].forEach((x) => flat.push({ kk, x })));
+    let total = flat.reduce((n, z) => n + z.x.txt.length, 0);
+    flat.sort((a, b) => a.x.at - b.x.at);
+    while (total > 15e5 && flat.length > 1) {
+      const z = flat.shift();
+      total -= z.x.txt.length;
+      all[z.kk] = all[z.kk].filter((y) => y !== z.x);
+      if (!all[z.kk].length) delete all[z.kk];
+    }
+    localStorage.setItem(SUBC_LS, JSON.stringify(all));
+  } catch (e) {
+  }
+}
+const SUB_COLORS = [["\u0623\u0628\u064A\u0636", "#ffffff"], ["\u062A\u0631\u0643\u0648\u0627\u0632", "#4C8EFE"], ["\u0633\u0645\u0627\u0648\u064A", "#8fd3ff"], ["\u0623\u062E\u0636\u0631 \u0641\u0627\u062A\u062D", "#a6f0b0"], ["\u0648\u0631\u062F\u064A \u0641\u0627\u062A\u062D", "#ffb3d1"], ["\u0623\u062D\u0645\u0631 \u0647\u0627\u062F\u064A", "#ffb3b3"]];
+const SUB_FONTS = [["\u0639\u0627\u062F\u064A", "inherit", 700], ["\u0639\u0631\u064A\u0636", "inherit", 900], ["\u0646\u0633\u062E", "'Noto Naskh Arabic','Amiri','Traditional Arabic',Georgia,serif", 700], ["\u062B\u0627\u0628\u062A", "ui-monospace,Menlo,Consolas,monospace", 700]];
+const SUB_SIZES = [["\u0635\u063A\u064A\u0631", 0.85], ["\u0639\u0627\u062F\u064A", 1], ["\u0643\u0628\u064A\u0631", 1.3], ["\u0623\u0643\u0628\u0631", 1.6]];
+const SUB_BGS = [["\u0628\u062F\u0648\u0646", "transparent"], ["\u0634\u0641\u0627\u0641", "#00000066"], ["\u063A\u0627\u0645\u0642", "#000000b8"], ["\u0623\u0633\u0648\u062F", "#000000"]];
+function subStyleLoad() {
+  let o = {};
+  try {
+    o = JSON.parse(localStorage.getItem("ayt_substyle_v1") || "{}") || {};
+  } catch (e) {
+  }
+  return { c: o.c | 0, f: o.f | 0, z: o.z == null ? 1 : o.z | 0, b: o.b == null ? 2 : o.b | 0 };
+}
+function subStyleSave(o) {
+  try {
+    localStorage.setItem("ayt_substyle_v1", JSON.stringify(o));
+  } catch (e) {
+  }
+}
+function subStyleApply(el) {
+  if (!PL.root) return null;
+  el = el || PL.root && PL.root.querySelector("#plsub");
+  if (!el) return;
+  const o = subStyleLoad();
+  el.style.setProperty("--subc", SUB_COLORS[o.c][1]);
+  el.style.setProperty("--subf", SUB_FONTS[o.f][1]);
+  el.style.setProperty("--subw", String(SUB_FONTS[o.f][2]));
+  el.style.setProperty("--subsz", String(SUB_SIZES[o.z][1]));
+  el.style.setProperty("--subbg", SUB_BGS[o.b][1]);
+  el.style.textShadow = o.b === 0 ? "0 0 4px #000,0 1px 3px #000,0 0 8px #000" : "none";
+  const sp = el.querySelector("span");
+  if (sp) sp.style.textShadow = o.b === 0 ? "0 0 4px #000,0 1px 3px #000,0 0 8px #000" : "0 1px 2px #000";
+}
+function subDecode(buf) {
+  const u8 = new Uint8Array(buf);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(u8).replace(/^\uFEFF/, "");
+  } catch (e) {
+  }
+  try {
+    return new TextDecoder("windows-1256").decode(u8);
+  } catch (e) {
+  }
+  return new TextDecoder("utf-8").decode(u8);
+}
+function subParse(txt) {
+  const t = String(txt || "").replace(/\r\n?/g, "\n").replace(/^\uFEFF/, "");
+  const re = /(?:(\d+):)?(\d{1,2}):(\d{2})[,.](\d{1,3})\s*-->\s*(?:(\d+):)?(\d{1,2}):(\d{2})[,.](\d{1,3})[^\n]*\n([\s\S]*?)(?=\n\s*\n|$)/g;
+  const sec = (h, m2, s, f) => Number(h || 0) * 3600 + Number(m2) * 60 + Number(s) + Number((f + "00").slice(0, 3)) / 1e3;
+  const cues = [];
+  let m;
+  while (m = re.exec(t)) {
+    const text = m[9].replace(/<[^>]+>/g, "").replace(/\{\\[^}]*\}/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
+    if (!text) continue;
+    cues.push({ s: sec(m[1], m[2], m[3], m[4]), e: sec(m[5], m[6], m[7], m[8]), t: text });
+  }
+  cues.sort((a, b) => a.s - b.s);
+  return cues;
+}
+function subApply(cues, label) {
+  if (!PL.root) return null;
+  PL.subs = cues;
+  PL.subOff = 0;
+  PL.subLabel = label || "";
+  PL.subShown = null;
+  const b = PL.root && PL.root.querySelector("#plsubbtn");
+  if (b) b.classList.toggle("on", !!cues.length);
+  subTick();
+}
+function subOff() {
+  if (!PL.root) return null;
+  PL.subs = null;
+  PL.subShown = null;
+  const b = PL.root && PL.root.querySelector("#plsubbtn");
+  if (b) b.classList.remove("on");
+  const el = PL.root && PL.root.querySelector("#plsub");
+  if (el) el.innerHTML = "";
+}
+function subTick() {
+  if (!PL.root) return null;
+  if (!PL.root || !PL.video) return;
+  const el = PL.root.querySelector("#plsub");
+  if (!el) return;
+  const c = PL.subs;
+  if (!c || !c.length) {
+    if (el.innerHTML) el.innerHTML = "";
+    return;
+  }
+  const t = (PL.video.currentTime || 0) - (PL.subOff || 0);
+  let lo = 0, hi = c.length - 1, idx = -1;
+  while (lo <= hi) {
+    const mid = lo + hi >> 1;
+    if (c[mid].s <= t) {
+      idx = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  let cur = null;
+  for (let i = idx; i >= 0 && i > idx - 4; i--) {
+    if (c[i].e >= t) {
+      cur = c[i];
+      break;
+    }
+  }
+  const key = cur ? cur.s + "|" + cur.t : "";
+  if (key === PL.subShown) return;
+  PL.subShown = key;
+  el.innerHTML = cur ? '<span dir="'.concat(dirOf(cur.t), '">').concat(esc(cur.t), "</span>") : "";
+  subStyleApply(el);
+}
+function subCleanQuery(name) {
+  let t = String(name || "");
+  t = t.replace(/\[[^\]]*\]|\([^)]*\)/g, " ");
+  t = t.replace(/&/g, " and ").replace(/\b(1080p|720p|480p|2160p|4k|uhd|hd|fhd|sd|web[- ]?dl|webrip|bluray|blu-ray|brrip|bdrip|dvdrip|hdtv|x26[45]|h26[45]|hevc|aac|ac3|dts|10bit|proper|repack|extended|remastered|dual audio|multi)\b/ig, " ");
+  t = t.replace(/\b(19|20)\d{2}\b/g, " ");
+  t = t.replace(/[._+\/|:;,\u2013\u2014"'«»!?]+/g, " ");
+  t = t.replace(/[^0-9A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0620-\u064A\u0660-\u0669\u066E-\u06D3\u06F0-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF ]+/g, " ");
+  return t.replace(/\s+/g, " ").trim();
+}
+const SUB_STOP = ["the", "a", "an", "of", "and", "in", "to", "on", "for", "with", "la", "le", "el"];
+function subNormTxt(s) {
+  return String(s || "").toLowerCase().replace(/&/g, " and ").replace(/[^0-9A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0620-\u064A\u0660-\u0669\u066E-\u06D3\u06F0-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function subTokens(s) {
+  return subNormTxt(s).split(" ").filter((w) => w.length > 1 && SUB_STOP.indexOf(w) < 0);
+}
+function subScore(target, cand) {
+  const A = subTokens(target), B = subTokens(cand);
+  if (!A.length || !B.length) return 0;
+  const sb = {};
+  B.forEach((w) => sb[w] = 1);
+  let hit = 0;
+  A.forEach((w) => {
+    if (sb[w]) hit++;
+  });
+  let sc = hit / A.length;
+  const na = subNormTxt(target), nb = subNormTxt(cand);
+  if (na && nb && nb.indexOf(na) >= 0) sc += 0.4;
+  else if (na && nb && na.indexOf(nb) >= 0 && nb.length > 6) sc += 0.25;
+  return Math.min(1.5, sc);
+}
+function audioPrefLoad() {
+  try {
+    return JSON.parse(localStorage.getItem("ayt_audio_v1") || "{}") || {};
+  } catch (e) {
+    return {};
+  }
+}
+function audioPrefSave(o) {
+  try {
+    localStorage.setItem("ayt_audio_v1", JSON.stringify(o || {}));
+  } catch (e) {
+  }
+}
+function audioApplyPref() {
+  const h = PL.hls;
+  if (!h || !h.audioTracks || h.audioTracks.length < 2) return;
+  const p = audioPrefLoad();
+  const want = String(p.id || "");
+  if (!want) return;
+  let i = -1;
+  h.audioTracks.forEach((t, k) => {
+    if (i < 0 && ((t.name || "") === want || (t.lang || "") === want)) i = k;
+  });
+  if (i >= 0 && i !== h.audioTrack) {
+    try {
+      h.audioTrack = i;
+    } catch (e) {
+    }
+  }
+}
+function audioLabel() {
+  const h = PL.hls;
+  if (!h || !h.audioTracks || !h.audioTracks.length) return "";
+  const t = h.audioTracks[h.audioTrack] || h.audioTracks[0] || {};
+  const n = t.name || t.lang || "";
+  return h.audioTracks.length > 1 ? n || "\u0645\u0633\u0627\u0631\u0627\u062A \u0645\u062A\u0639\u062F\u062F\u0629" : "";
+}
+async function subFromLink() {
+  if (!PL.root) return null;
+  const inp = PL.root && PL.root.querySelector("#sb-url");
+  const msg = PL.root && PL.root.querySelector("#sb-msg");
+  const u = (inp && inp.value || "").trim();
+  if (!u) {
+    if (msg) msg.innerHTML = '<div class="err">\u0627\u0643\u062A\u0628 \u0644\u064A\u0646\u0643 \u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0627\u0644\u0623\u0648\u0644.</div>';
+    return;
+  }
+  if (!/^https?:\/\//i.test(u)) {
+    if (msg) msg.innerHTML = '<div class="err">\u0627\u0644\u0644\u064A\u0646\u0643 \u0644\u0627\u0632\u0645 \u064A\u0628\u062F\u0623 \u0628\u0640 http \u0623\u0648 https.</div>';
+    return;
+  }
+  if (msg) msg.innerHTML = '<div class="sub" style="font-weight:900"><span class="spin"></span> \u0628\u0646\u062D\u0645\u0651\u0644 \u0627\u0644\u062A\u0631\u062C\u0645\u0629\u2026</div>';
+  try {
+    const r = await rawFetch(u, 2e4);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const cues = subParse(subDecode(await r.arrayBuffer()));
+    if (!cues.length) {
+      if (msg) msg.innerHTML = '<div class="err">\u0627\u0644\u0645\u0644\u0641 \u0645\u0634 \u062A\u0631\u062C\u0645\u0629 \u0645\u0641\u0647\u0648\u0645\u0629 (srt \u0623\u0648 vtt).</div>';
+      return;
+    }
+    subApply(cues, "\u0644\u064A\u0646\u0643");
+    const box = PL.root.querySelector("#plmenu");
+    if (box) {
+      box.style.display = "none";
+      box.innerHTML = "";
+    }
+    toast("\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0627\u062A\u0641\u0639\u0644\u062A (" + cues.length + " \u0633\u0637\u0631)");
+  } catch (e) {
+    if (msg) msg.innerHTML = '<div class="err">\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u062D\u0645\u0651\u0644 \u0627\u0644\u0644\u064A\u0646\u0643 \u062F\u0647. \u0627\u062A\u0623\u0643\u062F \u0625\u0646\u0647 \u0634\u063A\u0627\u0644 \u0648\u0645\u0641\u062A\u0648\u062D \u0645\u0646 \u063A\u064A\u0631 \u062A\u0633\u062C\u064A\u0644 \u062F\u062E\u0648\u0644.</div>';
+  }
+}
+function subMenu() {
+  if (!PL.root) return null;
+  const box = PL.root && PL.root.querySelector("#plmenu");
+  if (!box) return;
+  const os = osLoad();
+  PL.subView = "main";
+  const show = (html) => {
+    box.style.cssText = "display:flex;position:absolute;top:0;right:0;bottom:0;left:0;background:#000000cc;z-index:6;align-items:flex-end;justify-content:center;direction:ltr";
+    box.innerHTML = '<div class="subsheet" style="background:#0d1626;border:1px solid #26344f;border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:86%;overflow:auto"><div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><div class="grab" style="flex:1;margin:0"></div><button data-sb="close" aria-label="\u0625\u063A\u0644\u0627\u0642" style="width:38px;height:38px;border-radius:50%;background:#1b2740;color:#eaf1ff;font-size:16px;font-weight:900;line-height:1;flex:0 0 auto">\u2715</button></div>'.concat(html, "</div>");
+    if (IS_TV) setTimeout(() => {
+      const f = box.querySelector("button,input");
+      if (f) f.focus();
+    }, 60);
+  };
+  const close = () => {
+    box.style.display = "none";
+    box.innerHTML = "";
+  };
+  const hd = (t) => '<div style="font-size:13px;font-weight:900;color:#eaf1ff;margin-bottom:10px">'.concat(t, "</div>");
+  const row = (a, t, sub) => '<button class="rowitem" data-sb="'.concat(a, '" style="width:100%;text-align:right"><div class="nm">').concat(t, "</div>").concat(sub ? '<div class="hd" style="font-size:11px;color:#9fb2d4">'.concat(sub, "</div>") : "", "</button>");
+  const fld = "width:100%;min-height:46px;border-radius:12px;border:1px solid #26344f;background:#08101f;color:#eaf1ff;padding:0 12px;font-size:15px;margin-bottom:8px;direction:ltr;text-align:left";
+  const main = () => {
+    PL.subView = "main";
+    show(hd("\u0627\u0644\u062A\u0631\u062C\u0645\u0629") + (subcList().length ? row("cached", "\u062A\u0631\u062C\u0645\u0627\u062A\u0643 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 (" + subcList().length + ")", "\u0628\u062A\u062A\u0641\u0639\u0651\u0644 \u0645\u0646 \u063A\u064A\u0631 \u062A\u062D\u0645\u064A\u0644 \u062C\u062F\u064A\u062F") : "") + (audioLabel() ? row("audio", "\u0645\u0633\u0627\u0631 \u0627\u0644\u0635\u0648\u062A", audioLabel()) : "") + row("search", "\u0628\u062D\u062B \u062A\u0644\u0642\u0627\u0626\u064A (OpenSubtitles)", os.key ? "\u0628\u062D\u062B \u0628\u0627\u0644\u0627\u0633\u0645" : "\u0645\u062D\u062A\u0627\u062C \u0645\u0641\u062A\u0627\u062D \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629") + row("file", "\u0645\u0646 \u0645\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 (srt / vtt)", "\u0627\u062E\u062A\u0627\u0631 \u0645\u0644\u0641 \u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0645\u0646 \u0627\u0644\u0645\u0644\u0641\u0627\u062A") + row("link", "\u062A\u0631\u062C\u0645\u0629 \u0645\u0646 \u0644\u064A\u0646\u0643", "\u0627\u0644\u0635\u0642 \u0644\u064A\u0646\u0643 srt \u0623\u0648 vtt \u0648\u0647\u0646\u0632\u0651\u0644\u0647\u0627") + row("style", "\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u062A\u0631\u062C\u0645\u0629", "\u0627\u0644\u0644\u063A\u0629\u060C \u0627\u0644\u0644\u0648\u0646\u060C \u0627\u0644\u062E\u0637\u060C \u0627\u0644\u062D\u062C\u0645\u060C \u0627\u0644\u062E\u0644\u0641\u064A\u0629") + row("account", "\u062D\u0633\u0627\u0628 OpenSubtitles", os.token ? "\u0645\u0633\u062C\u0644 \u062F\u062E\u0648\u0644" : "\u0645\u0634 \u0645\u0633\u062C\u0644") + (PL.subs ? row("earlier", "\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0628\u062A\u062A\u0623\u062E\u0631\u061F \u0642\u062F\u0651\u0645\u0647\u0627 0.5 \u062B", "\u0627\u0644\u0625\u0632\u0627\u062D\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629: " + (PL.subOff || 0).toFixed(1) + " \u062B") + row("later", "\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0628\u062A\u0633\u0628\u0642\u061F \u0623\u062E\u0651\u0631\u0647\u0627 0.5 \u062B", "") + row("off", "\u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u062A\u0631\u062C\u0645\u0629", PL.subLabel ? esc(PL.subLabel) : "") : "") + '<button class="btn ghost" data-sb="close" style="margin-top:6px">\u0625\u063A\u0644\u0627\u0642</button>');
+  };
+  const audioView = () => {
+    const h = PL.hls;
+    const tr = h && h.audioTracks ? h.audioTracks : [];
+    PL.subView = "audio";
+    show(hd("\u0645\u0633\u0627\u0631 \u0627\u0644\u0635\u0648\u062A") + (tr.length ? tr.map((t, i) => '<button class="rowitem" data-sb="apick" data-i="'.concat(i, '" style="width:100%;text-align:right"><div class="nm">').concat(esc(t.name || t.lang || "\u0645\u0633\u0627\u0631 " + (i + 1)), '</div><div class="hd" style="font-size:11px;color:#9fb2d4">').concat(i === h.audioTrack ? "\u0634\u063A\u0627\u0644 \u062F\u0644\u0648\u0642\u062A\u064A" : esc(t.lang || "\u0627\u0636\u063A\u0637 \u0644\u0644\u062A\u062D\u0648\u064A\u0644"), "</div></button>")).join("") : '<div class="empty" style="padding:10px">\u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u062F\u0647 \u0645\u0634 \u0628\u064A\u0639\u0644\u0646 \u0645\u0633\u0627\u0631\u0627\u062A \u0635\u0648\u062A.</div>') + '<button class="btn ghost" data-sb="back" style="margin-top:6px">\u0631\u062C\u0648\u0639</button>');
+  };
+  const linkView = () => {
+    PL.subView = "link";
+    show(hd("\u062A\u0631\u062C\u0645\u0629 \u0645\u0646 \u0644\u064A\u0646\u0643") + '<div class="sub" style="font-size:11px;line-height:1.9;margin-bottom:8px">\u0627\u0644\u0635\u0642 \u0644\u064A\u0646\u0643 \u0645\u0644\u0641 \u062A\u0631\u062C\u0645\u0629 <span dir="ltr">srt</span> \u0623\u0648 <span dir="ltr">vtt</span>. \u0648\u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0627\u0644\u0642\u062F\u064A\u0645\u0629 <span dir="ltr">windows-1256</span> \u0628\u062A\u062A\u0641\u0643 \u0644\u0648\u062D\u062F\u0647\u0627.</div>' + '<input id="sb-url" dir="ltr" style="'.concat(fld, '" placeholder="https://example.com/movie.ar.srt" autocapitalize="off" spellcheck="false">') + '<div id="sb-msg"></div><button class="btn" data-sb="linkgo">\u062D\u0645\u0651\u0644 \u0627\u0644\u062A\u0631\u062C\u0645\u0629</button><button class="btn ghost" data-sb="back" style="margin-top:6px">\u0631\u062C\u0648\u0639</button>');
+  };
+  const chips = (arr, cur, tag) => '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'.concat(arr.map((x, i) => '<button class="chip '.concat(i === cur ? "on" : "", '" data-sb="').concat(tag, "-").concat(i, '">').concat(x[0], "</button>")).join(""), "</div>");
+  const LANGS = [["\u0639\u0631\u0628\u064A", "ar"], ["English", "en"], ["Fran\xE7ais", "fr"], ["T\xFCrk\xE7e", "tr"], ["Espa\xF1ol", "es"], ["Deutsch", "de"]];
+  const styleView = () => {
+    PL.subView = "style";
+    const o = subStyleLoad();
+    const lg = Math.max(0, LANGS.findIndex((x) => x[1] === (osLoad().lang || "ar")));
+    const lbl = (t) => '<div style="font-size:12px;font-weight:900;color:#c8d6ee;margin:4px 0 6px">'.concat(t, "</div>");
+    show(hd("\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u062A\u0631\u062C\u0645\u0629") + lbl("\u0627\u0644\u0644\u063A\u0629") + chips(LANGS, lg, "lg") + lbl("\u0644\u0648\u0646 \u0627\u0644\u0646\u0635") + chips(SUB_COLORS, o.c, "sc") + lbl("\u0627\u0644\u062E\u0637") + chips(SUB_FONTS, o.f, "sf") + lbl("\u0627\u0644\u062D\u062C\u0645") + chips(SUB_SIZES, o.z, "sz") + lbl("\u0627\u0644\u062E\u0644\u0641\u064A\u0629") + chips(SUB_BGS, o.b, "sbg") + '<div id="sub-prev" style="text-align:center;background:#000;border-radius:12px;padding:16px 8px;margin:6px 0 10px"><span dir="rtl" style="display:inline-block;background:var(--subbg);color:var(--subc);font-size:calc(17px*var(--subsz));font-family:var(--subf);font-weight:var(--subw);line-height:1.55;padding:3px 10px;border-radius:8px">\u0647\u0643\u0630\u0627 \u062A\u0638\u0647\u0631 \u0627\u0644\u062A\u0631\u062C\u0645\u0629 \xB7 Sample 123</span></div><button class="btn" data-sb="back">\u062A\u0645</button>');
+    subStyleApply(box.querySelector("#sub-prev"));
+  };
+  const cachedView = () => {
+    PL.subView = "cached";
+    show(hd("\u062A\u0631\u062C\u0645\u0627\u062A\u0643 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629") + subcList().map((h, i) => '<button class="rowitem" data-sb="cpick" data-i="'.concat(i, '" style="width:100%;text-align:right"><div class="nm" dir="ltr" style="text-align:left">').concat(esc(h.label || "\u062A\u0631\u062C\u0645\u0629"), "</div></button>")).join("") + '<button class="btn ghost" data-sb="back" style="margin-top:6px">\u0631\u062C\u0648\u0639</button>');
+  };
+  const settings = (msg) => {
+    PL.subView = "settings";
+    const o = osLoad();
+    show(hd("\u0625\u0639\u062F\u0627\u062F OpenSubtitles") + '<div style="font-size:12px;color:#c8d6ee;line-height:1.8;margin-bottom:10px">\u0645\u062D\u062A\u0627\u062C \u0645\u0641\u062A\u0627\u062D API \u0645\u0646 \u062D\u0633\u0627\u0628\u0643 \u0639\u0644\u0649 opensubtitles.com (\u0635\u0641\u062D\u0629 consumers)\u060C \u0648\u0628\u0639\u062F\u064A\u0646 \u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631. \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0648\u0627\u0644\u062A\u0648\u0643\u0646 \u0628\u064A\u062A\u062E\u0632\u0646\u0648\u0627 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0628\u0633\u060C \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0645\u0627 \u0628\u062A\u062A\u062E\u0632\u0646\u0634.</div>' + (window.AY_LANG === "en" ? '<div style="font-size:12px;color:#9fb4d8;line-height:1.9;margin-bottom:10px">Prefer your own key? Create an account on opensubtitles.com, open API Consumers, click New consumer, enter a name and Save, then copy the API key it shows you into this field and save.</div>' : '<div style="font-size:12px;color:#9fb4d8;line-height:1.9;margin-bottom:10px">\u0639\u0627\u064a\u0632 \u0645\u0641\u062a\u0627\u062d\u0643 \u0623\u0646\u062a\u061f \u0627\u0639\u0645\u0644 \u062d\u0633\u0627\u0628 \u0639\u0644\u0649 opensubtitles.com\u060c \u0645\u0646 \u0635\u0641\u062d\u0629 API Consumers \u0627\u0636\u063a\u0637 New consumer\u060c \u0627\u0643\u062a\u0628 \u0627\u0633\u0645\u0643 \u0648\u0627\u0636\u063a\u0637 Save\u060c \u0647\u064a\u0638\u0647\u0631 \u0644\u0643 \u0627\u0644\u0640API key \u2014 \u0627\u0646\u0633\u062e\u0647 \u0648\u0627\u0644\u0635\u0642\u0647 \u0647\u0646\u0627 \u0648\u0627\u062d\u0641\u0638.</div>') + '' + (msg ? '<div class="err" style="margin-bottom:8px">'.concat(esc(msg), "</div>") : "") + '<input id="os-key" dir="ltr" style="'.concat(fld, '" placeholder="API key" autocomplete="off" autocapitalize="off" spellcheck="false" value="').concat(esc(o.key || ""), '">') + '<input id="os-user" dir="ltr" style="'.concat(fld, '" placeholder="\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645" autocomplete="off" autocapitalize="off" spellcheck="false">') + '<div style="position:relative"><input id="os-pass" dir="ltr" type="password" style="'.concat(fld, '" placeholder="\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631" autocomplete="off" autocapitalize="off"><button data-sb="eye" aria-label="\u0625\u0638\u0647\u0627\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631" style="position:absolute;right:6px;top:0;min-height:46px;width:46px;color:#9fb2d4;font-size:12px">\u0639\u064A\u0646</button></div>') + '<button class="btn" data-sb="login">\u062D\u0641\u0638 \u0648\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644</button><button class="btn ghost" data-sb="back" style="margin-top:6px">\u0631\u062C\u0648\u0639</button>');
+  };
+  const search = async () => {
+    PL.subView = "search";
+    const o = osLoad();
+    const q0 = subCleanQuery(PL.item && (PL.item.series || PL.item.name) || PL.title);
+    show(hd("\u0628\u062D\u062B \u0627\u0644\u062A\u0631\u062C\u0645\u0629") + '<input id="os-q" dir="auto" style="'.concat(fld, '" value="').concat(esc(q0), '" placeholder="\u0627\u0633\u0645 \u0627\u0644\u0641\u064A\u0644\u0645 \u0623\u0648 \u0627\u0644\u0645\u0633\u0644\u0633\u0644 \u0628\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A">') + '<div style="display:flex;gap:8px;margin-bottom:8px"><button class="chip '.concat(o.lang === "en" ? "" : "on", '" data-sb="lang-ar">\u0639\u0631\u0628\u064A</button><button class="chip ').concat(o.lang === "en" ? "on" : "", '" data-sb="lang-en">English</button></div>') + '<button class="btn" data-sb="go">\u0627\u0628\u062D\u062B</button><div id="os-res" style="margin-top:10px"></div><button class="btn ghost" data-sb="back" style="margin-top:6px">\u062E\u064A\u0627\u0631\u0627\u062A \u0627\u0644\u062A\u0631\u062C\u0645\u0629</button>');
+  };
+  const osErr = (r) => r.status === 401 ? "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0627\u0646\u062A\u0647\u0649\u060C \u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644 \u062A\u0627\u0646\u064A." : r.status === 406 ? "\u062E\u0644\u0635\u062A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u0627\u062A \u0627\u0644\u0645\u0633\u0645\u0648\u062D\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647." : r.status === 429 ? "\u0637\u0644\u0628\u0627\u062A \u0643\u062A\u064A\u0631\u060C \u0627\u0633\u062A\u0646\u0649 \u062B\u0627\u0646\u064A\u0629 \u0648\u062C\u0631\u0651\u0628." : "\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0631\u062F \u0628\u062E\u0637\u0623 (" + r.status + ").";
+  const osFetch = async (q, o) => {
+    const p = new URLSearchParams({ query: q, languages: o.lang === "en" ? "en" : "ar", order_by: "download_count", order_direction: "desc" });
+    if (PL.kind === "episode") {
+      p.set("type", "episode");
+      const mm = /S(\d{1,2})\s*E(\d{1,3})/i.exec(PL.item && PL.item.name || "") || /S(\d{1,2})\s*E(\d{1,3})/i.exec(PL.title || "");
+      const sn = PL.item && PL.item.season || mm && mm[1], en = PL.item && PL.item.epNum || mm && mm[2];
+      if (sn) p.set("season_number", String(Number(sn)));
+      if (en) p.set("episode_number", String(Number(en)));
+    } else if (PL.kind === "movie") p.set("type", "movie");
+    const qs = [...p.entries()].map(([k, v]) => [k.toLowerCase(), String(v).toLowerCase()]).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(v).replace(/%20/g, "+")).join("&");
+    const hd2 = { "Api-Key": o.key, "Accept": "application/json" };
+    if (o.token) hd2["Authorization"] = "Bearer " + o.token;
+    return await fetch("https://" + (o.base || "api.opensubtitles.com") + "/api/v1/subtitles?" + qs, { headers: hd2 });
+  };
+  const osCand = (d) => {
+    const a = d.attributes || {};
+    const fd = a.feature_details || {};
+    return String(fd.title || fd.movie_name || fd.parent_title || a.release || ((a.files || [])[0] || {}).file_name || "");
+  };
+  const doSearch = async () => {
+    const o = osLoad();
+    const res = box.querySelector("#os-res");
+    const q = (box.querySelector("#os-q").value || "").trim();
+    if (!q) return;
+    res.innerHTML = '<div class="empty" style="padding:10px"><span class="spin"></span> \u0628\u0646\u0628\u062D\u062B\u2026</div>';
+    const target = subCleanQuery(q) || q;
+    const short = target.split(" ").filter(Boolean).slice(0, 4).join(" ");
+    const noArt = target.replace(/\b(the|a|an)\b/ig, " ").replace(/\s+/g, " ").trim();
+    const vars = [];
+    [target, short, noArt].forEach((v) => {
+      v = String(v || "").trim();
+      if (v.length > 2 && vars.indexOf(v) < 0) vars.push(v);
+    });
+    try {
+      const seen = {};
+      const all = [];
+      const used = [];
+      let lastErr = null;
+      for (let i = 0; i < vars.length && i < 3; i++) {
+        const r = await osFetch(vars[i], o);
+        if (!r.ok) {
+          lastErr = r;
+          if (!all.length) break;
+          else continue;
+        }
+        const j = await r.json();
+        used.push(vars[i]);
+        (j.data || []).forEach((d) => {
+          const a = d.attributes || {};
+          const f = (a.files || [])[0] || {};
+          const key = String(f.file_id || d.id || "");
+          if (key && seen[key]) return;
+          if (key) seen[key] = 1;
+          all.push(d);
+        });
+        const bestNow = all.reduce((m, d) => Math.max(m, subScore(target, osCand(d))), 0);
+        if (bestNow >= 0.9 || all.length >= 40) break;
+      }
+      if (!all.length && lastErr) {
+        const r = lastErr;
+        let m = "";
+        try {
+          m = ((await r.json()).message || "").slice(0, 80);
+        } catch (e) {
+        }
+        res.innerHTML = '<div class="err">'.concat(r.status === 401 ? "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0627\u0646\u062A\u0647\u0649\u060C \u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644 \u062A\u0627\u0646\u064A \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A." : r.status === 403 ? "\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0631\u0641\u0636 \u0627\u0644\u0637\u0644\u0628 (403)" + (m ? ": " + esc(m) : "") + ". \u0644\u0648 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0627\u062A\u0646\u0633\u062E \u0635\u062D\u060C \u062C\u0631\u0651\u0628 \u062A\u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644 \u062A\u0627\u0646\u064A." : esc(osErr(r)), "</div>");
+        return;
+      }
+      all.forEach((d) => {
+        d.__s = subScore(target, osCand(d));
+      });
+      all.sort((a, b) => b.__s - a.__s || (b.attributes.download_count || 0) - (a.attributes.download_count || 0));
+      const list = all.slice(0, 15);
+      PL.subResults = list;
+      const note = used.length > 1 ? '<div class="hd" style="font-size:10.5px;color:#9fb2d4;margin-bottom:6px">\u062C\u0631\u0651\u0628\u062A '.concat(used.length, " \u0635\u064A\u063A \u0628\u062D\u062B \u0648\u0631\u0634\u0651\u062D\u062A \u0627\u0644\u0646\u062A\u0627\u064A\u062C \u0628\u0627\u0644\u0623\u0642\u0631\u0628 \u0644\u0644\u0627\u0633\u0645</div>") : "";
+      res.innerHTML = list.length ? note + list.map((d, i) => {
+        const a = d.attributes || {};
+        const f = (a.files || [])[0] || {};
+        const ai = a.ai_translated || a.machine_translated ? " \xB7 \u062A\u0631\u062C\u0645\u0629 \u0622\u0644\u064A\u0629" : "";
+        const near = d.__s >= 0.85 ? '<span style="display:inline-block;background:#0f2547;color:#cfe0ff;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:900">\u0627\u0644\u0623\u0642\u0631\u0628</span>' : "";
+        const yr = (a.feature_details || {}).year || "";
+        return '<button class="rowitem" data-sb="pick" data-i="'.concat(i, '" style="width:100%;text-align:right"><div class="nm" style="display:flex;gap:6px;align-items:center;justify-content:flex-start;white-space:nowrap;overflow:hidden">').concat(near, '<span dir="ltr" style="text-align:left;overflow:hidden;text-overflow:ellipsis">').concat(esc(a.release || f.file_name || "\u062A\u0631\u062C\u0645\u0629"), '</span></div><div class="hd" dir="rtl" style="font-size:11px;color:#9fb2d4;white-space:nowrap">').concat(esc(String(a.download_count || 0)), " \u062A\u062D\u0645\u064A\u0644 \xB7 ").concat(esc(String(yr))).concat(ai, "</div></button>");
+      }).join("") : '<div class="empty" style="padding:10px">\u0645\u0641\u064A\u0634 \u0646\u062A\u0627\u064A\u062C. \u062C\u0631\u0651\u0628 \u0627\u0644\u0627\u0633\u0645 \u0628\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0623\u0648 \u0644\u063A\u0629 \u062A\u0627\u0646\u064A\u0629.</div>';
+    } catch (e) {
+      res.innerHTML = '<div class="err">\u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644 \u0628\u0640 OpenSubtitles \u0645\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647.</div>';
+    }
+  };
+  const doLogin2 = async () => {
+    const o = osLoad();
+    const key = (box.querySelector("#os-key").value || "").trim(), u = (box.querySelector("#os-user").value || "").trim(), pw = box.querySelector("#os-pass").value || "";
+    if (!key) return settings("\u0627\u0643\u062A\u0628 \u0645\u0641\u062A\u0627\u062D \u0627\u0644\u0640 API.");
+    o.key = key;
+    osSave(o);
+    if (!u || !pw) return settings("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631.");
+    try {
+      const r = await fetch("https://api.opensubtitles.com/api/v1/login", { method: "POST", headers: { "Api-Key": key, "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ username: u, password: pw }) });
+      box.querySelector("#os-pass").value = "";
+      if (!r.ok) return settings(r.status === 401 || r.status === 400 ? "\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063A\u0644\u0637\u060C \u0623\u0648 \u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0634 \u0645\u0642\u0628\u0648\u0644." : osErr(r));
+      const j = await r.json();
+      o.token = j.token || "";
+      o.base = j.base_url || "";
+      o.tokenAt = Date.now();
+      osSave(o);
+      toast("\u062A\u0645 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644");
+      search();
+    } catch (e) {
+      settings("\u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644 \u0628\u0640 OpenSubtitles.");
+    }
+  };
+  const pick = async (i) => {
+    const o = osLoad();
+    const d = (PL.subResults || [])[i];
+    if (!d) return;
+    const f = ((d.attributes || {}).files || [])[0];
+    if (!f) return;
+    {
+      const hit = subcList().find((x) => x.fid === String(f.file_id));
+      if (hit) {
+        const cc = subParse(hit.txt);
+        if (cc.length) {
+          subApply(cc, hit.label);
+          close();
+          toast("\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0627\u062A\u0641\u0639\u0644\u062A \u0645\u0646 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0627\u062A\u060C \u0645\u0646 \u063A\u064A\u0631 \u062A\u062D\u0645\u064A\u0644 \u062C\u062F\u064A\u062F");
+          return;
+        }
+      }
+    }
+    if (!o.token) return settings("\u0633\u062C\u0651\u0644 \u062F\u062E\u0648\u0644 \u0639\u0634\u0627\u0646 \u0627\u0644\u062A\u062D\u0645\u064A\u0644.");
+    const res = box.querySelector("#os-res");
+    res.innerHTML = '<div class="empty" style="padding:10px"><span class="spin"></span> \u0628\u0646\u062D\u0645\u0651\u0644 \u0627\u0644\u062A\u0631\u062C\u0645\u0629\u2026</div>';
+    try {
+      const r = await fetch("https://" + (o.base || "api.opensubtitles.com") + "/api/v1/download", { method: "POST", headers: { "Api-Key": o.key, "Authorization": "Bearer " + o.token, "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ file_id: f.file_id, sub_format: "srt" }) });
+      if (r.status === 401) {
+        o.token = "";
+        osSave(o);
+        return settings("\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0627\u0646\u062A\u0647\u0649\u060C \u0633\u062C\u0651\u0644 \u062A\u0627\u0646\u064A.");
+      }
+      if (!r.ok) {
+        res.innerHTML = '<div class="err">'.concat(esc(osErr(r)), "</div>");
+        return;
+      }
+      const j = await r.json();
+      const fr = await fetch(j.link);
+      const txt = subDecode(await fr.arrayBuffer());
+      const cues = subParse(txt);
+      if (cues.length) subcPut(f.file_id, (d.attributes || {}).release || "", txt);
+      if (!cues.length) {
+        res.innerHTML = '<div class="err">\u0627\u0644\u0645\u0644\u0641 \u0627\u062A\u062D\u0645\u0651\u0644 \u0628\u0633 \u0645\u0641\u064A\u0634 \u0641\u064A\u0647 \u062A\u0631\u062C\u0645\u0629 \u0645\u0641\u0647\u0648\u0645\u0629.</div>';
+        return;
+      }
+      subApply(cues, (d.attributes || {}).release || "");
+      close();
+      toast("\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0627\u062A\u0641\u0639\u0644\u062A" + (j.remaining != null ? " \xB7 \u0628\u0627\u0642\u064A " + j.remaining + " \u062A\u062D\u0645\u064A\u0644" : ""));
+    } catch (e) {
+      res.innerHTML = '<div class="err">\u0627\u0644\u062A\u062D\u0645\u064A\u0644 \u0641\u0634\u0644 (\u0645\u0645\u0643\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0628\u064A\u0645\u0646\u0639 \u0627\u0644\u0631\u0627\u0628\u0637).</div>';
+    }
+  };
+  box.onclick = (ev) => {
+    if (ev.target === box) {
+      close();
+      return;
+    }
+    const b = ev.target.closest("[data-sb]");
+    if (!b) return;
+    const a = b.dataset.sb;
+    if (a === "close") close();
+    else if (a === "back") main();
+    else if (a === "file") {
+      const inp = PL.root.querySelector("#plsubfile");
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      }
+    } else if (a === "audio") audioView();
+    else if (a === "apick") {
+      const i = Number(b.dataset.i);
+      const h = PL.hls;
+      if (h && h.audioTracks && h.audioTracks[i]) {
+        try {
+          h.audioTrack = i;
+        } catch (e) {
+        }
+        const t = h.audioTracks[i];
+        audioPrefSave({ id: t.name || t.lang || "#" + i });
+        toast("\u0627\u0644\u0635\u0648\u062A: " + (t.name || t.lang || ""));
+      }
+      main();
+    } else if (a === "link") linkView();
+    else if (a === "linkgo") subFromLink();
+    else if (a === "search") {
+      if (!osLoad().key) settings("");
+      else if (!osLoad().token) settings("");
+      else {
+        search().then(doSearch);
+      }
+    } else if (a === "cached") cachedView();
+    else if (a === "cpick") {
+      const h = subcList()[Number(b.dataset.i)];
+      if (h) {
+        const cc = subParse(h.txt);
+        if (cc.length) {
+          subApply(cc, h.label);
+          close();
+          toast("\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0627\u062A\u0641\u0639\u0644\u062A \u0645\u0646 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0627\u062A");
+        }
+      }
+    } else if (a === "style") styleView();
+    else if (a === "account") settings("");
+    else if (/^(lg|sc|sf|sz|sbg)-\d+$/.test(a)) {
+      const [k, i] = a.split("-");
+      const n = Number(i);
+      if (k === "lg") {
+        const o = osLoad();
+        o.lang = LANGS[n][1];
+        osSave(o);
+      } else {
+        const o = subStyleLoad();
+        if (k === "sc") o.c = n;
+        else if (k === "sf") o.f = n;
+        else if (k === "sz") o.z = n;
+        else o.b = n;
+        subStyleSave(o);
+        subStyleApply();
+      }
+      styleView();
+    } else if (a === "earlier") {
+      PL.subOff = (PL.subOff || 0) - 0.5;
+      subTick();
+      main();
+    } else if (a === "later") {
+      PL.subOff = (PL.subOff || 0) + 0.5;
+      subTick();
+      main();
+    } else if (a === "off") {
+      subOff();
+      close();
+      toast("\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0627\u062A\u0642\u0641\u0644\u062A");
+    } else if (a === "eye") {
+      const i = box.querySelector("#os-pass");
+      i.type = i.type === "password" ? "text" : "password";
+      b.textContent = i.type === "password" ? "\u0639\u064A\u0646" : "\u0625\u062E\u0641\u0627\u0621";
+    } else if (a === "login") doLogin2();
+    else if (a === "go") doSearch();
+    else if (a === "pick") pick(Number(b.dataset.i));
+    else if (a === "lang-ar" || a === "lang-en") {
+      const o = osLoad();
+      o.lang = a === "lang-en" ? "en" : "ar";
+      osSave(o);
+      box.querySelectorAll('[data-sb^="lang-"]').forEach((x) => x.classList.toggle("on", x === b));
+    }
+  };
+  {
+    const o0 = osLoad();
+    if (o0.key && o0.token) {
+      search().then(doSearch);
+    } else main();
+  }
+}
+function wireSubFile() {
+  if (!PL.root) return null;
+  const inp = PL.root.querySelector("#plsubfile");
+  if (!inp) return;
+  inp.addEventListener("change", async () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    try {
+      const cues = subParse(subDecode(await f.arrayBuffer()));
+      if (!cues.length) {
+        toast("\u0627\u0644\u0645\u0644\u0641 \u062F\u0647 \u0645\u0641\u064A\u0647\u0648\u0634 \u062A\u0631\u062C\u0645\u0629 \u0645\u0641\u0647\u0648\u0645\u0629");
+        return;
+      }
+      subApply(cues, f.name);
+      const box = PL.root.querySelector("#plmenu");
+      if (box) {
+        box.style.display = "none";
+        box.innerHTML = "";
+      }
+      toast("\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0627\u062A\u0641\u0639\u0644\u062A (" + cues.length + " \u0633\u0637\u0631)");
+    } catch (e) {
+      toast("\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u0642\u0631\u0627 \u0627\u0644\u0645\u0644\u0641");
+    }
+  });
+}
+const KH = { last: "" };
+function setHints(items) {
+  if (!IS_TV) return;
+  let el = document.getElementById("khint");
+  const key = JSON.stringify(items || []);
+  if (key === KH.last && el) return;
+  KH.last = key;
+  if (!items || !items.length) {
+    if (el) el.style.display = "none";
+    document.documentElement.classList.remove("khon");
+    return;
+  }
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "khint";
+    document.body.appendChild(el);
+  }
+  el.innerHTML = (items || []).map((i) => '<span class="kh"><b'.concat(i[2] ? ' style="background:' + i[2] + ';color:#08121a"' : "", ">").concat(esc(i[0]), "</b>").concat(esc(i[1]), "</span>")).join("");
+  el.style.display = "flex";
+  document.documentElement.classList.add("khon");
+}
+const CATN = { at: 0, pl: "", v: {} };
+async function catCounts(pl) {
+  if (!pl) return CATN.v;
+  if (CATN.pl === pl.id && CATN.at && Date.now() - CATN.at < 10 * 6e4) return CATN.v;
+  CATN.pl = pl.id;
+  const [lv, mv, sr] = await Promise.all([
+    api(pl, "get_live_streams", {}).catch(() => []),
+    api(pl, "get_vod_streams", {}).catch(() => []),
+    api(pl, "get_series", {}).catch(() => [])
+  ]);
+  const dl = (a, fn) => {
+    try {
+      return dedupeItems(normAll(a || [], fn)).length;
+    } catch (e) {
+      return (a || []).length;
+    }
+  };
+  CATN.v = { live: dl(lv, normLive), films: dl(mv, normMovie), series: dl(sr, normSeries) };
+  CATN.at = Date.now();
+  return CATN.v;
+}
+function railSetCounts() {
+  const v = CATN.v || {};
+  const set = (k, n) => {
+    if (n == null || isNaN(n)) return;
+    const b = document.querySelector('.tvn .ni[data-k="' + k + '"]');
+    if (!b) return;
+    let e = b.querySelector(".nc");
+    if (!e) {
+      e = document.createElement("b");
+      e.className = "nc";
+      b.appendChild(e);
+    }
+    e.textContent = n;
+  };
+  set("live", v.live);
+  set("films", v.films);
+  set("series", v.series);
+  try {
+    set("favs", (S.favs || []).length);
+  } catch (e) {
+  }
+}
+async function railCounts() {
+  railSetCounts();
+  if (!CATN.at) {
+    try {
+      await catCounts(active());
+    } catch (e) {
+    }
+    railSetCounts();
+  }
+}
+function tvRail(on) {
+  return TABS.map((t) => '<button class="ni'.concat(t.k === on ? " on" : "", '" data-a="tab" data-k="').concat(t.k, '" aria-label="').concat(t.n, '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">').concat(t.ic, "</svg><span>").concat(t.n, "</span></button>")).join("") + '<button class="ni" data-a="search" data-k="'.concat(on === "series" ? "series" : on === "films" ? "films" : "home", '" aria-label="\u0628\u062D\u062B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>\u0628\u062D\u062B</span></button>') + '<button class="ni'.concat(on === "settings" ? " on" : "", '" data-a="tab" data-k="settings" aria-label="\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</span></button>');
+}
+function contCardHTML(x) {
+  const k = (x.type || "movie") + ":" + x.id;
+  const pct = Math.max(2, Math.min(100, Math.round(x.t / (x.d || 1) * 100)));
+  const img = posterImg(x, plBase(active()));
+  const act = x.type === "episode" && x.seriesId ? 'data-a="open" data-t="series" data-id="'.concat(esc(String(x.seriesId)), '"') : 'data-a="open" data-t="'.concat(esc(x.type || "movie"), '" data-id="').concat(esc(String(x.id)), '"');
+  const sub = "";
+  return '<div class="cc"><button class="ccm" '.concat(act, '><div class="ccp"><i>').concat(esc((x.name || "\u2022").trim().charAt(0)), "</i>").concat(img, '<div class="ccb"><span style="width:').concat(pct, '%"></span></div></div>\n    <div class="ccn" dir="').concat(dirOf(x.name), '">').concat(esc(x.name || ""), "</div>").concat(sub ? '<div class="ccs">'.concat(sub, "</div>") : "", '</button>\n    <button class="ccx" data-a="progdel" data-k="').concat(esc(k), '" aria-label="\u0625\u0632\u0627\u0644\u0629">\u2715</button></div>');
+}
+function contRowHTML() {
+  let l = [];
+  try {
+    l = continueList();
+  } catch (e) {
+  }
+  if (!l.length) return "";
+  return '<div class="hmsec"><div class="hmst">\u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629</div><div class="hmcw">'.concat(l.map(contCardHTML).join(""), "</div></div>");
+}
+function screenHomeTV() {
+  const pl = active();
+  const T = (k, n, svg) => '<button class="ht" data-a="tab" data-k="'.concat(k, '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">').concat(svg, "</svg><span>").concat(n, "</span></button>");
+  paint('<div class="hmtv"><div class="hmlogo"><span class="hmsv"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect x="6" y="6" width="500" height="500" rx="106" fill="#10141b" stroke="#1c222d" stroke-width="12"/><rect x="64" y="104" width="384" height="256" rx="44" fill="none" stroke="#4C8EFE" stroke-width="30"/><path d="M226 168 L226 296 L334 232 Z" fill="#4C8EFE"/><rect x="176" y="404" width="160" height="28" rx="14" fill="#4C8EFE"/></svg></span><b>A.Yasin <u>TV</u></b></div>\n    <div class="hsub" id="hdr-sub" style="display:none"></div>\n    <div class="hmrow">'.concat(T("live", "\u0628\u062B \u0645\u0628\u0627\u0634\u0631", '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8"/>')).concat(T("films", "\u0623\u0641\u0644\u0627\u0645", '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>')).concat(T("series", "\u0645\u0633\u0644\u0633\u0644\u0627\u062A", '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'), '</div>\n    <div class="hmrow2"><button class="hs" data-a="search" data-k="home">\u0628\u062D\u062B</button><button class="hs" data-a="tab" data-k="favs">\u0627\u0644\u0645\u0641\u0636\u0644\u0629</button><button class="hs" data-a="tab" data-k="quran">\u0627\u0644\u0642\u0631\u0622\u0646</button><button class="hs" data-a="plswap">\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062A\u0634\u063A\u064A\u0644</button><button class="hs" data-a="tab" data-k="settings">\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</button></div>\n    ').concat(contRowHTML(), "</div>"));
+  setTimeout(() => {
+    const f = document.querySelector(".ht");
+    if (f) f.focus();
+  }, 60);
+  setTimeout(() => {
+    try {
+      subLoad();
+    } catch (e) {
+    }
+  }, 0);
+  try {
+    setHints([["OK", "\u0641\u062A\u062D"], ["\u064A\u0645\u064A\u0646/\u0634\u0645\u0627\u0644", "\u062A\u0646\u0642\u0651\u0644"], ["\u0631\u062C\u0648\u0639", "\u062E\u0631\u0648\u062C"]]);
+  } catch (e) {
+  }
+}
+const TVC = { kind: "films", cat: "recent", page: 0, list: [], cats: [], seq: 0, per: 18 };
+function tvcApi(kind, cat) {
+  const pl = active();
+  /* v996: the TV catalog asked the provider's Xtream endpoints even for an m3u list, so the films screen on a TV
+     was empty as well. Use the list's own films and filter the category here. */
+  if (isM3U(pl)) {
+    const q = kind === "films" ? getVod(pl) : getSeries(pl);
+    return Promise.resolve(q).then((d) => {
+      const arr = Array.isArray(d) ? d : [];
+      return cat && cat !== "recent" && cat !== "all" ? arr.filter((x) => String(x.category_id) === String(cat)) : arr;
+    }).catch(() => []);
+  }
+  const act = kind === "films" ? "get_vod_streams" : "get_series";
+  const p = cat && cat !== "recent" && cat !== "all" ? { category_id: cat } : {};
+  return api(pl, act, p).then((d) => Array.isArray(d) ? d : []);
+}
+function tvcPosterHTML(x) {
+  LAST_ITEMS[x.type + ":" + x.id] = x;
+  const L = (x.name || "\u2022").trim().charAt(0);
+  const img = posterImg(x, plBase(active()));
+  return '<button class="tcp" data-a="open" data-t="'.concat(x.type, '" data-id="').concat(x.id, '"><div class="tph"><i>').concat(esc(L), "</i>").concat(img, '</div><div class="tpn" dir="').concat(dirOf(x.name), '">').concat(esc(x.name), "</div></button>");
+}
+function tvcPaint() {
+  const g = document.getElementById("tcg");
+  if (!g) return;
+  const n = TVC.list.length, pages = Math.max(1, Math.ceil(n / TVC.per));
+  TVC.page = Math.min(TVC.page, pages - 1);
+  const rows = TVC.list.slice(TVC.page * TVC.per, (TVC.page + 1) * TVC.per);
+  g.innerHTML = rows.length ? rows.map(tvcPosterHTML).join("") : (document.getElementById("ay-board") ? "" : ayEmpty(TVC.kind, TVC.err ? "error" : "playlist", { tv: 1, err: TVC.err || "" }));
+  const pg = document.getElementById("tcpg");
+  if (pg) pg.textContent = TVC.page + 1 + " / " + pages;
+  const pv = document.getElementById("tcprev"), nx = document.getElementById("tcnext");
+  if (pv) pv.disabled = TVC.page <= 0;
+  if (nx) nx.disabled = TVC.page >= pages - 1;
+}
+function tvcCats() {
+  const el = document.getElementById("tcc");
+  if (!el) return;
+  const b = (k, n) => '<button class="gi'.concat(String(TVC.cat) === String(k) ? " on" : "", '" data-tv="ccat" data-k="').concat(esc(String(k)), '"><span>').concat(esc(n), "</span></button>");
+  el.innerHTML = b("recent", "\u0623\u0636\u064A\u0641 \u0645\u0624\u062E\u0631\u064B\u0627") + b("all", "\u0627\u0644\u0643\u0644") + (TVC.cats || []).map((c) => b(c.category_id, ayCatN(c.category_name) || "\u2014")).join("");
+}
+async function tvcLoad(cat) {
+  const my = ++TVC.seq;
+  TVC.cat = String(cat);
+  TVC.page = 0;
+  TVC.err = "";
+  tvcCats();
+  const g = document.getElementById("tcg");
+  if (g) g.innerHTML = spinner("\u0628\u0646\u062D\u0645\u0651\u0644\u2026");
+  const hd = document.getElementById("tch");
+  if (hd) hd.textContent = TVC.kind === "films" ? "\u0623\u0641\u0644\u0627\u0645" : "\u0645\u0633\u0644\u0633\u0644\u0627\u062A";
+  let raw = [];
+  try {
+    raw = await tvcApi(TVC.kind, cat);
+  } catch (e) {
+    TVC.err = e && e.kind === "http" ? "\u0627\u0644\u0642\u0633\u0645 \u062F\u0647 \u0645\u0634 \u0645\u062A\u0627\u062D \u0639\u0646\u062F \u0627\u0644\u0645\u0632\u0648\u0651\u062F" : "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0642\u0633\u0645. \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A";
+  }
+  if (my !== TVC.seq || !document.getElementById("tcg")) return;
+  const fn = TVC.kind === "films" ? normMovie : normSeries;
+  let list = dedupeItems(normAll(kidsFilter(TVC.kind, raw), fn));
+  if (cat === "recent") list = list.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 180);
+  const srt = TVC.sort || "new";
+  if (srt === "az") list = list.slice().sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"));
+  else if (srt === "rate") list = list.slice().sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+  else if (cat !== "recent") list = list.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  TVC.list = list;
+  tvcPaint();
+  const c = document.getElementById("tcc");
+  const n = document.getElementById("tcn");
+  if (n) n.textContent = list.length + (TVC.kind === "films" ? " \u0641\u064A\u0644\u0645" : " \u0645\u0633\u0644\u0633\u0644");
+}
+async function screenCatalogTV(kind) {
+  const pl = active();
+  if (!pl) {
+    screenLogin();
+    return;
+  }
+  pvStop();
+  if (TVC.kind !== kind) {
+    TVC.cat = "recent";
+  }
+  TVC.kind = kind;
+  TVC.list = [];
+  paint('<div class="tvl"><div class="tvn">'.concat(tvRail(kind), '</div><div class="tg" id="tcc"></div>\n    <div class="tl tlw"><div class="tlh"><b id="tch"></b><span id="tcn"></span><span style="flex:1"></span>\n      <button class="tcb" data-tv="ckind" data-k="films"').concat(kind === "films" ? ' disabled style="border-color:#4C8EFE"' : "", '>\u0623\u0641\u0644\u0627\u0645</button><button class="tcb" data-tv="ckind" data-k="series"').concat(kind === "series" ? ' disabled style="border-color:#4C8EFE"' : "", '>\u0645\u0633\u0644\u0633\u0644\u0627\u062A</button><span style="width:14px"></span><button class="tcb srt').concat((TVC.sort || "new") === "new" ? " on" : "", '" data-tv="csort" data-k="new">\u0627\u0644\u0623\u062D\u062F\u062B</button><button class="tcb srt').concat((TVC.sort || "new") === "az" ? " on" : "", '" data-tv="csort" data-k="az">\u0623\u0628\u062C\u062F\u064A</button><button class="tcb srt').concat((TVC.sort || "new") === "rate" ? " on" : "", '" data-tv="csort" data-k="rate">\u0627\u0644\u0623\u0639\u0644\u0649 \u062A\u0642\u064A\u064A\u0645</button></div>\n      <div class="tcg" id="tcg"></div>\n      <div class="tcf"><button class="tcb" id="tcprev" data-tv="cpg" data-k="-1">\u0627\u0644\u0633\u0627\u0628\u0642</button><span id="tcpg">1 / 1</span><button class="tcb" id="tcnext" data-tv="cpg" data-k="1">\u0627\u0644\u062A\u0627\u0644\u064A</button></div></div></div>'));
+  tvcCats();
+  try {
+    const c0 = await getVodCatsOnce(kind);
+    TVC.cats = c0;
+    tvcCats();
+  } catch (e) {
+  }
+  tvcLoad(TVC.cat);
+  setTimeout(() => {
+    const f = document.querySelector("#tcc .gi.on");
+    if (f) f.focus();
+  }, 60);
+  try {
+    setHints([["OK", "\u062A\u0641\u0627\u0635\u064A\u0644"], ["\u064A\u0645\u064A\u0646/\u0634\u0645\u0627\u0644", "\u062A\u0646\u0642\u0651\u0644"], ["\u0631\u062C\u0648\u0639", "\u0631\u062C\u0648\u0639"]]);
+  } catch (e) {
+  }
+}
+async function getVodCatsOnce(kind) {
+  const pl = active();
+  if (isM3U(pl)) {
+    try { return await (kind === "films" ? getVodCats(pl) : getSeriesCats(pl)) || []; } catch (e) { return []; }
+  }
+  const act = kind === "films" ? "get_vod_categories" : "get_series_categories";
+  try {
+    const d = await api(pl, act);
+    return Array.isArray(d) ? d : [];
+  } catch (e) {
+    return [];
+  }
+}
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest && ev.target.closest("[data-tv]");
+  if (!el) return;
+  const t = el.getAttribute("data-tv");
+  if (t === "ccat") {
+    tvcLoad(el.getAttribute("data-k"));
+  } else if (t === "ckind") {
+    S.ui.tvck = 1;
+    TVC.cats = [];
+    TVC.cat = "recent";
+    go(el.getAttribute("data-k"), {}, { replace: true });
+  } else if (t === "csort") {
+    TVC.sort = el.getAttribute("data-k");
+    tvcLoad(TVC.cat);
+  } else if (t === "cpg") {
+    TVC.page = Math.max(0, TVC.page + Number(el.getAttribute("data-k")));
+    tvcPaint();
+    const g = document.querySelector("#tcg .tcp");
+    if (g) g.focus();
+  } else if (t === "creload") {
+    try { cache.clear(); } catch (e) {}
+    try { var _rtp = active(); if (_rtp) localStorage.removeItem(libKey(_rtp)); } catch (e) {}
+    try { ayClearCatalog(); } catch (e) {}
+    TVC.err = "";
+    tvcLoad(TVC.cat);
+  }
+}, true);
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest && ev.target.closest('[data-tv^="set-"]');
+  if (!el) return;
+  const t = el.getAttribute("data-tv"), pl = active();
+  if (t === "set-reload") {
+    try {
+      cache.clear();
+      if (pl) localStorage.removeItem(libKey(pl));
+    } catch (e) {
+    }
+    toast("\u0627\u062A\u0645\u0633\u062D \u0627\u0644\u0643\u0627\u0634. \u0627\u0644\u0642\u0627\u064A\u0645\u0629 \u0647\u062A\u062A\u062D\u0645\u0651\u0644 \u0645\u0646 \u062C\u062F\u064A\u062F");
+  } else if (t === "set-sub") {
+    sheet('<div style="font-size:26px;font-weight:900">\u0628\u0646\u062C\u064A\u0628 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u2026</div>');
+    api(pl, null, null, { fresh: true }).then((info) => {
+      const u = info && info.user_info || {};
+      const e = u.exp_date ? new Date(toMs(u.exp_date)) : null;
+      const row = (a, b) => '<div style="display:flex;padding:8px 0;border-bottom:1px solid #1b2740;font-size:22px"><div style="width:230px;color:#9aa6ba;font-weight:800">' + a + "</div><div>" + esc(String(b)) + "</div></div>";
+      sheet('<div style="font-size:28px;font-weight:900;margin-bottom:10px">\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643</div>' + row("\u0627\u0644\u062D\u0627\u0644\u0629", statusAr(u.status)) + row("\u064A\u0646\u062A\u0647\u064A \u0641\u064A", e && !isNaN(e) ? greg(e.getTime()) + " \xB7 " + hijri(e.getTime()) : "\u0628\u062F\u0648\u0646 \u062A\u0627\u0631\u064A\u062E") + row("\u0627\u0644\u0627\u062A\u0635\u0627\u0644\u0627\u062A \u0627\u0644\u0646\u0634\u0637\u0629", u.active_cons != null ? u.active_cons : "-") + row("\u0623\u0642\u0635\u0649 \u0639\u062F\u062F \u0627\u062A\u0635\u0627\u0644\u0627\u062A", u.max_connections || "-") + '<button class="btn" data-a="sheet-x" style="margin-top:14px">\u062A\u0645\u0627\u0645</button>');
+    }).catch(() => sheet('<div style="font-size:24px;font-weight:900">\u062A\u0639\u0630\u0651\u0631 \u062C\u0644\u0628 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643</div><button class="btn" data-a="sheet-x" style="margin-top:14px">\u062A\u0645\u0627\u0645</button>'));
+  } else if (t === "set-hideempty") {
+    S.settings.showEmpty = !S.settings.showEmpty;
+    saveState();
+    const e = document.getElementById("set-he");
+    if (e) e.textContent = S.settings.showEmpty ? "\u0645\u0642\u0641\u0648\u0644" : "\u0634\u063A\u0651\u0627\u0644";
+  } else if (t === "set-resetnum") {
+    try {
+      const x = chxLoad(pl);
+      x.num = {};
+      localStorage.setItem(chxKey(pl), JSON.stringify(x));
+      toast("\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0631\u062C\u0639\u062A \u0627\u0644\u0623\u0635\u0644\u064A\u0629");
+    } catch (e) {
+      toast("\u062A\u0639\u0630\u0651\u0631");
+    }
+  } else if (t === "set-selftest") {
+    const ck = (n, f) => {
+      let ok = false;
+      try {
+        ok = !!f();
+      } catch (e) {
+      }
+      return [n, ok];
+    };
+    const R0 = [ck("Promise / fetch", () => window.Promise && window.fetch), ck("localStorage", () => {
+      localStorage.setItem("__t", "1");
+      localStorage.removeItem("__t");
+      return 1;
+    }), ck("\u062A\u0634\u063A\u064A\u0644 HLS (MSE)", () => window.MediaSource || window.WebKitMediaSource), ck("HLS \u0623\u0635\u0644\u064A", () => document.createElement("video").canPlayType("application/vnd.apple.mpegurl")), ck("IntersectionObserver", () => window.IntersectionObserver), ck("CSS grid", () => window.CSS && CSS.supports && CSS.supports("display", "grid")), ck("Tizen API", () => window.tizen)];
+    const ua0 = navigator.userAgent || "";
+    const m = /Chrom(?:e|ium)\/(\d+)/.exec(ua0) || /\s(\d{2,3})\.\d+\.\d+\.\d+\/[\d.]+ TV/.exec(ua0);
+    sheet('<div style="font-size:28px;font-weight:900;margin-bottom:14px">\u0641\u062D\u0635 \u062A\u0648\u0627\u0641\u0642 \u0627\u0644\u062C\u0647\u0627\u0632</div><div style="font-size:20px;line-height:2">\u0645\u062A\u0635\u0641\u062D: ' + (m ? "Chromium " + m[1] : "\u063A\u064A\u0631 \u0645\u0639\u0631\u0648\u0641") + " \xB7 \u0627\u0644\u0634\u0627\u0634\u0629 " + window.innerWidth + "x" + window.innerHeight + "<br>" + R0.map((r) => esc(r[0]) + ": " + (r[1] ? "\u062A\u0645\u0627\u0645" : "\u0645\u0634 \u0645\u062A\u0627\u062D")).join("<br>") + '<br><span style="color:#9aa6ba">\u0627\u0644\u0623\u062C\u0647\u0632\u0629 \u0627\u0644\u0623\u0642\u062F\u0645 \u0645\u0646 Chromium 56 \u0623\u0648 \u0627\u0644\u0644\u064A \u0645\u0641\u064A\u0647\u0627\u0634 MSE \u0645\u0645\u0643\u0646 \u0645\u0634 \u062A\u0634\u063A\u0651\u0644 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u062F\u0627\u062E\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642.</span></div><button class="btn" data-a="sheet-x" style="margin-top:14px">\u062A\u0645\u0627\u0645</button>');
+  }
+}, true);
+const LOCKOK = {};
+function lockGate(id, fn) {
+  /* item 52: a channel can carry its own code, which comes before the general one */
+  try {
+    var _cp = (S.settings && S.settings.chanPins) ? S.settings.chanPins[String(id)] : null;
+    if (_cp && !LOCKOK[String(id)] && window.__ay97ask) {
+      window.__ay97ask(id, fn);
+      return;
+    }
+  } catch (e0) {
+  }
+  try {
+    if (!TVL.x || !TVL.x.lock || !TVL.x.lock[id] || LOCKOK[id] || !kidsCfg()) {
+      fn();
+      return;
+    }
+  } catch (e) {
+    fn();
+    return;
+  }
+  kidsAsk("\u0627\u0644\u0642\u0646\u0627\u0629 \u0645\u0642\u0641\u0648\u0644\u0629. \u0627\u0643\u062A\u0628 \u0627\u0644\u0643\u0648\u062F", () => {
+    LOCKOK[id] = 1;
+    fn();
+  });
+}
+const FS = { bar: null, nav: null, guide: null, hideT: null, prev: null, clk: null };
+function fsList() {
+  try {
+    /* Wave 1 item 12: zapping and the guide bar must not walk into channels the user hid, or into a
+       locked channel that was never unlocked - same rule liveApproved() uses. */
+    var L = (TVL.filt && TVL.filt.length && TVL.byId) ? TVL.filt : [];
+    var x = (typeof TVL !== "undefined" && TVL.x) || {};
+    if (!L.length) return L;
+    return L.filter(function (c) {
+      if (x.hide && x.hide[c.id]) return false;
+      if (x.lock && x.lock[c.id] && !LOCKOK[c.id]) return false;
+      return true;
+    });
+  } catch (e) {
+    return [];
+  }
+}
+function fsIdx(id) {
+  const L = fsList();
+  for (let i = 0; i < L.length; i++) if (String(L[i].id) === String(id)) return i;
+  return -1;
+}
+function fsBarHTML() {
+  const it = PL.item || {}, id = it.id, c = typeof TVL !== "undefined" && TVL.byId && TVL.byId[id] || null;
+  const no = c ? tvlNum(c, Math.max(0, fsIdx(id))) : "";
+  const d = EPG.c[id];
+  let prog = '<div class="fx-p">\u0627\u0644\u062F\u0644\u064A\u0644 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D</div>', nx = "", pct = 0;
+  if (d && d.cur) {
+    pct = d.cur.en > d.cur.st ? Math.max(2, Math.min(100, Math.round((Date.now() - d.cur.st) / (d.cur.en - d.cur.st) * 100))) : 0;
+    prog = '<div class="fx-p">' + esc(d.cur.t) + '</div><div class="fx-t">' + esc(clock12(new Date(d.cur.st))) + (d.cur.en ? " - " + esc(clock12(new Date(d.cur.en))) : "") + "</div>";
+  }
+  if (d && d.nxt) nx = '<div class="fx-n">\u0628\u0639\u062F\u0647: ' + esc(d.nxt.t) + " \xB7 " + esc(clock12(new Date(d.nxt.st))) + "</div>";
+  const fav = isFav({ type: "live", id });
+  return '<div class="fx-top"><span class="fx-no">' + esc(String(no)) + '</span><span class="fx-nm">' + esc(PL.title || "") + '</span><span class="fx-clk" id="fxclk">' + esc(clock12()) + "</span></div>" + prog + '<div class="fx-bar"><i style="width:' + pct + '%"></i></div>' + nx + '<div class="fx-keys"><span><b class="k1"></b>' + (fav ? "\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629" : "\u0645\u0641\u0636\u0644\u0629") + '</span><span><b class="k2"></b>\u0627\u0644\u062C\u062F\u0648\u0644</span><span><b class="k3"></b>\u0627\u0644\u0642\u0646\u0627\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629</span><span><b class="k4"></b>\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0628\u0627\u0631</span><span class="fx-h">\u2191\u2193 \u0642\u0646\u0627\u0629 \xB7 \u2190 \u0627\u0644\u0642\u0627\u0626\u0645\u0629</span></div>';
+}
+function fsShowBar(keep) {
+  if (!FS.bar) return;
+  FS.bar.innerHTML = fsBarHTML();
+  FS.bar.style.display = "block";
+  clearTimeout(FS.hideT);
+  if (!keep) FS.hideT = setTimeout(() => {
+    if (FS.bar) FS.bar.style.display = "none";
+  }, 6e3);
+  const id = PL.item && PL.item.id;
+  if (id != null && !EPG.c[id] && TVL && TVL.pl) {
+    getShortEpg(TVL.pl, id).then((rows) => {
+      EPG.c[id] = epgParse(rows);
+      if (PL.item && PL.item.id === id && FS.bar && FS.bar.style.display !== "none") FS.bar.innerHTML = fsBarHTML();
+    }).catch(() => {
+    });
+  }
+}
+function tvFsInit(root) {
+  root.classList.add("tvlive");
+  FS.bar = document.createElement("div");
+  FS.bar.className = "fx";
+  root.appendChild(FS.bar);
+  FS.nav = null;
+  FS.guide = null;
+  FS.eps = null;
+  fsShowBar();
+  clearInterval(FS.clk);
+  FS.clk = setInterval(() => {
+    const e = document.getElementById("fxclk");
+    if (e) e.textContent = clock12();
+    else clearInterval(FS.clk);
+  }, 2e4);
+}
+function fsZap(dir) {
+  const L = fsList();
+  if (!L.length || !PL.item) return;
+  let i = fsIdx(PL.item.id);
+  i = i < 0 ? 0 : (i + dir + L.length) % L.length;
+  const c = L[i];
+  FS.prev = { id: PL.item.id, name: PL.title };
+  TVL.sel = c.id;
+  lockGate(c.id, () => playLive(c.id, c.name));
+}
+function fsClose() {
+  clearInterval(FS.clk);
+  FS.bar = null;
+  FS.nav = null;
+  FS.guide = null;
+  FS.eps = null;
+  closePlayer();
+  setTimeout(() => {
+    try {
+      if (document.getElementById("tvr") && TVL.sel != null) {
+        tvlFocusRow(TVL.sel);
+        pvPlay(TVL.sel);
+      }
+    } catch (e) {
+    }
+  }, 400);
+}
+const SLPT = { until: 0, t: null };
+function fsSleepNext() {
+  const opts = [0, 15, 30, 45, 60, 90];
+  const cur = SLPT.min || 0;
+  const i = opts.indexOf(cur);
+  const nx = opts[(i + 1) % opts.length];
+  SLPT.min = nx;
+  clearTimeout(SLPT.t);
+  SLPT.t = null;
+  SLPT.until = 0;
+  if (!nx) {
+    toast("\u0645\u0624\u0642\u062A \u0627\u0644\u0646\u0648\u0645 \u0627\u062A\u0644\u063A\u0649");
+    return;
+  }
+  SLPT.until = Date.now() + nx * 6e4;
+  SLPT.t = setTimeout(() => {
+    SLPT.min = 0;
+    SLPT.until = 0;
+    try {
+      if (PL.video) PL.video.pause();
+    } catch (e) {
+    }
+    toast("\u0645\u0624\u0642\u062A \u0627\u0644\u0646\u0648\u0645 \u062E\u0644\u0635: \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0627\u062A\u0648\u0642\u0641");
+    fsShowBar();
+  }, nx * 6e4);
+  toast("\u0645\u0624\u0642\u062A \u0627\u0644\u0646\u0648\u0645: " + nx + " \u062F\u0642\u064A\u0642\u0629");
+}
+function fsAspectNext() {
+  const seq = ["fit", "stretch", "original"];
+  const names = { fit: "\u0645\u0644\u0621 \u0627\u0644\u0634\u0627\u0634\u0629 \u0645\u0639 \u0627\u0644\u062D\u0641\u0627\u0638 \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u0628\u0629", stretch: "\u062A\u0645\u062F\u064A\u062F", original: "\u0627\u0644\u062D\u062C\u0645 \u0627\u0644\u0623\u0635\u0644\u064A" };
+  const cur = PL.aspect || "fit";
+  const nx = seq[(seq.indexOf(cur) + 1) % seq.length];
+  PL.aspect = nx;
+  try {
+    if (PL.video) PL.video.style.objectFit = nx === "stretch" ? "fill" : nx === "original" ? "none" : "contain";
+  } catch (e) {
+  }
+  toast("\u0646\u0633\u0628\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062F: " + names[nx]);
+}
+function fsEpsPaint(season) {
+  const d = S.ui.detailEps || {};
+  const list = (d.eps || {})[String(season)] || [];
+  const curId = String((PL.item || {}).id || "");
+  const box = document.getElementById("fxeps-list");
+  if (!box) return;
+  box.innerHTML = list.length ? list.map((e, i) => {
+    const num = String(e.episode_num || i + 1);
+    const ttl = String(e.title || "");
+    const dup = ttl.indexOf("\u062D\u0644\u0642\u0629") >= 0;
+    return '<button class="fxr' + (String(e.id) === curId ? " now" : "") + '" data-i="' + i + '">' + (dup ? "<span>" + esc(ttl) + "</span>" : "<span>\u062D\u0644\u0642\u0629 " + esc(num) + "</span><b>" + esc(ttl) + "</b>") + "</button>";
+  }).join("") : '<div class="sub" style="padding:12px">\u0645\u0641\u064A\u0634 \u062D\u0644\u0642\u0627\u062A \u0641\u064A \u0627\u0644\u0645\u0648\u0633\u0645 \u062F\u0647</div>';
+  FS.epsRows = list;
+  const on = box.querySelector(".fxr.now") || box.querySelector(".fxr");
+  if (on) {
+    try {
+      on.focus();
+    } catch (e) {
+    }
+    try {
+      on.scrollIntoView({ block: "center" });
+    } catch (e) {
+    }
+  }
+}
+function fsEpsHead() {
+  const d = S.ui.detailEps || {};
+  const h = FS.eps && (FS.eps.querySelector(".fxt") || FS.eps.querySelector(".fxh"));
+  if (h) h.textContent = (d.item && d.item.name || "\u0627\u0644\u062D\u0644\u0642\u0627\u062A") + " \xB7 " + aySeasonLabel(aySeasonNames(d), FS.epsSeason);
+}
+function fsEpsOpen() {
+  if (FS.eps || !PL.root) return;
+  const d = S.ui.detailEps || null;
+  if (!d || !d.eps) {
+    toast("\u0645\u0641\u064A\u0634 \u062D\u0644\u0642\u0627\u062A \u0644\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u062F\u0647");
+    return;
+  }
+  const cur = PL.item || {};
+  let seasons = d.seasons && d.seasons.length ? d.seasons.slice() : Object.keys(d.eps || {});
+  if (!seasons.length) {
+    toast("\u0645\u0641\u064A\u0634 \u062D\u0644\u0642\u0627\u062A \u0644\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u062F\u0647");
+    return;
+  }
+  let season = String(cur.season || S.ui.season || seasons[0]);
+  if (!(d.eps || {})[season]) season = String(seasons[0]);
+  FS.epsSeason = season;
+  const el = document.createElement("div");
+  el.className = "fxg";
+  el.id = "fxeps";
+  el.tabIndex = 0;
+  el.innerHTML = '<div class="fxh" style="position:relative;padding-top:10px"><span class="fxt"></span><button class="fxx" type="button" aria-label="\u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u062D\u0644\u0642\u0627\u062A" style="position:absolute;top:10px;left:6px;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;border:1px solid rgba(255,255,255,.28);font:700 18px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;z-index:3">\u2715</button></div><div class="fxgl" id="fxeps-list"></div>';
+  PL.root.appendChild(el);
+  FS.eps = el;
+  el.addEventListener("click", (ev) => {
+    try {
+      if (ev.target.closest && ev.target.closest(".fxx")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        fsEpsClose();
+        return;
+      }
+      if (ev.target === el) {
+        ev.preventDefault();
+        fsEpsClose();
+      }
+    } catch (e) {
+    }
+  }, true);
+  fsEpsHead();
+  fsEpsPaint(season);
+  try {
+    el.focus();
+  } catch (e) {
+  }
+}
+function fsEpsClose() {
+  if (FS.eps) {
+    FS.eps.remove();
+    FS.eps = null;
+  }
+  try {
+    document.activeElement.blur();
+  } catch (e) {
+  }
+}
+document.addEventListener("keydown", (ev) => {
+  if (!FS.eps) return;
+  const k = ev.key, kc = ev.keyCode || 0;
+  const isBack = k === "Escape" || k === "GoBack" || k === "BrowserBack" || k === "Backspace" || kc === 10009 || kc === 461;
+  const dir = k === "ArrowUp" || kc === 38 ? "u" : k === "ArrowDown" || kc === 40 ? "d" : k === "ArrowLeft" || kc === 37 ? "l" : k === "ArrowRight" || kc === 39 ? "r" : "";
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  const bs = Array.prototype.slice.call(FS.eps.querySelectorAll(".fxr[data-i]"));
+  const i = bs.indexOf(document.activeElement);
+  if (isBack || dir === "l") {
+    fsEpsClose();
+    return;
+  }
+  if (dir === "d" && bs.length) {
+    const n = bs[Math.min(bs.length - 1, i + 1)];
+    try {
+      n.focus();
+    } catch (e) {
+    }
+    try {
+      n.scrollIntoView({ block: "nearest" });
+    } catch (e) {
+    }
+    return;
+  }
+  if (dir === "u" && bs.length) {
+    const n = bs[Math.max(0, i - 1)];
+    try {
+      n.focus();
+    } catch (e) {
+    }
+    try {
+      n.scrollIntoView({ block: "nearest" });
+    } catch (e) {
+    }
+    return;
+  }
+  if (dir === "r") {
+    const seasons = Object.keys((S.ui.detailEps || {}).eps || {});
+    if (seasons.length > 1) {
+      const j = seasons.indexOf(FS.epsSeason);
+      const nx = seasons[(j + 1) % seasons.length];
+      FS.epsSeason = nx;
+      fsEpsHead();
+      fsEpsPaint(nx);
+    }
+    return;
+  }
+  if ((k === "Enter" || kc === 13) && i >= 0) {
+    const row = (FS.epsRows || [])[Number(bs[i].getAttribute("data-i"))];
+    if (!row) return;
+    const id = row.id, se = FS.epsSeason, ep = row.episode_num;
+    fsEpsClose();
+    try {
+      closePlayer(true);
+    } catch (e) {
+    }
+    setTimeout(() => {
+      try {
+        playEpisode(id, se, ep);
+      } catch (e) {
+        toast("\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u0634\u063A\u0651\u0644 \u0627\u0644\u062D\u0644\u0642\u0629");
+      }
+    }, 120);
+  }
+}, true);
+function fsNavOpen() {
+  if (FS.nav || !PL.root) return;
+  const n = document.createElement("div");
+  n.className = "fxnav";
+  n.innerHTML = '<div class="fxh">\u0627\u0644\u0642\u0627\u0626\u0645\u0629</div>' + TABS.map((t) => '<button class="fxb" data-k="' + t.k + '">' + esc(t.n) + "</button>").join("") + '<button class="fxb" data-k="groups">\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A</button><button class="fxb" data-k="search">\u0628\u062D\u062B</button><button class="fxb" data-k="plswap">\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062A\u0634\u063A\u064A\u0644</button><button class="fxb" data-k="subs">\u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0648\u0627\u0644\u0635\u0648\u062A</button><button class="fxb" data-k="sleep">\u0645\u0624\u0642\u062A \u0627\u0644\u0646\u0648\u0645</button><button class="fxb" data-k="aspect">\u0646\u0633\u0628\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062F</button><button class="fxb" data-k="settings">\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</button>';
+  PL.root.appendChild(n);
+  FS.nav = n;
+  const f = n.querySelector(".fxb");
+  if (f) f.focus();
+}
+function fsNavClose() {
+  if (FS.nav) {
+    FS.nav.remove();
+    FS.nav = null;
+  }
+  try {
+    document.activeElement.blur();
+  } catch (e) {
+  }
+}
+async function fsGuideOpen() {
+  if (FS.guide || !PL.root || !PL.item) return;
+  const g = document.createElement("div");
+  g.className = "fxg";
+  g.tabIndex = 0;
+  g.innerHTML = '<div class="fxh">' + esc(PL.title || "") + ' \xB7 \u0627\u0644\u062C\u062F\u0648\u0644</div><div class="fxgl" id="fxgl">\u0628\u0646\u062D\u0645\u0651\u0644 \u0627\u0644\u062C\u062F\u0648\u0644\u2026</div>';
+  PL.root.appendChild(g);
+  FS.guide = g;
+  g.focus();
+  const id = PL.item.id;
+  const ch = TVL.byId && TVL.byId[id] || {};
+  let rows = [];
+  try {
+    const d = await api(TVL.pl, "get_simple_data_table", { stream_id: id });
+    rows = d && d.epg_listings || [];
+  } catch (e) {
+  }
+  const el = document.getElementById("fxgl");
+  if (!el || FS.guide !== g) return;
+  const now = Date.now(), keep = ch.arch ? Math.max(1, ch.archDays || 3) * 864e5 : 36e5;
+  const L = rows.map((r) => ({ t: r.title ? atobSafe(r.title) : "", st: r.start_timestamp ? Number(r.start_timestamp) * 1e3 : toMs(r.start), en: r.stop_timestamp ? Number(r.stop_timestamp) * 1e3 : toMs(r.end), ar: String(r.has_archive) === "1" })).filter((x) => x.t && x.st && (!x.en || x.en > now - keep)).sort((a, b) => a.st - b.st).slice(-60);
+  FS.rows = L;
+  el.innerHTML = L.length ? L.map((x, i) => {
+    const past = x.en && x.en < now;
+    const can = past && (x.ar || ch.arch);
+    return '<button class="fxr' + (x.st <= now && (!x.en || x.en > now) ? " now" : "") + '" data-i="' + i + '"' + (can ? ' data-cu="1"' : "") + "><span>" + esc(clock12(new Date(x.st))) + "</span><b>" + esc(x.t) + "</b>" + (can ? "<em>\u0645\u0634\u0627\u0647\u062F\u0629</em>" : "") + "</button>";
+  }).join("") : '<div class="fxr">\u0627\u0644\u062F\u0644\u064A\u0644 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0644\u0644\u0642\u0646\u0627\u0629 \u062F\u064A</div>';
+  const cur = el.querySelector(".fxr.now") || el.querySelector(".fxr");
+  if (cur) {
+    cur.focus();
+  }
+}
+function fsCatchup(x) {
+  const pl = TVL.pl, id = PL.item.id, nm = PL.title;
+  const d = new Date(x.st), z = (n) => ("0" + n).slice(-2);
+  const stamp = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ":" + z(d.getHours()) + "-" + z(d.getMinutes());
+  const mins = Math.max(1, Math.round((x.en - x.st) / 6e4));
+  const u = plBase(pl) + "/timeshift/" + encodeURIComponent(pl.user) + "/" + encodeURIComponent(pl.pass) + "/" + mins + "/" + stamp + "/" + id + ".m3u8";
+  fsGuideClose();
+  clearInterval(FS.clk);
+  FS.bar = null;
+  openPlayer({ kind: "catchup", item: { type: "catchup", id: id + ":" + x.st, name: nm }, title: nm + " \xB7 " + x.t, sources: [u] });
+}
+function fsGuideClose() {
+  if (FS.guide) {
+    FS.guide.remove();
+    FS.guide = null;
+  }
+}
+document.addEventListener("keydown", (ev) => {
+  if (!PL.root || !PL.live || !PL.root.classList.contains("tvlive")) return;
+  {
+    const pm0 = PL.root.querySelector("#plmenu");
+    if (pm0 && pm0.style.display === "flex") return;
+  }
+  const k = ev.key, kc = ev.keyCode || 0;
+  const isBack = k === "Escape" || k === "GoBack" || k === "BrowserBack" || k === "Backspace" || kc === 10009 || kc === 461;
+  const eat = () => {
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+  };
+  const dirK = k === "ArrowUp" || kc === 38 ? "u" : k === "ArrowDown" || kc === 40 ? "d" : k === "ArrowLeft" || kc === 37 ? "l" : k === "ArrowRight" || kc === 39 ? "r" : "";
+  if (FS.nav) {
+    eat();
+    const bs = Array.prototype.slice.call(FS.nav.querySelectorAll(".fxb"));
+    let i = bs.indexOf(document.activeElement);
+    if (isBack || dirK === "r") {
+      fsNavClose();
+      return;
+    }
+    if (dirK === "d") {
+      (bs[Math.min(bs.length - 1, i + 1)] || bs[0]).focus();
+      return;
+    }
+    if (dirK === "u") {
+      (bs[Math.max(0, i - 1)] || bs[0]).focus();
+      return;
+    }
+    if (k === "Enter" || kc === 13) {
+      const t = document.activeElement && document.activeElement.getAttribute("data-k");
+      if (t === "sleep") {
+        fsNavClose();
+        fsSleepNext();
+        return;
+      }
+      if (t === "aspect") {
+        fsAspectNext();
+        return;
+      }
+      if (t === "subs") {
+        fsNavClose();
+        try {
+          subMenu();
+        } catch (e) {
+        }
+        return;
+      }
+      if (t) {
+        fsNavClose();
+        clearInterval(FS.clk);
+        FS.bar = null;
+        closePlayer(true);
+        try {
+          while (STACK.length && R.name !== "home" && false) STACK.pop();
+        } catch (e) {
+        }
+        if (t === "settings") go("settings");
+        else if (t === "subs") {
+          try {
+            subMenu();
+          } catch (e) {
+          }
+        } else if (t === "search" || t === "plswap") {
+          const b = document.createElement("button");
+          b.setAttribute("data-a", t);
+          if (t === "search") b.setAttribute("data-k", "live");
+          document.body.appendChild(b);
+          b.click();
+          b.remove();
+        } else if (t === "groups") {
+          go("live");
+          setTimeout(() => {
+            const g = document.querySelector("#tvg .gi.on") || document.querySelector("#tvg .gi");
+            if (g) g.focus();
+          }, 900);
+        } else go(t);
+      }
+    }
+    return;
+  }
+  if (FS.guide) {
+    eat();
+    if (isBack || kc === 404 || k === "ColorF1Green" || dirK === "l" || dirK === "r") {
+      fsGuideClose();
+      return;
+    }
+    const bs = Array.prototype.slice.call(FS.guide.querySelectorAll(".fxr[data-i]"));
+    const i = bs.indexOf(document.activeElement);
+    if (dirK === "d" && bs.length) {
+      const n = bs[Math.min(bs.length - 1, i + 1)];
+      n.focus();
+      try {
+        n.scrollIntoView({ block: "nearest" });
+      } catch (e) {
+      }
+    }
+    if (dirK === "u" && bs.length) {
+      const n = bs[Math.max(0, i - 1)];
+      n.focus();
+      try {
+        n.scrollIntoView({ block: "nearest" });
+      } catch (e) {
+      }
+    }
+    if ((k === "Enter" || kc === 13) && i >= 0) {
+      const x = FS.rows[Number(bs[i].getAttribute("data-i"))];
+      if (x && bs[i].getAttribute("data-cu")) fsCatchup(x);
+      else toast("\u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629 \u0645\u0634 \u0645\u062A\u0627\u062D\u0629 \u0644\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u062F\u0647");
+    }
+    return;
+  }
+  if (isBack) {
+    eat();
+    fsClose();
+    return;
+  }
+  if (dirK === "u") {
+    eat();
+    fsZap(-1);
+  } else if (dirK === "d") {
+    eat();
+    fsZap(1);
+  } else if (dirK === "l") {
+    eat();
+    fsNavOpen();
+  } else if (dirK === "r") {
+    eat();
+    fsShowBar();
+  } else if (k === "Enter" || kc === 13) {
+    eat();
+    if (FS.bar && FS.bar.style.display !== "none") FS.bar.style.display = "none";
+    else fsShowBar();
+  } else if (kc === 403 || k === "ColorF0Red") {
+    eat();
+    const it = PL.item;
+    toggleFav({ type: "live", id: it.id, name: PL.title });
+    toast(isFav({ type: "live", id: it.id }) ? "\u0627\u062A\u0636\u0627\u0641\u062A \u0644\u0644\u0645\u0641\u0636\u0644\u0629" : "\u0627\u062A\u0634\u0627\u0644\u062A \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629");
+    fsShowBar();
+  } else if (kc === 404 || k === "ColorF1Green") {
+    eat();
+    fsGuideOpen();
+  } else if (kc === 405 || k === "ColorF2Yellow") {
+    eat();
+    if (FS.prev) {
+      const p = FS.prev;
+      FS.prev = { id: PL.item.id, name: PL.title };
+      TVL.sel = p.id;
+      playLive(p.id, p.name);
+    } else toast("\u0645\u0641\u064A\u0634 \u0642\u0646\u0627\u0629 \u0633\u0627\u0628\u0642\u0629");
+  } else if (kc === 406 || k === "ColorF3Blue") {
+    eat();
+    if (FS.bar && FS.bar.style.display !== "none") FS.bar.style.display = "none";
+    else fsShowBar(true);
+  } else if (kc === 457 || k === "Info") {
+    eat();
+    fsShowBar();
+  }
+}, true);
+function closePlayer(soft) {
+  saveProgressNow();
+  clearInterval(PL.stallT);
+  if (PL.video) {
+    try {
+      PL.video.pause();
+      PL.video.removeAttribute("src");
+      PL.video.load();
+    } catch (e) {
+    }
+  }
+  saveProgressNow();
+  destroyHls();
+  clearTimeout(PL.hideT);
+  clearTimeout(PL.saveT);
+  PL.saveT = null;
+  clearInterval(PL.subT);
+  PL.subs = null;
+  if (PL.root && PL.root.parentNode) PL.root.parentNode.removeChild(PL.root);
+  PL.root = null;
+  PL.video = null;
+  PL.item = null;
+  PL.sources = [];
+  PL.srcIdx = 0;
+  document.body.classList.remove("has-mini");
+  try { document.documentElement.classList.remove("plopen"); } catch (e0) {}
+  if (!soft && typeof window.__afterPlayer === "function") window.__afterPlayer();
+}
+"use strict";
+let R = { name: "home", params: {} };
+const STACK = [];
+const SCROLL = {};
+let bootAt = Date.now();
+const TABS = [
+  { k: "live", n: "\u0645\u0628\u0627\u0634\u0631", ic: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8"/>' },
+  { k: "films", n: "\u0623\u0641\u0644\u0627\u0645", ic: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>' },
+  { k: "series", n: "\u0645\u0633\u0644\u0633\u0644\u0627\u062a", ic: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/>' },
+  { k: "guide", n: "\u0627\u0644\u062c\u062f\u0648\u0644", ic: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14M15 5v14"/>' },
+  { k: "favs", n: "\u0627\u0644\u0645\u0641\u0636\u0644\u0629", ic: '<path d="M12 20s-7-4.4-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.6-7 9-7 9z"/>' },
+  { k: "w_radio", n: "\u0627\u0644\u0631\u0627\u062f\u064a\u0648", ic: '<path d="M4 18V9l14-4v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="17" r="2.2"/>' },
+  { k: "w_hub", n: "\u0627\u0644\u0642\u0631\u0622\u0646 \u0648\u0627\u0644\u0639\u0628\u0627\u062f\u0627\u062a", ic: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>' },
+  { k: "settings", n: "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", ic: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>' }
+];
+function routeKey() {
+  return R.name + "|" + JSON.stringify(R.params || {});
+}
+let LAST_ROUTE = "";
+function paint(html) {
+  try { var _pb = document.querySelector("body > .aypb"); if (_pb) _pb.parentNode.removeChild(_pb); } catch (e) {}
+  try {
+    pvStop();
+  } catch (e) {
+  }
+  let app = document.getElementById("app");
+  if (!app) {
+    app = document.createElement("div");
+    app.id = "app";
+    (document.body || document.documentElement).appendChild(app);
+  }
+  const sameRoute = LAST_ROUTE === routeKey();
+  app.innerHTML = html;
+  try {
+    if (!IS_TV) {
+      const tvOnly = app.querySelectorAll('[data-tv="set-resetnum"]');
+      for (let ti = 0; ti < tvOnly.length; ti++) tvOnly[ti].remove();
+    }
+  } catch (e) {}
+  try { qrpCheck(); } catch (e) {}
+  if (document.documentElement.classList.contains("lite")) {
+    const im = app.getElementsByTagName("img");
+    for (let i = 0; i < im.length; i++) {
+      im[i].decoding = "async";
+    }
+  }
+  LAST_ROUTE = routeKey();
+  if (IS_TV) {
+    try {
+      KH.last = "__";
+      setHints([]);
+    } catch (e) {
+    }
+  }
+  if (sameRoute) {
+    const sc = app.querySelector(".screen");
+    if (sc) sc.classList.add("noanim");
+  }
+  if (IS_TV) setTimeout(() => {
+    const a = document.activeElement;
+    if (!a || a === document.body || !document.contains(a)) tvFocusFirst();
+  }, 90);
+  if (IS_TV) setTimeout(() => {
+    try {
+      railCounts();
+    } catch (e) {
+    }
+  }, 40);
+  const c = app.querySelector(".content");
+  const y = SCROLL[routeKey()] || 0;
+  if (c && y) requestAnimationFrame(() => {
+    c.scrollTop = y;
+  });
+  const cur = app.querySelector(".content");
+  if (cur) cur.addEventListener("scroll", () => {
+    SCROLL[routeKey()] = cur.scrollTop;
+  }, { passive: true });
+}
+function go(name, params, opts) {
+  if (!(opts && opts.replace)) {
+    STACK.push({ name: R.name, params: R.params });
+  }
+  R = { name, params: params || {} };
+  render();
+  window.scrollTo(0, 0);
+  try {
+    history.pushState({ app: 1, n: R.name }, "");
+  } catch (e) {
+  }
+}
+/* v359: the sidebar handler calls window.go, so expose the router */
+try { if (!window.go) window.go = go; } catch (e) {}
+
+function backNav() {
+  if (history.state && history.state.app && STACK.length) {
+    try {
+      history.back();
+      return;
+    } catch (e) {
+    }
+  }
+  back();
+}
+function back() {
+  const p = STACK.pop();
+  R = p ? { name: p.name, params: p.params || {} } : { name: "home", params: {} };
+  render();
+  if (R.name === "home" && S.ui.homeY) {
+    const y = S.ui.homeY;
+    setTimeout(() => window.scrollTo(0, y), 60);
+    setTimeout(() => window.scrollTo(0, y), 400);
+  }
+}
+document.addEventListener("click", function (ev) {
+  try {
+    const t = ev.target.closest ? ev.target.closest(".top .h1, .hdr .h1, .h1") : null;
+    if (t && window.go) { window.go("home", {}); }
+  } catch (e) {}
+}, true);
+function tabbar() {
+  return '<div class="tabs">'.concat(TABS.map((t) => '\n    <button class="tab '.concat(R.name === t.k ? "on" : "", '" data-a="tab" data-k="').concat(t.k, '">\n      <svg viewBox="0 0 24 24" fill="none">').concat(t.ic, "</svg><span>").concat(t.n, "</span>\n    </button>")).join(""), "</div>");
+}
+function spinner(txt) {
+  return '<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:60px 0">\n    <span class="spin"></span><span class="sub">'.concat(esc(txt || "\u0628\u0646\u062D\u0645\u0651\u0644\u2026"), "</span></div>");
+}
+function maskUrl(s) {
+  return String(s || "").replace(/([?&](?:username|password|user|pass)=)[^&]*/gi, "$1\u2022\u2022\u2022").replace(/\/(live|movie|series)\/([^\/]+)\/([^\/]+)\//g, "/$1/\u2022\u2022\u2022/\u2022\u2022\u2022/");
+}
+function errTitle(e) {
+  const k = (e && e.kind) || "";
+  const en = ayIsEN();
+  const T = {
+    auth: ["اسم المستخدم أو كلمة السر غلط", "Wrong username or password"],
+    expired: ["الاشتراك منتهي أو موقوف", "Subscription ended or stopped"],
+    blocked: ["السيرفر رفض الطلب (403)", "The server refused the request (403)"],
+    cors: ["مش قادر أوصل للسيرفر", "Can't reach the server"],
+    mixed: ["الصفحة HTTPS والسيرفر HTTP", "Page is HTTPS, server is HTTP"],
+    native: ["مفيش اتصال بالسيرفر", "No connection to the server"],
+    timeout: ["السيرفر ماردّش", "The server didn't answer"],
+    parse: ["رد السيرفر مش بيانات Xtream", "The reply isn't Xtream data"],
+    empty: ["السيرفر مش راجع بيانات", "The server isn't returning data"],
+    http: ["السيرفر رد بخطأ", "The server answered with an error"]
+  };
+  if (!T[k]) return "";                      /* an unknown failure shows only the sentence, never a made-up title */
+  return en ? T[k][1] : T[k][0];
+}
+function ayDiagPush(e) {
+  /* item 36: the technical text is kept for the diagnostics screen, never shown in the card */
+  try {
+    if (!Array.isArray(S.diagErrors)) S.diagErrors = [];
+    S.diagErrors.unshift({
+      t: Date.now(),
+      kind: (e && e.kind) || "",
+      name: (e && e.name) || "",
+      msg: String((e && e.message) || e || "").slice(0, 220),
+      det: (e && e.detail) ? maskUrl(String(e.detail)).slice(0, 160) : ""
+    });
+    if (S.diagErrors.length > 50) S.diagErrors.length = 50;
+  } catch (e0) { }
+}
+function ayErrIsShape(e) {
+  try {
+    var n = String((e && e.name) || ""), m = String((e && e.message) || "");
+    return n === "TypeError" || /\.(map|filter|forEach|reduce)\b|is not a function|undefined \(reading/i.test(m);
+  } catch (e1) { return false; }
+}
+function errCard(e, retry) {
+  ayDiagPush(e);
+  if (ayErrIsShape(e)) {
+    var en0 = false;
+    try { en0 = ayIsEN(); } catch (e2) { }
+    return '<div class="err" style="margin:12px 0"><div style="font-weight:900;margin-bottom:6px">' +
+      (en0 ? "There is a problem with the server data" : "\u0641\u064a \u0645\u0634\u0643\u0644\u0629 \u0641\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0633\u064a\u0631\u0641\u0631") +
+      '</div><div>' + (en0 ? "Try again in a moment. If it keeps happening the provider is sending something the app cannot read." : "\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a \u0628\u0639\u062f \u0644\u062d\u0638\u0629. \u0644\u0648 \u0627\u0644\u0645\u0634\u0643\u0644\u0629 \u0643\u0645\u0644\u062a \u064a\u0628\u0642\u0649 \u0627\u0644\u0645\u0632\u0648\u0651\u062f \u0628\u064a\u0628\u0639\u062a \u062d\u0627\u062c\u0629 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0645\u0634 \u0642\u0627\u062f\u0631 \u064a\u0642\u0631\u0627\u0647\u0627.") +
+      '</div></div>';
+  }
+  const det = ""; /* v739: the technical URL stays in ayDiagPush for the diagnostics screen and is never drawn in the card (it was the raw http:// line tidy2 used to overwrite with a fake status) */
+  let ttl = errTitle(e);
+  const body = errText(e);
+  const norm = (x) => String(x || "").replace(/[\s.\u060C]+/g, " ").trim();
+  if (ttl && body && (norm(body) === norm(ttl) || norm(body).indexOf(norm(ttl)) === 0)) ttl = "";
+  return '<div class="err" style="margin:12px 0">\n    '.concat(ttl ? '<div style="font-weight:900;margin-bottom:6px">'.concat(esc(ttl), '</div>') : "", '\n    <div>').concat(body && body !== ttl ? esc(body) : "", "</div>\n    ").concat(det ? '<div class="ltr" style="font-size:9.5px;color:#ffb3b3;margin-top:8px;word-break:break-all;opacity:.8">'.concat(esc(det), "</div>") : "", "\n    ").concat(retry ? '<button class="btn ghost sm" data-a="retry" style="margin-top:10px;width:auto">\u062D\u0627\u0648\u0644 \u062A\u0627\u0646\u064A</button>' : "", "\n  </div>");
+}
+function ayEmpty(kind, mode, extra) {
+  try {
+    if (window.ayEmptyHTML) return window.ayEmptyHTML(Object.assign({ kind: kind, mode: mode || "playlist" }, extra || {}));
+  } catch (e) {
+  }
+  return '<div class="empty">\u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0647\u0646\u0627 \u062F\u0644\u0648\u0642\u062A\u064A.</div>';
+}
+var LAST_ITEMS = {};
+function posterCard(it, opts) {
+  const o = opts || {};
+  LAST_ITEMS[it.type + ":" + it.id] = it;
+  const img = posterImg(it, plBase(active()));
+  const badge = o.badge ? '<span class="badge tag">'.concat(esc(o.badge), "</span>") : "";
+  const d = o.date ? '<div class="d">'.concat(esc(o.date), "</div>") : "";
+  return '<button class="poster'.concat(o.big ? " big" : "", '" data-a="open" data-t="').concat(it.type, '" data-id="').concat(it.id, '">\n    <div class="ph">').concat("", "</div>").concat(img).concat(badge, '\n    <div class="cap"><span class="t" dir="').concat(dirOf(it.name), '">').concat(esc(it.name), "</span>").concat(ayAgeChip(it, o), d, "</div></button>");
+}
+function newBadgeTxt(){ try { return (document.documentElement.classList.contains("ay-en") || localStorage.getItem("ayt_lang") === "en") ? "New" : "\u062C\u062F\u064A\u062F"; } catch (e) { return "\u062C\u062F\u064A\u062F"; } }
+function ayRecentOk(x, key) {
+  try { var t = +x[key] || +x.added || +x.last_modified || 0; if (t && t < 1e12) t *= 1e3; return !!isNew(t); } catch (e) { return false; }
+}
+function ayNewOnly(list) {
+  /* never empty: when nothing is inside the chosen period the newest available items are shown instead */
+  try {
+    var f = (list || []).filter(function (x) { var t = +x.added || 0; if (t && t < 1e12) t *= 1e3; return isNew(t); });
+    return f.length ? f : (list || []).slice(0, 12);
+  } catch (e) { return list || []; }
+}
+function ayRecentPick(items, key) {
+  /* items arrive in any order; returns the ones inside the period, newest first, or the 24 newest when none are */
+  var srt = function (a, b) { return (+(b[key] || b.added || b.last_modified) || 0) - (+(a[key] || a.added || a.last_modified) || 0); };
+  var f = items.filter(function (x) { return ayRecentOk(x, key); });
+  if (f.length) return f.sort(srt);
+  return items.slice().sort(srt).slice(0, 24);
+}
+function isNew(ts) {
+  var nd = 7; try { nd = Number((S.settings || {}).newDays) || 7; } catch (e) {}
+  return ts && Date.now() - ts < nd * 864e5;
+}
+function screenSplash() {
+  paint('<div class="splash">\n    <div class="logo">\n      <svg width="96" height="96" viewBox="0 0 64 64"><use href="#aylogo"/></svg>\n    </div>\n    <div class="name" dir="ltr">A.Yasin <span>TV</span></div>\n    <div class="own">\u0627\u0644\u0645\u0627\u0644\u0643 \u0648\u0627\u0644\u0645\u0637\u0648\u0651\u0631 \u0648\u0627\u0644\u0645\u0635\u0645\u0645: <b>\u0623\u062D\u0645\u062F \u064A\u0627\u0633\u064A\u0646</b></div>\n    <div class="bar"><i></i></div>\n    <div class="foot">'.concat(esc(STUDIO), " \xB7 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 ").concat(esc(APP_VER), "</div>\n  </div>"));
+}
+
+const RELAY = "https://script.google.com/macros/s/AKfycbzOJ1VtoKkZhfeXf6OtyvuYJBYTlgD8g5b6luNvsP534AUTqmy0BTApYm3YjzucV57X/exec";
+const PAIR_PAGE = "https://yasin-lab-calc.github.io/ahmed-yasin-tv/pair.html";
+const PH = { code: "", svg: "", timer: null, gen: 0, done: false, err: 0 };
+function phNew() {
+  const A = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+  let s = "";
+  try {
+    const ab = new Uint8Array(9);
+    crypto.getRandomValues(ab);
+    for (let i = 0; i < 9; i++) s += A[ab[i] % A.length];
+  } catch (e) {
+    for (let i = 0; i < 9; i++) s += A[Math.floor(Math.random() * A.length)];
+  }
+  PH.code = s;
+  const url = PAIR_PAGE + "?r=" + encodeURIComponent(RELAY) + "&c=" + s;
+  try {
+    const q = qrcode(0, "M");
+    q.addData(url);
+    q.make();
+    PH.svg = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+  } catch (e) {
+    PH.svg = "";
+  }
+}
+function phStop() {
+  if (PH.timer) clearTimeout(PH.timer);
+  PH.timer = null;
+  PH.gen++;
+}
+function phStart() {
+  if (!document.getElementById("ph-qr")) return;
+  phStop();
+  PH.done = false;
+  PH.err = 0;
+  phNew();
+  const gen = ++PH.gen;
+  phPaint();
+  PH.timer = setTimeout(function () { phTick(gen); }, 1500);
+}
+function phPaint() {
+  const el = document.getElementById("ph-qr");
+  if (el) el.innerHTML = PH.svg || '<div class="phwait"><span class="spin"></span></div>';
+}
+async function phTick(gen) {
+  if (gen !== PH.gen) return;
+  if (!document.getElementById("ph-qr")) { phStop(); return; }
+  try {
+    const r = await fetch(RELAY + "?id=" + encodeURIComponent(PH.code), { cache: "no-store" });
+    const j = await r.json();
+    if (j && j.ok && j.data) return phGot(j.data);
+    PH.err = 0;
+  } catch (e) {
+    PH.err++;
+    if (PH.err === 6) toast("\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0648\u0635\u0644 \u0644\u0644\u0648\u0633\u064A\u0637\u060C \u0628\u062D\u0627\u0648\u0644 \u062A\u0627\u0646\u064A\u2026");
+  }
+  if (gen === PH.gen) PH.timer = setTimeout(function () { phTick(gen); }, 2000);
+}
+function phGot(data) {
+  let d = null;
+  try { d = JSON.parse(data); } catch (e) { d = null; }
+  if (!d || !d.h || !d.u) { phStart(); return; }
+  phStop();
+  PH.done = true;
+  S.ui.ptype = "xtream";
+  const host = document.getElementById("f-host"), user = document.getElementById("f-user"), pass = document.getElementById("f-pass");
+  if (!host || !user || !pass) { screenLogin(""); return; }
+  host.value = d.h;
+  user.value = d.u;
+  pass.value = d.p || "";
+  doLogin();
+}
+/* v32: TV-to-TV playlist transfer through the same relay */
+const TV2 = { code: "", svg: "", timer: null, gen: 0, share: "" };
+function tv2New() {
+  const A = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+  let s = "";
+  try {
+    const ab = new Uint8Array(9);
+    crypto.getRandomValues(ab);
+    for (let i = 0; i < 9; i++) s += A[ab[i] % A.length];
+  } catch (e) {
+    for (let i = 0; i < 9; i++) s += A[Math.floor(Math.random() * A.length)];
+  }
+  TV2.code = s;
+  const url = PAIR_PAGE + "?m=move&r=" + encodeURIComponent(RELAY) + "&c=" + s;
+  try {
+    const q = qrcode(0, "M");
+    q.addData(url);
+    q.make();
+    TV2.svg = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+  } catch (e) { TV2.svg = ""; }
+}
+function tv2Stop() { if (TV2.timer) clearTimeout(TV2.timer); TV2.timer = null; TV2.gen++; }
+function tv2Start() {
+  if (!document.getElementById("tv2-qr")) return;
+  tv2Stop();
+  tv2New();
+  const el = document.getElementById("tv2-qr");
+  if (el) el.innerHTML = TV2.svg || '<div class="phwait"><span class="spin"></span></div>';
+  const ce = document.getElementById("tv2-code");
+  if (ce) ce.textContent = TV2.code;
+  const sh = document.getElementById("tv2-share");
+  if (sh) sh.style.display = active() ? "" : "none";
+  const gen = ++TV2.gen;
+  TV2.timer = setTimeout(function () { tv2Tick(gen); }, 1500);
+}
+async function tv2Tick(gen) {
+  if (gen !== TV2.gen) return;
+  if (!document.getElementById("tv2-qr")) { tv2Stop(); return; }
+  try {
+    const r = await fetch(RELAY + "?id=" + encodeURIComponent(TV2.code), { cache: "no-store" });
+    const j = await r.json();
+    if (j && j.ok && j.data) return tv2Got(j.data);
+  } catch (e) {}
+  if (gen === TV2.gen) TV2.timer = setTimeout(function () { tv2Tick(gen); }, 2000);
+}
+async function tv2Publish() {
+  const pl = active();
+  if (!pl) { toast("\u0645\u0641\u064A\u0634 \u0642\u0627\u0626\u0645\u0629 \u0634\u063A\u0627\u0644\u0629 \u0647\u0646\u0627"); return; }
+  const toEl = document.getElementById("tv2-to");
+  const msg = document.getElementById("l-msg");
+  let code = String((toEl && toEl.value) || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (code.length !== 9) {
+    if (msg) msg.innerHTML = '<div class="err">\u0627\u0643\u062a\u0628 \u0631\u0645\u0632 \u0627\u0644\u062a\u0644\u0641\u0627\u0632 \u0627\u0644\u0622\u062e\u0631 (9 \u062d\u0631\u0648\u0641 \u0638\u0627\u0647\u0631\u0629 \u0639\u0644\u0649 \u0634\u0627\u0634\u062a\u0647).</div>';
+    return;
+  }
+  try {
+    const r = await fetch(RELAY, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ id: code, data: JSON.stringify({ pl: pl }) })
+    });
+    const j = await r.json();
+    if (!j || !j.ok) throw new Error("relay");
+    if (msg) msg.innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:#0d2318;border:1px solid #1f5d3a;color:#bdf0cf;font-weight:900">تم إرسال القائمة إلى التلفاز <b class="ltr" style="font-size:17px;letter-spacing:2px">' + esc(code) + '</b> ✔<br>هيدخل القائمة لوحده خلال ثانيتين.</div>';
+  } catch (e) {
+    if (msg) msg.innerHTML = '<div class="err">\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u0628\u0639\u062A \u0644\u0644\u0648\u0633\u064A\u0637.</div>';
+  }
+}
+async function tv2Got(data) {
+  let d = null;
+  try { d = JSON.parse(data); } catch (e) { d = null; }
+  if (!d || !d.pl) { tv2Start(); return; }
+  tv2Stop();
+  const pl = d.pl;
+  pl.id = uid();
+  pl.createdAt = Date.now();
+  const msg = document.getElementById("l-msg");
+  try {
+    let r;
+    if (pl.type === "m3u") r = await m3uLoad(pl, true);
+    else r = await connectTest(pl);
+    S.playlists.push(pl);
+    S.activeId = pl.id;
+    S.acct = { status: r.status, exp: r.exp, maxConn: r.maxConn, movies: r.movies, series: r.series };
+    saveState();
+    R = { name: "home", params: {} };
+    STACK.length = 0;
+    render();
+    toast("\u0627\u062A\u0646\u0642\u0644\u062A \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0645\u0646 \u0627\u0644\u062A\u0644\u0641\u0627\u0632 \u0627\u0644\u0622\u062E\u0631 \u2714");
+  } catch (e) {
+    if (msg) msg.innerHTML = errCard(e);
+    tv2Start();
+  }
+}
+function screenLogin(err) {
+  const ptype = ["tv2", "phone", "xtream", "m3u"].indexOf(S.ui.ptype) >= 0 ? S.ui.ptype : "phone";
+  const on = (v) => (ptype === v ? "on" : "");
+  const show = (v) => (ptype === v ? "" : "display:none");
+  const tab = (v, label) => '<button class="chip ' + on(v) + '" data-a="ptype" data-v="' + v + '">' + label + "</button>";
+  const html = [
+    '<div class="screen"><div class="content plain" style="padding-top:18px">',
+    '<div class="center" style="margin-bottom:14px">',
+    '<div class="lgo" style="width:76px;height:76px;margin:0 auto 10px"><svg width="76" height="76" viewBox="0 0 64 64"><use href="#aylogo"/></svg></div>',
+    '<div class="h1">' + esc(APP_NAME) + "</div>",
+    '<div class="sub" style="margin-top:4px">\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u062A\u0634\u063A\u064A\u0644</div>',
+    "</div>",
+    '<div class="chips" id="l-tabs" style="margin-bottom:8px">' + tab("phone", "\u0645\u0646 \u0647\u0627\u062A\u0641\u0643") + tab("tv2", "\u0645\u0646 \u062A\u0644\u0641\u0627\u0632 \u0622\u062E\u0631") + "</div>",
+    '<div class="chips" id="l-tabs2" style="margin-bottom:12px">' + tab("xtream", "Xtream Codes") + tab("m3u", "M3U") + "</div>",
+    '<div class="card" style="padding:14px">',
+
+    '<div id="l-phone" style="' + show("phone") + '">',
+    '<div id="ph-qr" class="phqr"></div>',
+    '<ol class="phsteps">',
+    '<li><i class="phn">1</i><span>\u0627\u0645\u0633\u062D \u0647\u0630\u0627 \u0627\u0644\u0631\u0645\u0632 \u0628\u0643\u0627\u0645\u064A\u0631\u0627 \u0647\u0627\u062A\u0641\u0643</span></li>',
+    '<li><i class="phn">2</i><span>\u0627\u0641\u062A\u062D \u0631\u0627\u0628\u0637 \u0627\u0644\u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0630\u064A \u064A\u0638\u0647\u0631</span></li>',
+    '<li><i class="phn">3</i><span>\u0623\u062F\u062E\u0644 \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643</span></li>',
+    '<li><i class="phn">4</i><span>\u0627\u0636\u063A\u0637 \u0625\u0631\u0633\u0627\u0644\u060C \u0648\u0633\u064A\u062A\u0645 \u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0634\u0627\u0634\u0629 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627</span></li>',
+    '</ol>',
+    '<button class="btn ghost" data-a="ph-cancel" style="margin-top:14px">\u0625\u0644\u063A\u0627\u0621</button>',
+    '</div>',
+
+    '<div id="l-tv2" style="' + show("tv2") + '">',
+    '<div id="tv2-qr" class="phqr"></div>',
+    '<ol class="phsteps">',
+    '<li><i class="phn">1</i><span>\u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0627\u0632 \u0627\u0644\u0622\u062E\u0631\u060C \u0627\u0641\u062A\u062D \u0634\u0627\u0634\u0629 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0648\u0627\u062E\u062A\u0627\u0631 \u00AB\u0645\u0646 \u062A\u0644\u0641\u0627\u0632 \u0622\u062E\u0631\u00BB</span></li>',
+    '<li><i class="phn">2</i><span>\u0627\u0645\u0633\u062D \u0647\u0630\u0627 \u0627\u0644\u0631\u0645\u0632 \u0628\u0643\u0627\u0645\u064A\u0631\u0627 \u0647\u0627\u062A\u0641\u0643 \u0623\u0648 \u0627\u0641\u062A\u062D \u0627\u0644\u0631\u0627\u0628\u0637</span></li>',
+    '<li><i class="phn">3</i><span>\u0623\u0648 \u0627\u0643\u062a\u0628 \u0631\u0645\u0632 \u0647\u0630\u0627 \u0627\u0644\u062a\u0644\u0641\u0627\u0632 \u0641\u064a \u062e\u0627\u0646\u0629 \u00ab\u0631\u0645\u0632 \u0627\u0644\u062a\u0644\u0641\u0627\u0632 \u0627\u0644\u0622\u062e\u0631\u00bb \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u0641\u0627\u0632 \u0627\u0644\u0644\u064a \u0639\u0644\u064a\u0647 \u0627\u0644\u0642\u0627\u0626\u0645\u0629</span></li>',
+    '<li><i class="phn">4</i><span>\u0627\u0646\u062A\u0638\u0631 \u0644\u062D\u0638\u0629 \u0644\u064A\u062A\u0645 \u0646\u0642\u0644 \u0642\u0627\u0626\u0645\u062A\u0643 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627</span></li>',
+    '</ol>',
+    '<div id="tv2-own" style="margin-top:10px;text-align:center;font-size:12px;color:#9fb3d1;font-weight:800">رمز هذا التلفاز: <b id="tv2-code" class="ltr" style="font-size:17px;letter-spacing:4px;color:#eaf1ff">--------</b></div>',
+    '<div id="tv2-share" style="margin-top:12px;display:none"><label class="field"><span class="lbl">رمز التلفاز الآخر (المستقبل)</span><input class="input ltr" id="tv2-to" maxlength="9" autocapitalize="characters" spellcheck="false" placeholder="ABCD23456" style="letter-spacing:4px;text-align:center"></label><button class="btn ghost" data-a="tv2-pub">أرسل قائمتي للتلفاز الآخر</button></div>',
+    '<button class="btn ghost" data-a="ph-cancel" style="margin-top:12px">\u0625\u0644\u063A\u0627\u0621</button>',
+    '</div>',
+
+    '<div id="l-xt" style="' + show("xtream") + '">',
+    '<label class="field"><span class="lbl">\u0627\u0633\u0645 \u0627\u0644\u0642\u0627\u0626\u0645\u0629</span><input class="input" id="f-name" dir="auto" autocapitalize="off" spellcheck="false" placeholder="\u0627\u0644\u0642\u0627\u0626\u0645\u0629"></label>',
+    '<label class="field"><span class="lbl">\u0631\u0627\u0628\u0637 \u0627\u0644\u0633\u064A\u0631\u0641\u0631</span><input class="input ltr" id="f-host" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080"></label>',
+    '<label class="field"><span class="lbl">\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645</span><input class="input ltr" id="f-user" autocapitalize="off" spellcheck="false" placeholder="username"></label>',
+    '<label class="field"><span class="lbl">\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631</span><span class="pw"><input class="input ltr" id="f-pass" type="password" autocapitalize="off" spellcheck="false" placeholder="password"><button class="eye" data-a="eye" data-for="f-pass" aria-label="\u0625\u0638\u0647\u0627\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button></span></label>',
+    '<div style="display:flex;gap:10px"><button class="btn ghost" data-a="ph-cancel" style="flex:1">\u0625\u0644\u063A\u0627\u0621</button><button class="btn" data-a="login" id="l-btn" style="flex:2">\u0627\u0644\u062A\u0627\u0644\u064A</button></div>',
+    '</div>',
+
+    '<div id="l-m3u" style="' + show("m3u") + '">',
+    '<label class="field"><span class="lbl">\u0627\u0633\u0645 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644</span><input class="input" id="u-name" dir="auto" autocapitalize="off" spellcheck="false" placeholder="M3U"></label>',
+    '<label class="field"><span class="lbl">M3U / M3U8 \u0631\u0627\u0628\u0637</span><input class="input ltr" id="f-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://..."></label>',
+    '<label class="chk"><input type="checkbox" id="f-xmltv"><span>\u062A\u0641\u0639\u064A\u0644 XMLTV \u0644\u062C\u062F\u0648\u0644 \u0627\u0644\u0628\u0631\u0627\u0645\u062C</span></label>',
+    '<label class="field" id="f-epg-wrap" style="display:none"><span class="lbl">\u0631\u0627\u0628\u0637 XMLTV \u0623\u0648 \u062F\u0644\u064A\u0644 \u0627\u0644\u0642\u0646\u0648\u0627\u062A</span><input class="input ltr" id="f-epg" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://example.com/epg.xml"></label>',
+    '<button class="btn" data-a="login" id="l-btn-m3u">M3U \u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644</button>',
+    '</div>',
+
+    '<div id="l-msg" style="margin-top:10px">' + (err ? errCard(err) : "") + "</div>",
+    "</div>",
+    "</div></div>"
+  ].join("");
+  paint(html);
+  const x = document.getElementById("f-xmltv");
+  if (x) x.addEventListener("change", function () {
+    const w = document.getElementById("f-epg-wrap");
+    if (w) w.style.display = x.checked ? "" : "none";
+  });
+  if (ptype === "phone") setTimeout(function () { phStart(); }, 0);
+  else phStop();
+  if (ptype === "tv2") setTimeout(function () { tv2Start(); }, 0);
+  else tv2Stop();
+}
+const PRAYER_CITIES = [
+  ["\u0627\u0644\u0642\u0627\u0647\u0631\u0629", "Cairo"],
+  ["\u0627\u0644\u062C\u064A\u0632\u0629", "Giza"],
+  ["\u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629", "Alexandria"],
+  ["\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629", "Mansoura"],
+  ["\u0627\u0644\u0645\u0646\u0632\u0644\u0629", "Al Manzalah"],
+  ["\u0637\u0646\u0637\u0627", "Tanta"],
+  ["\u0627\u0644\u0632\u0642\u0627\u0632\u064A\u0642", "Zagazig"],
+  ["\u0628\u0648\u0631\u0633\u0639\u064A\u062F", "Port Said"],
+  ["\u0627\u0644\u0633\u0648\u064A\u0633", "Suez"],
+  ["\u0627\u0644\u0625\u0633\u0645\u0627\u0639\u064A\u0644\u064A\u0629", "Ismailia"],
+  ["\u062F\u0645\u064A\u0627\u0637", "Damietta"],
+  ["\u0643\u0641\u0631 \u0627\u0644\u0634\u064A\u062E", "Kafr El Sheikh"],
+  ["\u0628\u0646\u0647\u0627", "Banha"],
+  ["\u0634\u0628\u064A\u0646 \u0627\u0644\u0643\u0648\u0645", "Shebin El Kom"],
+  ["\u0627\u0644\u0641\u064A\u0648\u0645", "Fayoum"],
+  ["\u0628\u0646\u064A \u0633\u0648\u064A\u0641", "Beni Suef"],
+  ["\u0627\u0644\u0645\u0646\u064A\u0627", "Minya"],
+  ["\u0623\u0633\u064A\u0648\u0637", "Asyut"],
+  ["\u0633\u0648\u0647\u0627\u062C", "Sohag"],
+  ["\u0642\u0646\u0627", "Qena"],
+  ["\u0627\u0644\u0623\u0642\u0635\u0631", "Luxor"],
+  ["\u0623\u0633\u0648\u0627\u0646", "Aswan"],
+  ["\u0627\u0644\u063A\u0631\u062F\u0642\u0629", "Hurghada"],
+  ["\u0645\u0631\u0633\u0649 \u0645\u0637\u0631\u0648\u062D", "Marsa Matruh"],
+  ["\u0627\u0644\u0639\u0631\u064A\u0634", "Arish"]
+];
+const PRAYER_NAMES = [["Fajr", "\u0627\u0644\u0641\u062C\u0631"], ["Sunrise", "\u0627\u0644\u0634\u0631\u0648\u0642"], ["Dhuhr", "\u0627\u0644\u0638\u0647\u0631"], ["Asr", "\u0627\u0644\u0639\u0635\u0631"], ["Maghrib", "\u0627\u0644\u0645\u063A\u0631\u0628"], ["Isha", "\u0627\u0644\u0639\u0634\u0627\u0621"]];
+function prayerPref() {
+  if (!S.settings.prayer || typeof S.settings.prayer !== "object") S.settings.prayer = { city: "Cairo", label: "\u0627\u0644\u0642\u0627\u0647\u0631\u0629", method: 5 };
+  return S.settings.prayer;
+}
+function prayerDayKey() {
+  const d = /* @__PURE__ */ new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function prayerCacheGet(k) {
+  try {
+    const r = localStorage.getItem("ayt_prayer_v1");
+    if (!r) return null;
+    const o = JSON.parse(r);
+    return o && o.k === k && o.times ? o.times : null;
+  } catch (e) {
+    return null;
+  }
+}
+function prayerCachePut(k, times) {
+  try {
+    localStorage.setItem("ayt_prayer_v1", JSON.stringify({ k, times, at: Date.now() }));
+  } catch (e) {
+  }
+}
+async function prayerLoad() {
+  const p = prayerPref();
+  const k = p.city + "|" + prayerDayKey();
+  const hit = prayerCacheGet(k);
+  if (hit) return hit;
+  const r = await rawFetch("https://api.aladhan.com/v1/timingsByCity?city=" + encodeURIComponent(p.city) + "&country=Egypt&method=" + (p.method || 5), 12e3);
+  if (!r || !r.ok) throw new NetErr("http", ERR_TEXT.http + " (" + (r && r.status || "?") + ")", null);
+  const j = JSON.parse(await r.text());
+  const t = j && j.data && j.data.timings || null;
+  if (!t) throw new NetErr("parse", ERR_TEXT.parse, null);
+  const clean = {};
+  PRAYER_NAMES.forEach(function(x) {
+    clean[x[0]] = String(t[x[0]] || "").slice(0, 5);
+  });
+  prayerCachePut(k, clean);
+  return clean;
+}
+function prayerRefresh() {
+  prayerLoad().then(function(t) {
+    S.ui.prayerTimes = t;
+    var put = function() {
+      var slot = document.getElementById("prayer-slot");
+      if (slot) {
+        slot.innerHTML = prayerCard();
+        return true;
+      }
+      return false;
+    };
+    if (!put()) setTimeout(put, 500);
+  }).catch(function() {
+  });
+}
+function hmDate(hm) {
+  const a = String(hm || "0:0").split(":");
+  const d = /* @__PURE__ */ new Date();
+  d.setHours(Number(a[0]) || 0, Number(a[1]) || 0, 0, 0);
+  return d;
+}
+function ayD(x) { return String(x); }
+function fmt12(hm) {
+  const a = String(hm || "0:0").split(":");
+  const h0 = Number(a[0]) || 0, m = Number(a[1]) || 0, h = h0 % 12 || 12;
+  return '<span style="display:inline-flex;flex-direction:row;align-items:baseline;direction:ltr">' + ayD(h) + '<span>:</span>' + ayD(String(m).padStart(2, "0")) + '</span> ' + (h0 < 12 ? "\u0635" : "\u0645");
+}
+function ayTime(hm) { return fmt12(hm); }
+function prayerNext(times) {
+  const now = Date.now();
+  let nx = null;
+  PRAYER_NAMES.forEach(function(x) {
+    if (x[0] === "Sunrise" || !times[x[0]]) return;
+    const at = hmDate(times[x[0]]).getTime();
+    if (at > now && (!nx || at < nx.at)) nx = { k: x[0], ar: x[1], at, hm: times[x[0]] };
+  });
+  if (!nx) nx = { k: "Fajr", ar: "\u0627\u0644\u0641\u062C\u0631", at: hmDate(times.Fajr).getTime() + 864e5, hm: times.Fajr };
+  return nx;
+}
+function wTimesHM() {
+  try {
+    if (typeof window.wTimes !== "function") return null;
+    const w = window.wTimes(new Date());
+    const f = (v) => { if (v == null || isNaN(v)) return null; const h = Math.floor(v), m = Math.round((v - h) * 60); return m === 60 ? (h + 1) + ":00" : h + ":" + String(m).padStart(2, "0"); };
+    return { Fajr: f(w.fajr), Sunrise: f(w.sunrise), Dhuhr: f(w.dhuhr), Asr: f(w.asr), Maghrib: f(w.maghrib), Isha: f(w.isha) };
+  } catch (e) { return null; }
+}
+function prayerCard() {
+  const t = wTimesHM() || S.ui.prayerTimes;
+  if (!t) return "";
+  const nx = prayerNext(t);
+  const left = Math.max(0, nx.at - Date.now());
+  const hh = Math.floor(left / 36e5), mm = Math.floor(left % 36e5 / 6e4);
+  const p = prayerPref();
+  return '<button data-a="prayer" style="width:100%;text-align:left;background:linear-gradient(135deg,#0f1e33,#132a3f);border:1px solid #26344f;border-radius:18px;padding:12px 14px;margin:14px 0 2px;display:block;font-family:inherit;color:inherit"><div style="display:flex;align-items:flex-start;justify-content:flex-start;gap:16px"><div><div style="font-size:11px;color:#9fb2d4;font-weight:800">' + esc(p.label || "\u0627\u0644\u0642\u0627\u0647\u0631\u0629") + ' \xB7 \u0627\u0644\u0635\u0644\u0627\u0629 \u0627\u0644\u062C\u0627\u064A\u0629</div><div style="font-size:17px;font-weight:900;color:#eaf1ff;margin-top:2px">' + nx.ar + ' <span style="color:#4C8EFE">' + fmt12(nx.hm) + '</span></div></div><div style="text-align:left"><div style="font-size:11px;color:#9fb2d4;font-weight:800">\u0628\u0627\u0642\u064A</div><div style="font-size:15px;font-weight:900;color:#eaf1ff">' + '<span dir="rtl">' + (hh ? ayD(hh) + " \u0633" + (mm ? " " + ayD(mm) + " \u062F" : "") : ayD(mm) + " \u062F") + '</span>' + '</div></div></div><div style="display:flex;gap:4px;margin-top:10px;flex-wrap:nowrap;width:100%">' + PRAYER_NAMES.map(function(x) {
+    const on = x[0] === nx.k;
+    return '<span class="pry" style="flex:1 1 0;min-width:0;text-align:center;font-size:9.5px;font-weight:800;line-height:1.35;color:' + (on ? "#04122B" : "#c8d6ee") + ";background:" + (on ? "#4C8EFE" : "#ffffff10") + ';border-radius:9px;padding:3px 1px;overflow:hidden"><span style="display:block;white-space:nowrap;overflow:hidden">' + x[1] + '</span><span style="display:block;white-space:nowrap;overflow:hidden">' + ayTime(t[x[0]]) + "</span></span>";
+  }).join("") + "</div></button>";
+}
+function prayerSheet() {
+  const t = S.ui.prayerTimes || {};
+  const p = prayerPref();
+  const rows = PRAYER_NAMES.map(function(x) {
+    return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1b2740"><span style="font-weight:800">' + x[1] + '</span><span style="font-weight:900;color:#eaf1ff">' + (t[x[0]] ? fmt12(t[x[0]]) : "\u2014") + "</span></div>";
+  }).join("");
+  sheet('<div style="font-size:17px;font-weight:900;margin-bottom:6px">\u0645\u0648\u0627\u0642\u064A\u062A \u0627\u0644\u0635\u0644\u0627\u0629</div><div class="sub" style="margin-bottom:10px">' + esc(p.label || "\u0627\u0644\u0642\u0627\u0647\u0631\u0629") + " \xB7 \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628: \u0627\u0644\u0647\u064A\u0626\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0627\u0644\u0639\u0627\u0645\u0629 \u0644\u0644\u0645\u0633\u0627\u062D\u0629</div><div>" + rows + '</div><label class="field" style="margin-top:12px"><span class="lbl">\u0627\u0644\u0645\u062F\u064A\u0646\u0629</span><select class="input" id="prayer-city" style="direction:ltr">' + PRAYER_CITIES.map(function(c) {
+    return '<option value="' + c[1] + '"' + (c[1] === p.city ? " selected" : "") + ">" + c[0] + "</option>";
+  }).join("") + '</select></label><button class="btn" data-a="prayer-save">\u062D\u0641\u0638 \u0627\u0644\u0645\u062F\u064A\u0646\u0629</button>', true);
+}
+function daySeed() {
+  const d = /* @__PURE__ */ new Date();
+  return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+function tonightTimesLine() {
+  const t = S.ui.prayerTimes;
+  if (!t || !t.Maghrib) return "";
+  return "\u0627\u0644\u0645\u063A\u0631\u0628 " + fmt12(t.Maghrib) + " \xB7 \u0627\u0644\u0639\u0634\u0627\u0621 " + fmt12(t.Isha || t.Maghrib) + " \xB7 \u0627\u0644\u0641\u062C\u0631 " + fmt12(t.Fajr || t.Maghrib);
+}
+function tonightBlock(pl, movies, series, recent, cont, hero) {
+  const h = (/* @__PURE__ */ new Date()).getHours();
+  if (!(h >= 16 || h < 4)) return "";
+  const started = {};
+  (cont || []).forEach((c) => {
+    started[c.type + ":" + c.id] = 1;
+  });
+  const sd = daySeed();
+  const isHero = (x) => hero && x.type === hero.type && String(x.id) === String(hero.id);
+  const mv = (movies || []).filter((x) => !started["movie:" + x.id] && !isHero(x));
+  const sr = (series || []).filter((x) => !started["series:" + x.id] && !isHero(x));
+  const picks = [];
+  if (mv.length) picks.push(Object.assign({}, mv[sd % mv.length], { pick: true }));
+  if (sr.length) picks.push(Object.assign({}, sr[(sd + 7) % sr.length], { pick: true }));
+  const rest = (recent || []).filter((x) => !started[x.type + ":" + x.id] && !isHero(x) && !picks.some((p) => p.type === x.type && String(p.id) === String(x.id))).slice(0, 6);
+  const items = picks.concat(rest);
+  if (!items.length) return "";
+  const line = tonightTimesLine();

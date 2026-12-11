@@ -1,0 +1,686 @@
+    /* v914 (reviewer 1): the card measured 32px tall while its buttons are 44 - it was clipping its own row.
+       Give it the height of a button row plus padding and centre what is inside. */
+    + 'html #aypl .aypl-card{min-height:56px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}'
+    /* v916 (reviewer 2): the seven buttons measured 18-32px wide - under the 44px touch target. Give each one a floor
+       and let the row share the card's width evenly. */
+    + 'html #aypl #aypl-btns{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;justify-content:center!important;width:100%!important;box-sizing:border-box!important}'
+    + 'html #aypl #aypl-btns .aypl-b{min-width:44px!important;flex:1 1 0!important;padding:0 3px!important;box-sizing:border-box!important}'
+    + 'html #aypl #aypl-btns .aypl-b.ay-morebtn{background:#1b3358!important;border:1px solid #2F80ED!important}'
+    + '}';
+  try {
+    var st = document.getElementById('ay199-css');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'ay199-css';
+      (document.head || document.documentElement).appendChild(st);
+    }
+    if (st.textContent !== CSS) st.textContent = CSS;
+  } catch (e) { }
+  function isPhone() { try { return (window.innerWidth || 1440) <= 700; } catch (e) { return false; } }
+  function card() { try { return document.querySelector('#aypl .aypl-card'); } catch (e) { return null; } }
+  var hideT = null;
+  function armHide() {
+    if (!isPhone()) return;
+    var c = card();
+    if (!c) return;
+    if (hideT) clearTimeout(hideT);
+    hideT = setTimeout(function () {
+      hideT = null;
+      try {
+        var cc = card();
+        if (cc && !document.documentElement.classList.contains('ay-more')) cc.classList.add('ay-phide');
+      } catch (e) { }
+    }, 3000);
+  }
+  function wake() {
+    var c = card();
+    if (c) c.classList.remove('ay-phide');
+    armHide();
+  }
+  function build() {
+    try {
+      if (!isPhone()) return;
+      var host = document.getElementById('aypl-btns');
+      if (!host) return;
+      var bs = host.querySelectorAll('.aypl-b');
+      if (!bs.length) return;
+      for (var i = 0; i < bs.length; i++) {
+        var b = bs[i];
+        if (b.classList.contains('ay-morebtn')) continue;
+        var t = (b.textContent || '').trim(), keep = false;
+        for (var k = 0; k < KEEP.length; k++) if (t.indexOf(KEEP[k]) >= 0) { keep = true; break; }
+        /* v884 (main's call): «مقاس الصورة» truncated to «مقاس ا…» in a 45px cell. One short word instead, and
+           the button is marked so the next pass still counts it as one to keep. */
+        if (t.indexOf('\u0645\u0642\u0627\u0633 \u0627\u0644\u0635\u0648\u0631\u0629') >= 0 || b.getAttribute('data-aylbl') === '1') {
+          keep = true;
+          b.setAttribute('data-aylbl', '1');
+          var spn = b.querySelector('span');
+          if (spn && (spn.textContent || '').trim() !== '\u0627\u0644\u062d\u062c\u0645') spn.textContent = '\u0627\u0644\u062d\u062c\u0645';
+        }
+        /* v870: the app writes display on these buttons itself, so a class was not enough (v869 measured 10 of 15
+           still visible). The display is set inline with important here, and the class is kept for the more-menu. */
+        if (keep) { b.classList.remove('ay-mhide'); b.style.removeProperty('display'); }
+        else { b.classList.add('ay-mhide'); if (!b.classList.contains('ay-morebtn')) b.style.setProperty('display', 'none', 'important'); }
+      }
+      if (!host.querySelector('.ay-morebtn')) {
+        var nb = bs[bs.length - 1].cloneNode(true);
+        nb.className = 'aypl-b ay-morebtn';
+        nb.removeAttribute('data-p');
+        nb.innerHTML = '<span>' + MORE + '</span>';
+        nb.addEventListener('click', function (ev) {
+          try {
+            ev.preventDefault(); ev.stopPropagation();
+            var on = document.documentElement.classList.toggle('ay-more');
+            var bs2 = document.querySelectorAll('#aypl-btns .aypl-b.ay-mhide');
+            for (var q = 0; q < bs2.length; q++) {
+              if (on) bs2[q].style.setProperty('display', 'flex', 'important');
+              else bs2[q].style.setProperty('display', 'none', 'important');
+            }
+            wake();
+          } catch (e) { }
+        }, true);
+        host.appendChild(nb);
+      }
+      /* v874: the inline width tried in v873 made the card hang past the right edge (measured 86..400 on a 390
+         screen), so it is reverted. The card stays as v871 had it (14..376, inside the screen). */
+      /* v876: on a phone the panel lives in #aypl, a fixed overlay whose height was 140px while the video box
+         inside it is 341x192 - so the panel sat over the TOP of the picture and the card (362px) hung 21px wider
+         than the video. #aypl is pinned to the video box here and the card is sized to it. */
+      var vbox = document.querySelector('#aypl .ayl2-v') || document.querySelector('.ayl2-v');
+      var plEl = document.getElementById('aypl');
+      if (vbox && plEl) {
+        var r = vbox.getBoundingClientRect();
+        if (r.height > 40) {
+          plEl.style.setProperty('top', Math.round(r.top) + 'px', 'important');
+          plEl.style.setProperty('height', Math.round(r.height) + 'px', 'important');
+          var cc1 = card();
+          if (cc1) {
+            cc1.style.setProperty('width', (Math.round(r.width) - 12) + 'px', 'important');
+            cc1.style.setProperty('max-height', '40%', 'important');
+            /* v877: left:50% + translateX(-50%) inside #aypl put the card 3px past the right edge (measured
+               64..393 on a 390 screen), so it is placed against the video box directly. */
+            var plr = plEl.getBoundingClientRect();
+            cc1.style.setProperty('margin', '0', 'important');
+            cc1.style.setProperty('left', Math.round(r.left - plr.left + 6) + 'px', 'important');
+            cc1.style.setProperty('right', 'auto', 'important');
+            cc1.style.setProperty('transform', 'none', 'important');
+            cc1.style.setProperty('top', 'auto', 'important');
+            cc1.style.setProperty('bottom', '6px', 'important');
+          }
+        }
+      }
+      if (!hideT) armHide();
+    } catch (e) { }
+  }
+  try {
+    document.addEventListener('pointerdown', function (ev) {
+      try {
+        var pl = document.getElementById('aypl');
+        /* v912 (reviewer 1 on v897): a tap on the picture set visibility:visible but the card kept ay-phide, so the
+           buttons stayed 0x0 and dead. The video lives in .plwrap, a sibling of #aypl, so the wake has to cover it. */
+        var inPlayer = pl && (pl.contains(ev.target) || (ev.target && ev.target.closest && ev.target.closest('.plwrap,.ayv-wrap,.ayl2-v,video')));
+        if (inPlayer) {
+          var c = card();
+          if (c && c.classList.contains('ay-phide')) { document.documentElement.classList.remove('ay-more'); }
+          wake();
+        }
+      } catch (e) { }
+    }, true);
+  } catch (e) { }
+  build();
+  /* The app re-renders the button row when the panel refreshes, which throws away the inline display values, so
+     watch the row itself and re-apply on every change instead of waiting for a timer tick. */
+  try {
+    var host0 = document.getElementById('aypl-btns');
+    if (host0) new MutationObserver(function () { build(); }).observe(host0, { childList: true, subtree: true });
+    new MutationObserver(function () {
+      var h = document.getElementById('aypl-btns');
+      if (h && !h.__ay199obs) { h.__ay199obs = 1; new MutationObserver(function () { build(); }).observe(h, { childList: true, subtree: true }); }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch (e) { }
+  try { setInterval(build, 500); } catch (e) { }
+  try { window.addEventListener('resize', function () { try { document.documentElement.classList.remove('ay-more'); } catch (e) { } hideT = null; build(); }); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v875: the subscription chip on the home screen.
+   Main (1:59): the first paint showed an English "Subscription not active" before the saved subscription had loaded,
+   in an Arabic app. Two things are fixed here without touching the app's own render:
+     1. the empty state reads as a sentence in the app's language and tells the user what to do;
+     2. the chip stays invisible until either a subscription is known or 2.5s have passed, so a slow load cannot
+        flash "no subscription" at someone who has one.
+   The app re-renders the home, so the text is re-applied on every mutation. */
+(function () {
+  'use strict';
+  if (window.__ay200) return; window.__ay200 = 1;
+  var T0 = Date.now();
+  var AR = '\u0645\u0641\u064a\u0634 \u0627\u0634\u062a\u0631\u0627\u0643 \u0645\u062a\u0633\u062c\u0651\u0644 \u2014 \u0636\u064a\u0641 \u0642\u0627\u0626\u0645\u062a\u0643 \u0645\u0646 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a';
+  var EN = 'No subscription saved - add your list from Settings';
+  function isEN() {
+    try { return document.documentElement.classList.contains('ay-en') || localStorage.getItem('ayt_lang') === 'en'; }
+    catch (e) { return false; }
+  }
+  function acct() {
+    try { return (window.S && S.acct && (S.acct.exp || S.acct.status)) ? S.acct : null; } catch (e) { return null; }
+  }
+  function emptyText(t) {
+    return /^\s*(\u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643 \u063a\u064a\u0631 \u0645\u062a\u0641\u0639\u0651\u0644|Subscription not active)\s*$/.test(t || '');
+  }
+  function openAdd() {
+    try {
+      var s = document.querySelector('[data-ay-nav="settings"],.ay-item[data-ay-nav="settings"]');
+      if (s) { s.click(); }
+      setTimeout(function () {
+        try {
+          var cands = document.querySelectorAll('button,a,[role="button"]');
+          for (var i = 0; i < cands.length; i++) {
+            var tx = (cands[i].textContent || '').trim();
+            if (tx === '\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629' || tx === '\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u0623\u0648 \u062a\u0628\u062f\u064a\u0644\u0647\u0627' || tx === 'Add list') {
+              cands[i].click();
+              return;
+            }
+          }
+        } catch (e) { }
+      }, 700);
+    } catch (e) { }
+  }
+  function fix() {
+    try {
+      var chip = document.querySelector('.ay-chip');
+      if (!chip) return;
+      var a = acct();
+      var t = (chip.textContent || '').trim();
+      if (emptyText(t)) {
+        if (!a && (Date.now() - T0) < 2500) {
+          chip.style.setProperty('visibility', 'hidden', 'important');
+          return;
+        }
+        chip.style.removeProperty('visibility');
+        chip.textContent = isEN() ? EN : AR;
+        chip.style.setProperty('cursor', 'pointer', 'important');
+        if (!chip.__ay200) {
+          chip.__ay200 = 1;
+          chip.addEventListener('click', openAdd, true);
+        }
+      } else if (a) {
+        chip.style.removeProperty('visibility');
+      }
+    } catch (e) { }
+  }
+  fix();
+  try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) { }
+  try { setInterval(fix, 600); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v878: the first-run screen on a TV remote.
+   Measured by reviewer 5 (TV mode): Enter on a tab (هاتفك / تلفاز آخر / Xtream / M3U) switches the form but leaves
+   focus on BODY (3/3), and the M3U fields (#u-name, #f-url, #f-xmltv, #f-epg) cannot be reached with the arrows at
+   all - 6 ArrowDown presses walked the sidebar instead. The same form inside Settings works (4 ArrowDown = name ->
+   host -> user -> pass), so this only has to move focus into the new panel and give the fields a simple grid. */
+(function () {
+  'use strict';
+  if (window.__ay201) return; window.__ay201 = 1;
+  var PANELS = ['l-tv2', 'l-phone', 'l-xt', 'l-m3u'];
+  function isTV() {
+    try { return document.documentElement.classList.contains('tv') || window.AY_TV === true; } catch (e) { return false; }
+  }
+  function vis(e) {
+    try { var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.offsetParent !== null; } catch (x) { return false; }
+  }
+  function activePanel() {
+    for (var i = 0; i < PANELS.length; i++) {
+      var el = document.getElementById(PANELS[i]);
+      if (el && el.style.display !== 'none' && vis(el)) return el;
+    }
+    return null;
+  }
+  function fields() {
+    var p = activePanel();
+    if (!p) return [];
+    return [].slice.call(p.querySelectorAll('input,select,textarea')).filter(vis);
+  }
+  function loginVisible() {
+    try {
+      var a = document.getElementById('l-tabs') || document.getElementById('l-tabs2');
+      return !!(a && vis(a));
+    } catch (e) { return false; }
+  }
+  function chips() {
+    return [].slice.call(document.querySelectorAll('#l-tabs .chip,#l-tabs2 .chip')).filter(vis);
+  }
+  function focusFirst() {
+    try {
+      var f = fields();
+      if (!f.length) return false;
+      f[0].focus();
+      try { f[0].scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { }
+      return true;
+    } catch (e) { return false; }
+  }
+  function moveField(dir) {
+    var f = fields();
+    if (!f.length) return false;
+    var i = f.indexOf(document.activeElement);
+    if (i < 0) { f[0].focus(); return true; }
+    var n = f[i + dir];
+    if (!n) return false;
+    n.focus();
+    try { n.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { }
+    return true;
+  }
+  /* v891: clicking a chip makes the app redraw the whole login screen, so the chip we just focused is destroyed
+     and the focus fell to <body> (measured v890 @1920 TV: ArrowRight x6 = phone -> BODY -> phone -> BODY -> ...,
+     «تلفاز آخر»/«Xtream»/«M3U» never took focus and a TV user was stuck on the QR tab). After the click we put
+     the focus back on the chip with the same data-v, re-applied because the app focuses its own control on render. */
+  function focusChipV(v) {
+    var c = chips();
+    for (var i = 0; i < c.length; i++) {
+      if (c[i].getAttribute('data-v') === v) { try { c[i].focus(); } catch (e) { } return true; }
+    }
+    return false;
+  }
+  function moveChip(dir) {
+    var c = chips();
+    if (!c.length) return false;
+    var i = c.indexOf(document.activeElement);
+    if (i < 0) { c[0].focus(); return true; }
+    var n = c[i + dir] || c[i];
+    var v = n.getAttribute('data-v') || '';
+    n.focus();
+    try { n.click(); } catch (e) { }
+    if (v) {
+      focusChipV(v);   /* the click redraws the screen synchronously: grab the new chip in the same tick */
+      [0, 90, 200, 380].forEach(function (ms) { setTimeout(function () { focusChipV(v); }, ms); });
+    }
+    return true;
+  }
+  /* Enter on a tab: the app switches the panel, then focus is ours to place. */
+  try {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      while (t && t !== document.body) {
+        if (t.getAttribute && t.getAttribute('data-a') === 'ptype') { setTimeout(focusFirst, 140); return; }
+        t = t.parentNode;
+      }
+    }, true);
+  } catch (e) { }
+  try {
+    document.addEventListener('keydown', function (ev) {
+      if (!isTV()) return;
+      var k = ev.key;
+       Give it the height of a button row plus padding and centre what is inside. */
+    + 'html #aypl .aypl-card{min-height:56px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}'
+    /* v916 (reviewer 2): the seven buttons measured 18-32px wide - under the 44px touch target. Give each one a floor
+       and let the row share the card's width evenly. */
+    + 'html #aypl #aypl-btns{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;justify-content:center!important;width:100%!important;box-sizing:border-box!important}'
+    + 'html #aypl #aypl-btns .aypl-b{min-width:44px!important;flex:1 1 0!important;padding:0 3px!important;box-sizing:border-box!important}'
+    + 'html #aypl #aypl-btns .aypl-b.ay-morebtn{background:#1b3358!important;border:1px solid #2F80ED!important}'
+    + '}';
+  try {
+    var st = document.getElementById('ay199-css');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'ay199-css';
+      (document.head || document.documentElement).appendChild(st);
+    }
+    if (st.textContent !== CSS) st.textContent = CSS;
+  } catch (e) { }
+  function isPhone() { try { return (window.innerWidth || 1440) <= 700; } catch (e) { return false; } }
+  function card() { try { return document.querySelector('#aypl .aypl-card'); } catch (e) { return null; } }
+  var hideT = null;
+  function armHide() {
+    if (!isPhone()) return;
+    var c = card();
+    if (!c) return;
+    if (hideT) clearTimeout(hideT);
+    hideT = setTimeout(function () {
+      hideT = null;
+      try {
+        var cc = card();
+        if (cc && !document.documentElement.classList.contains('ay-more')) cc.classList.add('ay-phide');
+      } catch (e) { }
+    }, 3000);
+  }
+  function wake() {
+    var c = card();
+    if (c) c.classList.remove('ay-phide');
+    armHide();
+  }
+  function build() {
+    try {
+      if (!isPhone()) return;
+      var host = document.getElementById('aypl-btns');
+      if (!host) return;
+      var bs = host.querySelectorAll('.aypl-b');
+      if (!bs.length) return;
+      for (var i = 0; i < bs.length; i++) {
+        var b = bs[i];
+        if (b.classList.contains('ay-morebtn')) continue;
+        var t = (b.textContent || '').trim(), keep = false;
+        for (var k = 0; k < KEEP.length; k++) if (t.indexOf(KEEP[k]) >= 0) { keep = true; break; }
+        /* v884 (main's call): «مقاس الصورة» truncated to «مقاس ا…» in a 45px cell. One short word instead, and
+           the button is marked so the next pass still counts it as one to keep. */
+        if (t.indexOf('\u0645\u0642\u0627\u0633 \u0627\u0644\u0635\u0648\u0631\u0629') >= 0 || b.getAttribute('data-aylbl') === '1') {
+          keep = true;
+          b.setAttribute('data-aylbl', '1');
+          var spn = b.querySelector('span');
+          if (spn && (spn.textContent || '').trim() !== '\u0627\u0644\u062d\u062c\u0645') spn.textContent = '\u0627\u0644\u062d\u062c\u0645';
+        }
+        /* v870: the app writes display on these buttons itself, so a class was not enough (v869 measured 10 of 15
+           still visible). The display is set inline with important here, and the class is kept for the more-menu. */
+        if (keep) { b.classList.remove('ay-mhide'); b.style.removeProperty('display'); }
+        else { b.classList.add('ay-mhide'); if (!b.classList.contains('ay-morebtn')) b.style.setProperty('display', 'none', 'important'); }
+      }
+      if (!host.querySelector('.ay-morebtn')) {
+        var nb = bs[bs.length - 1].cloneNode(true);
+        nb.className = 'aypl-b ay-morebtn';
+        nb.removeAttribute('data-p');
+        nb.innerHTML = '<span>' + MORE + '</span>';
+        nb.addEventListener('click', function (ev) {
+          try {
+            ev.preventDefault(); ev.stopPropagation();
+            var on = document.documentElement.classList.toggle('ay-more');
+            var bs2 = document.querySelectorAll('#aypl-btns .aypl-b.ay-mhide');
+            for (var q = 0; q < bs2.length; q++) {
+              if (on) bs2[q].style.setProperty('display', 'flex', 'important');
+              else bs2[q].style.setProperty('display', 'none', 'important');
+            }
+            wake();
+          } catch (e) { }
+        }, true);
+        host.appendChild(nb);
+      }
+      /* v874: the inline width tried in v873 made the card hang past the right edge (measured 86..400 on a 390
+         screen), so it is reverted. The card stays as v871 had it (14..376, inside the screen). */
+      /* v876: on a phone the panel lives in #aypl, a fixed overlay whose height was 140px while the video box
+         inside it is 341x192 - so the panel sat over the TOP of the picture and the card (362px) hung 21px wider
+         than the video. #aypl is pinned to the video box here and the card is sized to it. */
+      var vbox = document.querySelector('#aypl .ayl2-v') || document.querySelector('.ayl2-v');
+      var plEl = document.getElementById('aypl');
+      if (vbox && plEl) {
+        var r = vbox.getBoundingClientRect();
+        if (r.height > 40) {
+          plEl.style.setProperty('top', Math.round(r.top) + 'px', 'important');
+          plEl.style.setProperty('height', Math.round(r.height) + 'px', 'important');
+          var cc1 = card();
+          if (cc1) {
+            cc1.style.setProperty('width', (Math.round(r.width) - 12) + 'px', 'important');
+            cc1.style.setProperty('max-height', '40%', 'important');
+            /* v877: left:50% + translateX(-50%) inside #aypl put the card 3px past the right edge (measured
+               64..393 on a 390 screen), so it is placed against the video box directly. */
+            var plr = plEl.getBoundingClientRect();
+            cc1.style.setProperty('margin', '0', 'important');
+            cc1.style.setProperty('left', Math.round(r.left - plr.left + 6) + 'px', 'important');
+            cc1.style.setProperty('right', 'auto', 'important');
+            cc1.style.setProperty('transform', 'none', 'important');
+            cc1.style.setProperty('top', 'auto', 'important');
+            cc1.style.setProperty('bottom', '6px', 'important');
+          }
+        }
+      }
+      if (!hideT) armHide();
+    } catch (e) { }
+  }
+  try {
+    document.addEventListener('pointerdown', function (ev) {
+      try {
+        var pl = document.getElementById('aypl');
+        /* v912 (reviewer 1 on v897): a tap on the picture set visibility:visible but the card kept ay-phide, so the
+           buttons stayed 0x0 and dead. The video lives in .plwrap, a sibling of #aypl, so the wake has to cover it. */
+        var inPlayer = pl && (pl.contains(ev.target) || (ev.target && ev.target.closest && ev.target.closest('.plwrap,.ayv-wrap,.ayl2-v,video')));
+        if (inPlayer) {
+          var c = card();
+          if (c && c.classList.contains('ay-phide')) { document.documentElement.classList.remove('ay-more'); }
+          wake();
+        }
+      } catch (e) { }
+    }, true);
+  } catch (e) { }
+  build();
+  /* The app re-renders the button row when the panel refreshes, which throws away the inline display values, so
+     watch the row itself and re-apply on every change instead of waiting for a timer tick. */
+  try {
+    var host0 = document.getElementById('aypl-btns');
+    if (host0) new MutationObserver(function () { build(); }).observe(host0, { childList: true, subtree: true });
+    new MutationObserver(function () {
+      var h = document.getElementById('aypl-btns');
+      if (h && !h.__ay199obs) { h.__ay199obs = 1; new MutationObserver(function () { build(); }).observe(h, { childList: true, subtree: true }); }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch (e) { }
+  try { setInterval(build, 500); } catch (e) { }
+  try { window.addEventListener('resize', function () { try { document.documentElement.classList.remove('ay-more'); } catch (e) { } hideT = null; build(); }); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v875: the subscription chip on the home screen.
+   Main (1:59): the first paint showed an English "Subscription not active" before the saved subscription had loaded,
+   in an Arabic app. Two things are fixed here without touching the app's own render:
+     1. the empty state reads as a sentence in the app's language and tells the user what to do;
+     2. the chip stays invisible until either a subscription is known or 2.5s have passed, so a slow load cannot
+        flash "no subscription" at someone who has one.
+   The app re-renders the home, so the text is re-applied on every mutation. */
+(function () {
+  'use strict';
+  if (window.__ay200) return; window.__ay200 = 1;
+  var T0 = Date.now();
+  var AR = '\u0645\u0641\u064a\u0634 \u0627\u0634\u062a\u0631\u0627\u0643 \u0645\u062a\u0633\u062c\u0651\u0644 \u2014 \u0636\u064a\u0641 \u0642\u0627\u0626\u0645\u062a\u0643 \u0645\u0646 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a';
+  var EN = 'No subscription saved - add your list from Settings';
+  function isEN() {
+    try { return document.documentElement.classList.contains('ay-en') || localStorage.getItem('ayt_lang') === 'en'; }
+    catch (e) { return false; }
+  }
+  function acct() {
+    try { return (window.S && S.acct && (S.acct.exp || S.acct.status)) ? S.acct : null; } catch (e) { return null; }
+  }
+  function emptyText(t) {
+    return /^\s*(\u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643 \u063a\u064a\u0631 \u0645\u062a\u0641\u0639\u0651\u0644|Subscription not active)\s*$/.test(t || '');
+  }
+  function openAdd() {
+    try {
+      var s = document.querySelector('[data-ay-nav="settings"],.ay-item[data-ay-nav="settings"]');
+      if (s) { s.click(); }
+      setTimeout(function () {
+        try {
+          var cands = document.querySelectorAll('button,a,[role="button"]');
+          for (var i = 0; i < cands.length; i++) {
+            var tx = (cands[i].textContent || '').trim();
+            if (tx === '\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629' || tx === '\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u0623\u0648 \u062a\u0628\u062f\u064a\u0644\u0647\u0627' || tx === 'Add list') {
+              cands[i].click();
+              return;
+            }
+          }
+        } catch (e) { }
+      }, 700);
+    } catch (e) { }
+  }
+  function fix() {
+    try {
+      var chip = document.querySelector('.ay-chip');
+      if (!chip) return;
+      var a = acct();
+      var t = (chip.textContent || '').trim();
+      if (emptyText(t)) {
+        if (!a && (Date.now() - T0) < 2500) {
+          chip.style.setProperty('visibility', 'hidden', 'important');
+          return;
+        }
+        chip.style.removeProperty('visibility');
+        chip.textContent = isEN() ? EN : AR;
+        chip.style.setProperty('cursor', 'pointer', 'important');
+        if (!chip.__ay200) {
+          chip.__ay200 = 1;
+          chip.addEventListener('click', openAdd, true);
+        }
+      } else if (a) {
+        chip.style.removeProperty('visibility');
+      }
+    } catch (e) { }
+  }
+  fix();
+  try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) { }
+  try { setInterval(fix, 600); } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v878: the first-run screen on a TV remote.
+   Measured by reviewer 5 (TV mode): Enter on a tab (هاتفك / تلفاز آخر / Xtream / M3U) switches the form but leaves
+   focus on BODY (3/3), and the M3U fields (#u-name, #f-url, #f-xmltv, #f-epg) cannot be reached with the arrows at
+   all - 6 ArrowDown presses walked the sidebar instead. The same form inside Settings works (4 ArrowDown = name ->
+   host -> user -> pass), so this only has to move focus into the new panel and give the fields a simple grid. */
+(function () {
+  'use strict';
+  if (window.__ay201) return; window.__ay201 = 1;
+  var PANELS = ['l-tv2', 'l-phone', 'l-xt', 'l-m3u'];
+  function isTV() {
+    try { return document.documentElement.classList.contains('tv') || window.AY_TV === true; } catch (e) { return false; }
+  }
+  function vis(e) {
+    try { var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.offsetParent !== null; } catch (x) { return false; }
+  }
+  function activePanel() {
+    for (var i = 0; i < PANELS.length; i++) {
+      var el = document.getElementById(PANELS[i]);
+      if (el && el.style.display !== 'none' && vis(el)) return el;
+    }
+    return null;
+  }
+  function fields() {
+    var p = activePanel();
+    if (!p) return [];
+    return [].slice.call(p.querySelectorAll('input,select,textarea')).filter(vis);
+  }
+  function loginVisible() {
+    try {
+      var a = document.getElementById('l-tabs') || document.getElementById('l-tabs2');
+      return !!(a && vis(a));
+    } catch (e) { return false; }
+  }
+  function chips() {
+    return [].slice.call(document.querySelectorAll('#l-tabs .chip,#l-tabs2 .chip')).filter(vis);
+  }
+  function focusFirst() {
+    try {
+      var f = fields();
+      if (!f.length) return false;
+      f[0].focus();
+      try { f[0].scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { }
+      return true;
+    } catch (e) { return false; }
+  }
+  function moveField(dir) {
+    var f = fields();
+    if (!f.length) return false;
+    var i = f.indexOf(document.activeElement);
+    if (i < 0) { f[0].focus(); return true; }
+    var n = f[i + dir];
+    if (!n) return false;
+    n.focus();
+    try { n.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { }
+    return true;
+  }
+  /* v891: clicking a chip makes the app redraw the whole login screen, so the chip we just focused is destroyed
+     and the focus fell to <body> (measured v890 @1920 TV: ArrowRight x6 = phone -> BODY -> phone -> BODY -> ...,
+     «تلفاز آخر»/«Xtream»/«M3U» never took focus and a TV user was stuck on the QR tab). After the click we put
+     the focus back on the chip with the same data-v, re-applied because the app focuses its own control on render. */
+  function focusChipV(v) {
+    var c = chips();
+    for (var i = 0; i < c.length; i++) {
+      if (c[i].getAttribute('data-v') === v) { try { c[i].focus(); } catch (e) { } return true; }
+    }
+    return false;
+  }
+  function moveChip(dir) {
+    var c = chips();
+    if (!c.length) return false;
+    var i = c.indexOf(document.activeElement);
+    if (i < 0) { c[0].focus(); return true; }
+    var n = c[i + dir] || c[i];
+    var v = n.getAttribute('data-v') || '';
+    n.focus();
+    try { n.click(); } catch (e) { }
+    if (v) {
+      focusChipV(v);   /* the click redraws the screen synchronously: grab the new chip in the same tick */
+      [0, 90, 200, 380].forEach(function (ms) { setTimeout(function () { focusChipV(v); }, ms); });
+    }
+    return true;
+  }
+  /* Enter on a tab: the app switches the panel, then focus is ours to place. */
+  try {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      while (t && t !== document.body) {
+        if (t.getAttribute && t.getAttribute('data-a') === 'ptype') { setTimeout(focusFirst, 140); return; }
+        t = t.parentNode;
+      }
+    }, true);
+  } catch (e) { }
+  try {
+    document.addEventListener('keydown', function (ev) {
+      if (!isTV()) return;
+      var k = ev.key;
+      /* v879: Escape and Backspace did nothing on this screen (reviewer 5, 2/2) because no keyboard handler was
+         attached to it. They now take the same exit the «إلغاء» button takes. */
+      if (k === 'Escape' || k === 'Backspace') {
+        if (!loginVisible()) return;
+        var cancel = document.querySelector('[data-a="ph-cancel"]');
+        if (cancel) {
+          ev.preventDefault(); ev.stopPropagation();
+          cancel.click();
+          /* v893 (main, reviewer 5): the cancel path re-rendered the screen and the focus bounced back to the
+             «هاتفك» tab, so the remote looked stuck. If the screen is still up (nothing to go back to), the focus
+             stays on «إلغاء» instead. */
+          var keep = function () {
+            if (!loginVisible()) return;
+            var c2 = document.querySelector('[data-a="ph-cancel"]');
+            if (c2 && vis(c2)) { try { c2.focus(); } catch (e) { } }
+          };
+          setTimeout(keep, 60); setTimeout(keep, 220); setTimeout(keep, 500);
+        }
+        return;
+      }
+      if (k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+      var t = document.activeElement;
+      if (!t || t === document.body) {
+        if (k === 'ArrowDown' && focusFirst()) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      var isChip = !!(t.classList && t.classList.contains('chip'));
+      var isField = /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName);
+      if (isChip && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+        if (moveChip(k === 'ArrowRight' ? 1 : -1)) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      if (isChip && k === 'ArrowDown') {
+        if (focusFirst()) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      if (isField) {
+        if (k === 'ArrowDown') { if (moveField(1)) { ev.preventDefault(); ev.stopPropagation(); } return; }
+        if (k === 'ArrowUp') { if (!moveField(-1)) { var c = chips(); var on = document.querySelector('#l-tabs .chip.on,#l-tabs2 .chip.on') || c[0]; if (on) { on.focus(); ev.preventDefault(); ev.stopPropagation(); } } return; }
+      }
+    }, true);
+  } catch (e) { }
+  /* When the login screen is re-rendered, keep focus on a field instead of dropping it to BODY. */
+  try {
+    new MutationObserver(function () {
+      if (!isTV()) return;
+      if (!document.activeElement || document.activeElement === document.body) {
+        if (activePanel()) focusFirst();
+      }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch (e) { }
+})();
+
+</script>
+<script>
+/* A.Yasin TV - v885: arrow keys inside the "new playlist" dialog on a TV remote.
+   Measured on v884 (1920x1080, TV mode, Settings -> Playlists -> add): with focus on the «×» close button,
+   ArrowRight and ArrowUp moved nothing at all (focus stayed on ×), while ArrowDown did work. The dialog opened with
+   focus on «تجربة الاتصال» instead of the first field.
+   Fix: the dialog's own focusables become one ordered ring - Down/Up walk it (and wrap), Left/Right walk it when the
+   current element is a button (on a text field the horizontal arrows must keep moving the caret) - and the first

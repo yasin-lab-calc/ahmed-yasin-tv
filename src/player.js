@@ -1,0 +1,624 @@
+/* Player. ES5, no framework.
+   The timeline runs off a clock until a real stream is attached: play/pause,
+   seek, +-10s, volume and the sheets all work on the same state. */
+(function () {
+  'use strict';
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var on = function (el, ev, fn) { if (el) el.addEventListener(ev, fn, false); };
+
+  var q = {};
+  location.search.replace(/[?&]([^=&]+)=([^&]*)/g, function (m, k, v) {
+    q[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' '));
+    return m;
+  });
+
+  /* what we actually asked for, and what it answered: the failure card carries
+     both, so a photograph of the screen is enough to diagnose it */
+  var attempt = { url: '', status: '' };
+
+  var POS_KEY = 'aytv.pos.v1';
+  var PID = q.id || '';
+  var savedAt = 0;
+
+  /* one resume point per work: the exact second, plus how long it runs */
+  function savePos(force) {
+    if (!PID) return;
+    var now = Date.now();
+    if (!force && now - savedAt < 3000) return;
+    savedAt = now;
+    try {
+      var all = JSON.parse(localStorage.getItem(POS_KEY)) || {};
+      if (state.dur && state.pos >= state.dur - 15) delete all[PID];
+      else if (state.pos > 5) {
+        all[PID] = {
+          id: PID, name: q.title || '', poster: q.poster || '',
+          pos: Math.floor(state.pos), dur: Math.floor(state.dur || 0), ts: now
+        };
+      } else return;
+      localStorage.setItem(POS_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+
+  var state = {
+    dur: Number(q.dur) || 0,                    // 0 means the panel did not say
+    pos: Number(q.pos) || 0,
+    playing: false,
+    vol: 80,
+    hideAt: 0
+  };
+
+  var ui = $('#ui'), pbar = $('#pbar'), pfill = $('#p-fill'), pdot = $('#p-dot');
+  var vbar = $('#vbar'), vfill = $('#v-fill');
+
+  /* digits follow the interface language: Arabic UI, Arabic-Indic numerals */
+  function loc(n) {
+    var t = String(n);
+    if (document.documentElement.lang.indexOf('ar') !== 0) return t;
+    return t.replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); });
+  }
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return h > 0 ? loc(h) + ':' + loc(p2(m)) + ':' + loc(p2(sec)) : loc(m) + ':' + loc(p2(sec));
+  }
+
+  function paint() {
+    var pct = state.dur ? (state.pos / state.dur) * 100 : 0;
+    pfill.style.height = pct.toFixed(2) + '%';
+    pdot.style.bottom = pct.toFixed(2) + '%';
+    pbar.setAttribute('aria-valuenow', Math.round(pct));
+    /* Arabic-Indic digits are bidi class AN: a neutral slash between two numbers
+       resolves RTL and swaps them, so each part is isolated on its own */
+    $('#time').innerHTML = '<bdi dir="ltr">' + fmt(state.pos) + '</bdi>'
+      + '<bdi dir="ltr"> / </bdi>'
+      + '<bdi dir="ltr">' + (state.dur ? fmt(state.dur) : '—') + '</bdi>';
+    vfill.style.height = state.vol + '%';
+    vbar.setAttribute('aria-valuenow', state.vol);
+    $('#ic-play').innerHTML = state.playing
+      ? '<path d="M8 5h3.4v14H8zM12.6 5H16v14h-3.4z"/>'
+      : '<path d="M8 5.5v13l11-6.5z"/>';
+    $('#btn-play').setAttribute('aria-label', state.playing ? 'إيقاف' : 'تشغيل');
+  }
+
+  /* the channel is off air: no stream, no clock, just the state */
+  if (q.off) {
+    document.body.classList.add('is-off');
+    $('#offstate').hidden = false;
+    $('#poster').src = q.poster || '';
+    $('#poster').style.display = '';
+    $('#time').textContent = 'متوقف';
+    $('#off-name').textContent = q.title || '';
+    on($('#btn-back-live'), 'click', function () { location.href = 'live.html'; });
+    on($('#btn-play'), 'click', function () {});
+  }
+
+  /* a real media element when ?src= is given; otherwise the clock */
+  var vid = null;
+  function iface() {
+    try { return (JSON.parse(localStorage.getItem('aytv.settings.v1')) || {}).streamIface || 'm3u8'; }
+    catch (e) { return 'm3u8'; }
+  }
+  function srcFor(u) {
+    if (iface() === 'ts') return String(u).replace(/\.m3u8(\?|$)/, '.ts$1');
+    return u;
+  }
+  /* The wrapper registers window.AYNative before any page loads, with its own
+     Media3 player that carries the HLS module. The WebView cannot decode HLS,
+     so anything that is HLS or MPEGTS goes to the shell; the browser element
+     is only for a build without the bridge or a plain mp4. */
+  function isNativeOnly(url) {
+    return /\.m3u8(\?|$)/i.test(String(url)) || /\.ts(\?|$)/i.test(String(url));
+  }
+
+  var NATIVE = false, nativeWatch = 0, bridgeRaw = '';
+
+  /* the URL carries the subscription's user and password; it is never shown
+     or logged with them in it */
+  function safeUrl(u) {
+    var s = String(u || '');
+    /* Xtream puts the subscription's user and password in the path:
+       /live/<user>/<pass>/<id>.m3u8 — both segments go, whatever the scheme */
+    s = s.replace(/(\/(?:live|movie|series|timeshift|play)\/(?:[^\/?#]+)\/)(?:[^\/?#]+)/gi, '$1•••');
+    s = s.replace(/(\/(?:live|movie|series|timeshift|play)\/(?:[^\/?#]+)\/(?:[^\/?#]+))/gi, function (m) {
+      var parts = m.split('/'); parts[2] = '•••'; parts[3] = '•••'; return parts.join('/');
+    });
+    /* and in the query, on the panels that use get.php */
+    s = s.replace(/(username|password|user|pass|token|key|auth|api_key)=[^&#]*/gi, '$1=•••');
+    /* credentials in the authority */
+    s = s.replace(/\/\/[^\/@]+@/g, '//•••@');
+    return s;
+  }
+  function bridgeInfo() {
+    if (!window.AYNative) return 'الجسر غير موجود في هذه النسخة (window.AYNative غير معرّف).';
+    var names = [], k, p = window.AYNative;
+    try { for (k in p) { if (typeof p[k] === 'function') names.push(k); } } catch (e) {}
+    return 'الجسر موجود، دواله: ' + (names.length
+      ? '<bdi dir="ltr">' + names.join('</bdi>، <bdi dir="ltr">') + '</bdi>'
+      : 'لا توجد');
+  }
+  /* The numbers a photo has to carry. This strip sits at the top of the page,
+     outside the player card, because the shell draws its own message over the
+     middle of the screen and the card behind it is then unreadable. It shows
+     the engine that took the stream, what the bridge answered, what the stream
+     address itself answers, and the host and extension. */
+  var diagBits = { engine: '—', bridge: '—', http: '—', ext: '—', host: '—', note: '' };
+  function diagPaint() {
+    var el = document.getElementById('pdiag');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'pdiag';
+      el.setAttribute('dir', 'ltr');
+      /* first in the body, so it takes its own line and never covers the
+         player's own top bar */
+      document.body.insertBefore(el, document.body.firstChild);
+    }
+    el.innerHTML = '<bdi>' + (window.AY_BUILD || 'dev') + '</bdi> · <bdi>' + diagBits.engine + '</bdi> · <bdi>playLocal=' + diagBits.bridge +
+      '</bdi> · <bdi>HTTP ' + diagBits.http + '</bdi> · <bdi>' + diagBits.host + '</bdi> · <bdi>' +
+      diagBits.ext + '</bdi>' + (diagBits.note ? ' · <bdi>' + diagBits.note + '</bdi>' : '');
+    /* the player's own top bar steps down by exactly the strip's height */
+    document.documentElement.style.setProperty('--diag-h', (el.offsetHeight || 0) + 'px');
+  }
+  function diagSet(k, v) { diagBits[k] = String(v); diagPaint(); }
+
+  /* ask the address itself, from this page, what it answers: a refused request
+     and a codec problem look the same on a black screen and this is the line
+     that tells them apart */
+  function probeStream(u) {
+    attempt.url = String(u || '');
+    var m = String(u || '').match(/^https?:\/\/([^\/]+)(\/[^?#]*)?/i);
+    if (m) {
+      diagSet('host', m[1]);
+      var e = (m[2] || '').match(/\.([a-z0-9]{2,5})$/i);
+      diagSet('ext', e ? '.' + e[1].toLowerCase() : 'بلا امتداد');
+    }
+    /* the shell can read the panel's status; the page cannot when the site is
+       https and the panel is http, so the bridge answers first */
+    var N = window.AYNative;
+    if (N && typeof N.httpGet === 'function') {
+      var raw;
+      try { raw = N.httpGet(u); } catch (e) { raw = null; }
+      var st = (raw === null || raw === undefined || raw === '') ? 0
+        : (typeof raw === 'number' ? raw : (/^[0-9]{3}$/.test(String(raw).trim()) ? Number(String(raw).trim()) : 200));
+      attempt.status = st ? String(st) : 'غير مقروء من الصفحة';
+      diagSet('http', attempt.status);
+      return;
+    }
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', u, true);
+      x.setRequestHeader('Range', 'bytes=0-2047');
+      x.timeout = 6000;
+      x.onload = function () {
+        diagSet('http', x.status + ' ' + (x.getResponseHeader('content-type') || ''));
+      };
+      x.onerror = function () { diagSet('http', 'شبكة'); };
+      x.ontimeout = function () { diagSet('http', 'انتهت المدة'); };
+      x.send();
+    } catch (err) { diagSet('http', 'خطأ'); }
+  }
+
+  function logPlay(kind, url, raw, extra) {
+    try {
+      var all = JSON.parse(localStorage.getItem('aytv.playlog.v1')) || [];
+      all.unshift({ ts: Date.now(), kind: kind, url: safeUrl(url), raw: String(raw || ''), extra: String(extra || '') });
+      localStorage.setItem('aytv.playlog.v1', JSON.stringify(all.slice(0, 20)));
+    } catch (e) {}
+  }
+
+  function handToNative(url, title, posMs) {
+    if (!window.AYNative || typeof window.AYNative.playLocal !== 'function') {
+      bridgeRaw = 'no-bridge';
+      diagSet('engine', 'بلا جسر');
+      diagSet('bridge', 'no-bridge');
+      logPlay('no-bridge', url, '', bridgeInfo());
+      return false;
+    }
+    try {
+      diagSet('engine', 'ExoPlayer');
+      var r = window.AYNative.playLocal(String(url), String(title || ''), String(Math.max(0, Math.round(posMs || 0))));
+      bridgeRaw = (r === undefined || r === null) ? String(r) : String(r);
+      diagSet('bridge', bridgeRaw);
+      logPlay(bridgeRaw === '1' ? 'handoff' : 'refused', url, bridgeRaw, '');
+      return bridgeRaw === '1';
+    } catch (e) {
+      bridgeRaw = 'throw: ' + (e && e.message ? e.message : e);
+      logPlay('throw', url, bridgeRaw, '');
+      return false;
+    }
+  }
+
+  /* the shell tells the page how the session ended: that position is the only
+     progress signal there is, because the native player has no ticker */
+  /* the shell calls these when its player starts or fails; a wrapper that does
+     not call them still works, it just waits for the watchdog above */
+  window.AYPlayStarted = function () { NATIVE = true; hideWaiting(); };
+  window.AYPlayError = function (msg) {
+    diagSet('note', 'المشغّل: ' + String(msg || 'بلا رسالة'));
+    showPlayErr('المشغّل لم يبدأ التشغيل', String(msg || 'بلا رسالة من المشغّل'));
+  };
+
+  window.AYPlayEnded = function (posMs, durMs, err) {
+    hideWaiting();
+    try {
+      var id = String(q.id || '');
+      if (!id) return;
+      var all = JSON.parse(localStorage.getItem('aytv.pos.v1')) || {};
+      var pos = Number(posMs) / 1000, dur = Number(durMs) / 1000;
+      if (pos > 5) all[id] = { id: id, name: q.title || '', poster: q.poster || '', pos: pos, dur: dur || 0, ts: Date.now() };
+      else delete all[id];
+      localStorage.setItem('aytv.pos.v1', JSON.stringify(all));
+    } catch (e) {}
+  };
+
+  /* the shell's player is the one that decodes: it carries HLS and every
+     container the WebView cannot. The page hands it the stream first, always,
+     and only uses the browser element for a plain mp4 with no bridge. */
+  function browserFriendly(u) {
+    return /\.(mp4|m4v|webm)(\?|$)/i.test(String(u));
+  }
+
+  function handOver(url) {
+    probeStream(url);
+    var go = function (info) {
+      attempt.status = String(info.status || '');
+      if (info.type) diagSet('type', info.type);
+      if (!info.ok) {
+        showPlayErr('العنوان ردّ بحاجة مش قابلة للتشغيل',
+          'السبب: <bdi dir="ltr">' + info.why + '</bdi>' + (info.type ? ' · النوع: <bdi dir="ltr">' + info.type + '</bdi>' : ''));
+        return;
+      }
+      if (handToNative(url, q.title, q.pos)) {
+        NATIVE = true;
+        document.body.setAttribute('data-native', '1');
+        showWaiting();
+      } else if (browserFriendly(url) && bridgeRaw === 'no-bridge') {
+        q.src = url;
+        startLocal();
+      } else {
+        showPlayErr('المشغّل رفض تشغيل هذا الرابط');
+      }
+    };
+    if (window.AYData && window.AYData.checkPlayable) window.AYData.checkPlayable(url, go);
+    else go({ ok: true, status: '', type: '' });
+  }
+
+  if (q.src && !q.off) {
+    attempt.url = q.src;
+    handOver(q.src);
+  } else if (!q.off) {
+    /* No address in the URL. A film or an episode opened by id alone (a
+       resume card, a search hit with no direct link) gets its own address
+       built from the panel and verified before anything is handed over: the
+       player never asks the shell to guess a path from an id. */
+    var pl0 = window.AYStore ? window.AYStore.active() : null;
+    if (q.id && pl0 && window.AYData && window.AYData.vodById) {
+      diagSet('engine', 'جارٍ بناء العنوان');
+      showWaiting();
+      window.AYData.vodById(pl0, q.id, function (url, it) {
+        if (!url) {
+          showPlayErr('لا يوجد رابط تشغيل لهذا العمل', 'البانل ما رجّعش عنوانًا للفيلم <bdi dir="ltr">' + String(q.id) + '</bdi>.');
+          return;
+        }
+        q.src = url;
+        attempt.url = url;
+        handOver(url);
+      });
+    } else {
+      /* no address and no id: say it instead of drawing a clock over the poster */
+      showPlayErr('لا يوجد رابط تشغيل لهذا العمل', 'الصفحة وصلت بلا عنوان بث.');
+    }
+  }
+
+  function startLocal() {
+    if (vid) return;
+    diagSet('engine', 'المتصفح');
+    NATIVE = false;
+    applyAspect();
+    document.body.setAttribute('data-native', '0');
+    vid = document.createElement('video');
+    vid.src = srcFor(q.src);
+    vid.playsInline = true;
+    vid.preload = 'metadata';
+    /* the four sides, not the `inset` shorthand: a WebView that does not know
+       `inset` ignored it and the picture sat in the top corner at its own size
+       instead of filling the stage */
+    vid.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;background:#000';
+    $('#video').appendChild(vid);
+    /* the poster is what he sees until the first frame is decoded, and then it
+       is gone for good: a rebuffer must not put it back over the picture */
+    var firstFrame = function () {
+      var po = $('#poster');
+      if (po && po.style.display !== 'none') { po.style.display = 'none'; }
+    };
+    vid.addEventListener('loadeddata', firstFrame, false);
+    vid.addEventListener('playing', firstFrame, false);
+    vid.addEventListener('canplay', firstFrame, false);
+    vid.addEventListener('loadedmetadata', function () {
+      if (isFinite(vid.duration) && vid.duration > 0) { state.dur = vid.duration; paint(); }
+    });
+    vid.addEventListener('timeupdate', function () {
+      state.pos = vid.currentTime; paint(); savePos(false);
+    });
+    vid.addEventListener('ended', function () { state.playing = false; paint(); });
+    /* honest fallback: not every browser plays HLS natively */
+    if (/\.m3u8(\?|$)/.test(String(vid.src))) {
+      if (!vid.canPlayType('application/vnd.apple.mpegurl') && !vid.canPlayType('application/x-mpegURL')) showHlsWarn();
+    }
+    vid.addEventListener('error', function () {
+      showPlayErr('تعذّر فك ترميز هذا الملف داخل التطبيق',
+        'النوع: ' + (vid.currentSrc || vid.src || '').split('.').pop().split('?')[0]);
+    });
+  }
+
+  function showWaiting() {
+    if (document.querySelector('.play-wait')) return;
+    var w = document.createElement('div');
+    w.className = 'play-wait';
+    w.innerHTML = '<b>جارٍ التشغيل في المشغّل…</b><span>إن لم يبدأ خلال 12 ثانية سنقول لك لماذا.</span>';
+    document.body.appendChild(w);
+    clearTimeout(nativeWatch);
+    nativeWatch = setTimeout(function () {
+      if (!NATIVE || document.querySelector('.play-err')) return;
+      showPlayErr('المشغّل قبل الرابط ولم يبدأ التشغيل');
+    }, 12000);
+  }
+  function hideWaiting() {
+    var w = document.querySelector('.play-wait');
+    if (w && w.parentNode) w.parentNode.removeChild(w);
+    clearTimeout(nativeWatch);
+  }
+
+  /* one honest failure card: what happened, what the bridge answered, the URL
+     with the credentials taken out, and two ways forward */
+  function showPlayErr(reason, detail) {
+    hideWaiting();
+    var old = document.querySelector('.play-err');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var d = document.createElement('div');
+    d.className = 'play-err';
+    d.innerHTML = '<b>تعذّر تشغيل هذا العنوان</b>' +
+      '<span class="pe-r">' + reason + '</span>' +
+      (detail ? '<span class="pe-d">' + detail + '</span>' : '') +
+      '<span class="pe-d">' + bridgeInfo() + '</span>' +
+      '<span class="pe-d pe-url" dir="ltr">' + safeUrl(attempt.url || q.src) + '</span>' +
+      '<span class="pe-d">الحالة: <bdi dir="ltr">' + (attempt.status || 'لم يصل رد') + '</bdi></span>' +
+      '<span class="pe-d">إصدار الصفحة: <bdi dir="ltr">' + (window.AY_BUILD || '—') + '</bdi></span>' +
+      '<span class="pe-d">قيمة <bdi dir="ltr">playLocal</bdi>: <bdi dir="ltr">' +
+        (bridgeRaw === '' ? 'فراغ' : bridgeRaw) + '</bdi></span>' +
+      (window.AYPerf && window.AYPerf.line() ? '<span class="pe-d">الجهاز: ' + window.AYPerf.line() + '</span>' : '');
+    var close = document.createElement('button');
+    close.type = 'button'; close.className = 'pe-x'; close.setAttribute('aria-label', 'إغلاق');
+    close.textContent = '×';
+    close.onclick = function () { if (d.parentNode) d.parentNode.removeChild(d); };
+    d.appendChild(close);
+    /* the address and the status in one tap: a photo of the card, or the text
+       of it, tells us which path was tried and what came back */
+    var copy = document.createElement('button');
+    copy.type = 'button'; copy.className = 'pe-btn'; copy.textContent = 'نسخ العنوان والحالة';
+    copy.onclick = function () {
+      var txt = safeUrl(attempt.url || q.src) + ' | ' + (attempt.status || 'لم يصل رد') + ' | ' + (window.AY_BUILD || '');
+      var done = function () { window.AYShell && window.AYShell.toast ? window.AYShell.toast('تم النسخ') : null; copy.textContent = 'تم النسخ'; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, done); return; }
+      } catch (e) {}
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); done();
+    };
+    d.appendChild(copy);
+    var retry = document.createElement('button');
+    retry.type = 'button'; retry.className = 'pe-btn'; retry.textContent = 'إعادة المحاولة';
+    retry.onclick = function () {
+      /* the address that was actually built and checked, not the one in the
+         page address: arriving with an id alone meant the retry handed the
+         player an empty string and lost the address it was retrying */
+      var url = attempt.url || q.src;
+      if (handToNative(url, q.title, state.pos)) { NATIVE = true; showWaiting(); }
+      else showPlayErr('المشغّل رفض تشغيل هذا الرابط');
+    };
+    var inapp = document.createElement('button');
+    inapp.type = 'button'; inapp.className = 'pe-btn pe-ghost'; inapp.textContent = 'تشغيل داخل التطبيق';
+    inapp.onclick = function () {
+      if (d.parentNode) d.parentNode.removeChild(d);
+      startLocal();
+      showHlsWarn();
+    };
+    d.appendChild(retry); d.appendChild(inapp);
+    document.body.appendChild(d);
+  }
+
+  diagPaint();
+  applyAspect();
+
+  /* ملء / تمديد / الأصلي: the picture follows the switch on the video element
+     and on the poster behind it, so a 4:3 channel is not silently cropped */
+  /* the player page does not load the shell, so the settings it honours are
+     read here directly from the same store */
+  function setting(k, d) {
+    try {
+      var v = JSON.parse(localStorage.getItem('aytv.settings.v1')) || {};
+      return (k in v) ? v[k] : d;
+    } catch (e) { return d; }
+  }
+
+  function applyAspect() {
+    var how = setting('aspect', 'fit');
+    var fit = how === 'stretch' ? 'fill' : (how === 'orig' ? 'contain' : 'cover');
+    var st = document.getElementById('ay-aspect');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'ay-aspect';
+      document.head.appendChild(st);
+    }
+    st.textContent = '#video video,#video .poster{object-fit:' + fit + '}';
+  }
+
+  function showHlsWarn() {
+    if (document.querySelector('.hls-warn')) return;
+    var warn = document.createElement('div');
+    warn.className = 'hls-warn';
+    warn.innerHTML = '<b>هذا المتصفح لا يشغّل HLS مباشرة</b>' +
+      '<span>يمكن التحويل إلى MPEGTS من هنا، أو من الإعدادات › التشغيل › واجهة التشغيل.</span>';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'التحويل إلى MPEGTS';
+    btn.onclick = function () {
+      try {
+        var st = JSON.parse(localStorage.getItem('aytv.settings.v1')) || {};
+        st.streamIface = 'ts';
+        localStorage.setItem('aytv.settings.v1', JSON.stringify(st));
+      } catch (e) {}
+      location.reload();
+    };
+    warn.appendChild(btn);
+    document.body.appendChild(warn);
+  }
+
+  function tick() {
+    if (!state.playing || vid || NATIVE) return;
+    state.pos = Math.min(state.dur, state.pos + 0.5);
+    if (state.pos >= state.dur) { state.playing = false; }
+    paint();
+    savePos(false);
+  }
+  setInterval(tick, 500);
+
+  function apply() {
+    if (!vid) return;
+    /* only a real difference is worth a seek: the element follows its own
+       clock while it plays, and re-seeding it on every state change (a quality
+       pick, the aspect switch, a tap) is what makes the picture jump */
+    var want = Math.max(0, Math.min(state.dur > 0 ? state.dur - 0.2 : state.pos, state.pos));
+    if (Math.abs((vid.currentTime || 0) - want) > 1.5) vid.currentTime = want;
+    vid.volume = state.vol / 100;
+    if (state.playing) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    else vid.pause();
+  }
+
+  window.addEventListener('pagehide', function () { savePos(true); }, false);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') savePos(true);
+  }, false);
+
+  /* ---------- controls hide after 8s ---------- */
+  function showUI() {
+    ui.classList.remove('hidden');
+    state.hideAt = Date.now() + 8000;
+  }
+  function maybeHide() {
+    if (Date.now() >= state.hideAt && state.playing) ui.classList.add('hidden');
+  }
+  setInterval(maybeHide, 400);
+  on($('#stage'), 'pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('.sheet')) return;
+    showUI();
+  });
+  on($('#stage'), 'mousemove', showUI);
+  showUI();
+
+  /* ---------- buttons ---------- */
+  on($('#btn-play'), 'click', function () {
+    state.playing = !state.playing;
+    showUI(); apply(); paint();
+  });
+  on($('#btn-back10'), 'click', function () { state.pos = Math.max(0, state.pos - 10); showUI(); apply(); paint(); });
+  on($('#btn-fwd10'), 'click', function () { state.pos = Math.min(state.dur, state.pos + 10); showUI(); apply(); paint(); });
+  on($('#btn-prev'), 'click', function () { state.pos = 0; paint(); });
+  on($('#btn-next'), 'click', function () { state.pos = Math.min(state.dur, state.pos + 300); paint(); });
+
+  /* ---------- seek / volume by drag ---------- */
+  function seekAt(ev) {
+    var r = pbar.getBoundingClientRect();
+    var y = (ev.touches ? ev.touches[0].clientY : ev.clientY);
+    var pct = 1 - Math.min(1, Math.max(0, (y - r.top) / r.height));
+    state.pos = pct * state.dur;
+    apply(); paint();
+  }
+  function volAt(ev) {
+    var r = vbar.getBoundingClientRect();
+    var x = (ev.touches ? ev.touches[0].clientX : ev.clientX);
+    state.vol = Math.round(100 * (1 - Math.min(1, Math.max(0, (x - r.left) / r.width))));
+    if (vid) vid.volume = state.vol / 100;
+    paint();
+  }
+  var drag = null;
+  on(pbar, 'pointerdown', function (e) { drag = 'p'; seekAt(e); e.preventDefault(); });
+  on(vbar, 'pointerdown', function (e) { drag = 'v'; volAt(e); e.preventDefault(); });
+  on(window, 'pointermove', function (e) { if (drag === 'p') seekAt(e); else if (drag === 'v') volAt(e); });
+  on(window, 'pointerup', function () { drag = null; });
+
+  /* ---------- sheets ---------- */
+  var SHEET = {
+    subs: [['off', 'إيقاف'], ['Arabic', 'Arabic'], ['English', 'English'], ['t3', 'مسار 3']],
+    audio: [['off', 'إيقاف'], ['Arabic', 'Arabic'], ['English', 'English'], ['t3', 'مسار 3']],
+    qual: [['auto', 'تلقائي'], ['1080p', '1080p'], ['720p', '720p'], ['480p', '480p'], ['360p', '360p']]
+  };
+  var sheetTab = 'subs';
+  var chosen = { subs: 'Arabic', audio: 'Arabic', qual: 'auto' };
+
+  function paintSheet() {
+    var h = '', i, list = SHEET[sheetTab];
+    for (i = 0; i < list.length; i++) {
+      var v = list[i][0], label = list[i][1];
+      h += '<button class="opt' + (chosen[sheetTab] === v ? ' is-on' : '') + '" type="button" data-v="' + v + '">' +
+        '<i class="dot"></i><span>' + label + '</span></button>';
+    }
+    $('#sheet-opts').innerHTML = h;
+  }
+
+  function openSheet(tab) {
+    sheetTab = tab || 'subs';
+    $$('.stab').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-s') === sheetTab); });
+    paintSheet();
+    $('#sheet').classList.add('is-on');
+    $('#sheet').setAttribute('aria-hidden', 'false');
+    showUI();
+  }
+  function closeSheet() {
+    $('#sheet').classList.remove('is-on');
+    $('#sheet').setAttribute('aria-hidden', 'true');
+  }
+
+  on($('#btn-subs'), 'click', function () { openSheet('subs'); });
+  on($('#btn-audio'), 'click', function () { openSheet('audio'); });
+  on($('#btn-set'), 'click', function () { openSheet('qual'); });
+  /* the bar's back control: to the film or channel page we came from */
+  on($('#btn-menu'), 'click', function () {
+    if (window.history.length > 1) window.history.back();
+    else location.href = 'home.html';
+  });
+  on($('#sheet-x'), 'click', closeSheet);
+  on($('#sheet'), 'click', function (e) { if (e.target === $('#sheet')) closeSheet(); });
+  $$('.stab').forEach(function (b) {
+    on(b, 'click', function () { sheetTab = b.getAttribute('data-s'); openSheet(sheetTab); });
+  });
+  on($('#sheet-opts'), 'click', function (e) {
+    var b = e.target.closest ? e.target.closest('.opt') : null;
+    if (!b) return;
+    chosen[sheetTab] = b.getAttribute('data-v');
+    paintSheet();
+  });
+
+  /* ---------- boot ---------- */
+  if (q.title) document.title = q.title + ' — Yasin Play';
+  if (q.poster) {
+    $('#poster').src = q.poster;
+    $('#chip-thumb').src = q.poster;
+  }
+  paint();
+
+  window.__player = function () {
+    return {
+      playing: state.playing, pos: state.pos, dur: state.dur, vol: state.vol,
+      uiHidden: ui.classList.contains('hidden'),
+      sheet: $('#sheet').classList.contains('is-on'),
+      time: $('#time').textContent
+    };
+  };
+})();

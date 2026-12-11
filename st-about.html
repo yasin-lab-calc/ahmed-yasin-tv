@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06101F">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Yasin Play">
+<meta name="application-name" content="Yasin Play">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="color-scheme" content="dark">
+<title>Yasin Play — حول التطبيق</title>
+<link rel="stylesheet" href="src/tokens.css"><link rel="stylesheet" href="src/palette-aqua.css">
+<link rel="stylesheet" href="src/app.css">
+<link rel="stylesheet" href="src/chrome.css">
+<link rel="stylesheet" href="src/settings.css">
+</head>
+<body data-page="about">
+
+<div class="app screen" id="app">
+
+  <header class="top" id="topbar">
+    <div class="brand">
+      <span class="brand-text">
+        <span class="brand-name">Yasin Play</span>
+        <span class="brand-sub" id="brand-sub">Ahmed Yasin</span>
+      </span>
+    </div>
+    <div class="top-end">
+      <button class="pill" id="btn-drawer" type="button" aria-label="القائمة">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+        <span class="pill-sep"></span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="scroll" id="scroll">
+    <div class="st-head">
+      <button class="st-back" id="st-back" type="button">
+        <span>رجوع</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <h1 class="st-title" id="st-title">حول التطبيق</h1>
+      <p class="st-count" id="st-sub">—</p>
+    </div>
+
+    <div id="st-body"></div>
+
+    <p class="st-foot">Yasin Play · نسخة البناء 1.0</p>
+  </main>
+
+</div>
+
+<script src="src/exitlog.js"></script>
+<script src="src/perf.js"></script>
+<script src="src/store.js"></script>
+<script src="src/shell.js"></script>
+<script src="src/data.js"></script>
+<script src="src/settings-pages.js"></script>
+</body>
+</html>

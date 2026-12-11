@@ -1,0 +1,752 @@
+/* Home screen.
+   The whole skeleton (hero box, row boxes, every poster box, every name line)
+   is built with its final size before any request goes out. Data and posters
+   only fill boxes that already exist, so nothing moves and CLS stays 0. */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var on = function (el, ev, fn) { if (el) el.addEventListener(ev, fn, false); };
+
+  var pl = window.AYStore ? window.AYStore.active() : null;
+  if (!pl) { location.replace('index.html'); return; }
+
+  /* ten row boxes: the rows he named (newest series, Arabic series, foreign
+     series, new programmes, new anime, the newest films, the top rated) and
+     two left for whatever categories his panel actually has */
+  var ROWS = 10, PER_ROW = 12;
+  /* the strip carries the newest eight and stops: more cards meant more to
+     paint and a longer slide, and the dots ran the whole width of the screen */
+  var HERO_MAX = 8;
+  /* the saved copy of the home rows. This name was used before it was ever
+     declared, so every write threw and was swallowed by the try around it:
+     the screen had no stored copy on any open, which is why it always began
+     as a field of empty cards. */
+  var CKEY = 'aytv.home.v1';
+  var POS_KEY = 'aytv.pos.v1';
+
+  /* resume points the player wrote: newest first */
+  function resumeAll() {
+    var all = {}, k, out = [];
+    try { all = JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch (e) { all = {}; }
+    for (k in all) {
+      if (all.hasOwnProperty(k) && all[k] && Number(all[k].pos) > 5) out.push(all[k]);
+    }
+    out.sort(function (a, b) { return Number(b.ts) - Number(a.ts); });
+    return out;
+  }
+  function resumeOf(id) {
+    var all = {};
+    try { all = JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch (e) { all = {}; }
+    return all[String(id)] || null;
+  }
+  function leftText(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec / 60), h = Math.floor(m / 60);
+    m = m % 60;
+    return h > 0 ? arNum(h) + ' س ' + arNum(m) + ' د' : arNum(m) + ' د';
+  }
+  var state = { items: [], pool: [], page: 0, fav: {}, series: [], sCats: [] };
+  try { state.fav = JSON.parse(localStorage.getItem('aytv.fav.v1')) || {}; } catch (e) { state.fav = {}; }
+
+  function saveFav() {
+    try { localStorage.setItem('aytv.fav.v1', JSON.stringify(state.fav)); } catch (e) {}
+  }
+
+  function arNum(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); });
+  }
+
+  var STAR = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg>';
+
+  /* ---------- skeleton ---------- */
+  function cardsHTML(n) {
+    var h = '', i;
+    for (i = 0; i < n; i++) {
+      h += '<article class="card"><div class="card-poster sk"><span class="card-num"></span></div>' +
+        '<div class="card-name sk"></div></article>';
+    }
+    return h;
+  }
+
+  function buildShell() {
+    var h = '', r;
+    for (r = 0; r < ROWS; r++) {
+      h += '<section class="row"><div class="row-head">' +
+        '<h3 class="row-title">' + STAR + '<span class="row-name"></span></h3>' +
+        '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
+        '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
+        '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div></section>';
+    }
+    $('#rows').innerHTML = h;
+
+    var dots = '', i;
+    for (i = 0; i < HERO_MAX; i++) dots += '<i></i>';
+    $('#hero-dots').innerHTML = dots;
+  }
+
+  /* ---------- fill ---------- */
+  /* a row is built when it comes near the screen: seven rows of cards built up
+     front cost memory and main-thread time for cards nobody has looked at */
+  var pendingRows = [];
+  function queueRow(sec, title, items, moreUrl) {
+    if (!sec) return;
+    $('.row-name', sec).textContent = title;
+    if (moreUrl) setMore(sec, moreUrl);
+    pendingRows.push({ sec: sec, items: items });
+  }
+  function flushRow(p) {
+    fillRow(p.sec, $('.row-name', p.sec).textContent, p.items);
+  }
+  function observeRows() {
+    var root = document.getElementById('scroll');
+    if (!pendingRows.length) return;
+    if (!('IntersectionObserver' in window)) {
+      pendingRows.slice().forEach(flushRow);
+      pendingRows = [];
+      return;
+    }
+    var io = new IntersectionObserver(function (ents) {
+      var e, k;
+      for (var i = 0; i < ents.length; i++) {
+        e = ents[i];
+        if (!e.isIntersecting) continue;
+        for (k = 0; k < pendingRows.length; k++) {
+          if (pendingRows[k].sec === e.target) { flushRow(pendingRows[k]); pendingRows.splice(k, 1); break; }
+        }
+        io.unobserve(e.target);
+      }
+    }, { root: root || null, rootMargin: '900px 0px' });
+    pendingRows.forEach(function (p) { io.observe(p.sec); });
+  }
+
+  function fillRow(sec, title, items) {
+    if (!sec) return;
+    $('.row-name', sec).textContent = title;
+    $$('.card', sec).forEach(function (card, i) {
+      var it = items[i];
+      if (!it) { card.style.display = 'none'; return; }
+      var box = $('.card-poster', card);
+      box.classList.remove('sk');
+      var img = document.createElement('img');
+      img.alt = '';
+      /* many panel image hosts answer nothing when a request carries a
+         referrer from another site, which shows up as a blank slot */
+      img.referrerPolicy = 'no-referrer';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      img.width = 105; img.height = 158;
+      img.src = it.stream_icon;
+      box.insertBefore(img, box.firstChild);
+      /* the letter of the work: reads as a fallback when the poster is missing */
+      $('.card-num', card).textContent = firstLetter(it.name);
+      var nm = $('.card-name', card);
+      nm.classList.remove('sk');
+      nm.textContent = it.name;
+      card.setAttribute('data-id', it.stream_id);
+      card.setAttribute('data-kind', it.kind || 'vod');
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', function () { openItem(it.stream_id, it.kind); }, false);
+    });
+  }
+
+  /* a card that carries its own progress line and resumes at the exact second */
+  function fillContinue(sec, entries) {
+    if (!sec) return;
+    $('.row-name', sec).textContent = 'استكمال المشاهدة';
+    $$('.card', sec).forEach(function (card, i) {
+      var it = entries[i];
+      if (!it) { card.style.display = 'none'; return; }
+      var box = $('.card-poster', card);
+      box.classList.remove('sk');
+      var img = document.createElement('img');
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.loading = i < 4 ? 'eager' : 'lazy';
+      img.src = it.poster || '';
+      box.insertBefore(img, box.firstChild);
+      $('.card-num', box).textContent = firstLetter(it.name);
+      var pct = it.dur ? Math.min(100, Math.max(0, (Number(it.pos) / Number(it.dur)) * 100)) : 0;
+      var bar = document.createElement('span');
+      bar.className = 'card-bar';
+      bar.innerHTML = '<i style="width:' + pct.toFixed(1) + '%"></i>';
+      box.appendChild(bar);
+      var left = document.createElement('span');
+      left.className = 'card-left';
+      left.textContent = it.dur ? 'باقي ' + leftText(Number(it.dur) - Number(it.pos)) : '';
+      box.appendChild(left);
+      var nm = $('.card-name', card);
+      nm.classList.remove('sk');
+      nm.textContent = it.name;
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', function () {
+        location.href = 'player.html?id=' + encodeURIComponent(it.id) +
+          '&title=' + encodeURIComponent(it.name) +
+          '&poster=' + encodeURIComponent(it.poster || '') +
+          '&pos=' + Math.floor(Number(it.pos) || 0) +
+          '&dur=' + Math.floor(Number(it.dur) || 0);
+      }, false);
+    });
+  }
+
+  /* every row arrow opens that row as its own screen */
+  function setMore(sec, url) {
+    var b = sec ? sec.querySelector('.row-more') : null;
+    if (b) b.setAttribute('data-href', url);
+  }
+
+  function firstLetter(n) {
+    n = String(n || '').replace(/^[^\u0621-\u064A\u0600-\u06FFA-Za-z0-9]+/, '');
+    return n.charAt(0).toUpperCase();
+  }
+
+  /* three posters across the width, all the same size, sliding one place at a
+     time; the middle one is the title under the strip */
+  function showHero(base) {
+    var n = state.pool.length;
+    if (!n) return;
+    var slots = $$('.hero-slot'), i;
+    state.page = ((base % n) + n) % n;
+    for (i = 0; i < slots.length; i++) {
+      var it = state.pool[(state.page + i) % n];
+      var box = $('.hero-poster', slots[i]);
+      if (!box || !it) continue;
+      box.classList.remove('sk');
+      var img = box.querySelector('img');
+      if (!img) { img = document.createElement('img'); img.alt = ''; img.decoding = 'async'; box.appendChild(img); }
+      img.width = 118; img.height = 118;
+      img.src = it.poster || '';
+      slots[i].setAttribute('data-id', String(it.id));
+    }
+    var mid = state.pool[(state.page + 1) % n];
+    state.active = mid;
+    var t = document.getElementById('hero-title');
+    if (t) t.textContent = mid.name;
+    var m = document.getElementById('hero-meta');
+    if (m) {
+      var bits = [mid.genre || (mid.kind === 'series' ? 'مسلسل' : 'فيلم')];
+      if (mid.year) bits.push(String(mid.year));
+      bits.push('★ ' + arNum(mid.rating || '—'));
+      m.textContent = bits.join(' • ');
+    }
+    var dots = $$('#hero-dots i');
+    for (i = 0; i < dots.length; i++) dots[i].className = i === state.page ? 'on' : '';
+  }
+
+  function openHero() {
+    var it = state.active;
+    if (!it) return;
+    if (it.kind === 'series') { location.href = 'detail.html?id=' + encodeURIComponent(it.id); return; }
+    var r = resumeOf(it.id);
+    location.href = 'player.html?id=' + encodeURIComponent(it.id) +
+      '&title=' + encodeURIComponent(it.name) +
+      '&poster=' + encodeURIComponent(it.poster) +
+      (it.direct ? '&src=' + encodeURIComponent(it.direct) : '') +
+      (r ? '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0) : '');
+  }
+
+  function load() {
+    var rowsEl = document.getElementById('rows');
+    var hm = document.getElementById('hero-meta');
+    var catsNow = [], sCats = [];
+    var paintedRows = false, rowsFailed = false, rowsDone = false, heroDone = false;
+    var pending = null, timer = 0;
+    /* an open screen must not sit on skeletons: if nothing is painted in nine
+       seconds, say it failed and offer the retry */
+    var hardStop = setTimeout(function () { if (!paintedRows) failCard(); }, 9000);
+
+    /* the stored copy is on screen but the refresh failed: say so plainly
+       instead of leaving the screen looking fresh when it is not */
+    function staleNote() {
+      if (document.getElementById('stale-note')) return;
+      var n = document.createElement('p');
+      n.id = 'stale-note';
+      n.className = 'stale-note';
+      n.textContent = 'تُعرض نسخة محفوظة من القائمة. تعذّر تحديثها الآن.';
+      var rows = document.getElementById('rows');
+      if (rows && rows.parentNode) rows.parentNode.insertBefore(n, rows);
+    }
+
+    /* the hero must never shimmer forever because the rows are what failed */
+    function stopHeroSkeleton() {
+      var boxes = $$('.hero-poster.sk');
+      for (var i = 0; i < boxes.length; i++) boxes[i].classList.remove('sk');
+      var t = document.getElementById('hero-title');
+      if (t && !t.textContent) t.textContent = '\u2014';
+      if (hm) hm.textContent = '\u00A0';
+    }
+
+    /* the card goes up only when a call has definitely failed and nothing
+       has been painted from the cache or from a response */
+    function failCard(err) {
+      if (paintedRows) { staleNote(); return; }
+      if (rowsFailed) return;
+      rowsFailed = true;
+      if (!rowsEl) return;
+      stopHeroSkeleton();
+      var msg = (window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'تعذّر تحميل المحتوى.';
+      rowsEl.innerHTML = '<div class="load-box">' +
+        '<p class="load-card">' + msg + '</p>' +
+        '<button class="load-retry" type="button" id="btn-retry">إعادة المحاولة</button></div>';
+      var b = document.getElementById('btn-retry');
+      if (b) b.onclick = function () {
+        rowsEl.innerHTML = '';
+        if (hm) hm.textContent = 'جارٍ التحميل…';
+        document.body.removeAttribute('data-failed');
+        buildShell();
+        load();
+      };
+      document.body.setAttribute('data-failed', '1');
+      heroPool();
+    }
+
+    /* a late answer takes the card off the screen and puts the rows in its place */
+    function clearFail() {
+      document.body.removeAttribute('data-failed');
+      rowsFailed = false;
+      if (document.getElementById('btn-retry') || !$$('.row').length) buildShell();
+    }
+
+    function paintNow(items, cats) {
+      clearTimeout(timer); timer = 0; pending = null;
+      clearTimeout(hardStop);
+      clearFail();
+      paint(items, cats);
+      paintedRows = true;
+      heroPool();
+    }
+
+    /* the first batch paints at once; later batches are folded together so a
+       fast panel does not rebuild the rows twenty times */
+    function schedulePaint(items, cats, now) {
+      if (now || !paintedRows) { paintNow(items, cats); return; }
+      pending = { items: items, cats: cats };
+      if (timer) return;
+      timer = setTimeout(function () {
+        timer = 0;
+        if (pending) paintNow(pending.items, pending.cats);
+      }, 700);
+    }
+
+    /* the trending feed: the newest of every kind, taken in turn so no one
+       kind fills the strip - programmes, Arabic films, foreign films, Arabic
+       series, foreign series */
+    function catNameOf(id, cats) {
+      for (var i = 0; i < (cats || []).length; i++) {
+        if (String(cats[i].category_id) === String(id)) return String(cats[i].category_name || '');
+      }
+      return '';
+    }
+
+    function heroPool() {
+      if (state.pool.length) return;
+      var films = state.items.slice().sort(window.AYShell.byAdded);
+      var sers = (state.series || []).slice().sort(window.AYShell.byAdded);
+      var all = [], i, x, c;
+      for (i = 0; i < films.length; i++) {
+        x = films[i];
+        c = catNameOf(x.category_id, catsNow);
+        all.push({ kind: 'vod', id: x.stream_id, name: x.name, poster: x.stream_icon,
+          added: window.AYShell.addedTs(x.added), rating: x.rating, year: x.year, genre: c || x.genre,
+          ext: x.container_extension, direct: x.direct_source || '' });
+      }
+      for (i = 0; i < sers.length; i++) {
+        x = sers[i];
+        c = catNameOf(x.category_id, sCats);
+        all.push({ kind: 'series', id: x.series_id, name: x.name, poster: x.cover,
+          added: window.AYShell.addedTs(x.added), rating: x.rating, year: x.year, genre: c || 'مسلسل' });
+      }
+      /* newest added first, across films and series together, then the eight */
+      all.sort(window.AYShell.byAdded);
+      var out = all.slice(0, HERO_MAX);
+      if (!out.length) return;
+      state.pool = out;
+      var d = '';
+      for (i = 0; i < out.length; i++) d += '<i></i>';
+      if (document.getElementById('hero-dots')) document.getElementById('hero-dots').innerHTML = d;
+      showHero(0);
+      restoreScroll();
+    }
+
+    function finishRows(items) {
+      schedulePaint(items, catsNow, true);
+      cacheHome(items, catsNow);
+    }
+
+    /* the saved copy is the first thing he sees on the next open, so it is
+       trimmed to the fields the rows draw and always written: a library too
+       big for one key is saved at a smaller cap rather than not at all */
+    function cacheHome(items, cats) {
+      function slim(list) {
+        var out = [], i, x;
+        for (i = 0; i < list.length; i++) {
+          x = list[i];
+          out.push({ stream_id: x.stream_id, name: x.name, stream_icon: x.stream_icon,
+            rating: x.rating, added: x.added, category_id: x.category_id,
+            container_extension: x.container_extension, direct_source: x.direct_source });
+        }
+        return out;
+      }
+      var caps = [400, 200, 90], i, blob;
+      for (i = 0; i < caps.length; i++) {
+        try {
+          blob = JSON.stringify({ ts: Date.now(), items: slim(items.slice(0, caps[i])), cats: cats });
+          localStorage.setItem(CKEY, blob);
+          return;
+        } catch (e) {}
+      }
+    }
+
+    function allDone() {
+      if (rowsDone && heroDone && !paintedRows) failCard();
+    }
+
+    /* the last good home rows live on the device: paint them before the
+       network answers, then let the fresh answer replace them */
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem(CKEY)); } catch (e) { cached = null; }
+    if (cached && cached.items && cached.items.length) {
+      catsNow = cached.cats || [];
+      paintNow(cached.items, catsNow);
+      document.body.setAttribute('data-cache', '1');
+    }
+
+    /* films, in the order that keeps the connection free: the small category
+       list, then the series (the hero needs them), then one category of films
+       at a time so each response stays small on a weak line */
+    /* the strip is built from films and series together. The series feed used
+       to be asked for only on the slow path, so a panel that answered the whole
+       film list in one call left the hero with films only and no series at all.
+       It is asked for here, once, right behind the film list. */
+    function startSeries() {
+      window.AYData.seriesCats(pl, function (e4, list) {
+        sCats = Array.isArray(list) ? list : [];
+        state.sCats = sCats;
+      });
+      window.AYData.series(pl, function (e3, sers) {
+        heroDone = true;
+        state.series = Array.isArray(sers) ? sers : [];
+        if (state.series.length && window.AYShell && window.AYShell.saveCounts) {
+          window.AYShell.saveCounts(null, null, state.series.length);
+        }
+        if (paintedRows || rowsFailed) {
+          /* the rows may already be on screen from the stored copy, which is
+             films only: the series rows are painted again now that the series
+             are here, instead of staying empty under their own titles */
+          if (paintedRows && state.series.length) paint(state.items, catsNow);
+          if (state.pool.length) {
+            var keep = state.page || 0;
+            state.pool = [];
+            heroPool();
+            if (keep && state.pool.length > keep) showHero(keep);
+          } else { heroPool(); }
+        }
+        allDone();
+      });
+    }
+
+    function startCatalog() {
+    /* one request for the whole film list first: most panels answer it fine
+       and that is one round trip instead of twenty. The per-category walk is
+       the fallback for a panel that refuses or times out on the big one. */
+    window.AYData.vod(pl, function (eOne, one) {
+      if (!eOne && one && one.length) {
+        rowsDone = true;
+        if (!catsNow.length) window.AYData.vodCats(pl, function (e5, c5) { catsNow = c5 || catsNow; finishRows(one); allDone(); });
+        else { finishRows(one); allDone(); }
+        return;
+      }
+      walkCategories();
+    });
+    startSeries();
+    }
+
+    function walkCategories() {
+    window.AYData.vodCats(pl, function (e2, c) {
+      catsNow = (c && c.length) ? c : catsNow;
+      if (!catsNow.length) {
+        window.AYData.vod(pl, function (err, items) {
+          rowsDone = true;
+          if (err || !items || !items.length) { failCard(err || { empty: true }); allDone(); return; }
+          finishRows(items);
+          allDone();
+        });
+        return;
+      }
+      window.AYData.vodByCats(pl, catsNow, function (batch) {
+        schedulePaint(batch, catsNow, false);
+      }, function (err, items) {
+        rowsDone = true;
+        if (err || !items || !items.length) { failCard(err || { empty: true }); allDone(); return; }
+        finishRows(items);
+        allDone();
+      });
+    });
+
+    }
+
+    /* the film list goes out first: it is what fills the screen. The account
+       call used to run ahead of it and every open waited for that round trip
+       before the catalogue even started; the connection cap is already stored
+       on the device, so the queue knows its limit without asking, and a refused
+       login is reported by the catalogue call itself. */
+    startCatalog();
+
+    window.AYData.learnAccount(pl, function (e0) {
+      if (e0 && e0.limit) { failCard(e0); allDone(); }
+    });
+  }
+
+    function paint(items, cats) {
+        state.items = items;
+
+        var byNew = items.slice().sort(window.AYShell.byAdded);
+        /* «أُضيف حديثًا» is the newest N he chose (7 / 14 / 30), not a day
+           window and not one screenful */
+        var nNew = window.AYShell.recentN();
+        /* the rating row is the real rating from the panel: highest first, and a
+           title with no rating never enters it */
+        var rateOf = function (x) {
+          var r = parseFloat(String(x.rating).replace(',', '.'));
+          return isFinite(r) ? r : 0;
+        };
+        var byRate = items.filter(function (x) { return rateOf(x) > 0; })
+          .sort(function (a, b) { return rateOf(b) - rateOf(a); });
+
+        state.pool = [];
+
+        /* a row only exists when it has something in it */
+        function catIds(re) {
+          var out = {}, i;
+          for (i = 0; i < cats.length; i++) if (re.test(String(cats[i].category_name))) out[String(cats[i].category_id)] = 1;
+          return out;
+        }
+        function inCats(ids) {
+          return byNew.filter(function (x) { return ids[String(x.category_id)]; });
+        }
+
+        var secs = $$('.row'), used = 0;
+
+        /* series are their own rows. He reads films and series as two things,
+           so the newest series, the Arabic ones and the foreign ones each get
+           a row of their own instead of being buried in the film categories. */
+        var sers = (state.series || []).slice().sort(window.AYShell.byAdded);
+        var sNew = sers.map(function (x) {
+          return { stream_id: x.series_id, stream_icon: x.cover, name: x.name,
+                   category_id: x.category_id, kind: 'series', added: x.added,
+                   seasons: x.seasons, episodes: x.episodes, rating: x.rating };
+        });
+        function sInCats(re) {
+          var ids = {}, i;
+          var sc = state.sCats || [];
+          for (i = 0; i < sc.length; i++) {
+            if (re.test(String(sc[i].category_name))) ids[String(sc[i].category_id)] = 1;
+          }
+          return sNew.filter(function (x) { return ids[String(x.category_id)]; });
+        }
+
+        /* one slot per named row: it is filled when it has enough to read as a
+           row, and hidden when it does not. A row with one or two cards in it
+           reads as a broken screen, so three is the floor everywhere. */
+        function slot(title, items, url) {
+          var sec = secs[used];
+          if (!sec) return;
+          if (items && items.length >= 3) {
+            queueRow(sec, title, items.slice(0, PER_ROW), url);
+          } else {
+            sec.style.display = 'none';
+          }
+          used++;
+        }
+
+        var resume = resumeAll();
+        if (resume.length) {
+          fillContinue(secs[used], resume.slice(0, PER_ROW));
+          setMore(secs[used], 'more.html?k=continue&t=' + encodeURIComponent('استكمال المشاهدة'));
+        } else { secs[used].style.display = 'none'; }
+        used++;
+
+        slot('مسلسلات جديدة', sNew, 'more.html?k=series&t=' + encodeURIComponent('مسلسلات جديدة'));
+        slot('مسلسلات عربية', sInCats(/عربي|عربية|arabic/i),
+          'more.html?k=series&t=' + encodeURIComponent('مسلسلات عربية') + '&re=' + encodeURIComponent('عربي|عربية|arabic'));
+        slot('مسلسلات أجنبية', sInCats(/أجنبي|اجنبي|foreign/i),
+          'more.html?k=series&t=' + encodeURIComponent('مسلسلات أجنبية') + '&re=' + encodeURIComponent('أجنبي|اجنبي|foreign'));
+
+        var prog = inCats(catIds(/برامج|برنامج|program/i));
+        slot('البرامج الجديدة', prog, 'more.html?k=programs&t=' + encodeURIComponent('البرامج الجديدة'));
+
+        var anime = inCats(catIds(/أنمي|انمي|أنيمي|anime/i));
+        slot('الأنمي الجديد', anime, 'more.html?k=anime&t=' + encodeURIComponent('الأنمي الجديد'));
+
+        queueRow(secs[used], 'أُضيف حديثًا', byNew.slice(0, nNew), 'more.html?k=new&t=' + encodeURIComponent('أُضيف حديثًا'));
+        used++;
+
+        /* a titled row with one or two cards in it reads as broken: the row
+           exists only when the panel actually rates enough titles to fill it */
+        slot('الأعلى تقييمًا', byRate, 'more.html?k=rate&t=' + encodeURIComponent('الأعلى تقييمًا'));
+
+        var i;
+        for (i = 0; i < cats.length && used < ROWS; i++) {
+          var cid = String(cats[i].category_id);
+          var list = byNew.filter(function (x) { return String(x.category_id) === cid; });
+          if (list.length < 3) continue;
+          queueRow(secs[used], cats[i].category_name, list.slice(0, PER_ROW), 'more.html?k=cat&c=' + encodeURIComponent(cid) + '&t=' + encodeURIComponent(cats[i].category_name));
+          used++;
+        }
+        /* then the series categories his panel has, in the panel's own order */
+        var sAll = state.sCats || [];
+        for (i = 0; i < sAll.length && used < ROWS; i++) {
+          var scid = String(sAll[i].category_id);
+          var slist = sNew.filter(function (x) { return String(x.category_id) === scid; });
+          if (slist.length < 3) continue;
+          queueRow(secs[used], sAll[i].category_name, slist.slice(0, PER_ROW),
+            'more.html?k=scat&c=' + encodeURIComponent(scid) + '&t=' + encodeURIComponent(sAll[i].category_name));
+          used++;
+        }
+        while (used < ROWS) { secs[used].style.display = 'none'; used++; }
+        observeRows();
+
+        if (window.AYShell && window.AYShell.saveCounts) window.AYShell.saveCounts(null, items.length, null);
+        document.body.setAttribute('data-loaded', '1');
+        document.body.setAttribute('data-count', String(items.length));
+        restoreScroll();
+    }
+
+  function shuffle() {
+    var track = $('.row-track');
+    if (!track) return;
+    var kids = $$('.card', track);
+    for (var i = kids.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      track.appendChild(kids[j]);
+      kids.splice(j, 1);
+    }
+  }
+
+  /* one title out of the hero pool, by its id */
+  function openById(id) {
+    var it = null, i;
+    for (i = 0; i < state.pool.length; i++) if (String(state.pool[i].id) === String(id)) it = state.pool[i];
+    if (!it) return;
+    if (it.kind === 'series') { location.href = 'detail.html?id=' + encodeURIComponent(it.id); return; }
+    var r = resumeOf(it.id);
+    location.href = 'player.html?id=' + encodeURIComponent(it.id) +
+      '&title=' + encodeURIComponent(it.name) +
+      '&poster=' + encodeURIComponent(it.poster || '') +
+      (it.direct ? '&src=' + encodeURIComponent(it.direct) : '') +
+      (r ? '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0) : '');
+  }
+
+  /* a card opens the work it shows, the same way the hero does */
+  function openItem(id, kind) {
+    /* a series card opens the series page, never the film player: the two
+       kinds carry different ids and a film player cannot play a series id */
+    if (kind === 'series') { location.href = 'detail.html?id=' + encodeURIComponent(id); return; }
+    var it = null, i;
+    for (i = 0; i < state.items.length; i++) if (String(state.items[i].stream_id) === String(id)) it = state.items[i];
+    if (!it) return;
+    var r = resumeOf(it.stream_id);
+    location.href = 'player.html?id=' + encodeURIComponent(it.stream_id) +
+      '&title=' + encodeURIComponent(it.name) +
+      '&poster=' + encodeURIComponent(it.stream_icon) +
+      (it.direct_source ? '&src=' + encodeURIComponent(it.direct_source) : '') +
+      (r ? '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0) : '');
+  }
+
+  /* ---------- back from «see all» lands on the same scroll position ---------- */
+  var scroller = document.getElementById('scroll');
+  function saveScroll() {
+    try { sessionStorage.setItem('aytv.home.scroll', String(scroller ? scroller.scrollTop : 0)); } catch (e) {}
+  }
+  var restored = false;
+  function restoreScroll() {
+    if (restored || !scroller) return;
+    var v = 0;
+    try { v = Number(sessionStorage.getItem('aytv.home.scroll')) || 0; } catch (e) { v = 0; }
+    if (v > 0) { scroller.scrollTop = v; restored = true; }
+  }
+  on(window, 'pageshow', function () { restored = false; restoreScroll(); });
+
+  on($('#rows'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this) {
+      if (t.getAttribute && t.getAttribute('data-href')) {
+        saveScroll();
+        location.href = t.getAttribute('data-href');
+        return;
+      }
+      t = t.parentNode;
+    }
+  });
+
+  /* ---------- wiring (the drawer, sheet and dock come from shell.js) ---------- */
+  on($('#btn-shuffle'), 'click', shuffle);
+
+  /* any of the three posters opens its own title; the two round buttons keep
+     their own job (play / options on the middle one) */
+  on($('#hero-strip'), 'click', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('button')) return;
+    while (t && t !== this) {
+      var id = t.getAttribute ? t.getAttribute('data-id') : null;
+      if (id) { openById(id); return; }
+      t = t.parentNode;
+    }
+  });
+
+  on($('#hero-play'), 'click', openHero);
+  on($('#hero-alt'), 'click', openHero);
+
+  window.AYShell.init('home');
+  buildShell();
+
+  /* the strip does not advance while he is scrolling: rotating it under his
+     finger is work on the main thread for a slide nobody asked for */
+  var scrolling = false, scrollT = 0;
+  on(document, 'scroll', function () {
+    scrolling = true;
+    clearTimeout(scrollT);
+    scrollT = setTimeout(function () { scrolling = false; }, 500);
+  }, true);
+  var rotate = setInterval(function () {
+    if (!state.pool.length || scrolling || document.hidden) return;
+    showHero(state.page + 1);
+  }, 6500);
+
+  /* ---------- probe for the measuring harness ---------- */
+  window.__cls = 0;
+  try {
+    new PerformanceObserver(function (list) {
+      list.getEntries().forEach(function (e) { if (!e.hadRecentInput) window.__cls += e.value; });
+    }).observe({ type: 'layout-shift', buffered: true });
+  } catch (e) {}
+
+  window.__probe = function () {
+    var R = function (el) {
+      if (!el) return null;
+      var r = el.getBoundingClientRect();
+      return { x: +r.left.toFixed(2), y: +r.top.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2), b: +r.bottom.toFixed(2) };
+    };
+    var cards = $$('.row')[0] ? $$('.card', $$('.row')[0]) : [];
+    return {
+      vw: window.innerWidth, vh: window.innerHeight,
+      scrollW: document.documentElement.scrollWidth,
+      cls: +window.__cls.toFixed(4),
+      loaded: document.body.getAttribute('data-loaded') === '1',
+      count: document.body.getAttribute('data-count'),
+      hero: { strip: R($('#hero-strip')), slots: $$('.hero-slot').map(R),
+        title: R($('#hero-title')), meta: R($('#hero-meta')), img: R($('.hero-slot.is-mid .hero-poster img')) },
+      heroPages: state.pool.length, heroPage: state.page,
+      heroNames: $$('.hero-slot').map(function (s) { var i = s.querySelector('img'); return i ? i.src.split('/').pop() : null; }),
+      rows: $$('.row').length,
+      firstRowCards: cards.map(function (c) { return R($('.card-poster', c)); }),
+      names: cards.map(function (c) { return R($('.card-name', c)); }),
+      dock: R($('.dock')), topbar: R('#topbar' === '' ? null : $('#topbar')),
+      scrollH: $('#scroll') ? $('#scroll').scrollHeight : 0,
+      scrollClient: $('#scroll') ? $('#scroll').clientHeight : 0
+    };
+  };
+
+  load();
+})();

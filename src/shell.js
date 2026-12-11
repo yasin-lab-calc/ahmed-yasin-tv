@@ -1,0 +1,670 @@
+/* Shared chrome: the menu button, the dock, the drawer on wide screens,
+   the menu sheet on phones, the subscription card, and route navigation.
+   Every screen calls AYShell.init('home' | 'live' | ...) and gets the same
+   shell as the others, so a change lands everywhere at once. */
+(function (g) {
+  'use strict';
+
+  var ROUTES = {
+    home: 'home.html', live: 'live.html', films: 'films.html', series: 'series.html',
+    guide: 'guide.html', fav: 'favs.html', search: 'search.html', radio: 'radio.html', settings: 'settings.html',
+    account: 'account.html',
+    people: 'people.html', pair: 'pair/index.html', install: 'about.html',
+    'st-catalog': 'st-catalog.html',
+    player: 'player.html'
+  };
+
+  /* one list: the drawer, the sheet and the dock all read from it */
+  var ITEMS = [
+    { key: 'home',     label: 'الرئيسية',        dock: 'show', icon: '<path d="M4 10.5 12 4l8 6.5V20H4z"/>' },
+    { key: 'live',     label: 'مباشر',           dockLabel: 'البث المباشر', dock: 'more', icon: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="m8 3 4 3 4-3"/>' },
+    { key: 'films',    label: 'أفلام',           dockLabel: 'الأفلام', dock: 'more', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>' },
+    { key: 'series',   label: 'مسلسلات',         dockLabel: 'المسلسلات', dock: null,   icon: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M18 8v8M21 10v4"/>' },
+    { key: 'guide',    label: 'الجدول',          dock: 'show', icon: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>' },
+    { key: 'fav',      label: 'المفضلة',         dock: 'show', icon: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>' },
+    { key: 'account',  label: 'الملف الشخصي',    dock: 'show', icon: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>' },
+    { key: 'radio',    label: 'الراديو',         dock: 'more', icon: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="m7 9 9-4"/><circle cx="8" cy="14.5" r="2.2"/>' },
+    { key: 'quran',    label: 'القرآن',          dock: null,   icon: '<path d="M5 5h6a2 2 0 0 1 2 2v12H5zM19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4z"/>' },
+    { key: 'worship',  label: 'العبادات',        dockLabel: 'القرآن والعبادات', dock: 'more', icon: '<path d="M12 3v18M8 21h8M9 10a3 3 0 0 1 6 0v11"/>' },
+    { key: 'search',   label: 'البحث',           dock: null,   icon: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>' },
+    { key: 'settings', label: 'الإعدادات',       dock: 'more', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/>' }
+  ];
+
+  var DOCK_ICON = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"';
+  var MENU_ICON = 'viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+
+  /* One rule for every image in the app: if it fails to load it disappears and
+     whatever sits behind it (a letter, a gradient) is what he sees. A broken
+     image icon is never the answer. */
+  function imgFailed(t) {
+    if (!t || t.tagName !== 'IMG') return;
+    t.style.display = 'none';
+    t.setAttribute('data-img-off', '1');
+    if (t.parentNode && t.parentNode.classList) t.parentNode.classList.add('img-off');
+  }
+  document.addEventListener('error', function (e) { imgFailed(e.target); }, true);
+  /* a poster address that answers 200 with something that is not an image
+     decodes to nothing: no width, so it is treated as a failure too */
+  document.addEventListener('load', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && !t.naturalWidth) imgFailed(t);
+  }, true);
+
+  /* the settings the shell itself has to honour */
+  var STKEY = 'aytv.settings.v1';
+  function stg(k, d) {
+    try {
+      var v = JSON.parse(localStorage.getItem(STKEY)) || {};
+      return (k in v) ? v[k] : d;
+    } catch (e) { return d; }
+  }
+  function homeHidden() { return stg('showHome', true) === false; }
+
+  function arNum(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); });
+  }
+
+  /* «أضيف حديثًا»: the add date in whatever shape the panel sends it — unix
+     seconds, milliseconds, or a date string. A value that cannot be read is 0,
+     and 0 sorts last, never first. */
+  function addedTs(v) {
+    if (v == null || v === '') return 0;
+    if (typeof v === 'number') return v > 1e11 ? Math.floor(v / 1000) : (v > 1e9 ? Math.floor(v) : 0);
+    var s = String(v).replace(/^\s+|\s+$/g, '');
+    if (!s) return 0;
+    if (/^[0-9]+(\.[0-9]+)?$/.test(s)) {
+      var n = Number(s);
+      return n > 1e11 ? Math.floor(n / 1000) : (n > 1e9 ? Math.floor(n) : 0);
+    }
+    var m = s.match(/^([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})(?:[ T]([0-9]{1,2}):([0-9]{2})(?::([0-9]{2}))?)?/);
+    if (m) return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) / 1000);
+    m = s.match(/^([0-9]{1,2})[\/.]([0-9]{1,2})[\/.]([0-9]{4})/);
+    if (m) return Math.floor(Date.UTC(+m[3], +m[2] - 1, +m[1]) / 1000);
+    return 0;
+  }
+  function idOf(x) {
+    if (!x) return 0;
+    var v = (x.stream_id != null ? x.stream_id : (x.series_id != null ? x.series_id : x.id));
+    return Number(v) || 0;
+  }
+  /* newest added first; an item with no readable date goes after every dated
+     one, and only then does the id decide, so a panel that sends no date at
+     all still reads newest-first instead of oldest-first */
+  function byAdded(a, b) {
+    var da = addedTs(a && (a.added != null && a.added !== '' ? a.added : (a.last_modified || a.added_at))),
+        db = addedTs(b && (b.added != null && b.added !== '' ? b.added : (b.last_modified || b.added_at)));
+    if (db !== da) return db - da;
+    return idOf(b) - idOf(a);
+  }
+  /* how many items the «أُضيف حديثًا» row carries: his 7 / 14 / 30 */
+  function recentN() {
+    var n = Number(stg('recent', 14));
+    if (!isFinite(n) || n <= 0) n = 14;
+    return Math.min(60, Math.round(n));
+  }
+
+  function fmtDate(ts) {
+    var d = new Date(ts * 1000);
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate());
+  }
+
+  var active = 'home', toastEl = null, toastTimer = 0;
+
+  /* A failed call may never wipe a screen that already shows something.
+     The empty-state card is written only when the container is really empty. */
+  function failCard(sel, msg) {
+    var el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+    if (!el) return false;
+    if (el.querySelector('.pc, .lv, .card, .hero-slot, img, article')) return false;
+    el.innerHTML = '<div class="load-box"><p class="load-card">' + msg + '</p>' +
+      '<button class="load-retry" type="button" onclick="location.reload()">إعادة المحاولة</button></div>';
+    document.body.setAttribute('data-failed', '1');
+    return true;
+  }
+
+  /* one place decides what a failed call says. The panel refusing because
+     every connection is busy is a different sentence from a broken line. */
+  function errText(err, fallback) {
+    var fb = fallback || 'تعذّر تحميل المحتوى.';
+    if (err && err.limit) {
+      if (err.max > 0) {
+        return 'الاشتراك يسمح بـ ' + arNum(err.max) + (err.max === 1 ? ' اتصال واحد' : ' اتصالات') +
+          '، وكلها مستخدمة الآن. أغلق جهازًا آخر ثم أعد المحاولة.';
+      }
+      return 'الاشتراك لا يسمح باتصال إضافي الآن. أغلق جهازًا آخر ثم أعد المحاولة.';
+    }
+    return fb;
+  }
+
+  /* A title that was watched before asks where to start. Above five seconds
+     the saved position is real, so the choice is offered; at zero it just
+     plays. */
+  function resumePrompt(pos, onResume, onStart) {
+    var old = document.getElementById('resume-box');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement('div');
+    box.id = 'resume-box';
+    box.className = 'resume-box';
+    box.innerHTML =
+      '<div class="resume-card">' +
+        '<p class="resume-t">استكمال المشاهدة</p>' +
+        '<p class="resume-s">لديك موضع محفوظ في هذا العمل.</p>' +
+        '<button class="resume-b is-main" type="button" id="rs-continue">استكمال من حيث توقفت</button>' +
+        '<button class="resume-b" type="button" id="rs-start">البداية</button>' +
+      '</div>';
+    document.body.appendChild(box);
+    function close() { if (box.parentNode) box.parentNode.removeChild(box); }
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    document.getElementById('rs-continue').onclick = function () { close(); onResume(); };
+    document.getElementById('rs-start').onclick = function () { close(); onStart(); };
+  }
+
+  /* what the player saved for one title, in seconds */
+  function savedPos(id) {
+    try {
+      var all = JSON.parse(localStorage.getItem('aytv.pos.v1')) || {};
+      var it = all[String(id)];
+      return it && Number(it.pos) > 5 ? Number(it.pos) : 0;
+    } catch (e) { return 0; }
+  }
+
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2200);
+  }
+
+  /* the drawer, in the reference's order: the active playlist card first,
+     then the sections with their real counts, then the rest */
+  var DWSEC = [
+    { key: 'home',   label: 'الرئيسية' },
+    { key: 'live',   label: 'مباشر',    count: 'live' },
+    { key: 'films',  label: 'أفلام',     count: 'vod' },
+    { key: 'series', label: 'مسلسلات',  count: 'series' },
+    { key: 'search', label: 'قائمتي والبحث' }
+  ];
+  var DWMORE = [
+    { key: 'people',  label: 'الأشخاص المسموح لهم' },
+    { key: 'pair',    label: 'ربط الشاشة والموبايل' },
+    { key: 'install', label: 'التركيب على الأجهزة' },
+    { key: 'settings', label: 'الإعدادات' }
+  ];
+
+  function countTexts() {
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem('aytv.counts.v1')) || {}; } catch (e) { c = {}; }
+    return {
+      live: c.live ? arNum(c.live) + ' قناة' : '',
+      vod: c.vod ? arNum(c.vod) + ' فيلم' : '',
+      series: c.series ? arNum(c.series) + ' مسلسل' : ''
+    };
+  }
+
+  function dwCardHTML() {
+    var pl = window.AYStore ? window.AYStore.active() : null;
+    var cn = countTexts();
+    var sub = [cn.live, cn.vod, cn.series].filter(function (x) { return x; }).join(' · ');
+    var h = '<button class="dw-card" id="dw-pl-card" type="button" data-openpl="1">' +
+      '<span class="dw-av">' + (pl && pl.name ? pl.name.charAt(0) : 'A') + '</span>' +
+      '<span class="dw-txt"><span class="dw-name">' + (pl && (pl.name || pl.host) ? (pl.name || pl.host) : 'قائمة') + '</span>' +
+      '<span class="dw-sub">' + sub + '</span></span>' +
+      '<span class="dw-more"><svg ' + MENU_ICON + '><path d="M15 5l-7 7 7 7"/></svg></span></button>';
+    return h;
+  }
+
+  function dwListHTML() {
+    var cn = countTexts();
+    var h = '<nav class="drawer-list" id="drawer-list">';
+    var i, it, c;
+    for (i = 0; i < DWSEC.length; i++) {
+      it = DWSEC[i];
+      if (it.key === 'home' && homeHidden()) continue;
+      c = it.count ? cn[it.count] : '';
+      h += '<button class="drawer-item' + (it.key === active ? ' is-on' : '') + '" type="button" data-go="' + it.key + '">' +
+        '<svg ' + MENU_ICON + '>' + iconOf(it.key) + '</svg><span class="dw-l">' + it.label + '</span>' +
+        (c ? '<span class="dw-c">' + c + '</span>' : '') + '</button>';
+    }
+    h += '<button class="drawer-item" type="button" data-pl="1">' +
+      '<svg ' + MENU_ICON + '><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>' +
+      '<span class="dw-l">قوائم التشغيل</span></button>';
+    h += '<div class="dw-sep"></div>';
+    for (i = 0; i < DWMORE.length; i++) {
+      it = DWMORE[i];
+      h += '<button class="drawer-item' + (it.key === active ? ' is-on' : '') + '" type="button" data-go="' + it.key + '">' +
+        '<svg ' + MENU_ICON + '>' + iconOf(it.key) + '</svg><span class="dw-l">' + it.label + '</span></button>';
+    }
+    return h + '</nav>';
+  }
+
+  function drawerHTML() { return dwListHTML(); }
+
+  function refreshDrawer() {
+    var list = document.getElementById('drawer-list');
+    if (list) list.outerHTML = dwListHTML();
+  }
+
+  function iconOf(key) {
+    var i;
+    for (i = 0; i < ITEMS.length; i++) if (ITEMS[i].key === key) return ITEMS[i].icon;
+    if (key === 'people') return '<circle cx="12" cy="9" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/>';
+    if (key === 'pair') return '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>';
+    if (key === 'install') return '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>';
+    return '';
+  }
+
+  function menuHTML() {
+    var h = '', i, it;
+    for (i = 0; i < ITEMS.length; i++) {
+      it = ITEMS[i];
+      h += '<button class="drawer-item' + (it.key === active ? ' is-on' : '') + '" type="button" data-go="' + it.key + '">' +
+        '<svg ' + MENU_ICON + '>' + it.icon + '</svg><span>' + it.label + '</span></button>';
+    }
+    /* the playlists live here now that the swap circle is gone */
+    h += '<div class="dw-sep"></div>' +
+      '<button class="drawer-item" type="button" data-pl="1">' +
+      '<svg ' + MENU_ICON + '><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>' +
+      '<span>قوائم التشغيل</span></button>';
+    return h;
+  }
+
+  /* the dock order is fixed and separate from the drawer order */
+  var DOCK = ['home', 'live', 'films', 'series', 'account'];
+
+  function contentHTML() {
+    var rows = [
+      { go: 'live', t: 'البث المباشر' },
+      { go: 'films', t: 'الأفلام' },
+      { go: 'series', t: 'المسلسلات' },
+      { go: 'st-catalog', t: 'إدارة التصنيفات' }
+    ];
+    var h = '', i;
+    for (i = 0; i < rows.length; i++) {
+      h += '<button class="drawer-item" type="button" data-go="' + rows[i].go + '">' +
+        '<svg ' + MENU_ICON + '>' + iconOf(rows[i].go) + '</svg><span>' + rows[i].t + '</span></button>';
+    }
+    return h;
+  }
+
+  /* the menu opens under the button that opened it, never at the far edge:
+     its position comes from that button's own rect and is clamped to the
+     viewport, and it follows the button if the bar reflows or the screen
+     turns */
+  function placeContent() {
+    var c = document.getElementById('content');
+    var b = document.getElementById('btn-pl');
+    if (!c || !b) return;
+    var r = b.getBoundingClientRect();
+    var w = Math.min(280, window.innerWidth - 24);
+    c.style.width = w + 'px';
+    var left = r.left;
+    if (left + w > window.innerWidth - 8) left = window.innerWidth - w - 8;
+    if (left < 8) left = 8;
+    c.style.left = Math.round(left) + 'px';
+    c.style.right = 'auto';
+    c.style.top = Math.round(r.bottom + 6) + 'px';
+    c.style.bottom = 'auto';
+  }
+
+  function toggleContent(force) {
+    var c = document.getElementById('content');
+    var b = document.getElementById('btn-pl');
+    if (!c) return;
+    var open = typeof force === 'boolean' ? force : !c.classList.contains('is-on');
+    if (open) placeContent();
+    c.classList.toggle('is-on', open);
+    c.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (b) b.classList.toggle('is-on', open);
+  }
+
+  function playlistHTML() {
+    var items = window.AYStore ? window.AYStore.list() : [];
+    var pl = window.AYStore ? window.AYStore.active() : null;
+    var one = items.length <= 1;
+    var actName = pl && (pl.name || pl.host) ? (pl.name || pl.host) : '—';
+    var h = '<div class="sh-head"><button class="sh-x" type="button" data-closepl="1" aria-label="إغلاق">×</button>' +
+      '<h2 class="sh-title">قوائم التشغيل <span class="sh-dot">·</span> <span class="sh-n">' +
+      (one ? 'قائمة واحدة' : items.length === 2 ? 'قائمتان' : arNum(items.length) + ' قوائم') + '</span></h2></div>';
+    h += '<input class="sh-search" id="pl-search" type="search" placeholder="ابحث باسم القائمة أو السيرفر">';
+    h += '<div class="sh-state"><span class="sh-pill">متصل</span>' +
+      '<span class="sh-from">يعمل الآن من: <b>' + actName + '</b></span></div>';
+    h += '<p class="sh-note">عند تبديل القائمة يعيد التطبيق التحميل من السيرفر الجديد.</p>';
+    h += '<div class="sh-rows" id="pl-rows">';
+    var i, it, on;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      on = pl && it.id === pl.id;
+      h += '<div class="sh-row' + (on ? ' is-on' : '') + '" data-pl="' + it.id + '">' +
+        '<span class="sh-ic"><svg ' + MENU_ICON + '><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>' +
+        '<span class="sh-txt"><span class="sh-name">' + (it.name || it.host || 'قائمة') +
+        (on ? ' <span class="sh-badge">تعمل الآن</span>' : '') + '</span>' +
+        '<span class="sh-url" dir="ltr">' + String(it.host || '') + '</span></span>' +
+        '<button class="sh-edit" type="button" data-editpl="' + it.id + '" aria-label="تعديل">' +
+        '<svg ' + MENU_ICON + '><path d="M4 20h4l10-10-4-4L4 16z"/></svg></button></div>';
+    }
+    h += '</div>';
+    h += '<button class="sh-add" type="button" data-addpl="1">إضافة قائمة</button>';
+    return h;
+  }
+
+  function dockHTML() {
+    var h = '<button class="search-circle" id="btn-search" type="button" data-go="search" aria-label="بحث">' +
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>' +
+      '<nav class="dock-pill" id="dock-pill">';
+    var d, i, it, cls;
+    for (d = 0; d < DOCK.length; d++) {
+      it = null;
+      for (i = 0; i < ITEMS.length; i++) if (ITEMS[i].key === DOCK[d]) it = ITEMS[i];
+      if (!it) continue;
+      if (it.key === 'home' && homeHidden()) continue;
+      cls = 'dock-item' + (it.key === active ? ' is-on' : '');
+      h += '<button class="' + cls + '" type="button" data-go="' + it.key + '">' +
+        '<svg ' + DOCK_ICON + '>' + it.icon + '</svg><span>' + (it.dockLabel || it.label) + '</span></button>';
+    }
+    return h + '</nav>';
+  }
+
+  /* the top bar shipped one pill with a chevron and a hamburger. The chevron
+     becomes its own button: it opens the quick section list. */
+  /* three controls, one job each: the pill opens the playlists, the circle next
+     to it jumps to the next playlist, the hamburger opens the sections */
+  var FILM = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 12h18"/></svg>';
+  var CHEV = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>';
+  var SWAP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>';
+
+  function splitPill() {
+    var ham = document.getElementById('btn-drawer');
+    if (!ham || document.getElementById('btn-pl')) return;
+    var chev = ham.querySelector('svg');
+    var sep = ham.querySelector('.pill-sep');
+    if (chev && chev.parentNode) chev.parentNode.removeChild(chev);
+    if (sep && sep.parentNode) sep.parentNode.removeChild(sep);
+
+    var pill = document.createElement('button');
+    pill.className = 'pill pl-pill';
+    pill.id = 'btn-pl';
+    pill.type = 'button';
+    pill.setAttribute('aria-label', 'قوائم التشغيل');
+    pill.innerHTML = CHEV + FILM;
+
+    var swap = document.createElement('button');
+    swap.className = 'circle swap-btn';
+    swap.id = 'btn-swap';
+    swap.type = 'button';
+    swap.setAttribute('aria-label', 'تبديل القائمة');
+
+    ham.parentNode.insertBefore(pill, ham);
+    ham.parentNode.insertBefore(swap, ham);
+    paintSwap(swap);
+  }
+
+  /* the circle next to the pill: with two lists or more it switches to the
+     next one; with a single list it opens the playlists panel, so the button
+     is never inert */
+  function paintSwap(b) {
+    if (!b) return;
+    var n = window.AYStore ? window.AYStore.list().length : 0;
+    b.setAttribute('aria-label', n > 1 ? 'تبديل القائمة' : 'قوائم التشغيل');
+    b.innerHTML = SWAP;
+  }
+
+  function nextPlaylist() {
+    if (!window.AYStore) return false;
+    var items = window.AYStore.list(), pl = window.AYStore.active(), i, idx = -1;
+    if (items.length < 2 || !pl) return false;
+    for (i = 0; i < items.length; i++) if (items[i].id === pl.id) idx = i;
+    var next = items[(idx + 1) % items.length];
+    if (window.AYStore.use(next.id)) {
+      try { sessionStorage.setItem('aytv.switched', next.name || next.host || ''); } catch (e) {}
+      location.href = 'home.html';
+      return true;
+    }
+    return false;
+  }
+
+  function toggleQuick(force) {
+    var q = document.getElementById('quick');
+    var b = document.getElementById('btn-quick');
+    if (!q) return;
+    if (force === undefined) {
+      var list = document.getElementById('quick-list');
+      if (list && !q.classList.contains('is-on')) list.innerHTML = playlistHTML();
+    }
+    var open = typeof force === 'boolean' ? force : !q.classList.contains('is-on');
+    q.classList.toggle('is-on', open);
+    q.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (b) b.classList.toggle('is-on', open);
+  }
+
+  function buildChrome() {
+    var app = document.getElementById('app');
+    splitPill();
+    var dock = document.createElement('div');
+    dock.className = 'dock';
+    dock.id = 'dock';
+    dock.innerHTML = dockHTML();
+    app.appendChild(dock);
+
+    var wrap = document.createElement('div');
+    wrap.innerHTML =
+      '<div class="scrim" id="scrim"></div>' +
+      '<aside class="drawer" id="drawer" aria-hidden="true">' +
+        '<div class="drawer-head"><span class="brand-name">Yasin Play</span></div>' +
+        drawerHTML() +
+        '<div class="sub-card" id="sub-card">' +
+          '<span class="sub-owner" id="sub-owner">Ahmed Yasin</span>' +
+          '<span class="sub-role">المالك والمطوّر</span>' +
+          '<span class="sub-list" id="sub-list">—</span>' +
+          '<span class="sub-days" id="sub-days"></span>' +
+          '<span class="sub-range" id="sub-range"></span>' +
+        '</div>' +
+      '</aside>' +
+      '<div class="sheet" id="sheet" aria-hidden="true"><div class="sheet-panel">' +
+        '<div class="sheet-grip"></div><nav class="sheet-list" id="sheet-list">' + menuHTML() + '</nav>' +
+      '</div></div>' +
+      /* the pill: content. The playlists live behind the swap circle. */
+      '<div class="quick content-pop" id="content" aria-hidden="true">' +
+        '<nav class="content-list">' + contentHTML() + '</nav>' +
+      '</div>' +
+      /* the swap circle: the playlists he has, switch or add */
+      '<div class="quick" id="quick" aria-hidden="true">' +
+        '<nav class="quick-list" id="quick-list">' + playlistHTML() + '</nav>' +
+      '</div>';
+    while (wrap.firstChild) document.body.appendChild(wrap.firstChild);
+  }
+
+  function saveCounts(live, vod, series) {
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem('aytv.counts.v1')) || {}; } catch (e) { c = {}; }
+    if (live) c.live = live;
+    if (vod) c.vod = vod;
+    if (series) c.series = series;
+    try { localStorage.setItem('aytv.counts.v1', JSON.stringify(c)); } catch (e) {}
+  }
+
+  function fillSub() {
+    var pl = g.AYStore ? g.AYStore.active() : null;
+    var owner = document.getElementById('sub-owner');
+    if (!owner) return;
+    owner.textContent = 'Ahmed Yasin';
+    document.getElementById('sub-list').textContent = (pl && pl.name) ? pl.name : '—';
+    var exp = Number((pl && pl.exp) || 0);
+    var since = Number((pl && pl.since) || 0);
+    var days = document.getElementById('sub-days');
+    var range = document.getElementById('sub-range');
+    if (exp > 0) {
+      var left = Math.ceil((exp * 1000 - Date.now()) / 86400000);
+      days.textContent = left > 0 ? 'باقي ' + arNum(left) + ' يوم' : 'انتهى الاشتراك';
+      days.style.display = '';
+      range.textContent = 'من ' + (since > 0 ? fmtDate(since) : '—') + ' إلى ' + fmtDate(exp);
+      range.style.display = '';
+    } else {
+      days.style.display = 'none';
+      range.style.display = 'none';
+    }
+  }
+
+  function toggleDrawer(open) {
+    refreshDrawer();   /* counts and the active name may have changed since load */
+    var on_ = open === undefined ? !document.body.classList.contains('drawer-open') : open;
+    document.body.classList.toggle('drawer-open', on_);
+    var d = document.getElementById('drawer');
+    d.classList.toggle('is-on', on_);
+    d.setAttribute('aria-hidden', on_ ? 'false' : 'true');
+    document.getElementById('scrim').classList.toggle('is-on', on_);
+  }
+
+  function toggleSheet(open) {
+    var s = document.getElementById('sheet');
+    var on_ = open === undefined ? !s.classList.contains('is-on') : open;
+    s.classList.toggle('is-on', on_);
+    s.setAttribute('aria-hidden', on_ ? 'false' : 'true');
+    document.getElementById('scrim').classList.toggle('is-on', on_);
+  }
+
+  function go(key) {
+    if (!key || key === active) { toggleDrawer(false); toggleSheet(false); return; }
+    var path = ROUTES[key];
+    if (path) { location.href = path; return; }
+    toast('قريبًا');
+  }
+
+  function on(el, ev, fn) { if (el) el.addEventListener(ev, fn, false); }
+
+  g.AYShell = {
+    init: function (key) {
+      active = key || 'home';
+      /* «أسماء محتوى أكبر» is one class on the body; the CSS does the rest */
+      if (stg('bigNames', false)) document.body.classList.add('big-names');
+      /* the footer carries the build: the commit it was cut from and the minute,
+         so a photo of any screen says which build is on the device */
+      if (window.AY_BUILD) {
+        var feet = document.querySelectorAll('.st-foot, .w-note');
+        for (var fi = 0; fi < feet.length; fi++) {
+          feet[fi].innerHTML = 'Yasin Play · نسخة البناء <bdi dir="ltr">' +
+            String(window.AY_BUILD).replace(/[<>&]/g, '') + '</bdi>';
+        }
+      }
+      buildChrome();
+      fillSub();
+      /* after a swap, say which list is now running */
+      try {
+        var sw = sessionStorage.getItem('aytv.switched');
+        if (sw) {
+          sessionStorage.removeItem('aytv.switched');
+          setTimeout(function () { toast('تم التبديل إلى ' + sw); }, 500);
+        }
+      } catch (e) {}
+
+      on(document.getElementById('btn-drawer'), 'click', function () {
+        if (window.innerWidth >= 900) toggleDrawer(); else toggleSheet();
+      });
+      on(document.getElementById('scrim'), 'click', function () { toggleDrawer(false); toggleSheet(false); });
+      on(window, 'resize', function () {
+        var c = document.getElementById('content');
+        if (c && c.classList.contains('is-on')) placeContent();
+      });
+      on(document.getElementById('btn-swap'), 'click', function (e) {
+        e.stopPropagation();
+        toggleContent(false);
+        if (nextPlaylist()) return;
+        toggleQuick(true);
+      });
+      on(document.getElementById('btn-pl'), 'click', function (e) {
+        e.stopPropagation();
+        toggleContent();
+      });
+      on(document, 'click', function (e) {
+        var q = document.getElementById('quick');
+        var c = document.getElementById('content');
+        var t = e.target, insideQ = false, insideC = false;
+        while (t) {
+          if (q && t === q) insideQ = true;
+          if (c && t === c) insideC = true;
+          if (t.id === 'btn-pl') insideC = true;
+          t = t.parentNode;
+        }
+        if (q && q.classList.contains('is-on') && !insideQ) toggleQuick(false);
+        if (c && c.classList.contains('is-on') && !insideC) toggleContent(false);
+      });
+      on(document.getElementById('sheet'), 'click', function (e) {
+        var row = e.target.closest ? e.target.closest('[data-pl]') : null;
+        if (row) { e.stopPropagation(); toggleSheet(false); toggleQuick(true); return; }
+        if (e.target === document.getElementById('sheet')) toggleSheet(false);
+      });
+      on(document.getElementById('drawer'), 'click', function (e) {
+        var row = e.target.closest ? e.target.closest('[data-pl]') : null;
+        if (row) { e.stopPropagation(); toggleDrawer(false); toggleSheet(false); toggleQuick(true); }
+      });
+      on(document, 'click', function (e) {
+        var t = e.target;
+        while (t && t !== document) {
+          if (t.getAttribute && t.getAttribute('data-pl')) {
+            var id = t.getAttribute('data-pl');
+            toggleQuick(false);
+            if (window.AYStore && window.AYStore.use(id)) location.href = 'home.html';
+            return;
+          }
+          if (t.getAttribute && t.getAttribute('data-openpl')) {
+            var q = document.getElementById('quick');
+            var list = document.getElementById('quick-list');
+            if (list) list.innerHTML = playlistHTML();
+            if (q) { q.classList.add('is-on'); q.setAttribute('aria-hidden', 'false'); }
+            toggleDrawer(false);
+            return;
+          }
+          if (t.getAttribute && t.getAttribute('data-closepl')) {
+            var q2 = document.getElementById('quick');
+            if (q2) { q2.classList.remove('is-on'); q2.setAttribute('aria-hidden', 'true'); }
+            return;
+          }
+          if (t.getAttribute && t.getAttribute('data-editpl')) {
+            toast('تعديل القائمة سيكون في الخطوة القادمة');
+            return;
+          }
+          if (t.getAttribute && t.getAttribute('data-addpl')) {
+            toggleQuick(false);
+            location.href = 'index.html?add=1';
+            return;
+          }
+          if (t.getAttribute && t.getAttribute('data-pl')) {
+            toggleDrawer(false); toggleSheet(false); toggleQuick(true); return;
+          }
+          if (t.getAttribute && t.getAttribute('data-go')) { toggleQuick(false); go(t.getAttribute('data-go')); return; }
+          t = t.parentNode;
+        }
+      });
+      on(document, 'keydown', function (e) {
+        if (e.key === 'Escape') { toggleDrawer(false); toggleSheet(false); toggleQuick(false); }
+      });
+    },
+    toast: toast,
+    addedTs: addedTs,
+    idOf: idOf,
+    byAdded: byAdded,
+    recentN: recentN,
+    failCard: failCard,
+    errText: errText,
+    resumePrompt: resumePrompt,
+    savedPos: savedPos,
+    saveCounts: saveCounts,
+    arNum: arNum,
+    /* the settings a screen actually honours read through one place, so a
+       switch that saves and a screen that shows are never two different
+       answers */
+    setting: function (k, d) {
+      try {
+        var v = JSON.parse(localStorage.getItem('aytv.settings.v1')) || {};
+        return (k in v) ? v[k] : d;
+      } catch (e) { return d; }
+    },
+    toggleDrawer: toggleDrawer,
+    toggleSheet: toggleSheet
+  };
+})(window);
