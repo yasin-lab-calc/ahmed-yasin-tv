@@ -103,12 +103,12 @@
 
   /* the panel refusing because every connection is busy: this is the
      documented answer, and it deserves its own words on screen */
+  /* a connection limit is what the panel says it is. 401 and 403 are refused
+     credentials, not a busy account: telling him «كل الاتصالات مستخدمة» for a
+     blocked subscription sends him to fix the wrong thing. */
   function isBusy(err, text, j) {
-    if (err) {
-      if (err.status === 401 || err.status === 403 || err.status === 429) return true;
-      return false;
-    }
-    if (j && j.user_info && Number(j.user_info.auth) === 0) return true;
+    if (err) return err.status === 429;
+    if (j && j.user_info && Number(j.user_info.auth) === 0) return false;
     if (typeof text === 'string' && text.indexOf('USER_ALREADY_CONNECTED') > -1) return true;
     return false;
   }
@@ -156,10 +156,13 @@
             return;
           }
           learn(j);
+          /* the panel says the login is wrong: that is not a connection limit,
+             and telling him «كل الاتصالات مستخدمة» for a bad password sends him
+             to fix the wrong thing */
           if (j.user_info && Number(j.user_info.auth) === 0) {
             note(action, ms, 'auth 0');
             release();
-            cb(busyError());
+            cb({ auth: true, status: Number(j.user_info.status || 0) });
             return;
           }
           if (!j || (!Array.isArray(j) && !opts.obj && !j.user_info)) {

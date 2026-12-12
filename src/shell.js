@@ -153,6 +153,12 @@
     }
     /* the server itself is not answering: one sentence he can act on, and the
        retry that sits under it */
+    if (err && err.auth) {
+      return 'بيانات الدخول مش مقبولة. راجع اسم المستخدم وكلمة السر في الإعدادات.';
+    }
+    if (err && (err.status === 401 || err.status === 403)) {
+      return 'السيرفر رفض الطلب. راجع الاشتراك أو بيانات الدخول.';
+    }
     if (err && (err.net || err.timeout || err.status === 0)) {
       return 'السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.';
     }
