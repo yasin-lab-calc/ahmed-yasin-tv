@@ -39,13 +39,18 @@
     return arNum(n) + ' ' + many;
   }
 
+  /* the count in the header is the real number of matches; the row itself
+     carries the first 24 of them. Capping the count at 24 told him a 300-film
+     match was a 24-film one. */
   function match(list, q) {
-    var out = [], i;
+    var out = [], total = 0, i;
     for (i = 0; i < list.length; i++) {
-      if (names(list[i]).indexOf(q) !== -1) out.push(list[i]);
-      if (out.length >= 24) break;
+      if (names(list[i]).indexOf(q) !== -1) {
+        total++;
+        if (out.length < 24) out.push(list[i]);
+      }
     }
-    return out;
+    return { list: out, total: total };
   }
 
   /* a poster that never arrives must not leave an empty square: the first
@@ -103,24 +108,24 @@
     var chs = match(state.ch, q);
     var vods = match(state.vod, q);
     var sers = match(state.ser, q);
-    var total = chs.length + vods.length + sers.length;
+    var total = chs.total + vods.total + sers.total;
 
     $('#sr-hint').textContent = total ? '' : 'لا توجد نتائج لـ «' + state.q + '».';
     $('#sr-hint').style.display = total ? 'none' : '';
 
     var h = '';
-    if (chs.length) {
-      h += group('قنوات', arNum(chs.length),
+    if (chs.total) {
+      h += group('قنوات', arNum(chs.total),
         '<div class="sr-chans">' +
-        chs.map(chHTML).join('') + '</div>');
+        chs.list.map(chHTML).join('') + '</div>');
     }
-    if (vods.length) {
-      h += group('أفلام', arNum(vods.length),
-        '<div class="sr-row">' + vods.map(function (it) { return cardHTML(it, 'vod'); }).join('') + '</div>');
+    if (vods.total) {
+      h += group('أفلام', arNum(vods.total),
+        '<div class="sr-row">' + vods.list.map(function (it) { return cardHTML(it, 'vod'); }).join('') + '</div>');
     }
-    if (sers.length) {
-      h += group('مسلسلات', arNum(sers.length),
-        '<div class="sr-row">' + sers.map(function (it) { return cardHTML(it, 'ser'); }).join('') + '</div>');
+    if (sers.total) {
+      h += group('مسلسلات', arNum(sers.total),
+        '<div class="sr-row">' + sers.list.map(function (it) { return cardHTML(it, 'ser'); }).join('') + '</div>');
     }
     box.innerHTML = h;
     document.body.setAttribute('data-results', String(total));
