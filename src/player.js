@@ -577,6 +577,33 @@
     return out;
   }
 
+  /* the episodes of the series being watched, and where he is in them: the
+     player needs this to offer «الحلقة التالية» instead of sending him back to
+     a list to find it */
+  var EPS = [], EPI = -1, SERID = '';
+
+  function playEpisode(ep) {
+    var pl = window.AYStore ? window.AYStore.active() : null;
+    if (!ep || !pl) return;
+    q.ep = '1';
+    q.id = ep.id;
+    q.title = ((EPS.length && q.seriesName) || q.title || '') + ' — الحلقة ' + (ep.episode_num || 1);
+    q.ext = ep.container_extension || '';
+    state.pos = 0;
+    var cands = [];
+    try { cands = window.AYData.epCandidates(pl, ep); } catch (e) { cands = []; }
+    if (!cands || !cands.length) { showPlayErr('مفيش رابط للحلقة', 'البانل ما رجّعش عنوانًا للحلقة.'); return; }
+    clearFailures();
+    startQueue(cands[0]);
+  }
+
+  function nextEpisode() {
+    if (EPI < 0 || EPI + 1 >= EPS.length) return false;
+    EPI++;
+    playEpisode(EPS[EPI]);
+    return true;
+  }
+
   function startSeries(sid) {
     var pl = window.AYStore ? window.AYStore.active() : null;
     if (!pl || !window.AYData || !window.AYData.seriesInfo) { showPlayErr('مفيش قائمة شغالة', 'افتح قائمة الأول.'); return; }
@@ -592,6 +619,11 @@
         var rec = pos[String(eps[k].id)];
         if (rec && Number(rec.pos) > 5 && Number(rec.ts) > best) { best = Number(rec.ts); pick = eps[k]; at = Number(rec.pos); }
       }
+      EPS = eps;
+      EPI = 0;
+      SERID = sid;
+      for (k = 0; k < eps.length; k++) if (eps[k] === pick) EPI = k;
+      q.seriesName = (data.info && data.info.name) || q.title || '';
       var name = ((data.info && data.info.name) || q.title || '') + ' — الحلقة ' + (pick.episode_num || 1);
       q.ep = '1';
       q.id = pick.id;
@@ -972,7 +1004,7 @@
     audio: [['off', 'إيقاف'], ['Arabic', 'عربي'], ['English', 'إنجليزي']]
   };
   var MORE = [['qual', 'الجودة'], ['speed', 'سرعة التشغيل'], ['aspect', 'نسبة العرض'],
-    ['subs', 'الترجمة'], ['audio', 'الصوت'], ['multi', 'تعدد الشاشات'], ['info', 'معلومات البث']];
+    ['subs', 'الترجمة'], ['audio', 'الصوت'], ['cast', 'الكاست'], ['lock', 'قفل الشاشة']];
 
   function labelOf(k) {
     var list = LISTS[k] || [], i;
@@ -988,17 +1020,138 @@
     } catch (e) {}
   }
 
+  /* ---------- cast ----------
+     The television in the room is the best screen in the house and the phone is
+     what he is holding. Two protocols answer on the wire — Chromecast and DLNA —
+     and the shell owns both. Every call goes through castApi, which uses the
+     unified call when the shell has one and the per-protocol calls otherwise, so
+     the same screen works on both builds. */
+  var CAST = { list: [], busy: false, connected: '', via: '' };
+
+  function hasFn(n) {
+    return !!(window.AYNative && typeof window.AYNative[n] === 'function');
+  }
+
+  function parseJson(raw, dflt) {
+    if (raw === null || raw === undefined || raw === '') return dflt;
+    if (typeof raw === 'object') return raw;
+    try { return JSON.parse(String(raw)); } catch (e) { return dflt; }
+  }
+
+  var castApi = {
+    unified: function () { return hasFn('cast'); },
+    /* one list, both protocols, each device tagged with the way to reach it */
+    devices: function () {
+      var out = [], cast = [], dlna = [];
+      if (hasFn('castDevices')) cast = parseJson(window.AYNative.castDevices(), []) || [];
+      if (hasFn('dlnaDevices')) dlna = parseJson(window.AYNative.dlnaDevices(), []) || [];
+      var i;
+      for (i = 0; i < cast.length; i++) {
+        out.push({ id: String(cast[i].id || ''), name: cast[i].name || cast[i].model || 'شاشة', kind: 'cast' });
+      }
+      for (i = 0; i < dlna.length; i++) {
+        out.push({ id: String(dlna[i].id || ''), name: dlna[i].name || 'شاشة', kind: 'dlna' });
+      }
+      return out;
+    },
+    scan: function () {
+      if (hasFn('castScan')) { try { window.AYNative.castScan(); } catch (e) {} }
+      if (hasFn('dlnaScan')) { try { window.AYNative.dlnaScan(); } catch (e) {} }
+    },
+    /* select then send: a cast route has to be chosen before anything goes to it */
+    send: function (dev, url, title) {
+      if (!dev || !url) return false;
+      var live = /\/live\//i.test(url) || /\.m3u8(\?|$)/i.test(url);
+      var ctype = /\.m3u8(\?|$)/i.test(url) ? 'application/x-mpegURL' : 'video/mp4';
+      try {
+        if (dev.kind === 'cast' && hasFn('castSelect') && hasFn('castSend')) {
+          window.AYNative.castSelect(dev.id);
+          window.AYNative.castSend(url, title || '', ctype, live);
+          return true;
+        }
+        if (dev.kind === 'dlna' && hasFn('dlnaSend')) {
+          var r = parseJson(window.AYNative.dlnaSend(dev.id, url, title || ''), null);
+          if (r && r.ok === false) return false;
+          return true;
+        }
+      } catch (e) { return false; }
+      return false;
+    },
+    stop: function () {
+      try {
+        if (CAST.via === 'cast' && hasFn('castCmd')) { window.AYNative.castCmd('stop'); return; }
+        if (CAST.via === 'dlna' && hasFn('dlnaCmd')) { window.AYNative.dlnaCmd(CAST.connectedId || '', 'stop', 0); return; }
+        if (hasFn('castCmd')) window.AYNative.castCmd('stop');
+      } catch (e) {}
+    },
+    connected: function () {
+      if (hasFn('castState')) {
+        var st = parseJson(window.AYNative.castState(), null);
+        if (st && st.connected) return true;
+      }
+      return !!CAST.connected;
+    }
+  };
+
+  function castPaint() {
+    var box = document.getElementById('cast-box');
+    if (!box) return;
+    if (!hasFn('castDevices') && !hasFn('dlnaScan') && !hasFn('castScan')) {
+      box.innerHTML = '<span>الكاست محتاج نسخة التطبيق على نفس شبكة التلفزيون.</span>';
+      return;
+    }
+    if (CAST.busy) { box.innerHTML = '<span>بندوّر…</span>'; return; }
+    var list = CAST.list || [], h = '', i;
+    if (CAST.connected) {
+      h += '<span class="cast-on">متصل بـ ' + CAST.connected + '</span>' +
+        '<button class="opt row" type="button" data-k="cast-stop"><span>فصل</span><b>إيقاف الإرسال</b></button>';
+    }
+    if (!list.length) {
+      box.innerHTML = h + '<span>مفيش أجهزة ظاهرة على الشبكة. اتأكد إن التلفزيون شغال وعلى نفس الواي فاي.</span>';
+      return;
+    }
+    for (i = 0; i < list.length; i++) {
+      h += '<button class="opt row" type="button" data-k="cast-to" data-v="' + String(list[i].id) + '" data-kind="' + list[i].kind + '">' +
+        '<span>' + list[i].name + '</span><b>' + (list[i].kind === 'cast' ? 'كروم كاست' : 'DLNA') + '</b></button>';
+    }
+    box.innerHTML = h;
+  }
+
+  function castScan() {
+    CAST.busy = true; castPaint();
+    castApi.scan();
+    /* the shell answers by event; if it does not, the device list still answers */
+    setTimeout(function () {
+      CAST.list = castApi.devices();
+      CAST.busy = false;
+      castPaint();
+    }, 1200);
+  }
+
   function paintSheet() {
     var h = '', i, list;
     try { document.body.setAttribute('data-sheet', sheetTab); } catch (e) {}
     if (sheetTab === 'more') {
       $('#sheet-title').textContent = 'المزيد';
+      if (EPS.length && EPI + 1 < EPS.length) {
+        h += '<button class="opt row next-ep" type="button" data-k="next-ep"><span>الحلقة التالية</span>' +
+          '<b>' + (EPS[EPI + 1].episode_num || EPI + 2) + '</b></button>';
+      }
       for (i = 0; i < MORE.length; i++) {
         var k = MORE[i][0];
         var val = k === 'multi' ? 'شاشة واحدة' : (k === 'info' ? '' : labelOf(k));
         h += '<button class="opt row" type="button" data-k="' + k + '"><span>' + MORE[i][1] + '</span>' +
           '<b>' + val + '</b></button>';
       }
+    } else if (sheetTab === 'cast') {
+      $('#sheet-title').textContent = 'الكاست';
+      h += '<div class="sheet-info" id="cast-box"><span>بندوّر على أجهزة على الشبكة…</span></div>' +
+        '<button class="opt row" type="button" data-k="cast-scan"><span>دوّر تاني</span><b>تحديث</b></button>';
+      setTimeout(castPaint, 30);
+    } else if (sheetTab === 'lock') {
+      $('#sheet-title').textContent = 'قفل الشاشة';
+      h += '<p class="sheet-note">القفل بيمنع أي لمسة تفتح حاجة بالغلط. المس الشاشة مرتين أو اضغط «فتح».</p>' +
+        '<button class="opt row" type="button" data-k="lock-on"><span>اقفل الشاشة</span><b>منع اللمس</b></button>';
     } else if (sheetTab === 'info') {
       $('#sheet-title').textContent = 'معلومات البث';
       h += '<div class="sheet-info">' +
@@ -1089,12 +1242,42 @@
     if (!b) return;
     var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
     if (k === 'back') { sheetTab = 'more'; paintSheet(); return; }
-    if (k === 'info') { sheetTab = 'info'; paintSheet(); return; }
+    if (k === 'next-ep') { closeSheet(); nextEpisode(); return; }
+    if (k === 'cast-scan') { castScan(); return; }
+    if (k === 'cast-stop') {
+      castApi.stop();
+      CAST.connected = ''; CAST.via = '';
+      if (window.AYShell && window.AYShell.toast) window.AYShell.toast('اتفصل عن التلفزيون');
+      castPaint();
+      return;
+    }
+    if (k === 'cast-to') {
+      var dev = null, di;
+      for (di = 0; di < (CAST.list || []).length; di++) {
+        if (String(CAST.list[di].id) === String(v)) dev = CAST.list[di];
+      }
+      if (!dev) return;
+      var addr = attempt.url || q.src || '';
+      var ok = castApi.send(dev, addr, q.title || '');
+      CAST.connected = ok ? dev.name : '';
+      CAST.connectedId = dev.id;
+      CAST.via = dev.kind;
+      if (window.AYShell && window.AYShell.toast) {
+        window.AYShell.toast(ok ? 'بيتبعت على ' + dev.name : 'مقدرتش أوصل لـ' + dev.name);
+      }
+      castPaint();
+      return;
+    }
+    if (k === 'lock-on') {
+      lockScreen(true);
+      closeSheet();
+      return;
+    }
     if (k === 'multi') {
       if (window.AYShell && window.AYShell.toast) window.AYShell.toast('تعدد الشاشات يعمل في نسخة التلفاز');
       return;
     }
-    if (k) { sheetTab = k; paintSheet(); return; }
+    if (k) { sheetTab = k; paintSheet(); if (k === 'cast') castScan(); return; }
     if (v == null) return;
     chosen[sheetTab] = v;
     if (sheetTab === 'speed' && vid) { try { vid.playbackRate = Number(v); } catch (e) {} }
@@ -1103,7 +1286,99 @@
     paintSheet();
   });
 
+  /* ---------- gestures ----------
+     On a phone the hand is on the picture, not on a slider: up and down on the
+     right half is the volume, on the left half is the brightness. A small chip
+     says what moved, and it fades on its own. */
+  var GEST = { on: false, x: 0, y: 0, base: 0, side: '', hud: 0 };
+
+  function hud(text) {
+    var el = document.getElementById('ay-hud');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ay-hud';
+      el.className = 'ay-hud';
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.classList.add('is-on');
+    clearTimeout(GEST.hud);
+    GEST.hud = setTimeout(function () { el.classList.remove('is-on'); }, 900);
+  }
+
+  function brightOverlay() {
+    var el = document.getElementById('ay-bright');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ay-bright';
+      el.className = 'ay-bright';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function gestures() {
+    var stage = document.getElementById('video') || document.body;
+    var start = function (ev) {
+      var t = (ev.touches && ev.touches[0]) || ev;
+      if (!t || t.clientX == null) return;
+      var w = window.innerWidth || 1;
+      GEST.on = true; GEST.x = t.clientX; GEST.y = t.clientY;
+      GEST.side = (t.clientX < w / 2) ? 'bright' : 'vol';
+      GEST.base = GEST.side === 'vol' ? Number((vid && vid.volume != null ? vid.volume : 1)) : brightNow();
+    };
+    var move = function (ev) {
+      if (!GEST.on) return;
+      var t = (ev.touches && ev.touches[0]) || ev;
+      if (!t || t.clientX == null) return;
+      var dy = GEST.y - t.clientY;
+      if (Math.abs(dy) < 8) return;
+      ev.preventDefault && ev.preventDefault();
+      var span = (window.innerHeight || 600) * 0.6;
+      var v = Math.max(0, Math.min(1, GEST.base + dy / span));
+      if (GEST.side === 'vol') {
+        if (vid) { try { vid.volume = v; vid.muted = v === 0; } catch (e) {} }
+        hud('الصوت ' + Math.round(v * 100) + '%');
+      } else {
+        brightOverlay().style.opacity = String(Math.max(0, 0.72 - v * 0.72));
+        hud('السطوع ' + Math.round(v * 100) + '%');
+      }
+    };
+    var end = function () { GEST.on = false; };
+    stage.addEventListener('touchstart', start, { passive: true });
+    stage.addEventListener('touchmove', move, { passive: false });
+    stage.addEventListener('touchend', end, { passive: true });
+  }
+
+  function brightNow() {
+    var el = document.getElementById('ay-bright');
+    if (!el) return 1;
+    return 1 - (Number(el.style.opacity || 0) / 0.72);
+  }
+
+  /* ---------- screen lock ----------
+     A hand on the remote and the film jumps to the end. Locked, the picture
+     keeps playing and the screen takes no taps; two taps and «فتح» give it back. */
+  var LOCK = false, lockTaps = 0;
+  function lockScreen(on) {
+    LOCK = !!on;
+    var el = document.getElementById('ay-lock');
+    if (!el && LOCK) {
+      el = document.createElement('div');
+      el.id = 'ay-lock';
+      el.className = 'ay-lock';
+      el.innerHTML = '<span class="ay-lock-ic">🔒</span><span class="ay-lock-t">الشاشة مقفولة</span>' +
+        '<button class="pe-btn ay-lock-b" type="button">فتح</button>';
+      el.querySelector('.ay-lock-b').onclick = function (ev) { ev.stopPropagation(); lockScreen(false); };
+      document.body.appendChild(el);
+    }
+    if (el) el.hidden = !LOCK;
+    document.body.classList.toggle('is-locked', LOCK);
+    if (window.AYShell && window.AYShell.toast && LOCK) window.AYShell.toast('الشاشة اتقفلت');
+  }
+
   /* ---------- boot ---------- */
+  gestures();
   if (q.title) document.title = q.title + ' — Yasin Play';
   if (q.poster) {
     $('#poster').src = q.poster;

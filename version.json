@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T02:05:19Z",
+  "updated": "2026-12-12T02:16:53Z",
   "platforms": {
     "android": {
       "versionCode": 1746,
@@ -10,9 +10,9 @@
       "notes": "5944192 0354"
     },
     "web": {
-      "version": "3.9.27",
-      "code": 1656,
-      "notes": "65dfaf9 0403",
+      "version": "3.9.28",
+      "code": 1657,
+      "notes": "63aa855 0414",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
       "sha256": "",
       "size": 0

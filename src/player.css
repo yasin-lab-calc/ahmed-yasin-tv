@@ -343,3 +343,37 @@ body.is-rot .video video, body.is-rot .video .poster { object-fit: contain; }
 .sheet-info .pe-url { color: var(--dim); word-break: break-all; }
 .rbtn.more { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; width: auto; }
 .rbtn.more span { font-size: 12px; }
+
+/* ---------- cast and lock ---------- */
+.sheet-note { margin: 0 0 8px; font-size: 12.5px; color: var(--meta); line-height: 1.6; }
+#cast-box { display: flex; flex-direction: column; gap: 8px; }
+#cast-box > span { font-size: 12.5px; color: var(--fg-2); line-height: 1.6; }
+#cast-box .cast-on { color: var(--ok); font-weight: 700; }
+/* every control in the sheet is a thumb-sized target, remote or finger */
+#sheet-opts .opt { min-height: 48px; }
+.pe-btn { min-height: 44px; }
+.ay-lock {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: rgba(4, 8, 16, 0.55);
+  backdrop-filter: blur(2px);
+}
+.ay-lock[hidden] { display: none; }
+.ay-lock-ic { font-size: 30px; }
+.ay-lock-t { font-size: 13px; color: var(--fg-2); }
+.ay-lock-b { min-width: 120px; }
+body.is-locked #video, body.is-locked .bar, body.is-locked #sheet { pointer-events: none; }
+
+/* ---------- the gesture chip ---------- */
+.ay-hud {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.94);
+  z-index: 70; padding: 10px 16px; border-radius: 14px;
+  background: rgba(6, 16, 31, 0.82); border: 1px solid var(--line-2);
+  color: var(--fg); font-size: 14px; font-weight: 700;
+  opacity: 0; pointer-events: none; transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.ay-hud.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.ay-bright {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 55;
+  background: #000; opacity: 0; pointer-events: none;
+}
