@@ -138,6 +138,15 @@
     }
     h += '<span class="fm-hero-ic"><i class="fm-hero-btn">' + ic('<path d="M8 5.5v13l11-6.5z"/>', 30) + '</i></span></div>';
     h += '<div class="fm-wrap"><div class="fm-in">';
+    /* the vertical poster beside the name, the way a work page is read: the
+       wide backdrop says what it looks like, the poster says what it is */
+    var posterArt = info.cover || info.cover_big || '';
+    var posterSrc = posterArt && window.AYShell && window.AYShell.poster ? (window.AYShell.poster(posterArt) || posterArt) : posterArt;
+    h += '<div class="fm-head">';
+    if (posterSrc) {
+      h += '<span class="fm-poster"><img referrerpolicy="no-referrer" src="' + posterSrc + '" alt="" onerror="this.parentNode.style.display=\'none\'"></span>';
+    }
+    h += '<div class="fm-headin">';
     h += '<h1 class="fm-title">' + ar(info.name || '—') + '</h1>';
     /* only what the panel said: a missing duration or year leaves no empty
        separator behind */
@@ -149,6 +158,7 @@
 
     h += '<button class="fm-play" id="fm-go" type="button">' +
       ic('<path d="M8 5.5v13l11-6.5z"/>', 17) + '<span>تشغيل</span></button>';
+    h += '</div></div>';
 
     /* a progress bar only when there is a real saved position and a real
        duration to measure it against */
