@@ -355,6 +355,11 @@
         '<span class="sh-txt"><span class="sh-name">' + (it.name || it.host || 'قائمة') +
         '</span>' + (on ? '<span class="sh-badge">تعمل الآن</span>' : '') +
         '<span class="sh-url" dir="ltr">' + String(it.host || '') + '</span>' +
+        /* the facts he needs to know which list this is before switching:
+           the kind, the user it signs in with, and when it runs out */
+        '<span class="sh-meta">' + (it.type === 'm3u' ? 'M3U' : 'Xtream') +
+          (it.user ? ' · المستخدم <bdi dir="ltr">' + String(it.user) + '</bdi>' : '') +
+          (expDate(it) ? ' · ينتهي ' + expDate(it) : '') + '</span>' +
         (daysLeft(it) ? '<span class="sh-days">' + daysLeft(it) + '</span>' : '') + '</span>' +
         '<button class="sh-edit" type="button" data-editpl="' + it.id + '" aria-label="تعديل">' +
         '<svg ' + MENU_ICON + '><path d="M4 20h4l10-10-4-4L4 16z"/></svg></button></div>';
@@ -448,6 +453,19 @@
     if (d === 2) return 'يومان متبقيان';
     if (d <= 10) return arNum(d) + ' أيام متبقية';
     return arNum(d) + ' يومًا متبقيًا';
+  }
+
+  /* the last day of the subscription as a date, not only as a count of days */
+  function expDate(pl) {
+    var raw = pl && (pl.exp || pl.expiry || pl.exp_date);
+    if (!raw) return '';
+    var end = Number(raw);
+    if (String(raw).length <= 10) end *= 1000;
+    if (!end) return '';
+    var d = new Date(end);
+    if (isNaN(d.getTime())) return '';
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
   }
 
   function paintSwap(b) {

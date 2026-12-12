@@ -321,8 +321,61 @@
     });
   }
 
+  /* ---------- sections ----------
+     «الكل» used to be one long grid: a thousand titles of every kind in one
+     pile, which is what he meant by «كله سايح في بعضه». When no category is
+     chosen the page now shows one block per category the panel named, each
+     with its own header and its own newest-first strip. Choosing a category
+     chip still gives the full grid with the sort row. */
+  function sectionsEl() {
+    var el = document.getElementById('cat-sections');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'cat-sections';
+      el.className = 'cat-sections';
+      var grid = $('#cat-grid');
+      if (grid && grid.parentNode) grid.parentNode.insertBefore(el, grid);
+    }
+    return el;
+  }
+
+  function paintSections() {
+    var box = sectionsEl();
+    if (!box) return;
+    var i, h = '';
+    var cats = state.cats || [];
+    for (i = 0; i < cats.length; i++) {
+      var cid = String(cats[i].category_id);
+      var list = state.all.filter(function (it) { return String(it.cat) === cid; })
+        .sort(window.AYShell.byAdded);
+      if (list.length < 3) continue;
+      var cards = '', k;
+      for (k = 0; k < list.length && k < 12; k++) cards += cardHTML(list[k]);
+      h += '<section class="cs-row row--' + (isSeries ? 'series' : 'film') + '">' +
+        '<div class="cs-head"><h3 class="cs-name">' + cats[i].category_name + '</h3>' +
+        '<span class="cs-count">' + countText(list.length) + '</span>' +
+        '<button class="cs-more" type="button" data-cat="' + cid + '">عرض</button></div>' +
+        '<div class="cs-track">' + cards + '</div></section>';
+    }
+    box.innerHTML = h || '';
+  }
+
   function render() {
     var list = visible();
+    var box = sectionsEl();
+    if (state.cat === 'all' && state.all.length) {
+      if (box) box.hidden = false;
+      paintSections();
+      var g0 = $('#cat-grid');
+      if (g0) g0.hidden = true;
+      winClear();
+      $('#cat-count').textContent = countText(state.all.length);
+      document.body.setAttribute('data-count', String(state.all.length));
+      return;
+    }
+    if (box) box.hidden = true;
+    var g1 = $('#cat-grid');
+    if (g1) g1.hidden = false;
     if (!list.length) {
       winClear();
       $('#cat-grid').innerHTML = '<p class="cat-empty">لا يوجد شيء في هذا القسم.</p>';
@@ -361,6 +414,21 @@
     sortShape.label();
     sortShape.close();
     render();
+  });
+
+  on(document.getElementById('cat-sections') || document.body, 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this && !(t.getAttribute && (t.getAttribute('data-cat') || t.getAttribute('data-id')))) t = t.parentNode;
+    if (!t || t === this) return;
+    var cid = t.getAttribute && t.getAttribute('data-cat');
+    if (cid) {
+      state.cat = cid;
+      $$('.cat-chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-cat') === cid); });
+      render();
+      return;
+    }
+    var id = t.getAttribute('data-id');
+    if (id) open(id);
   });
 
   on($('#cat-grid'), 'click', function (e) {

@@ -59,6 +59,31 @@
   --dim: #6B85A2;
   --err: #E8736B;
   --ok: #3FC7A4;
+
+  /* One family, three notes: blue is the app, violet is films, a light red is
+     live and the marks that have to be seen first. Every gradient below is
+     built from these three, so nothing on a screen is a colour nobody chose. */
+  --violet: #7C5CFF;
+  --violet-2: #A97BFF;
+  --rose: #FF5C7A;
+  --rose-2: #FF93A8;
+  --violet-a10: rgba(124,92,255,0.10);
+  --violet-a16: rgba(124,92,255,0.16);
+  --violet-a24: rgba(124,92,255,0.24);
+  --rose-a10: rgba(255,92,122,0.10);
+  --rose-a16: rgba(255,92,122,0.16);
+  --rose-a24: rgba(255,92,122,0.24);
+
+  /* the page itself: navy at the top, violet in the middle, night at the foot */
+  --grad-app: radial-gradient(130% 78% at 50% 0%, #1A3A6B 0%, #16224C 34%, #120F33 66%, #070A18 100%);
+  /* the hero: blue into violet, a breath of rose at the corner */
+  --grad-hero: linear-gradient(135deg, rgba(59,158,255,0.34) 0%, rgba(124,92,255,0.26) 52%, rgba(255,92,122,0.16) 100%);
+  --grad-film: linear-gradient(270deg, rgba(124,92,255,0.42) 0%, rgba(124,92,255,0.14) 48%, rgba(124,92,255,0) 100%);
+  --grad-series: linear-gradient(270deg, rgba(59,158,255,0.42) 0%, rgba(59,158,255,0.14) 48%, rgba(59,158,255,0) 100%);
+  --grad-live: linear-gradient(270deg, rgba(255,92,122,0.40) 0%, rgba(255,92,122,0.13) 48%, rgba(255,92,122,0) 100%);
+  --grad-mix: linear-gradient(270deg, rgba(124,92,255,0.40) 0%, rgba(59,158,255,0.16) 46%, rgba(255,92,122,0) 100%);
+  /* the card face: a soft wash so a poster sits on something, not on black */
+  --grad-card: linear-gradient(160deg, rgba(124,92,255,0.20) 0%, rgba(20,43,70,0.0) 46%, rgba(255,92,122,0.10) 100%);
 }
 
-html body { background-image: radial-gradient(130% 70% at 50% 0%, #14406B 0%, #0A1B31 46%, #06101F 100%); background-repeat: no-repeat; background-attachment: fixed; }
+html body { background-image: var(--grad-app); background-repeat: no-repeat; background-attachment: fixed; }

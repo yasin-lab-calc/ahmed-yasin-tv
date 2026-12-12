@@ -242,7 +242,48 @@
       state.season = list.length ? list[0].n : 1;
       fill();
       if (!episodesOf(state.season).length && !list.length) seasonsFailed(null);
+      /* a tap on a series card means play, not read: pick up where he left off
+         — the last episode he watched, or the first one of a new series — and
+         go. The page is still here when he opens it without this flag. */
+      if (q.play === '1') autoPlay();
     });
+  }
+
+  /* the last episode he was on, across the seasons this page holds: the
+     player writes a position per episode id, so the newest timestamp is the
+     one he was watching. No history means the first episode. */
+  function lastWatched() {
+    var pos = {}, k, best = null;
+    try { pos = JSON.parse(localStorage.getItem('aytv.pos.v1')) || {}; } catch (e) { pos = {}; }
+    var eps = [], n, list;
+    for (n in state.data && state.data.seasons ? state.data.seasons : {}) {
+      if (!state.data.seasons.hasOwnProperty(n)) continue;
+      list = episodesOf(Number(n));
+      eps = eps.concat(list);
+    }
+    if (!eps.length) eps = episodesOf(state.season);
+    for (k = 0; k < eps.length; k++) {
+      var rec = pos[String(eps[k].id)];
+      if (rec && Number(rec.pos) > 5 && (!best || Number(rec.ts) > Number(best.ts))) {
+        best = { ep: eps[k], ts: Number(rec.ts), pos: Number(rec.pos) };
+      }
+    }
+    return best || { ep: eps[0], ts: 0, pos: 0 };
+  }
+
+  function autoPlay() {
+    var pick = lastWatched();
+    if (!pick || !pick.ep) return;
+    var ep = pick.ep;
+    var title = ((state.data.info || {}).name || q.title || '') + ' — الحلقة ' + (ep.episode_num || 1);
+    var go = function (src) {
+      location.replace('player.html?id=' + encodeURIComponent(ep.id || '') + '&ep=1' +
+        '&title=' + encodeURIComponent(title) +
+        '&poster=' + encodeURIComponent(((state.data.info || {}).cover) || '') +
+        (src ? '&src=' + encodeURIComponent(src) : '') +
+        (pick.pos > 5 ? '&pos=' + Math.floor(pick.pos) : ''));
+    };
+    epAddress(ep, go);
   }
 
   /* an empty season list is not "this series has no episodes": it is a call

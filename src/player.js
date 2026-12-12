@@ -18,6 +18,14 @@
      both, so a photograph of the screen is enough to diagnose it */
   var attempt = { url: '', status: '' };
 
+  /* Once he leaves the player, nothing this page still has in flight may draw
+     on the screen: a late answer from the shell arrived after «رجوع» and put
+     an error card on the page he went back to. */
+  var LEAVING = false;
+  function leave() { LEAVING = true; }
+  window.addEventListener('pagehide', leave, false);
+  window.addEventListener('beforeunload', leave, false);
+
   var POS_KEY = 'aytv.pos.v1';
 
   /* The settings screens write these; the player is what has to obey them, so
@@ -133,7 +141,7 @@
     $('#poster').style.display = '';
     $('#time').textContent = 'متوقف';
     $('#off-name').textContent = q.title || '';
-    on($('#btn-back-live'), 'click', function () { location.href = 'live.html'; });
+    on($('#btn-back-live'), 'click', function () { leave(); location.href = 'live.html'; });
     on($('#btn-play'), 'click', function () {});
   }
 
@@ -271,6 +279,7 @@
      not call them still works, it just waits for the watchdog above */
   window.AYPlayStarted = function () { NATIVE = true; hideWaiting(); clearTimeout(candWatch); clearFailures(); };
   window.AYPlayError = function (msg) {
+    if (LEAVING) return;
     diagSet('note', 'المشغّل: ' + String(msg || 'بلا رسالة'));
     TRIED.push({ u: attempt.url || '', why: 'المشغّل: ' + String(msg || 'بلا رسالة').slice(0, 70) });
     NATIVE = false;
@@ -342,9 +351,15 @@
     return out;
   }
 
+  /* One address per action, when the shell is the player. The shell prints its
+     own message every time playLocal fails, so a silent four-candidate walk was
+     four messages on his screen before the film finally played. The list is
+     still there: «إعادة المحاولة» hands over the next one, one tap at a time. */
+  var HANDOFFS = 0;
+
   function startQueue(first) {
     QUEUE = first ? [first].concat(extrasFor(first)) : [];
-    QI = 0; TRIED = [];
+    QI = 0; TRIED = []; HANDOFFS = 0;
     if (!QUEUE.length) { showFinalErr(); return; }
     /* a master playlist is the only place a real choice exists: pick the
        variant the setting asks for, once, then start on that one */
@@ -364,6 +379,14 @@
     var url = QUEUE[QI++];
     attempt.url = url;
     if (hasBridge()) {
+      if (HANDOFFS >= 1) {
+        /* the shell already took one address for this action and said no:
+           stop here in silence and let the one card offer the next one */
+        QI--;
+        showFinalErr();
+        return;
+      }
+      HANDOFFS++;
       if (handToNative(url, q.title, state.pos)) {
         NATIVE = true;
         document.body.setAttribute('data-native', '1');
@@ -584,14 +607,27 @@
   /* one honest failure card: what happened, what the bridge answered, the URL
      with the credentials taken out, and two ways forward */
   function showPlayErr(reason, detail) {
+    if (LEAVING) return;
     hideWaiting();
     var old = document.querySelector('.play-err');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var d = document.createElement('div');
     d.className = 'play-err';
+    /* one sentence, one button. The facts that used to be printed here are
+       still collected, behind «تفاصيل»: the screen is his, not a log. */
     d.innerHTML = '<b>تعذّر تشغيل هذا العنوان</b>' +
       '<span class="pe-r">' + reason + '</span>' +
-      (detail ? '<span class="pe-d">' + detail + '</span>' : '') +
+      (detail ? '<span class="pe-d">' + detail + '</span>' : '');
+    var close = document.createElement('button');
+    close.type = 'button'; close.className = 'pe-x'; close.setAttribute('aria-label', 'إغلاق');
+    close.textContent = '×';
+    close.onclick = function () { if (d.parentNode) d.parentNode.removeChild(d); };
+    d.appendChild(close);
+    /* the diagnostics, off the screen until he asks for them */
+    var more = document.createElement('div');
+    more.className = 'pe-more';
+    more.hidden = true;
+    more.innerHTML =
       '<span class="pe-d">' + bridgeInfo() + '</span>' +
       '<span class="pe-d pe-url" dir="ltr">' + safeUrl(attempt.url || q.src) + '</span>' +
       '<span class="pe-d">الحالة: <bdi dir="ltr">' + (attempt.status || 'لم يصل رد') + '</bdi></span>' +
@@ -599,11 +635,6 @@
       '<span class="pe-d">قيمة <bdi dir="ltr">playLocal</bdi>: <bdi dir="ltr">' +
         (bridgeRaw === '' ? 'فراغ' : bridgeRaw) + '</bdi></span>' +
       (window.AYPerf && window.AYPerf.line() ? '<span class="pe-d">الجهاز: ' + window.AYPerf.line() + '</span>' : '');
-    var close = document.createElement('button');
-    close.type = 'button'; close.className = 'pe-x'; close.setAttribute('aria-label', 'إغلاق');
-    close.textContent = '×';
-    close.onclick = function () { if (d.parentNode) d.parentNode.removeChild(d); };
-    d.appendChild(close);
     /* the address and the status in one tap: a photo of the card, or the text
        of it, tells us which path was tried and what came back */
     var copy = document.createElement('button');
@@ -621,15 +652,17 @@
       try { document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(ta); done();
     };
-    d.appendChild(copy);
+    more.appendChild(copy);
+    d.appendChild(more);
     var retry = document.createElement('button');
     retry.type = 'button'; retry.className = 'pe-btn'; retry.textContent = 'إعادة المحاولة';
     retry.onclick = function () {
-      /* the address that was actually built and checked, not the one in the
-         page address: arriving with an id alone meant the retry handed the
-         player an empty string and lost the address it was retrying */
-      /* the retry walks the whole list again from the top, not the one address
-         that just failed */
+      if (d.parentNode) d.parentNode.removeChild(d);
+      clearFailures();
+      /* the next address that has not been tried yet, in silence; when the
+         list is spent, the whole list again from the top */
+      HANDOFFS = 0;
+      if (QI < QUEUE.length) { tryNext(); return; }
       startQueue(QUEUE[0] || attempt.url || q.src);
     };
     var inapp = document.createElement('button');
@@ -639,7 +672,13 @@
       startLocal();
       showHlsWarn();
     };
-    d.appendChild(retry); d.appendChild(inapp);
+    var moreBtn = document.createElement('button');
+    moreBtn.type = 'button'; moreBtn.className = 'pe-btn pe-ghost'; moreBtn.textContent = 'تفاصيل';
+    moreBtn.onclick = function () {
+      more.hidden = !more.hidden;
+      moreBtn.textContent = more.hidden ? 'تفاصيل' : 'إخفاء التفاصيل';
+    };
+    d.appendChild(retry); d.appendChild(moreBtn); d.appendChild(inapp);
     document.body.appendChild(d);
   }
 
@@ -888,6 +927,7 @@
   /* the page this stream came from: the film or channel screen, then the
      browser's own history, then home. Never a dead button. */
   on($('#btn-page'), 'click', function () {
+    leave();
     var back = q.page || '';
     if (!back) {
       if (q.live) back = 'live.html';
@@ -900,6 +940,7 @@
   });
   /* the bar's back control: to the film or channel page we came from */
   on($('#btn-menu'), 'click', function () {
+    leave();
     if (window.history.length > 1) window.history.back();
     else location.href = 'home.html';
   });

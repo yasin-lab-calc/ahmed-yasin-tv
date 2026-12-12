@@ -54,7 +54,12 @@
       items: [
         { t: 'حول التطبيق', s: 'الإصدار والتواصل', href: 'st-about.html', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8.2v.1"/>' },
         { t: 'مساعدة', s: 'طريقة التشغيل', href: 'about.html', ic: '<circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4"/>' },
-        { t: 'تثبيت التطبيق', s: 'على الهاتف والتلفاز', href: 'install.html', ic: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>' },
+        { t: 'تثبيت التطبيق', s: 'على الهاتف والتلفاز', href: 'install.html', ic: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>' }
+      ]
+    },
+    {
+      k: 'extra', t: 'أقسام إضافية', s: 'الجدول والمفضلة والراديو والعبادات', ic: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+      items: [
         { t: 'الجدول', s: 'دليل البرامج', href: 'guide.html', ic: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>' },
         { t: 'المفضلة', s: 'قنواتك وأفلامك', href: 'favs.html', ic: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>' },
         { t: 'الراديو', s: 'المحطات', href: 'radio.html', ic: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="m7 9 9-4"/><circle cx="8" cy="14.5" r="2.2"/>' },
