@@ -168,7 +168,8 @@ input { font: inherit; color: inherit; }
 /* ---------- tabs ---------- */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* five ways in: Xtream, M3U, phone, another TV, MAC */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   height: var(--h-tabs);
   padding: 4px;
@@ -428,4 +429,10 @@ html body .ay-tabs-wrap{display:none!important}
   }
   .foot-mark { width: min(56vw, 520px); height: auto; opacity: 0.045; }
   .foot-line { display: none; }
+}
+
+/* five tabs on the narrowest phone: the labels are one word each and the type
+   steps down a little, so nothing is cut */
+@media (max-width: 400px) {
+  .tab { font-size: 11.5px; padding: 0 1px; }
 }

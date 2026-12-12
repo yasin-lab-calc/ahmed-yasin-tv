@@ -12,7 +12,14 @@
   var STR = {
     ar: {
       owner: 'Ahmed Yasin',
-      tabs: ['Xtream', 'M3U', 'من هاتفك', 'تلفاز آخر'],
+      tabs: ['Xtream', 'M3U', 'هاتفك', 'تلفاز', 'ماك'],
+      macPortal: 'رابط البوابة',
+      macAddr: 'عنوان الماك',
+      macHint: 'بنجرّبه على بوابتك، ولو البوابة ما قبلتش التفعيل بالماك بنقولك بصراحة.',
+      macName: 'اسم القائمة (اختياري)',
+      eMacPortal: 'اكتب رابط البوابة زي ما الموزّع باعتها لك.',
+      eMacAddr: 'عنوان الماك لازم ١٢ رقم/حرف، زي 00:1A:79:00:00:00.',
+      eMacNo: 'البوابة ما قبلتش التفعيل بالماك. التفعيل بالماك بيتطلب إن السيرفر يدعمه — استخدم تاب Xtream ببيانات الدخول.',
       nameOpt: 'اسم القائمة (اختياري)',
       host: 'رابط السيرفر',
       hostHint: 'مثال: <bdi dir="ltr">http://example.com:8080</bdi>',
@@ -53,7 +60,14 @@
     },
     en: {
       owner: 'Ahmed Yasin',
-      tabs: ['Xtream', 'M3U', 'From your phone', 'Another TV'],
+      tabs: ['Xtream', 'M3U', 'Phone', 'TV', 'MAC'],
+      macPortal: 'Portal address',
+      macAddr: 'MAC address',
+      macHint: 'We try it on your portal; if the portal does not accept MAC activation we say so.',
+      macName: 'Playlist name (optional)',
+      eMacPortal: 'Enter the portal address your reseller gave you.',
+      eMacAddr: 'A MAC address is 12 hex characters, like 00:1A:79:00:00:00.',
+      eMacNo: 'The portal did not accept MAC activation. That needs a server that supports it — use the Xtream tab with your login.',
       nameOpt: 'Playlist name (optional)',
       host: 'Server URL',
       hostHint: 'Example: <bdi dir="ltr">http://example.com:8080</bdi>',
@@ -103,7 +117,7 @@
 
   function t(k) { return STR[lang][k]; }
 
-  var PANEL = { xtream: 'p-xtream', m3u: 'p-m3u', phone: 'p-phone', tv: 'p-tv' };
+  var PANEL = { xtream: 'p-xtream', m3u: 'p-m3u', phone: 'p-phone', tv: 'p-tv', mac: 'p-mac' };
   var STATUS = { xtream: 'st-xtream', m3u: 'st-m3u', phone: 'st-phone', tv: 'st-tv' };
 
   /* ---------- language ---------- */
@@ -125,7 +139,13 @@
     $('#l-m-epg').textContent = s.epg;
     $('#l-t-code').textContent = s.tvCode;
     $('#btn-cancel').textContent = s.cancel;
-    var labels = { xtream: s.go, m3u: s.go, phone: s.refresh, tv: s.link };
+    var labels = { xtream: s.go, m3u: s.go, phone: s.refresh, tv: s.link, mac: s.go };
+    if (s.macPortal) {
+      $('#l-mac-portal').textContent = s.macPortal;
+      $('#l-mac-addr').textContent = s.macAddr;
+      $('#h-mac-addr').textContent = s.macHint;
+      $('#l-mac-name').textContent = s.macName;
+    }
     $('#btn-go').textContent = labels[tab];
     $$('.steps li').forEach(function (li, i) { li.textContent = s.steps[i]; });
     $('#note').textContent = s.note;
@@ -147,7 +167,7 @@
         b.tabIndex = on_ ? 0 : -1;
       }
     });
-    $('#btn-go').textContent = { xtream: t('go'), m3u: t('go'), phone: t('refresh'), tv: t('link') }[name];
+    $('#btn-go').textContent = { xtream: t('go'), m3u: t('go'), phone: t('refresh'), tv: t('link'), mac: t('go') }[name];
     var panel = $('#panels');
     if (panel) panel.scrollTop = 0;
     if (name === 'phone' || name === 'tv') drawCodes();
@@ -368,6 +388,49 @@
     });
   }
 
+  /* MAC activation: a real attempt against the portal - handshake, profile,
+     then the channel list. If the portal refuses, the screen says so in plain
+     Arabic; nothing is saved and nothing is shown as if it worked. */
+  function submitMac() {
+    var portal = window.AYMac ? window.AYMac.norm($('#mac-portal').value) : '';
+    var mac = window.AYMac ? window.AYMac.macNorm($('#mac-addr').value) : '';
+    var name = ($('#mac-name').value || '').trim();
+    $('#mac-addr').value = mac || $('#mac-addr').value;
+    if (!portal) { setMacStatus('err', t('eMacPortal')); $('#mac-portal').focus(); return; }
+    if (!mac) { setMacStatus('err', t('eMacAddr')); $('#mac-addr').focus(); return; }
+    if (!window.AYMac) { setMacStatus('err', t('eNet')); return; }
+    setBusy(true);
+    setMacStatus('busy', t('connecting'));
+    window.AYMac.connect(portal, mac, function (err, sess) {
+      if (err) {
+        setBusy(false);
+        logEvent('mac.fail', { portal: portal, why: err.why, status: err.status || 0 });
+        setMacStatus('err', t('eMacNo'));
+        return;
+      }
+      window.AYMac.channels(sess, function (err2, list) {
+        setBusy(false);
+        if (err2 || !list || !list.length) {
+          logEvent('mac.nolist', { portal: portal, why: err2 && err2.why });
+          setMacStatus('err', t('eMacNo'));
+          return;
+        }
+        window.AYStore.save({ type: 'mac', name: name || (sess.login || portal.replace(/^https?:\/\//, '')), host: portal, user: '', pass: '', mac: sess.mac, exp: String(sess.exp || ''), token: sess.token });
+        /* the login page has no shell (and so no number helper): the count
+           stays out of the sentence, the list itself is the proof */
+        setMacStatus('ok', t('ok'));
+        signedIn();
+      });
+    });
+  }
+
+  function setMacStatus(kind, text) {
+    var el = $('#st-mac');
+    if (!el) return;
+    el.className = 'status' + (kind ? ' ' + kind : '');
+    el.textContent = text || '';
+  }
+
   function submitTv() {
     var v = ($('#t-code').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     $('#t-code').value = v;
@@ -387,6 +450,7 @@
     if (busy) return;
     if (tab === 'xtream') submitXtream();
     else if (tab === 'm3u') submitM3u();
+    else if (tab === 'mac') submitMac();
     else if (tab === 'tv') submitTv();
     else drawCodes();
   }
@@ -398,6 +462,10 @@
     } else if (tab === 'm3u') {
       ['m-name', 'm-url', 'm-epg'].forEach(function (id) { $('#' + id).value = ''; });
       setXmltv(false);
+    } else if (tab === 'mac') {
+      ['mac-portal', 'mac-addr', 'mac-name'].forEach(function (id) { $('#' + id).value = ''; });
+      $('#st-mac').textContent = '';
+      $('#st-mac').className = 'status';
     } else if (tab === 'tv') {
       $('#t-code').value = '';
       setStatus('', '');

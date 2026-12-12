@@ -213,6 +213,8 @@
   /* an M3U channel carries its own address; a panel channel has to be built */
   function liveUrlFor(pl, ch) {
     if (ch && ch.url) return ch.url;
+    /* a MAC portal hands the address itself, in the channel's own cmd */
+    if (pl && pl.type === 'mac' && ch && ch.cmd && window.AYMac) return window.AYMac.urlOf(ch.cmd);
     return liveAddress(pl, ch);
   }
   var liveUrl = liveUrlFor;
@@ -679,6 +681,17 @@
     epCandidates: epCandidates,
     epResolve: epResolve,
     live: function (pl, cb) {
+      /* a MAC portal answers its own protocol, not player_api */
+      if (pl && pl.type === 'mac' && window.AYMac) {
+        window.AYMac.session(pl, function (err, sess) {
+          if (err) { cb(err); return; }
+          window.AYMac.channels(sess, function (e2, list) {
+            if (e2 || !list) { cb(e2 || { empty: true }); return; }
+            cb(null, list);
+          });
+        });
+        return;
+      }
       /* an M3U link is a file, not a panel: read it instead of asking a server
          that is not there for a channel list it never had */
       if (pl && pl.type === 'm3u' && window.AYM3U) {

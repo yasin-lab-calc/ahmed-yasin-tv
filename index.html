@@ -12,11 +12,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play</title>
-<link rel="stylesheet" href="src/tokens.css?v=29608fb"><link rel="stylesheet" href="src/palette-aqua.css?v=29608fb">
-<link rel="stylesheet" href="src/app.css?v=29608fb">
-<link rel="stylesheet" href="src/login.css?v=29608fb">
-<script src="src/exitlog.js?v=29608fb"></script>
-<script src="src/store.js?v=29608fb"></script>
+<link rel="stylesheet" href="src/tokens.css?v=482cba8"><link rel="stylesheet" href="src/palette-aqua.css?v=482cba8">
+<link rel="stylesheet" href="src/app.css?v=482cba8">
+<link rel="stylesheet" href="src/login.css?v=482cba8">
+<script src="src/exitlog.js?v=482cba8"></script>
+<script src="src/store.js?v=482cba8"></script>
 <script>
   /* Cold start: a saved playlist goes straight to the home screen, before the
      login form is drawn. With no playlist this does nothing. */
@@ -59,8 +59,9 @@
         <div class="tabs" role="tablist" aria-label="طرق الدخول">
           <button class="tab is-on" type="button" role="tab" id="tab-xtream" aria-selected="true" aria-controls="p-xtream" data-tab="xtream">Xtream</button>
           <button class="tab" type="button" role="tab" id="tab-m3u" aria-selected="false" aria-controls="p-m3u" data-tab="m3u" tabindex="-1">M3U</button>
-          <button class="tab" type="button" role="tab" id="tab-phone" aria-selected="false" aria-controls="p-phone" data-tab="phone" tabindex="-1">من هاتفك</button>
-          <button class="tab" type="button" role="tab" id="tab-tv" aria-selected="false" aria-controls="p-tv" data-tab="tv" tabindex="-1">تلفاز آخر</button>
+          <button class="tab" type="button" role="tab" id="tab-phone" aria-selected="false" aria-controls="p-phone" data-tab="phone" tabindex="-1">هاتفك</button>
+          <button class="tab" type="button" role="tab" id="tab-tv" aria-selected="false" aria-controls="p-tv" data-tab="tv" tabindex="-1">تلفاز</button>
+          <button class="tab" type="button" role="tab" id="tab-mac" aria-selected="false" aria-controls="p-mac" data-tab="mac" tabindex="-1">ماك</button>
         </div>
 
         <section class="card panel is-on" id="p-xtream" role="tabpanel" aria-labelledby="tab-xtream">
@@ -141,6 +142,25 @@
           <p class="qr-note" id="note-tv"></p>
           <p class="status" id="st-tv" role="status" aria-live="polite"></p>
         </section>
+
+        <section class="card panel" id="p-mac" role="tabpanel" aria-labelledby="tab-mac" hidden>
+          <div class="fields">
+            <div class="field field-wide">
+              <label for="mac-portal" id="l-mac-portal">رابط البوابة</label>
+              <input class="input" id="mac-portal" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://portal.example.com:8080">
+            </div>
+            <div class="field field-wide">
+              <label for="mac-addr" id="l-mac-addr">عنوان الماك</label>
+              <input class="input" id="mac-addr" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="17" placeholder="00:1A:79:00:00:00">
+              <p class="hint" id="h-mac-addr">بنجرّبه على بوابتك، ولو البوابة ما قبلتش التفعيل بالماك بنقولك بصراحة.</p>
+            </div>
+            <div class="field field-wide field-opt">
+              <label for="mac-name" id="l-mac-name">اسم القائمة (اختياري)</label>
+              <input class="input" id="mac-name" type="text" autocomplete="off" spellcheck="false" maxlength="40">
+            </div>
+          </div>
+          <p class="status" id="st-mac" role="status" aria-live="polite"></p>
+        </section>
       </div>
 
     </div>
@@ -161,7 +181,8 @@
   <p class="foot-line" id="foot-line">مشغّل IPTV ببيانات اشتراكك على جميع أجهزتك.</p>
 </div>
 
-<script src="src/qr.js?v=29608fb"></script>
-<script src="src/login.js?v=29608fb"></script>
+<script src="src/mac.js?v=482cba8"></script>
+<script src="src/qr.js?v=482cba8"></script>
+<script src="src/login.js?v=482cba8"></script>
 </body>
 </html>

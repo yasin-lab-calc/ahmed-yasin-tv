@@ -100,19 +100,20 @@
   var OLD_KEYS = ['yasin_tv_v1', 'yasin_tv', 'aytv.v1'];
 
   function looksLikePl(x) {
-    return !!(x && (x.host || x.url || x.server) && (x.user !== undefined || x.username !== undefined || x.type === 'm3u'));
+    return !!(x && (x.host || x.url || x.server) && (x.user !== undefined || x.username !== undefined || x.type === 'm3u' || x.type === 'mac' || x.mac));
   }
 
   function toPl(x, i) {
     if (!looksLikePl(x)) return null;
     var host = String(x.host || x.url || x.server || '');
-    var type = (x.type === 'm3u' || /\.m3u(\?|$)/i.test(host)) ? 'm3u' : 'xtream';
+    var type = x.type === 'mac' || x.mac ? 'mac' : ((x.type === 'm3u' || /\.m3u(\?|$)/i.test(host)) ? 'm3u' : 'xtream');
     return {
       id: String(x.id || ('pl_old_' + i)),
       type: type,
       name: String(x.name || x.title || host.replace(/^https?:\/\//i, '').split('/')[0] || 'قائمة'),
       host: host,
-      user: String(x.user !== undefined ? x.user : (x.username || '')),
+      user: String(x.user !== undefined ? x.user : (x.username || x.mac || '')),
+      mac: String(x.mac || ''),
       pass: String(x.pass !== undefined ? x.pass : (x.password || '')),
       epg: String(x.epg || ''),
       exp: String(x.exp || x.expiry || ''),
@@ -175,7 +176,7 @@
   g.AYStore = {
     list: function () {
       return read().items.map(function (it) {
-        return { id: it.id, type: it.type, name: it.name, host: it.host, user: it.user, epg: it.epg || '', exp: it.exp || '' };
+        return { id: it.id, type: it.type, name: it.name, host: it.host, user: it.user, mac: it.mac || '', epg: it.epg || '', exp: it.exp || '' };
       });
     },
     active: function () {
@@ -227,6 +228,7 @@
       var item = {
         id: 'pl_' + Date.now().toString(36) + rnd(4),
         type: p.type || 'xtream',
+        mac: p.mac || '',
         name: p.name || '',
         host: p.host || '',
         user: p.user || '',
