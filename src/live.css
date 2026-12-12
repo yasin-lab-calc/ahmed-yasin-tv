@@ -7,7 +7,11 @@
 }
 .lv-sub {
   display: flex; align-items: center; gap: 10px;
-  height: 26px;
+  /* the row holds the count, the schedule, the view, the three sizes and the
+     live chip: on a phone it wraps instead of pushing the last control off the
+     edge (measured at 390 the size control was half outside the screen) */
+  flex-wrap: wrap;
+  min-height: 26px;
 }
 .lv-title {
   margin: 0; height: 27px; line-height: 27px;
@@ -339,3 +343,31 @@ body[data-chview="rows"] .ch-fav { position: static; grid-column: 3; grid-row: 1
   padding: 4px 7px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
 .lv-size-b.is-on { background: var(--fg); color: var(--surface-1); font-weight: 700; }
 @media (min-width: 820px) { .lv-size-b { padding: 6px 10px; font-size: 12px; } }
+
+/* the channel filter: one field above the categories */
+.lv-filter {
+  display: flex; align-items: center; gap: 8px;
+  margin: 8px var(--pad) 0;
+  padding: 0 12px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--meta);
+}
+.lv-q {
+  flex: 1 1 auto; min-width: 0;
+  border: 0; background: none; color: var(--fg);
+  font: inherit; font-size: 14px;
+  outline: none;
+}
+.lv-q::-webkit-search-cancel-button { display: none; }
+.lv-q-clear {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+  border: 0; background: var(--line-2); color: var(--fg);
+  font-size: 16px; line-height: 1;
+}
+@media (max-width: 430px) {
+  .lv-sub { gap: 8px; row-gap: 8px; }
+  .lv-size { margin-inline-start: auto; }
+}

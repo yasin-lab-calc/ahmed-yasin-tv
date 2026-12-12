@@ -12,7 +12,7 @@
   if (!pl) { location.replace('index.html'); return; }
 
   var SKELETON = 18;
-  var state = { all: [], cat: 'all', liveOnly: false, fav: {} };
+  var state = { all: [], cat: 'all', liveOnly: false, fav: {}, q: '' };
   try { state.fav = JSON.parse(localStorage.getItem('aytv.fav.ch.v1')) || {}; } catch (e) { state.fav = {}; }
 
   var arNum = window.AYShell.arNum;
@@ -102,10 +102,20 @@
     else state.all.sort(function (a, b) { return (Number(a.num) || Number(a.stream_id) || 0) - (Number(b.num) || Number(b.stream_id) || 0); });
   }
 
+  /* the same normalisation the search screen uses: Arabic letters that are
+     written differently but typed the same, and Latin in one case */
+  function normQ(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[ًٌٍَُِّْـ]/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+  }
+
   function visible() {
+    var q = normQ(state.q);
     return state.all.filter(function (ch) {
       if (state.liveOnly && ch.status === 'off') return false;
       if (state.cat !== 'all' && String(ch.category_id) !== state.cat) return false;
+      if (q && normQ(ch.name).indexOf(q) === -1) return false;
       return true;
     });
   }
@@ -116,7 +126,9 @@
     var list = visible();
     var grid = $('#lv-grid');
     if (!list.length) {
-      grid.innerHTML = '<p class="lv-empty">لا توجد قنوات في هذه المجموعة.</p>';
+      /* a filter that finds nothing says so in its own words, not the
+         group-is-empty line */
+      grid.innerHTML = '<p class="lv-empty">' + (state.q ? 'مفيش قناة بالاسم ده.' : 'لا توجد قنوات في هذه المجموعة.') + '</p>';
     } else {
       var h = '', i;
       for (i = 0; i < list.length; i++) h += cardHTML(list[i], i);
@@ -166,6 +178,21 @@
   on($('#lv-mode'), 'click', function () {
     if (!window.AYLiveGuide) return;
     window.AYLiveGuide.toggle(null, visible(), pl);
+  });
+
+  /* the filter above the list: it narrows as he types */
+  on($('#lv-q'), 'input', function () {
+    state.q = this.value || '';
+    var c = $('#lv-q-clear');
+    if (c) c.hidden = !state.q;
+    render();
+  });
+  on($('#lv-q-clear'), 'click', function () {
+    var i = $('#lv-q');
+    if (i) { i.value = ''; i.focus(); }
+    state.q = '';
+    this.hidden = true;
+    render();
   });
 
   on($('#lv-cats'), 'click', function (e) {
