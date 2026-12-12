@@ -94,3 +94,12 @@ html,body{overflow:hidden}
 }
 .exit-log-btns { display: flex; gap: 10px; margin-top: 10px; }
 .exit-log-btns .pg-row { flex: 1; }
+
+/* desktop: the account page is a column, not a banner. Measured at 1440 the
+   rows ran the full 800px with the label at one end and the icon at the
+   other, while the name and the numbers sat centred above them. */
+@media (min-width: 900px) {
+  #scroll > .pg-body,
+  #scroll > .w-head { max-width: 860px; margin-inline: auto; }
+  .ac-nums { max-width: 860px; }
+}
