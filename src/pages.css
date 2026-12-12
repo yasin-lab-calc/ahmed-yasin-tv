@@ -23,7 +23,7 @@
 .pg-foot{font-size:12.5px;color:var(--dim);line-height:1.7;padding:4px 6px 0;margin:0}
 .pg-hero{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0 20px}
 .pg-logo{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;
-  font-size:26px;font-weight:700;color:#FFFFFF;background:var(--accent)}
+  font-size:26px;font-weight:700;color:var(--bg);background:var(--accent)}
 .pg-logo .logo-svg{display:block;width:100%;height:100%}
 .pg-hero-t{font-size:19px;font-weight:700;color:var(--fg)}
 .pg-hero-s{font-size:12.5px;color:var(--meta)}
@@ -32,7 +32,7 @@
 .sp{position:fixed;top: 0; right: 0; bottom: 0; left: 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   background:var(--bg);color:var(--fg);font-family:var(--font)}
 .sp-logo{width:96px;height:96px;border-radius:28px;display:flex;align-items:center;justify-content:center;
-  font-size:40px;font-weight:700;color:#FFFFFF;background:var(--accent)}
+  font-size:40px;font-weight:700;color:var(--bg);background:var(--accent)}
 .sp-logo .logo-svg{display:block;width:100%;height:100%}
 .sp-name{font-size:22px;font-weight:700;letter-spacing:.2px}
 .sp-bar{width:132px;height:3px;border-radius:2px;background:var(--surface-3);overflow:hidden;margin-top:6px}
@@ -43,7 +43,7 @@
 .lk{position:fixed;top: 0; right: 0; bottom: 0; left: 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
   background:var(--bg);color:var(--fg);padding:24px;font-family:var(--font)}
 .lk-logo{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;
-  font-size:26px;font-weight:700;color:#FFFFFF;background:var(--accent)}
+  font-size:26px;font-weight:700;color:var(--bg);background:var(--accent)}
 .lk-logo .logo-svg{display:block;width:100%;height:100%}
 .lk-t{font-size:17px;font-weight:600}
 .lk-dots{display:flex;gap:12px;margin:6px 0 2px}

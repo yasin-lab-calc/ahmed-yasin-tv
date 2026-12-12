@@ -17,7 +17,12 @@
   try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
 
   function def(key, v) { if (!(key in state)) state[key] = v; return state[key]; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function save(k, v) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    /* a setting that changes the screen now is applied now: the shell owns that,
+       so a size picked here is the size on the next screen without a restart */
+    if (k && window.AYShell && window.AYShell.setSetting) window.AYShell.setSetting(k, v);
+  }
 
   var IC = {
     list: '<path d="M4 7h16M4 12h16M4 17h10"/>',
@@ -61,7 +66,10 @@
     ] },
 
     appearance: { title: 'المظهر', sub: 'الثيم والخط والأقسام الظاهرة', rows: [
-      { t: 'أسماء محتوى أكبر', s: 'خط أكبر لأسماء القنوات والأفلام', ic: IC.type, type: 'switch', k: 'bigNames', v: false },
+      /* one size for the whole app, not only for card names: the screens read
+         at the size he picks */
+      { t: 'حجم الخط', s: 'صغير أو عادي أو كبير', ic: IC.type, type: 'seg', k: 'nameSize', v: 'm',
+        opts: [{ v: 's', l: 'صغير' }, { v: 'm', l: 'عادي' }, { v: 'l', l: 'كبير' }] },
       { t: 'الأقسام في الشريط', s: 'إخفاء قسم من غير ما يتمسح', ic: IC.grid, type: 'go', go: 'sections' }
     ] },
 
@@ -179,7 +187,7 @@
     lang: 1, autoplay: 1, quality: 1, resume: 1, subs: 1, subSize: 1, subPos: 1, subLang: 1,
     showNums: 1, numFmt: 1, hideOff: 1, streamIface: 1, aspect: 1, epgHours: 1,
     qFont: 1, qBg: 1, qNight: 1, qAyahNums: 1,
-    startAt: 1, showHome: 1, bigNames: 1, liveBadge: 1 };
+    startAt: 1, showHome: 1, bigNames: 1, liveBadge: 1, nameSize: 1 };
   var WIRED_ACT = { wa: 1, tel: 1, reload: 1, logout: 1, cache: 1, pinlock: 1, pin: 1,
     export: 1, import: 1, report: 1, speed: 1, checklive: 1, epg: 1 };
   function actLive(act) {
@@ -380,7 +388,7 @@
       if (!b) return;
       var k = seg.getAttribute('data-k');
       state[k] = b.getAttribute('data-v');
-      save();
+      save(k, state[k]);
       var kids = seg.querySelectorAll('.st-seg-b'), j;
       for (j = 0; j < kids.length; j++) kids[j].classList.toggle('is-on', kids[j] === b);
       window.AYShell.toast('تم الحفظ');
@@ -393,7 +401,7 @@
     if (sw) {
       var key = row.getAttribute('data-k');
       state[key] = !state[key];
-      save();
+      save(key, state[key]);
       sw.classList.toggle('is-on', !!state[key]);
       window.AYShell.toast(state[key] ? 'تم التشغيل' : 'تم الإيقاف');
       return;

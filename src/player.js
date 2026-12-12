@@ -53,6 +53,8 @@
   var SUBS = stgOn('subs', true);
   var SUBSIZE = String(stg('subSize', 'md'));
   var SUBPOS = String(stg('subPos', 'bottom'));
+  /* the subtitle sheet changes these two, so they are kept here and written
+     through to the settings store */
   var SUBLANG = String(stg('subLang', 'ar'));
 
   /* a master playlist is the only place a real quality choice exists: pick the
@@ -1323,6 +1325,17 @@
         h += '<button class="opt' + (String(chosen[sheetTab]) === v ? ' is-on' : '') + '" type="button" data-v="' + v + '">' +
           '<i class="dot"></i><span>' + lb + '</span></button>';
       }
+      /* the size and the place of the subtitle are part of the subtitle sheet:
+         they were settings-only, so a viewer inside the player could not fix a
+         line he could not read */
+      if (sheetTab === 'subs') {
+        var sz = String(SUBSIZE || 'md'), pl2 = String(SUBPOS || 'bottom');
+        h += '<button class="opt row" type="button" data-ss="s"><span>حجم صغير</span><b>' + (sz === 's' ? '✓' : '') + '</b></button>';
+        h += '<button class="opt row" type="button" data-ss="md"><span>حجم عادي</span><b>' + (sz === 'md' ? '✓' : '') + '</b></button>';
+        h += '<button class="opt row" type="button" data-ss="lg"><span>حجم كبير</span><b>' + (sz === 'lg' ? '✓' : '') + '</b></button>';
+        h += '<button class="opt row" type="button" data-sp="bottom"><span>الترجمة تحت</span><b>' + (pl2 === 'bottom' ? '✓' : '') + '</b></button>';
+        h += '<button class="opt row" type="button" data-sp="top"><span>الترجمة فوق</span><b>' + (pl2 === 'top' ? '✓' : '') + '</b></button>';
+      }
       h += '<button class="opt row back" type="button" data-k="back"><span>رجوع</span></button>';
     }
     $('#sheet-opts').innerHTML = h;
@@ -1392,6 +1405,21 @@
     var b = e.target.closest ? e.target.closest('.opt') : null;
     if (!b) return;
     var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
+    var ss = b.getAttribute('data-ss'), sp = b.getAttribute('data-sp');
+    if (ss) {
+      SUBSIZE = ss;
+      setSetting('subSize', ss);
+      document.body.setAttribute('data-subsize', ss);
+      paintSheet();
+      return;
+    }
+    if (sp) {
+      SUBPOS = sp;
+      setSetting('subPos', sp);
+      document.body.setAttribute('data-subpos', sp);
+      paintSheet();
+      return;
+    }
     if (k === 'back') { sheetTab = 'more'; paintSheet(); return; }
     if (k === 'next-ep') { closeSheet(); nextEpisode(); return; }
     if (k === 'cast-scan') { castScan(); return; }

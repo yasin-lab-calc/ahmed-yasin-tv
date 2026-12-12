@@ -347,14 +347,14 @@ input { font: inherit; color: inherit; }
 .tabs { box-shadow: inset 0 1px 0 var(--accent-a7); }
 .tab.is-on {
   background: var(--accent);
-  color: #06101F;
+  color: var(--bg);
   box-shadow: 0 2px 12px var(--accent-a30);
 }
 .tab:not(.is-on):hover { color: var(--fg-2); }
 .input { padding: 0 14px; }
 .input::placeholder { color: var(--dim); opacity: 0.85; }
 .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-a16); }
-.btn.gold { background: var(--accent); color: #06101F; box-shadow: 0 8px 22px var(--accent-a30); }
+.btn.gold { background: var(--accent); color: var(--bg); box-shadow: 0 8px 22px var(--accent-a30); }
 .btn.ghost { background: transparent; border-color: var(--line-2); color: var(--meta); }
 .btn.ghost:active { color: var(--fg); }
 @keyframes loginIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -439,6 +439,20 @@ html body .ay-tabs-wrap{display:none!important}
 
 /* the small step of the name size, everywhere names are drawn */
 .names-s .ch-name { font-size: 11px; }
+/* the size he picks in settings reaches the text he reads, not only the card
+   names: page titles, row headers, metadata and the settings rows */
+.names-s .pg-title, .names-s .row-name, .names-s .cs-name, .names-s .fv-title { font-size: 15px; }
+.names-s .pg-s, .names-s .pc-meta, .names-s .fv-name, .names-s .row-count { font-size: 11px; }
+.names-s .card-name { font-size: 11px; }
+.names-s .st-row-t, .names-s .st-acc-t { font-size: 13px; }
+.names-s .st-row-s, .names-s .st-acc-s { font-size: 11px; }
+.names-l .pg-title, .names-l .row-name, .names-l .cs-name, .names-l .fv-title { font-size: 19px; }
+.names-l .pg-s, .names-l .pc-meta, .names-l .fv-name, .names-l .row-count { font-size: 14px; }
+.names-l .card-name { font-size: 14.5px; }
+.names-l .st-row-t, .names-l .st-acc-t { font-size: 16px; }
+.names-l .st-row-s, .names-l .st-acc-s { font-size: 13.5px; }
+.names-l .pg-t { font-size: 15px; }
+.names-s .pg-t { font-size: 12.5px; }
 .names-s .pc-name { font-size: 11.5px; }
 .names-s .w-row-t { font-size: 12.5px; }
 .names-l .pc-name { font-size: 14.5px; }

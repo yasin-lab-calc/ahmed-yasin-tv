@@ -861,6 +861,29 @@
     try { localStorage.setItem('aytv.counts.v1', JSON.stringify(c)); } catch (e) {}
   }
 
+  /* The subscription dates are the panel's, not the device's: they are read
+     again on every open, so a renewal or an expiry shows up without him having
+     to re-enter the list. One call, and the stored copy is updated behind it. */
+  function refreshAccount() {
+    var pl = g.AYStore ? g.AYStore.active() : null;
+    if (!pl || pl.type !== 'xtream' || !g.AYData || !g.AYData.api) return;
+    var last = 0;
+    try { last = Number(sessionStorage.getItem('aytv.acct.at') || 0); } catch (e) { last = 0; }
+    if (last && Date.now() - last < 10 * 60 * 1000) return;
+    g.AYData.api(pl, '', function (err, j) {
+      if (err || !j || !j.user_info) return;
+      var ui = j.user_info;
+      try { sessionStorage.setItem('aytv.acct.at', String(Date.now())); } catch (e) {}
+      try {
+        g.AYStore.save({ type: 'xtream', name: pl.name, host: pl.host, user: pl.user,
+          exp: String(ui.exp_date || ''), since: String(ui.created_at || '') });
+      } catch (e) {}
+      /* the drawer and the settings row read the stored copy: repaint them */
+      try { fillSub(); } catch (e) {}
+      try { refreshDrawer(); } catch (e) {}
+    }, { tries: 1, budget: 'play' });
+  }
+
   function fillSub() {
     var pl = g.AYStore ? g.AYStore.active() : null;
     var owner = document.getElementById('sub-owner');
@@ -943,6 +966,12 @@
         }
       }
       buildChrome();
+      refreshAccount();
+      /* the line came back: a screen showing the failure card reloads itself
+         rather than waiting for him to press the button again */
+      window.addEventListener('online', function () {
+        if (document.body.getAttribute('data-failed') === '1') location.reload();
+      });
       fillSub();
       /* after a swap, say which list is now running */
       try {
@@ -1070,6 +1099,13 @@
         o[k] = v;
         localStorage.setItem(STKEY, JSON.stringify(o));
       } catch (e) {}
+      /* the size he picked takes effect on this screen, not on the next open */
+      if (k === 'nameSize' || k === 'bigNames') {
+        document.body.classList.remove('names-s', 'names-l', 'big-names');
+        var ns2 = nameSize();
+        if (ns2 === 'l') document.body.classList.add('big-names', 'names-l');
+        else if (ns2 === 's') document.body.classList.add('names-s');
+      }
     },
     toggleDrawer: toggleDrawer,
     toggleSheet: toggleSheet
