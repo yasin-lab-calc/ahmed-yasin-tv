@@ -493,11 +493,13 @@
 
   function dwListHTML() {
     var cn = countTexts();
+    var kids = !!(window.AYKids && window.AYKids.on());
     var h = '<nav class="drawer-list" id="drawer-list">';
     var i, it, c;
     for (i = 0; i < DWSEC.length; i++) {
       it = DWSEC[i];
       if (it.key === 'home' && homeHidden()) continue;
+      if (kids && (it.key === 'account' || it.key === 'settings')) continue;
       c = it.count ? cn[it.count] : '';
       h += '<button class="drawer-item' + (it.key === active ? ' is-on' : '') + '" type="button" data-go="' + it.key + '">' +
         '<svg ' + MENU_ICON + '>' + iconOf(it.key) + '</svg><span class="dw-l">' + it.label + '</span>' +
@@ -505,8 +507,15 @@
     }
     /* five buttons, as he asked: the rest of the screens live in settings */
     h += '<div class="dw-sep"></div>';
-    h += '<button class="drawer-item small" type="button" data-go="settings">' +
-      '<svg ' + MENU_ICON + '>' + iconOf('settings') + '</svg><span class="dw-l">الإعدادات</span></button>';
+    if (kids) {
+      /* مفيش إعدادات ولا حساب جوه وضع الأطفال: باب واحد للخروج بالكود */
+      h += '<a class="drawer-item small dw-kids" href="lock.html?kids=off&next=settings.html">' +
+        '<svg ' + MENU_ICON + '><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>' +
+        '<span class="dw-l">وضع الأطفال شغّال · خروج بالكود</span></a>';
+    } else {
+      h += '<button class="drawer-item small" type="button" data-go="settings">' +
+        '<svg ' + MENU_ICON + '>' + iconOf('settings') + '</svg><span class="dw-l">الإعدادات</span></button>';
+    }
     h += '<a class="drawer-item small" href="about.html">' +
       '<svg ' + MENU_ICON + '><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4"/></svg>' +
       '<span class="dw-l">مساعدة</span></a>';
@@ -518,6 +527,8 @@
      is a change of person, not a filter. */
   function dwProfsHTML() {
     if (!window.AYProfiles) return '';
+    /* في وضع الأطفال مفيش تبديل أشخاص ومفيش إضافة */
+    if (window.AYKids && window.AYKids.on()) return '';
     var list = window.AYProfiles.list(), act = window.AYProfiles.active(), i, h = '';
     if (!list || !list.length) return '';
     h = '<div class="dw-profs" id="dw-profs">';
@@ -563,15 +574,27 @@
       return '<button class="drawer-item' + (found.key === active ? ' is-on' : '') + '" type="button" data-go="' + found.key + '">' +
         '<svg ' + MENU_ICON + '>' + found.icon + '</svg><span>' + found.label + '</span></button>';
     }
+    var kids = !!(window.AYKids && window.AYKids.on());
     for (i = 0; i < MENU_TOP.length; i++) h += row(MENU_TOP[i]);
     h += '<div class="dw-sep"></div>';
-    for (i = 0; i < MENU_BOTTOM.length; i++) h += row(MENU_BOTTOM[i]);
+    if (kids) {
+      /* الشيت اللي في الموبايل مايعرضش الحساب ولا الإعدادات */
+      h += '<a class="drawer-item dw-kids" href="lock.html?kids=off&next=settings.html">' +
+        '<svg ' + MENU_ICON + '><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>' +
+        '<span>وضع الأطفال شغّال · خروج بالكود</span></a>';
+    } else {
+      for (i = 0; i < MENU_BOTTOM.length; i++) h += row(MENU_BOTTOM[i]);
+    }
     h += '<a class="drawer-item" href="about.html">' +
       '<svg ' + MENU_ICON + '><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8.2v.1"/></svg><span>مساعدة</span></a>';
     return h;
   }
 
   var DOCK = ['home', 'live', 'films', 'series', 'account'];
+  function dockList() {
+    if (window.AYKids && window.AYKids.on()) return DOCK.filter(function (k) { return k !== 'account'; });
+    return DOCK;
+  }
 
   function contentHTML() {
     var rows = [
@@ -664,10 +687,10 @@
     var h = '<button class="search-circle" id="btn-search" type="button" data-go="search" aria-label="بحث">' +
       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>' +
       '<nav class="dock-pill" id="dock-pill">';
-    var d, i, it, cls;
-    for (d = 0; d < DOCK.length; d++) {
+    var d, i, it, cls, dl = dockList();
+    for (d = 0; d < dl.length; d++) {
       it = null;
-      for (i = 0; i < ITEMS.length; i++) if (ITEMS[i].key === DOCK[d]) it = ITEMS[i];
+      for (i = 0; i < ITEMS.length; i++) if (ITEMS[i].key === dl[d]) it = ITEMS[i];
       if (!it) continue;
       if (it.key === 'home' && homeHidden()) continue;
       cls = 'dock-item' + (it.key === active ? ' is-on' : '');

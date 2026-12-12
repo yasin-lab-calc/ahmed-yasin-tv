@@ -425,3 +425,8 @@ body.tv .dw-prof:focus .dw-prof-av { border-color: var(--accent); box-shadow: 0 
   background: var(--accent-a18); border: 1px solid var(--accent-a35);
   color: var(--fg); font-size: 13.5px; font-weight: 700;
 }
+
+/* وضع الأطفال: مفيش حساب ولا اشتراك ولا أشخاص في الدرج */
+body.kids .sub-card,
+body.kids .dw-profs { display: none !important; }
+body.kids .dw-kids { color: var(--accent); font-weight: 700; }

@@ -50,6 +50,7 @@
     var pin = '', step = '', first = '';
     var DOTS = $('#lk-dots'), MSG = $('#lk-msg'), TT = $('.lk-t');
     var wantSet = qv('set') === '1', wantOff = qv('off') === '1', change = qv('change') === '1';
+    var kidsWant = qv('kids');
     var next = qv('next') || 'home.html';
     var L = lockGet(), have = !!(L && L.on && L.h);
 
@@ -86,6 +87,12 @@
         return;
       }
       if (wantSet || change) { step = 'new'; first = ''; pin = ''; MSG.textContent = ''; paint(); return; }
+      /* الكود صح: وضع الأطفال بيتغير وبعدين بنروح للصفحة اللي طلبته */
+      if (kidsWant && window.AYKids) {
+        if (kidsWant === 'off') window.AYKids.off(); else window.AYKids.set(true);
+        location.replace(kidsWant === 'off' ? next : 'home.html');
+        return;
+      }
       unlock();
       location.replace(next);
     }

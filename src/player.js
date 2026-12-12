@@ -775,6 +775,36 @@
     if (engine === 'hls' && window.Hls) {
       try {
         hlsEngine = new window.Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
+        /* الجودة: تلقائي بيسيب hls.js يختار حسب النت، «عالي» بيثبّت أعلى جودة، و«توفير» بيثبّت أقل واحدة */
+        var qmode = 'auto';
+        try { qmode = (JSON.parse(localStorage.getItem('aytv.settings.v1') || '{}') || {}).quality || 'auto'; } catch (e) { qmode = 'auto'; }
+        var applyQ = function () {
+          if (!hlsEngine) return;
+          var lv = hlsEngine.levels || [];
+          if (!lv.length) return;
+          if (qmode === 'low') { hlsEngine.autoLevelCapping = 0; hlsEngine.currentLevel = 0; }
+          else if (qmode === 'high') { hlsEngine.autoLevelCapping = -1; hlsEngine.capLevelToPlayerSize = false; hlsEngine.currentLevel = lv.length - 1; }
+          else { hlsEngine.autoLevelCapping = -1; hlsEngine.currentLevel = -1; }
+          window.__ayQ = { mode: qmode, levels: lv.length, cap: hlsEngine.autoLevelCapping };
+          if (lv.length === 1 && qmode !== 'auto' && window.AYShell && window.AYShell.toast) {
+            window.AYShell.toast('السيرفر مابيدّيش غير جودة واحدة');
+          }
+        };
+        hlsEngine.on(window.Hls.Events.MANIFEST_PARSED, applyQ);
+        /* المستويات بتوصل على مراحل: كل مرة بنطبّق الاختيار من جديد عشان السقف مايضيعش */
+        hlsEngine.on(window.Hls.Events.LEVEL_LOADED, applyQ);
+        /* نت ضعيف بيتقال بصراحة: لو التقطيع كتر واحنا تلقائي، بنقلّل الجودة ونقول له */
+        var stalls = 0, stallT = 0;
+        vid.addEventListener('waiting', function () {
+          var now2 = Date.now();
+          if (now2 - stallT > 45000) { stalls = 0; stallT = now2; }
+          stalls++;
+          if (stalls === 3 && qmode === 'auto' && hlsEngine && (hlsEngine.levels || []).length > 1) {
+            qmode = 'low';
+            applyQ();
+            if (window.AYShell && window.AYShell.toast) window.AYShell.toast('النت مش مساعد، قلّلنا الجودة لوحدنا');
+          }
+        }, false);
         hlsEngine.on(window.Hls.Events.ERROR, function (ev, data) {
           if (!data || !data.fatal) return;
           /* one Arabic sentence, never the engine's own words */

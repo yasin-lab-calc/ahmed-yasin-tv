@@ -102,9 +102,20 @@
       var left = Math.max(0, (s - winStart) / 60 * PM);
       var right = Math.min(spanPx, (e - winStart) / 60 * PM);
       var isNow = s <= now && now < e && badgeOn();
-      h += '<button class="g-prog' + (isNow ? ' is-now' : '') + '" type="button" data-open="' + ch.stream_id + '"' +
+      /* البرنامج اللي لسّه مابدأش عليه جرس: ضغطة واحدة وهفكّره قبله بدقيقتين */
+      var bell = '';
+      /* مربع ضيق مايشيلش جرس ونص: الجرس للمربعات اللي فيها مساحة */
+      if (s > now + 60 && (right - left) >= 84) {
+        var rid = ch.stream_id + '@' + s;
+        var on_ = window.AYRemind && window.AYRemind.has(rid);
+        bell = '<span class="g-bell' + (on_ ? ' is-on' : '') + '" data-bell="' + rid + '" data-t="' + (s * 1000) + '"' +
+          ' data-title="' + String(p.title || '').replace(/"/g, '&quot;') + '" data-ch="' + String(ch.name || '').replace(/"/g, '&quot;') + '">' +
+          '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 13 6 9z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></svg></span>';
+      }
+      h += '<button class="g-prog' + (isNow ? ' is-now' : '') + (bell ? ' has-bell' : '') + '" type="button" data-open="' + ch.stream_id + '"' +
         ' style="left:' + left.toFixed(1) + 'px;width:' + Math.max(24, right - left - 5).toFixed(1) + 'px">' +
-        '<b>' + p.title + '</b><i>' + hhmm(s) + ' – ' + hhmm(e) + '</i></button>';
+        '<b>' + p.title + '</b><i>' + hhmm(s) + ' – ' + hhmm(e) + '</i>' + bell + '</button>';
     }
     cells.innerHTML = h;
   }
@@ -207,6 +218,22 @@
 
   on($('#g-rows'), 'click', function (e) {
     var t = e.target;
+    /* الجرس بيقدم على فتح القناة: هو جوّه الزر ولازم يبقى لوحده */
+    var b = e.target && e.target.closest ? e.target.closest('[data-bell]') : null;
+    if (b && window.AYRemind) {
+      e.stopPropagation();
+      e.preventDefault();
+      var rid2 = b.getAttribute('data-bell');
+      if (window.AYRemind.has(rid2)) {
+        window.AYRemind.remove(rid2);
+        b.classList.remove('is-on');
+        if (window.AYShell) window.AYShell.toast('شلت التنبيه');
+      } else if (window.AYRemind.add({ id: rid2, t: Number(b.getAttribute('data-t')), title: b.getAttribute('data-title'), ch: b.getAttribute('data-ch') })) {
+        b.classList.add('is-on');
+        if (window.AYShell) window.AYShell.toast('هفكّرك قبله بدقيقتين');
+      }
+      return;
+    }
     while (t && t !== this) {
       if (t.getAttribute && t.getAttribute('data-open')) {
         var id = t.getAttribute('data-open'), ch = null, i;

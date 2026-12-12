@@ -207,3 +207,16 @@
   .g-prog { height: 52px; }
   .g-prog b { font-size: 12.5px; }
 }
+
+/* جرس «فكّرني لما يبدأ» جوّه مربع البرنامج */
+.g-prog { position: absolute; }
+.g-prog.has-bell b { padding-left: 17px; }
+.g-bell {
+  position: absolute; top: 2px; left: 3px; width: 15px; height: 15px;
+  display: grid; place-items: center; border-radius: 50%;
+  color: var(--meta); background: rgba(0, 0, 0, .28);
+}
+.g-bell.is-on { color: var(--accent); background: var(--accent-a35); }
+.g-bell svg { display: block; }
+body.tv .g-bell { width: 20px; height: 20px; }
+body.tv .g-prog.has-bell b { padding-left: 22px; }

@@ -852,6 +852,8 @@
         var i;
         for (i = 0; i < cats.length && used < ROWS; i++) {
           var cid = String(cats[i].category_id);
+          /* وضع الأطفال: القسم اللي مش للعيال مابيتعملوش صف خالص */
+          if (window.AYKids && window.AYKids.on() && window.AYKids.adult(cats[i].category_name)) continue;
           /* a category already carried by a named row is not repeated here */
           if (arIds[cid] || foIds[cid] || pgIds[cid]) continue;
           var list = byNew.filter(function (x) { return String(x.category_id) === cid; });
@@ -870,6 +872,7 @@
         for (i = 0; i < sAll.length && used < ROWS; i++) {
           var scid = String(sAll[i].category_id);
           if (namedS[scid]) continue;
+          if (window.AYKids && window.AYKids.on() && window.AYKids.adult(sAll[i].category_name)) continue;
           var slist = sNew.filter(function (x) { return String(x.category_id) === scid; });
           if (slist.length < 3) continue;
           secs[used].className = 'row row--series';

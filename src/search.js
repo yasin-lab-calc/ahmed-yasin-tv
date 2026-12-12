@@ -32,6 +32,77 @@
     return norm(it.name) + ' ' + norm(it.alt || '') + ' ' + norm(it.num || '');
   }
 
+  /* الحروف العربية باللاتيني: عشان من يكتب «ahmed» يلاقي «أحمد» */
+  var LAT = { '\u0627': 'a', '\u0623': 'a', '\u0625': 'a', '\u0622': 'a', '\u0628': 'b', '\u062a': 't', '\u062b': 'th',
+    '\u062c': 'j', '\u062d': 'h', '\u062e': 'kh', '\u062f': 'd', '\u0630': 'dh', '\u0631': 'r', '\u0632': 'z',
+    '\u0633': 's', '\u0634': 'sh', '\u0635': 's', '\u0636': 'd', '\u0637': 't', '\u0638': 'z', '\u0639': 'a',
+    '\u063a': 'gh', '\u0641': 'f', '\u0642': 'q', '\u0643': 'k', '\u0644': 'l', '\u0645': 'm', '\u0646': 'n',
+    '\u0647': 'h', '\u0648': 'w', '\u064a': 'y', '\u0649': 'a', '\u0629': 'a', '\u0621': '', '\u0624': 'w', '\u0626': 'y' };
+  function lat(s) {
+    var t = norm(s), out = '', i, c;
+    for (i = 0; i < t.length; i++) {
+      c = t.charAt(i);
+      out += LAT[c] !== undefined ? LAT[c] : c;
+    }
+    return out.replace(/[^a-z0-9]+/g, '');
+  }
+
+  /* مسافة حرفين: الغلطة الواحدة في الكلمة ماتمنعش النتيجة */
+  function lev(a, b) {
+    var m = a.length, n = b.length, i, j, prev = [], cur = [];
+    if (!m) return n;
+    if (!n) return m;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur.slice();
+    }
+    return prev[n];
+  }
+
+  function score(name, q) {
+    var nm = norm(name), qq = norm(q), nw, qw, i, j, hit, best;
+    if (!qq) return 0;
+    if (nm.indexOf(qq) !== -1) return 3;
+    /* كلمة بكلمة: كل كلمة في البحث لازم تلاقي كلمة في الاسم، بخطأ حرف واحد كتير */
+    nw = nm.split(' '); qw = qq.split(' ');
+    hit = 0;
+    for (i = 0; i < qw.length; i++) {
+      best = 9;
+      for (j = 0; j < nw.length; j++) {
+        if (!qw[i] || !nw[j]) continue;
+        if (nw[j].indexOf(qw[i]) !== -1) { best = 0; break; }
+        best = Math.min(best, lev(nw[j], qw[i]));
+      }
+      if (best <= 1 && qw[i].length >= 3) hit++;
+    }
+    if (hit === qw.length) return 2;
+    /* لاتيني ضد عربي: «ahmed» و«أحمد» */
+    var ln = lat(name), lq = lat(q);
+    if (lq.length >= 3 && ln.length >= 3) {
+      if (ln.indexOf(lq) !== -1) return 2;
+      /* كلمة بكلمة بعد التحويل: «ahmed» تلاقي «أحمد» */
+      var lw = ln.match(/[a-z]+/g) || [], ql = lat(q).match(/[a-z]+/g) || [], qq2 = q.replace(/[^A-Za-z\s]+/g, ' ').toLowerCase().split(/\s+/), bi = 0;
+      var lwN = nm.split(' '), qwN = qq.split(' ');
+      for (i = 0; i < qwN.length; i++) {
+        best = 9;
+        for (j = 0; j < lwN.length; j++) {
+          var lj = lat(lwN[j]);
+          if (!lj || !qwN[i]) continue;
+          if (lj.indexOf(lat(qwN[i])) !== -1) { best = 0; break; }
+          best = Math.min(best, lev(lj, lat(qwN[i])));
+        }
+        if (best <= 1 && lat(qwN[i]).length >= 3) bi++;
+      }
+      if (bi === qwN.length) return 1;
+      if (lev(ln, lq) <= 2) return 1;
+    }
+    return 0;
+  }
+
   function countText(n, one, two, few, many) {
     if (n === 1) return one;
     if (n === 2) return two;
@@ -43,13 +114,17 @@
      carries the first 24 of them. Capping the count at 24 told him a 300-film
      match was a 24-film one. */
   function match(list, q) {
-    var out = [], total = 0, i;
+    var out = [], total = 0, i, sc, keep = [];
     for (i = 0; i < list.length; i++) {
-      if (names(list[i]).indexOf(q) !== -1) {
+      sc = score(names(list[i]), q);
+      if (sc > 0) {
         total++;
-        if (out.length < 24) out.push(list[i]);
+        if (out.length < 24) keep.push({ it: list[i], sc: sc });
       }
     }
+    /* الأقرب أول: اللي اسمه فيه الكلمة بالظبط قبل اللي فيه غلطة */
+    keep.sort(function (a, b) { return b.sc - a.sc; });
+    for (i = 0; i < keep.length; i++) out.push(keep[i].it);
     return { list: out, total: total };
   }
 

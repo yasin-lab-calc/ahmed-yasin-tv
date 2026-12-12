@@ -647,7 +647,7 @@
     (function slice() {
       var end = Math.min(items.length, i + 150), mapped = [], k;
       for (k = i; k < end; k++) mapped.push(mapItem(items[k]));
-      state.all = state.all.concat(mapped);
+      state.all = kidsItems(state.all.concat(mapped));
       state.chunks++;
       appendCards(mapped);
       i = end;
@@ -655,9 +655,26 @@
     })();
   }
 
+  /* الأقسام اللي مش للعيال ماتتعرضش خالص خلال وضع الأطفال، ولا أفلامها جوه القائمة الكاملة */
+  var blockedCats = {};
+  function kidsCats(list) {
+    if (!(window.AYKids && window.AYKids.on())) return list;
+    return list.filter(function (c) {
+      var bad = window.AYKids.adult(c && (c.category_name || c.name));
+      if (bad) blockedCats[String(c.category_id)] = 1;
+      return !bad;
+    });
+  }
+  function kidsItems(list) {
+    if (!(window.AYKids && window.AYKids.on())) return list;
+    return list.filter(function (x) { return !blockedCats[String(x.cat)]; });
+  }
+
   function loadCats(done) {
     window.AYData.api(pl, CATS, function (err, cats) {
       if (!err && Array.isArray(cats) && cats.length) {
+        cats = kidsCats(cats);
+        state.all = kidsItems(state.all);
         state.cats = cats;
         $('#cat-chips').innerHTML = chipsHTML(cats, state.all);
       }
@@ -668,7 +685,7 @@
   /* one automatic retry, and the error card only after both attempts */
   var keep = [];
   function onWalk(items) {
-    state.all = items.map(mapItem);
+    state.all = kidsItems(items.map(mapItem));
     state.chunks++;
     render();
   }

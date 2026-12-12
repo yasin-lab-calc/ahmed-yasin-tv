@@ -124,13 +124,15 @@
 
     parental: { title: 'الرقابة الأبوية', sub: 'القفل وكلمة السر', rows: [
       { t: 'قفل بكلمة سر', s: 'بيحمي المحتوى بكود من ٤ أرقام', ic: IC.lock, type: 'action', act: 'pinlock' },
+      { t: 'قفل الأطفال', s: 'يخفي الحساب والإعدادات، والخروج بالكود', ic: IC.lock, type: 'action', act: 'kids' },
       { t: 'تغيير كلمة السر', ic: IC.lock, type: 'action', act: 'pin' },
       { t: 'الأقسام المقفولة', s: 'أقسام تطلب الكود قبل الفتح', ic: IC.grid, type: 'info', mark: 'مش شغال بعد' },
     ] },
 
-    backup: { title: 'النسخ الاحتياطي', sub: 'تصدير واستعادة الإعدادات', rows: [
-      { t: 'تصدير الإعدادات', s: 'ملف يحتوي على كل الإعدادات والقوائم', ic: IC.save, type: 'action', act: 'export' },
-      { t: 'استعادة من ملف', ic: IC.save, type: 'action', act: 'import' },
+    backup: { title: 'النسخ الاحتياطي', sub: 'مكان التوقف والمفضلة بيتنقلوا بالملف', rows: [
+      { t: 'تصدير النسخة', s: 'الإعدادات والمفضلة ومكان التوقف في ملف', ic: IC.save, type: 'action', act: 'export' },
+      { t: 'استعادة من ملف', s: 'بتدمج الأحدث وماترجّعش المشاهدة لورا', ic: IC.save, type: 'action', act: 'import' },
+      { t: 'المزامنة بين الأجهزة', s: 'السيرفر مابيدّيش مكان التوقف، فالنقل بالملف', ic: IC.globe, type: 'info', mark: 'محلي' },
     ] },
 
     about: { title: 'حول التطبيق', sub: 'الإصدار والتواصل', rows: [
@@ -188,7 +190,7 @@
     showNums: 1, numFmt: 1, hideOff: 1, streamIface: 1, aspect: 1, epgHours: 1,
     qFont: 1, qBg: 1, qNight: 1, qAyahNums: 1,
     startAt: 1, showHome: 1, bigNames: 1, liveBadge: 1, nameSize: 1 };
-  var WIRED_ACT = { wa: 1, tel: 1, reload: 1, logout: 1, cache: 1, pinlock: 1, pin: 1,
+  var WIRED_ACT = { wa: 1, tel: 1, reload: 1, logout: 1, cache: 1, pinlock: 1, pin: 1, kids: 1,
     export: 1, import: 1, report: 1, speed: 1, checklive: 1, epg: 1 };
   function actLive(act) {
     if (!act) return false;
@@ -309,14 +311,41 @@
     return out;
   }
   function doExport() {
-    var data = { app: 'Yasin Play', kind: 'settings', ts: new Date().toISOString(), keys: savedKeys() };
-    window.AYShell.toast(dl('yasin-play-settings-' + Date.now() + '.json', JSON.stringify(data, null, 1))
-      ? 'تم تصدير الإعدادات' : 'التصدير مش متاح على الجهاز ده');
+    var data = { app: 'Yasin Play', kind: 'backup', ts: new Date().toISOString(), keys: savedKeys() };
+    window.AYShell.toast(dl('yasin-play-backup-' + Date.now() + '.json', JSON.stringify(data, null, 1))
+      ? 'تم التصدير: الإعدادات والمفضلة ومكان التوقف' : 'التصدير مش متاح على الجهاز ده');
+  }
+
+  /* الاسترجاع بيدمج مكان التوقف بالأحدث: جهاز تاني مايبقىش يرجّع المشاهدة لورا */
+  function mergePos(cur, add) {
+    var a = null, b = null;
+    try { a = JSON.parse(cur || '{}') || {}; } catch (e) { a = {}; }
+    try { b = JSON.parse(add || '{}') || {}; } catch (e) { b = {}; }
+    var k;
+    for (k in b) {
+      if (!b.hasOwnProperty(k)) continue;
+      if (!a[k] || Number(b[k].ts || 0) > Number(a[k].ts || 0)) a[k] = b[k];
+    }
+    return JSON.stringify(a);
+  }
+  /* المفضلة بتتجمع مش بتتبدّل */
+  function mergeIds(cur, add) {
+    var out = [], seen = {}, a = [], b = [], i;
+    try { a = JSON.parse(cur || '[]') || []; } catch (e) { a = []; }
+    try { b = JSON.parse(add || '[]') || []; } catch (e) { b = []; }
+    if (!Array.isArray(a)) a = [];
+    if (!Array.isArray(b)) b = [];
+    for (i = 0; i < b.length; i++) if (!seen[String(b[i])]) { seen[String(b[i])] = 1; out.push(b[i]); }
+    for (i = 0; i < a.length; i++) if (!seen[String(a[i])]) { seen[String(a[i])] = 1; out.push(a[i]); }
+    return JSON.stringify(out);
   }
   function doImport() {
     var inp = document.createElement('input');
     inp.type = 'file';
     inp.accept = '.json,application/json';
+    /* في الصفحة مش مرمي: من غير كده بعض المتصفحات والتلفزيونات مابتفتحش منتقي الملفات */
+    inp.style.display = 'none';
+    document.body.appendChild(inp);
     inp.onchange = function () {
       var f = inp.files && inp.files[0];
       if (!f) return;
@@ -328,12 +357,19 @@
         var n = 0, k;
         for (k in o.keys) {
           if (!o.keys.hasOwnProperty(k) || k.indexOf('aytv.') !== 0) continue;
-          try { localStorage.setItem(k, o.keys[k]); n++; } catch (e) {}
+          try {
+            var v = o.keys[k];
+            if (k.indexOf('aytv.pos.v1') === 0) v = mergePos(localStorage.getItem(k), v);
+            else if (k.indexOf('aytv.fav.') === 0) v = mergeIds(localStorage.getItem(k), v);
+            localStorage.setItem(k, v);
+            n++;
+          } catch (e) {}
         }
-        window.AYShell.toast(n ? 'تم استرجاع ' + n + ' إعداد' : 'الملف فاضي');
+        window.AYShell.toast(n ? 'تم الاسترجاع — ' + String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }) + ' حاجة' : 'الملف فاضي');
         if (n) setTimeout(function () { location.reload(); }, 900);
       };
       rd.readAsText(f);
+      setTimeout(function () { try { inp.parentNode.removeChild(inp); } catch (e) {} }, 60000);
     };
     inp.click();
   }
@@ -449,6 +485,20 @@
       return;
     }
     if (act === 'pin') { location.href = 'lock.html?set=1&change=1'; return; }
+    if (act === 'kids') {
+      var kk = window.AYKids;
+      if (kk && kk.on()) { location.href = 'lock.html?kids=off&next=settings.html'; return; }
+      var lk2 = null;
+      try { lk2 = JSON.parse(localStorage.getItem('aytv.lock.v1') || 'null'); } catch (e) { lk2 = null; }
+      if (!(lk2 && lk2.on && lk2.h)) {
+        /* مفيش كود لسّة: القفل بيتكلم بالكود، فنضبطه الأول */
+        window.AYShell.toast('اضبط كود التطبيق الأول من «قفل بكلمة سر»، وبعدين قفل الأطفال هيشتغل');
+        location.href = 'lock.html?set=1';
+        return;
+      }
+      location.href = 'lock.html?kids=on&next=settings.html';
+      return;
+    }
     if (act === 'wa') { location.href = 'https://wa.me/201067345171'; return; }
     if (act === 'tel') { location.href = 'tel:+201067345171'; return; }
     window.AYShell.toast('غير جاهز بعد');
