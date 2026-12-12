@@ -73,7 +73,8 @@
 /* warnings are the soft red, never the accent */
 .st-warn { color: var(--err); }
 
-.st-foot { margin: 22px 0 0; padding: 0 var(--pad) calc(var(--h-dock) + 26px); font-size: 11px; color: var(--line-2); text-align: center; }
+/* الفوتر مايحجزش مساحة الدوك مرتين: الحاوية بتحجزها أصلاً، وكان بيتعمل فراغ ميت تحت الصفحة */
+.st-foot { margin: 18px 0 0; padding: 0 var(--pad) 12px; font-size: 11px; color: var(--line-2); text-align: center; }
 
 /* back: on every settings page, first thing in the header, same place everywhere */
 .st-back { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 10px 0 11px;
@@ -151,8 +152,18 @@
   color: var(--fg);
 }
 .st-tile:active { background: var(--accent-weak, rgba(56,160,255,0.12)); }
+.st-tile { --g: var(--g-blue); }
+.st-tile[data-g="general"] { --g: var(--g-blue); }
+.st-tile[data-g="playback"] { --g: var(--g-violet); }
+.st-tile[data-g="display"] { --g: var(--g-teal); }
+.st-tile[data-g="lists"] { --g: var(--g-sky); }
+.st-tile[data-g="network"] { --g: var(--g-green); }
+.st-tile[data-g="backup"] { --g: var(--g-rose); }
+.st-tile[data-g="about"] { --g: var(--g-sky); }
 .st-tile-ic { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px;
-  border-radius: 12px; background: rgba(56,160,255,0.14); color: var(--accent); margin-bottom: 4px; }
+  border-radius: 12px; background: var(--surface-2); color: var(--g); margin-bottom: 4px;
+  border: 1px solid var(--line-2); box-shadow: inset 0 0 0 3px rgba(255,255,255,0.02); }
+.st-tile-n { color: var(--g); }
 .st-tile-t { font-size: 14px; font-weight: 700; }
 .st-tile-s { font-size: 11.5px; color: var(--meta); line-height: 1.45; }
 .st-tile-n { font-size: 11px; color: var(--accent-2, var(--accent)); }

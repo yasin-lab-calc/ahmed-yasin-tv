@@ -24,6 +24,90 @@
      both, so a photograph of the screen is enough to diagnose it */
   var attempt = { url: '', status: '' };
 
+  /* ---------- التنقّل بين القنوات من جوّه ----------
+     المشغّل واحد ومايتبنىش من جديد: hls.js بيحوّل المصدر بنفس المحرك،
+     والقائمة من `aytv.chlist.v1` اللي صفحة القنوات بتحفظها. */
+  (function () {
+    window.__zap = { ran: 1, live: String(q && q.live) };
+    if (!q.live) return;
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('aytv.chlist.v1') || '[]') || []; } catch (e) { list = []; }
+    if (!list || list.length < 2) return;
+    var cur = -1, i;
+    for (i = 0; i < list.length; i++) if (String(list[i].id) === String(q.id)) { cur = i; break; }
+    if (cur < 0) for (i = 0; i < list.length; i++) if (String(list[i].n) === String(q.title)) { cur = i; break; }
+    var prev = document.getElementById('btn-zap-prev');
+    var next = document.getElementById('btn-zap-next');
+    var lst = document.getElementById('btn-zap-list');
+    if (prev) prev.hidden = false;
+    if (next) next.hidden = false;
+    if (lst) lst.hidden = false;
+
+    function markCur() {
+      var items = document.querySelectorAll('.zap-item');
+      for (var k = 0; k < items.length; k++) {
+        items[k].classList.toggle('is-on', items[k].getAttribute('data-zid') === String(q.id));
+      }
+    }
+    function go(idx) {
+      if (idx < 0) idx = list.length - 1;
+      if (idx >= list.length) idx = 0;
+      var ch = list[idx], pl = window.AYStore ? window.AYStore.active() : null, url = '';
+      try { url = window.AYData.liveUrl(pl, { stream_id: ch.id, id: ch.id }) || ''; } catch (e) { url = ''; }
+      if (!url) return;
+      var u = /\.ts(\?|$)/i.test(url) ? url.replace(/\.ts(\?|$)/i, '.m3u8$1') : url;
+      cur = idx;
+      q.id = ch.id;
+      q.title = ch.n;
+      q.src = u;
+      diagSet('channel', ch.n);
+      if (hlsEngine) {
+        try { hlsEngine.loadSource(u); } catch (e) { startQueue(u); }
+      } else if (tsEngine) {
+        try { tsEngine.destroy(); } catch (e) {}
+        tsEngine = null;
+        startQueue(u);
+      } else if (vid) {
+        try { vid.src = u; vid.play(); } catch (e) { startQueue(u); }
+      } else {
+        startQueue(u);
+      }
+      /* التبديل مايسيبش الصورة واقفة: بعد ما المصدر الجديد يتركب، بنطلب التشغيل مرة تانية */
+      setTimeout(function () {
+        try { if (vid && vid.paused) vid.play(); } catch (e) {}
+        try { if (tsEngine && tsEngine.play) tsEngine.play(); } catch (e) {}
+      }, 250);
+      markCur();
+      if (window.AYShell && window.AYShell.toast) window.AYShell.toast(ch.n);
+    }
+    if (prev) on(prev, 'click', function () { go(cur - 1); });
+    if (next) on(next, 'click', function () { go(cur + 1); });
+    if (lst) on(lst, 'click', function () {
+      var box = document.getElementById('zap-sheet');
+      if (box) { box.parentNode.removeChild(box); return; }
+      box = document.createElement('div');
+      box.id = 'zap-sheet';
+      box.className = 'zap-sheet';
+      var h = '<div class="zap-head"><span>القنوات</span>' +
+        '<button class="zap-x" type="button">إغلاق</button></div><div class="zap-list">';
+      for (var k = 0; k < list.length && k < 200; k++) {
+        h += '<button class="zap-item' + (String(list[k].id) === String(q.id) ? ' is-on' : '') + '" type="button" data-zid="' + list[k].id + '">' +
+          '<span class="zap-n">' + list[k].n + '</span></button>';
+      }
+      box.innerHTML = h + '</div>';
+      document.body.appendChild(box);
+      box.querySelector('.zap-x').onclick = function () { box.parentNode.removeChild(box); };
+      box.querySelector('.zap-list').onclick = function (e) {
+        var b = e.target.closest ? e.target.closest('[data-zid]') : null;
+        if (!b) return;
+        var id = b.getAttribute('data-zid'), k2;
+        for (k2 = 0; k2 < list.length; k2++) if (String(list[k2].id) === String(id)) { go(k2); break; }
+        box.parentNode.removeChild(box);
+      };
+    });
+  })();
+
+
   /* Once he leaves the player, nothing this page still has in flight may draw
      on the screen: a late answer from the shell arrived after «رجوع» and put
      an error card on the page he went back to. */
@@ -1630,4 +1714,5 @@
       time: $('#time').textContent
     };
   };
+
 })();

@@ -317,6 +317,43 @@
         '<span class="pg-txt"><span class="pg-t">حساب المزوّد</span><span class="pg-s pg-ltr" dir="ltr">' + (apl ? String(apl.host || '').replace(/^https?:\/\//, '').replace(/\/+$/, '') : '') + '</span></span>' +
         '<span class="pg-arrow ac-chev">' + ic('<path d="M6 9l6 6 6-6"/>', 15) + '</span></button>' +
         '<div class="ac-prov" id="ac-prov" hidden>' + inner + '</div>';
+      /* المفضلة وسجل المشاهدة والإعدادات السريعة: الملف بقى يقول حاجة، مش بيعرض اسم وتاريخ وخلاص */
+      (function () {
+        var fc = {}, fw = {}, pos = {};
+        try { fc = JSON.parse(localStorage.getItem('aytv.fav.ch.v1') || '{}') || {}; } catch (e) { fc = {}; }
+        try { fw = JSON.parse(localStorage.getItem('aytv.fav.work.v1') || '{}') || {}; } catch (e) { fw = {}; }
+        try { pos = JSON.parse(localStorage.getItem('aytv.pos.v1') || '{}') || {}; } catch (e) { pos = {}; }
+        function n(o) { if (Array.isArray(o)) return o.length; return Object.keys(o || {}).length; }
+        h += '<div class="ac-cards">' +
+          '<a class="ac-card" href="favs.html">' +
+            '<span class="ac-card-n">' + arNum(n(fc)) + '</span><span class="ac-card-t">قناة في المفضلة</span></a>' +
+          '<a class="ac-card" href="favs.html">' +
+            '<span class="ac-card-n">' + arNum(n(fw)) + '</span><span class="ac-card-t">عمل في المفضلة</span></a>' +
+          '</div>';
+        var watched = [], k;
+        for (k in pos) {
+          if (!pos.hasOwnProperty(k) || !pos[k] || !pos[k].name) continue;
+          watched.push(pos[k]);
+        }
+        watched.sort(function (a, b) { return Number(b.ts || 0) - Number(a.ts || 0); });
+        if (watched.length) {
+          h += '<div class="ac-sec"><span class="ac-sec-t">سجل المشاهدة</span></div>' + rows(watched.slice(0, 3).map(function (w) {
+            var pct = w.dur ? Math.min(100, Math.round(Number(w.pos || 0) / Number(w.dur) * 100)) : 0;
+            return '<a class="pg-row" href="player.html?id=' + encodeURIComponent(w.id) + '&title=' + encodeURIComponent(w.name) + '">' +
+              '<span class="pg-ic">' + ic('<path d="M8 5.5v13l11-6.5z"/>') + '</span>' +
+              '<span class="pg-txt"><span class="pg-t">' + w.name + '</span>' +
+              '<span class="pg-s">' + (pct ? 'توقفت عند ' + arNum(pct) + '٪' : 'مشاهدة جديدة') + '</span></span>' + ARROW + '</a>';
+          }));
+        }
+        h += '<div class="ac-sec"><span class="ac-sec-t">إعدادات سريعة</span></div>' + rows([
+          '<a class="pg-row" href="st-playback.html"><span class="pg-ic">' + ic('<path d="M4 7h16M4 12h10M4 17h7"/>') + '</span>' +
+            '<span class="pg-txt"><span class="pg-t">الصورة والترجمة</span><span class="pg-s">الحجم والجودة والمكان</span></span>' + ARROW + '</a>',
+          '<a class="pg-row" href="st-parental.html"><span class="pg-ic">' + ic('<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/>') + '</span>' +
+            '<span class="pg-txt"><span class="pg-t">القفل والأطفال</span><span class="pg-s">كود الدخول ووضع الأطفال</span></span>' + ARROW + '</a>',
+          '<a class="pg-row" href="st-backup.html"><span class="pg-ic">' + ic('<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>') + '</span>' +
+            '<span class="pg-txt"><span class="pg-t">النسخ والنقل</span><span class="pg-s">مكان التوقف والمفضلة بين الأجهزة</span></span>' + ARROW + '</a>'
+        ]);
+      })();
       $('#pg-body').innerHTML = h;
     }
     var counts = { live: null, vod: null, series: null };

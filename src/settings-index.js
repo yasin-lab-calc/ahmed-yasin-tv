@@ -40,11 +40,15 @@
 
   function fillAccount() {
     var exp = Number(pl.exp || 0);
-    $('#st-acc-name').textContent = pl.name || 'اشتراكي';
+    /* اسم المالك، مش اسم القائمة: كان بيحط اسم القائمة مكان اسمه، ولو القائمة اسمها حرف واحد كان بيبان حرف غريب جوّه */
+    $('#st-acc-name').textContent = 'أحمد ياسين';
     $('#st-acc-host').textContent = String(pl.host || '').replace(/^https?:\/\//, '');
     /* the account name, never the panel's user id: that is a credential-ish
        string and it has no business on the screen */
-    $('#st-sub').textContent = (pl.name || pl.host) ? String(pl.name || pl.host) : '—';
+    /* تحت العنوان ملخص يقول حاجة: عدد المجموعات واسم القائمة لو اسم معقول */
+    var gcount = (window.AY_SETTINGS_GROUPS || []).length;
+    var pname = String(pl.name || '').trim();
+    $('#st-sub').textContent = arNum(gcount) + ' مجموعات' + (pname.length > 1 ? ' · ' + pname : '');
     if (exp > 0) {
       var days = Math.ceil((exp * 1000 - Date.now()) / 86400000);
       var d = new Date(exp * 1000);
@@ -65,7 +69,7 @@
     var G = window.AY_SETTINGS_GROUPS || [], h = '', i, g;
     for (i = 0; i < G.length; i++) {
       g = G[i];
-      h += '<a class="st-tile" href="st-group.html?s=' + g.k + '">' +
+      h += '<a class="st-tile" data-g="' + g.k + '" href="st-group.html?s=' + g.k + '">' +
         '<span class="st-tile-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" ' +
         'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + g.ic + '</svg></span>' +
         '<span class="st-tile-t">' + g.t + '</span>' +

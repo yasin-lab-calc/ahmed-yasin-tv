@@ -366,6 +366,13 @@
       painted = true;
       clearTimeout(watch);
       state.all = list;
+      /* قائمة القنوات بتتحفظ مختصرة: المشغّل بيقراها عشان ينقل بين القنوات من جوّه من غير ما يعيد جلبها */
+      try {
+        var slim = list.slice(0, 400).map(function (x) {
+          return { id: String(x.stream_id), n: String(x.name || ''), i: String(x.stream_icon || ''), c: String(x.category_id || '') };
+        });
+        localStorage.setItem('aytv.chlist.v1', JSON.stringify(slim));
+      } catch (e) {}
       sortChannels();
       if (window.AYShell && window.AYShell.saveCounts) window.AYShell.saveCounts(list.length, null, null);
       render();

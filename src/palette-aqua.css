@@ -10,6 +10,13 @@
   --line-3: #3E6E9E;
   --tint-1: #0A2C4F;
   --accent: #3B9EFF;
+  /* لون لكل مجموعة في الإعدادات: أزرق، بنفسجي، تركواز، أخضر بحري، سماوي، وردي هادي — ومفيش أصفر */
+  --g-blue: #3B9EFF;
+  --g-violet: #9B7BFF;
+  --g-teal: #16C7D9;
+  --g-green: #35D39B;
+  --g-sky: #6FB9FF;
+  --g-rose: #FF8AA8;
   --accent-2: #16C7D9;
   --accent-3: #1770C9;
   --accent-soft: rgba(59,158,255,0.16);

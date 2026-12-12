@@ -215,6 +215,50 @@
     t = setTimeout(render, 90);
   });
 
+  /* المايك: ضغطة واحدة، النتيجة بتتكتب في الخانة، وأول نتيجة بتتفتح لو البحث لقى حاجة */
+  var micOn = null;
+  on($('#sr-mic'), 'click', function () {
+    var btn = this;
+    function stop() { btn.classList.remove('is-live'); micOn = null; }
+    if (micOn) { try { micOn.stop && micOn.stop(); } catch (e) {} stop(); return; }
+    if (!window.AYVoice) { if (window.AYShell) window.AYShell.toast('البحث بالصوت مش متاح على الجهاز ده'); return; }
+    btn.classList.add('is-live');
+    micOn = window.AYVoice.listen(function (text) {
+      stop();
+      var i = $('#sr-input');
+      i.value = text;
+      state.q = text;
+      i.parentNode.classList.add('has-text');
+      render();
+      /* أول نتيجة بتشتغل على طول: اللي بيتكلم مابيتكلمش عشان يدوس */
+      /* أول نتيجة بتشتغل على طول: اللي بيتكلم مايتكلمش عشان يدوس */
+      setTimeout(function () {
+        var first = document.querySelector('#sr-results [data-ch], #sr-results [data-vod], #sr-results [data-ser]');
+        if (first) { try { first.click(); } catch (e) {} }
+        else if (window.AYShell) window.AYShell.toast('مفيش نتيجة لـ «' + text + '»');
+      }, 600);
+    }, function (msg) {
+      stop();
+      if (window.AYShell) window.AYShell.toast(msg);
+    });
+  });
+
+  /* البحث من الرئيسية بيوصل هنا بالنص: ?q=… */
+  /* جاي من المايك في الرئيسية: ابدأ السمع لوحده */
+  (function () {
+    if (!/[?&]mic=1/.test(location.search)) return;
+    var b = $('#sr-mic');
+    if (b) setTimeout(function () { try { b.click(); } catch (e) {} }, 1200);
+  })();
+
+  (function () {
+    var m = String(location.search).match(/[?&]q=([^&]*)/);
+    if (!m) return;
+    var qv = decodeURIComponent(m[1].replace(/\+/g, ' '));
+    var i = $('#sr-input');
+    if (i && qv) { i.value = qv; state.q = qv; i.parentNode.classList.add('has-text'); setTimeout(render, 200); }
+  })();
+
   on($('#sr-clear'), 'click', function () {
     var i = $('#sr-input');
     i.value = ''; state.q = '';

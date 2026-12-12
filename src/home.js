@@ -16,7 +16,8 @@
      series, new programmes, new anime, the newest films, the top rated) and
      two left for whatever categories his panel actually has */
   /* عشرين عنصر في الصف والمربعات بتتراح بالإصبع جوّه */
-  var ROWS = 22, PER_ROW = 20;
+  /* الصف 20 عنصر، لكن الهيكل الأولي 6 كروت والباقي لما يقرب من الشاشة */
+  var ROWS = 22, PER_ROW = 20, SKEL = 6;
   /* the strip carries the newest eight and stops: more cards meant more to
      paint and a longer slide, and the dots ran the whole width of the screen */
   var HERO_MAX = 7;
@@ -86,7 +87,7 @@
         '<h3 class="row-title"><span class="row-name"></span></h3>' +
         '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
-        '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div></section>';
+        '</button></div><div class="row-track">' + cardsHTML(SKEL) + '</div></section>';
     }
     $('#rows').innerHTML = h;
 
@@ -94,6 +95,21 @@
     for (i = 0; i < HERO_MAX; i++) dots += '<i></i>';
     $('#hero-dots').innerHTML = dots;
   }
+
+  /* البحث من الرئيسية: الكتابة بتروح لشاشة البحث، والمايك بيدخلها ويبدأ السمع */
+  (function () {
+    var inp = document.getElementById('hs-in');
+    var mic = document.getElementById('hs-mic');
+    if (inp) {
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.keyCode === 13) {
+          var v = String(inp.value || '').trim();
+          if (v) location.href = 'search.html?q=' + encodeURIComponent(v);
+        }
+      }, false);
+    }
+    if (mic) mic.addEventListener('click', function () { location.href = 'search.html?mic=1'; }, false);
+  })();
 
   /* ---------- fill ---------- */
   /* a row is built when it comes near the screen: seven rows of cards built up
@@ -385,7 +401,7 @@
     sec.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name">قنوات مباشرة</span></h3>' +
       '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
       '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
-      '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div>';
+      '</button></div><div class="row-track">' + cardsHTML(SKEL) + '</div>';
     host.appendChild(sec);
     fillRow(sec, 'قنوات مباشرة', items.slice(0, PER_ROW));
     setMore(sec, 'live.html?t=' + encodeURIComponent('قنوات مباشرة'));
@@ -781,7 +797,7 @@
           el.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name"></span></h3>' +
             '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
             '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
-            '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div>';
+            '</button></div><div class="row-track">' + cardsHTML(SKEL) + '</div>';
           var host = document.getElementById('rows');
           if (host) host.appendChild(el);
           return el;
