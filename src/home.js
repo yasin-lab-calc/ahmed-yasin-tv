@@ -699,6 +699,25 @@
         } else { secs[used].style.display = 'none'; }
         used++;
 
+        /* his order right under the hero: what he was watching, then the new
+           programmes, then the new anime. These two were being skipped: they
+           are series categories, and the loop that walks the panel's series
+           categories ran out of slots before it reached them, so the rows never
+           appeared at all. They are named rows now, and the loop below skips
+           their categories so nothing is drawn twice. */
+        function catListOf(items) {
+          var seen = {}, out = [], i;
+          for (i = 0; i < items.length; i++) {
+            var id = String(items[i].category_id);
+            if (!seen[id]) { seen[id] = 1; out.push(id); }
+          }
+          return out.join(',');
+        }
+        var progS = sInCats(/برامج|برنامج|program/i);
+        var animS = sInCats(/أنمي|انمي|anime/i);
+        slot('برامج جديدة', progS, 'more.html?k=scat&c=' + encodeURIComponent(catListOf(progS)) + '&t=' + encodeURIComponent('برامج جديدة'), 'series');
+        slot('أنمي جديد', animS, 'more.html?k=scat&c=' + encodeURIComponent(catListOf(animS)) + '&t=' + encodeURIComponent('أنمي جديد'), 'series');
+
         /* «وصل حديثًا» comes first in the rows, before the sections: the newest
            20 titles by the date they were added, not by their production year */
         secs[used].className = 'row row--mix';
@@ -716,7 +735,6 @@
         var pgIds = catIds(/برامج|برنامج|program/i);
         slot('أفلام عربي حديث', inCats(arIds), 'more.html?k=cat&c=' + encodeURIComponent(Object.keys(arIds).join(',')) + '&t=' + encodeURIComponent('أفلام عربي حديث'), 'film');
         slot('أفلام أجنبي حديث', inCats(foIds), 'more.html?k=cat&c=' + encodeURIComponent(Object.keys(foIds).join(',')) + '&t=' + encodeURIComponent('أفلام أجنبي حديث'), 'film');
-        slot('برامج حديثة', inCats(pgIds), 'more.html?k=programs&t=' + encodeURIComponent('برامج حديثة'), 'film');
 
         var i;
         for (i = 0; i < cats.length && used < ROWS; i++) {
@@ -731,8 +749,14 @@
         }
         /* then the series categories his panel has, in the panel's own order */
         var sAll = state.sCats || [];
+        var namedS = {};
+        (function () {
+          var a = progS.concat(animS), q;
+          for (q = 0; q < a.length; q++) namedS[String(a[q].category_id)] = 1;
+        })();
         for (i = 0; i < sAll.length && used < ROWS; i++) {
           var scid = String(sAll[i].category_id);
+          if (namedS[scid]) continue;
           var slist = sNew.filter(function (x) { return String(x.category_id) === scid; });
           if (slist.length < 3) continue;
           secs[used].className = 'row row--series';
