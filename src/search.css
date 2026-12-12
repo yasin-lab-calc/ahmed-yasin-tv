@@ -43,8 +43,15 @@
 }
 .sr-row::-webkit-scrollbar { display: none; }
 
-.sr-card { flex: 0 0 auto; width: 104px; }
+.sr-card { flex: 0 0 auto; width: 104px;
+  /* a button is not a block by default: without this the poster span stays
+     inline, the declared height never applies, and the name lands on top of
+     the artwork */
+  display: flex; flex-direction: column; align-items: stretch;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  text-align: start; cursor: pointer; }
 .sr-card-p {
+  display: block;
   width: 104px; height: 156px;
   border-radius: 10px; overflow: hidden;
   background: var(--card-2); border: 1px solid var(--line);

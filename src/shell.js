@@ -99,8 +99,8 @@
   }
   /* how many items the «أُضيف حديثًا» row carries: his 7 / 14 / 30 */
   function recentN() {
-    var n = Number(stg('recent', 14));
-    if (!isFinite(n) || n <= 0) n = 14;
+    var n = Number(stg('recent', 20));
+    if (!isFinite(n) || n <= 0) n = 20;
     return Math.min(60, Math.round(n));
   }
 

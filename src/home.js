@@ -126,6 +126,15 @@
   function fillRow(sec, title, items) {
     if (!sec) return;
     $('.row-name', sec).textContent = title;
+    /* a row is born with PER_ROW cards; «أُضيف حديثًا» is his number, so the
+       track grows to hold it instead of quietly dropping what he asked for */
+    var track = $('.row-track', sec);
+    var have = $$('.card', sec);
+    while (track && have.length && have.length < items.length) {
+      var extra = have[have.length - 1].cloneNode(true);
+      track.appendChild(extra);
+      have = $$('.card', sec);
+    }
     $$('.card', sec).forEach(function (card, i) {
       var it = items[i];
       if (!it) { card.style.display = 'none'; return; }

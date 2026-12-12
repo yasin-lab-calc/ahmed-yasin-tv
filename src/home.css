@@ -163,7 +163,7 @@
 .card-left {
   position: absolute; inset-inline-end: 6px; bottom: 8px;
   font-size: 9.5px; line-height: 1; padding: 3px 5px;
-  border-radius: 6px; color: #FFFFFF;
+  border-radius: 6px; color: var(--fg);
   background: rgba(4, 10, 18, 0.72);
 }
 

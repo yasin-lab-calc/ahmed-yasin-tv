@@ -133,7 +133,7 @@
 
 /* a setting that is not wired yet says so next to its own name */
 .st-soon{display:block;margin-top:5px;width:max-content;padding:1px 7px;border-radius:999px;
-  font-size:10.5px;line-height:1.7;color:#A8BDD4;background:#1A2F45;border:1px solid #34597B;
+  font-size:10.5px;line-height:1.7;color:var(--meta);background:var(--surface-3);border:1px solid var(--line-2);
   vertical-align:middle;font-weight:400}
 .st-row.is-soon .st-sw,.st-row.is-soon .st-seg{opacity:.42}
 .st-row.is-soon .st-seg-b{color:var(--meta);background:transparent;font-weight:400}
