@@ -126,8 +126,21 @@
 
   /* one place decides what a failed call says. The panel refusing because
      every connection is busy is a different sentence from a broken line. */
+  /* An https page cannot talk to an http panel: the browser blocks every
+     request before it leaves, and the screen says «تحقّق من الشبكة» about a
+     network that is fine. Name the real reason instead. */
+  function mixedPanel() {
+    var pl = null;
+    try { pl = window.AYStore ? window.AYStore.active() : null; } catch (e) { pl = null; }
+    if (!pl || !pl.host) return false;
+    return location.protocol === 'https:' && /^http:\/\//i.test(String(pl.host));
+  }
+
   function errText(err, fallback) {
     var fb = fallback || 'تعذّر تحميل المحتوى.';
+    if (mixedPanel()) {
+      return 'سيرفرك على اتصال غير مشفّر، والمتصفح بيمنعه من صفحة آمنة. افتح التطبيق على الأندرويد، أو استخدم رابط السيرفر المشفّر.';
+    }
     if (err && err.limit) {
       if (err.max > 0) {
         return 'الاشتراك يسمح بـ ' + arNum(err.max) + (err.max === 1 ? ' اتصال واحد' : ' اتصالات') +

@@ -15,6 +15,7 @@
   var PM = 2.4;                      /* pixels per minute */
   var HALF = 30;                     /* ruler step, minutes */
   var CH_W = 138;                    /* channel column width, phone */
+  var NOW_T = 0;
   var WIN_BEFORE = 120, WIN_AFTER = 360;
   /* the switch decides how far ahead the guide looks, in hours */
   try {
@@ -121,12 +122,29 @@
       if (ch) fillRow(row, ch);
     });
     placeNow();
+    startNowClock();
+  }
+
+  /* the channel column is 138 wide on a phone and 152 from 900px up: measuring
+     it beats a constant, which put the «now» line 14 minutes off on a desktop */
+  function chWidth() {
+    var el = document.querySelector('.g-ch');
+    var w = el ? el.getBoundingClientRect().width : 0;
+    return w || CH_W;
   }
 
   function placeNow() {
     var line = $('#g-now');
+    if (!line) return;
     var offset = (Date.now() / 1000 - winStart) / 60 * PM;
-    line.style.left = (CH_W + offset).toFixed(1) + 'px';
+    line.style.left = (chWidth() + offset).toFixed(1) + 'px';
+  }
+
+  /* the line is a clock: it moves with the hour, not only when the screen is
+     rebuilt */
+  function startNowClock() {
+    clearInterval(NOW_T);
+    NOW_T = setInterval(placeNow, 30000);
   }
 
   function scrollToNow() {
@@ -231,7 +249,7 @@
 
   window.AYShell.init('guide');
   buildRuler();
-  $('#g-now').style.left = CH_W + 'px';
+  $('#g-now').style.left = chWidth() + 'px';
 
   window.AYData.liveCats(pl, function (e1, cats) {
     if (cats && cats.length) {

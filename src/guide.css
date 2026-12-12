@@ -192,7 +192,9 @@
   position: absolute; top: 0; bottom: 0; width: 2px;
   background: var(--gold);
   box-shadow: 0 0 10px var(--accent-a60);
-  z-index: 6;
+  /* under the channel column (3), not over the names: a line across a channel
+     name is noise, not information */
+  z-index: 2;
   pointer-events: none;
 }
 

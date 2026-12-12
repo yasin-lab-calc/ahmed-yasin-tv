@@ -217,6 +217,10 @@
   }
   var liveUrl = liveUrlFor;
 
+  /* how many listings to ask for per channel: a guide row shows a few hours,
+     and six entries rarely covers them */
+  var EPG_LIMIT = 24;
+
   /* the same address from the channel id alone, for a player that arrived
      without one: the shape is fixed by the panel's interface switch */
   function liveById(pl, id) {
@@ -691,11 +695,14 @@
     },
     /* the listings for one channel; a panel may answer with epg_listings */
     epg: function (pl, id, cb) {
+      /* six programmes is what the panel answers by default, and six leaves a
+         third of the guide row empty. Ask for a day's worth: the guide draws the
+         hours it has, and the rest of the row fills in. */
       api(pl, 'get_short_epg', function (err, j) {
         if (err) { cb(err); return; }
         var list = (j && j.epg_listings) || (Array.isArray(j) ? j : []);
         cb(null, Array.isArray(list) ? list : []);
-      }, { extra: '&stream_id=' + encodeURIComponent(id), tries: 1, obj: true, priority: true, budget: 'play' });
+      }, { extra: '&stream_id=' + encodeURIComponent(id) + '&limit=' + EPG_LIMIT, tries: 1, obj: true, priority: true, budget: 'play' });
     },
     vod: vod,
     series: function (pl, cb) {

@@ -92,9 +92,78 @@
     return d;
   }
 
+  /* ---------- coming from the old build ----------
+     An update must never leave him with an empty app: the lists and the
+     passwords he typed are in the previous storage key. They are copied once,
+     into the new key, in the shape this build reads — and the old key is left
+     exactly as it was, so a rollback still finds it. */
+  var OLD_KEYS = ['yasin_tv_v1', 'yasin_tv', 'aytv.v1'];
+
+  function looksLikePl(x) {
+    return !!(x && (x.host || x.url || x.server) && (x.user !== undefined || x.username !== undefined || x.type === 'm3u'));
+  }
+
+  function toPl(x, i) {
+    if (!looksLikePl(x)) return null;
+    var host = String(x.host || x.url || x.server || '');
+    var type = (x.type === 'm3u' || /\.m3u(\?|$)/i.test(host)) ? 'm3u' : 'xtream';
+    return {
+      id: String(x.id || ('pl_old_' + i)),
+      type: type,
+      name: String(x.name || x.title || host.replace(/^https?:\/\//i, '').split('/')[0] || 'قائمة'),
+      host: host,
+      user: String(x.user !== undefined ? x.user : (x.username || '')),
+      pass: String(x.pass !== undefined ? x.pass : (x.password || '')),
+      epg: String(x.epg || ''),
+      exp: String(x.exp || x.expiry || ''),
+      since: String(x.since || '')
+    };
+  }
+
+  function fromOld(raw) {
+    var d = raw, out = [], i;
+    if (!d) return null;
+    var arr = null;
+    if (Array.isArray(d)) arr = d;
+    else if (d.items && Array.isArray(d.items)) arr = d.items;
+    else if (d.playlists && Array.isArray(d.playlists)) arr = d.playlists;
+    else if (d.lists && Array.isArray(d.lists)) arr = d.lists;
+    else if (looksLikePl(d)) arr = [d];
+    if (!arr) return null;
+    for (i = 0; i < arr.length; i++) {
+      var pl = toPl(arr[i], i);
+      if (pl && pl.host) out.push(pl);
+    }
+    if (!out.length) return null;
+    var active = String((d && (d.active || d.activeId || d.current)) || out[0].id);
+    var has = false;
+    for (i = 0; i < out.length; i++) if (out[i].id === active) has = true;
+    return { items: out, active: has ? active : out[0].id, out: false };
+  }
+
+  function migrate() {
+    var cur = null;
+    try { cur = JSON.parse(localStorage.getItem(LS)); } catch (e) { cur = null; }
+    if (cur && cur.items && cur.items.length) return false;
+    var i, raw = null;
+    for (i = 0; i < OLD_KEYS.length; i++) {
+      try { raw = JSON.parse(localStorage.getItem(OLD_KEYS[i])); } catch (e) { raw = null; }
+      if (raw) {
+        var d = fromOld(raw);
+        if (d) {
+          write(d);
+          try { localStorage.setItem('aytv.migrated.v1', String(Date.now())); } catch (e) {}
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   function read() {
     var d = null;
     try { d = JSON.parse(localStorage.getItem(LS)); } catch (e) {}
+    if (!d || !d.items || !d.items.length) { if (migrate()) { try { d = JSON.parse(localStorage.getItem(LS)); } catch (e) {} } }
     if (!d || !d.items) d = { items: [], active: '', out: false };
     return collapse(d);
   }
