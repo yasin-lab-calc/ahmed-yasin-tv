@@ -470,6 +470,10 @@ body.tv .card-poster { border-radius: 14px; }
 body.tv .pc { width: 176px; }
 body.tv .pc-name { font-size: 14.5px; height: 36px; line-height: 18px; }
 body.tv .row-name { font-size: 24px; height: 34px; line-height: 34px; }
+/* الزراير الصغيرة على التلفاز ماتتضغطش بالريموت: «عرض» بقى زر حقيقي بحجم الإصبع المدى */
+body.tv .row-head { height: 34px; }
+body.tv .row-more { height: 34px; padding: 0 15px; font-size: 14px; border-radius: 12px; }
+body.tv .row-more svg { width: 18px; height: 18px; }
 body.tv .row-head { margin-bottom: 10px; }
 body.tv #dock, body.tv .dock { display: none; }
 body.tv .scroll { padding-bottom: 24px; }

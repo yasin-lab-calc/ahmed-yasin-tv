@@ -837,6 +837,42 @@
         queueRow(secs[used], 'أُضيف حديثًا', byNew.slice(0, nNew), 'more.html?k=new&t=' + encodeURIComponent('أُضيف حديثًا'));
         used++;
 
+        /* «لأنك شاهدت…»: من آخر حاجة اتفرج عليها، نفس القسم ونفس النوع، ومن غير اللي شافه.
+           الصف مايتعملش خالص لو مفيش حاجة مشاهدة أو مفيش رفيق في نفس القسم. */
+        (function () {
+          if (used >= ROWS) return;
+          var pos = null, best = null, k;
+          try { pos = JSON.parse(localStorage.getItem('aytv.pos.v1') || '{}') || {}; } catch (e) { return; }
+          for (k in pos) {
+            if (!pos.hasOwnProperty(k)) continue;
+            var p = pos[k];
+            if (!p || !p.name || String(p.kind || '') === 'live') continue;
+            if (!best || Number(p.ts || 0) > Number(best.ts || 0)) best = p;
+          }
+          if (!best) return;
+          var seenIt = null, i2;
+          for (i2 = 0; i2 < items.length; i2++) {
+            if (String(items[i2].stream_id) === String(best.id) || String(items[i2].name) === String(best.name)) { seenIt = items[i2]; break; }
+          }
+          if (!seenIt) return;
+          var cid2 = String(seenIt.category_id), same = [];
+          for (i2 = 0; i2 < items.length; i2++) {
+            if (String(items[i2].category_id) !== cid2) continue;
+            if (String(items[i2].stream_id) === String(seenIt.stream_id)) continue;
+            same.push(items[i2]);
+          }
+          if (same.length < 3) return;
+          same.sort(function (a, b) { return (rateOf(b) - rateOf(a)) || (Number(window.AYShell.addedTs(b.added) || 0) - Number(window.AYShell.addedTs(a.added) || 0)); });
+          var nm2 = String(seenIt.name || '');
+          if (nm2.length > 22) nm2 = nm2.slice(0, 21) + '…';
+          var cname = '';
+          for (i2 = 0; i2 < cats.length; i2++) if (String(cats[i2].category_id) === cid2) cname = String(cats[i2].category_name || '');
+          secs[used].className = 'row row--film';
+          queueRow(secs[used], 'لأنك شاهدت «' + nm2 + '»', same.slice(0, PER_ROW),
+            'more.html?k=cat&c=' + encodeURIComponent(cid2) + '&t=' + encodeURIComponent(cname));
+          used++;
+        })();
+
         /* His order, and only his order: top rated, then Arabic films, then
            foreign films, then the programmes. Each of these is built from the
            film categories the panel itself named, so a row never invents a
