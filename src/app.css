@@ -408,3 +408,24 @@ html body .ay-tabs-wrap{display:none!important}
   .login-col { max-width: 460px; margin-inline: auto; width: 100%; }
   .login-grid { padding-inline: 24px; }
 }
+
+/* ---------- large screens: one block, not three corners ----------
+   Measured at 1920 the form sat at the top, the note and the buttons were
+   pinned to the bottom edge (a full screen away from the form), and the
+   watermark sat under them with its line stuck to it. From 900 up the three
+   rows shrink to their content and the whole block is centred, the watermark
+   becomes a backdrop behind it, and its line goes: the note above the buttons
+   already says the same thing. */
+@media (min-width: 900px) {
+  .app {
+    grid-template-rows: minmax(0, max-content) var(--h-note) var(--h-act);
+    align-content: safe center;
+  }
+  .brand-foot {
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .foot-mark { width: min(56vw, 520px); height: auto; opacity: 0.045; }
+  .foot-line { display: none; }
+}
