@@ -49,16 +49,58 @@
        now, so it is worth refreshing, not worth a loop */
     state.epg = setTimeout(function () {
       window.AYData.epg(pl, ch.stream_id, function (err, rows) {
-        if (err || !rows || !rows.length) { setEpg(''); return; }
-        var now = Date.now(), i;
+        if (err || !rows || !rows.length) { setEpg(''); setInfo(null, null, []); return; }
+        var now = Date.now(), i, cur = null, next = null;
         for (i = 0; i < rows.length; i++) {
           var s = Number(rows[i].start_timestamp) * 1000;
           var e = Number(rows[i].stop_timestamp) * 1000;
-          if (s && s <= now && (!e || e > now)) { setEpg(decode(rows[i].title)); return; }
+          if (s && s <= now && (!e || e > now)) cur = { r: rows[i], s: s, e: e };
+          if (s && s > now && (!next || s < next.s)) next = { r: rows[i], s: s };
         }
-        setEpg('');
+        var up = [];
+        for (i = 0; i < rows.length; i++) {
+          var s3 = Number(rows[i].start_timestamp) * 1000;
+          if (s3 && s3 > now) up.push({ r: rows[i], s: s3 });
+        }
+        up.sort(function (a, b) { return a.s - b.s; });
+        setEpg(cur ? decode(cur.r.title) : '');
+        setInfo(cur, up.length ? up[0] : null, up);
       });
     }, 300);
+  }
+
+  /* what is on now and what follows it, with their times: the card under the
+     picture in «جنب». Nothing is invented - an empty row says nothing at all. */
+  function setInfo(cur, next, upcoming) {
+    var box = $('#lp-info'), a = $('#lp-nowv'), b = $('#lp-nextv');
+    if (!box || !a || !b) return;
+    if (!cur && !next) { box.hidden = true; return; }
+    box.hidden = false;
+    a.textContent = cur
+      ? decode(cur.r.title) + ' · ' + hhmm(new Date(cur.s)) + ' — ' + hhmm(new Date(cur.e))
+      : '—';
+    b.textContent = next
+      ? decode(next.r.title) + ' · ' + hhmm(new Date(next.s))
+      : '—';
+    /* the two after it, so the column carries the evening and not one line */
+    var list = $('#lp-next');
+    if (list) {
+      list.innerHTML = '';
+      var up = upcoming || [];
+      for (var i = 1; i < up.length && i < 4; i++) {
+        var row = document.createElement('div');
+        row.className = 'lp-nrow';
+        var t = document.createElement('span');
+        t.className = 'lp-nt';
+        t.textContent = hhmm(new Date(up[i].s));
+        var n = document.createElement('span');
+        n.className = 'lp-v';
+        n.textContent = decode(up[i].r.title);
+        row.appendChild(t);
+        row.appendChild(n);
+        list.appendChild(row);
+      }
+    }
   }
 
   function paintLogo(ch) {

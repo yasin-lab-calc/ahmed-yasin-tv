@@ -310,3 +310,24 @@ body[data-chview="rows"] .ch-fav { position: static; grid-column: 3; grid-row: 1
   body[data-chview="side"] .lv-cats { min-height: 54px; }
   body[data-chview="side"] .lv-head { min-height: 62px; }
 }
+
+/* «جنب» on a wide screen: the picture column used to run out under the video
+   and leave a tall black gap. The schedule fills it - what is on now with its
+   time, and what follows it. Hidden everywhere else, so the phone screen is
+   exactly as it was. */
+.lp-info { display: none; }
+@media (min-width: 700px) {
+  body[data-chview="side"] .lp-info {
+    display: grid; gap: 9px;
+    margin-top: 12px; padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+  }
+}
+.lp-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.lp-k { font-size: 11px; color: var(--meta); }
+.lp-v { font-size: 13px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-next { display: grid; gap: 7px; margin-top: 2px; }
+.lp-nrow { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.lp-nt { font-size: 11px; color: var(--meta); }
