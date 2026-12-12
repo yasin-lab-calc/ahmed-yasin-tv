@@ -190,6 +190,42 @@
     if (t.getAttribute && t.getAttribute('data-open')) { e.preventDefault(); open(t.getAttribute('data-open')); }
   });
 
+  /* ---------- the three ways to look at the list ---------- */
+  var VIEWS = [
+    { k: 'grid', t: 'شبكة' },
+    { k: 'rows', t: 'قائمة' },
+    { k: 'side', t: 'جنب' }
+  ];
+  var view = 'grid';
+  try { view = localStorage.getItem('aytv.chview') || 'grid'; } catch (e) { view = 'grid'; }
+  (function () {
+    var ok = false, i;
+    for (i = 0; i < VIEWS.length; i++) if (VIEWS[i].k === view) ok = true;
+    if (!ok) view = 'grid';
+  })();
+
+  function viewLabel(k) {
+    for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i].k === k) return VIEWS[i].t;
+    return 'شبكة';
+  }
+  function applyView() {
+    document.body.setAttribute('data-chview', view);
+    var b = $('#lv-view');
+    if (b) {
+      var sp = b.querySelector('span');
+      if (sp) sp.textContent = viewLabel(view);
+      b.setAttribute('aria-label', 'شكل العرض: ' + viewLabel(view));
+    }
+  }
+  on($('#lv-view'), 'click', function () {
+    var i = 0, n = 0;
+    for (i = 0; i < VIEWS.length; i++) if (VIEWS[i].k === view) n = i;
+    view = VIEWS[(n + 1) % VIEWS.length].k;
+    try { localStorage.setItem('aytv.chview', view); } catch (e) {}
+    applyView();
+  });
+  applyView();
+
   on($('#btn-shuffle'), 'click', function () {
     for (var i = state.all.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
