@@ -589,7 +589,34 @@
            send one for every title, and a 2007 film added last week belongs at
            the top. Every row is ordered by the date it was added, and a title
            with no add date at all sorts to the end instead of the front. */
-        var byNew = items.slice().sort(window.AYShell.byAdded);
+        /* His rule for the home screen: nothing old dressed up as new. A title
+           counts when the panel says it is from this year, or when it has no
+           year but was added in the last twelve months. If that leaves the
+           screen too thin, the window widens a year at a time — it never goes
+           back to showing a 2007 film as new. */
+        function yrOf(x) {
+          var v = x && (x.year || x.releaseDate || x.release_date || x.releasedate);
+          if (!v) return 0;
+          var m = String(v).match(/(19|20)[0-9]{2}/);
+          return m ? Number(m[0]) : 0;
+        }
+        var YEAR_NOW = new Date().getFullYear();
+        var YEAR_TS = Math.floor(Date.now() / 1000) - 365 * 86400;
+        function freshSince(cut) {
+          return items.filter(function (x) {
+            var y = yrOf(x);
+            if (y) return y >= cut;
+            var t = Number(window.AYShell.addedTs(x.added) || 0);
+            return t >= YEAR_TS;
+          });
+        }
+        var byNew = [];
+        var cuts = [YEAR_NOW, YEAR_NOW - 1, YEAR_NOW - 2, 0], ci;
+        for (ci = 0; ci < cuts.length; ci++) {
+          byNew = freshSince(cuts[ci]);
+          if (byNew.length >= 12 || cuts[ci] === 0) break;
+        }
+        byNew = byNew.sort(window.AYShell.byAdded);
         /* «أُضيف حديثًا» is the newest N he chose (7 / 14 / 30), not a day
            window and not one screenful */
         var nNew = window.AYShell.recentN();

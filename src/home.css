@@ -230,3 +230,29 @@
 @keyframes updspin { to { transform: rotate(360deg); } }
 .upd-x { margin-top: 4px; height: 36px; border-radius: 999px; border: 1px solid var(--line-2, rgba(255,255,255,.2));
   background: transparent; color: var(--fg); font: inherit; font-size: 12.5px; }
+
+/* ---------- the hero, the way a television expects it ----------
+   A cinematic scrim under the words: the artwork stays the picture, and the
+   title reads over it whatever the poster's colour happens to be. */
+.hero { position: relative; }
+.hero::after {
+  content: "";
+  position: absolute; inset-inline: 0; bottom: 0; height: 58%;
+  background: linear-gradient(180deg, rgba(6,16,31,0) 0%, rgba(8,12,30,0.72) 62%, rgba(8,12,30,0.92) 100%);
+  pointer-events: none;
+  border-radius: 0 0 22px 22px;
+}
+.hero-strip, .hero-meta, #hero-title, #hero-dots { position: relative; z-index: 1; }
+
+/* a card says it is focused: it lifts, and it gets a ring in the app's own
+   blue, so a remote can see where it is from across the room */
+.card { transition: transform 0.16s ease, box-shadow 0.16s ease; border-radius: 12px; }
+.card:focus { outline: none; }
+.card:focus-visible, .card:focus {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 10px 24px rgba(3, 9, 18, 0.55), 0 0 0 2px var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .card:focus { transform: none; }
+}

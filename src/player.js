@@ -373,11 +373,34 @@
     tryNext();
   }
 
+  /* An https page cannot open an http stream: the browser blocks it before the
+     request leaves, so no engine ever sees an answer and every one of them
+     reports a codec error that has nothing to do with the file. That case is
+     named for what it is, and the way forward is the app's own player. */
+  function mixedContent(u) {
+    return location.protocol === 'https:' && /^http:\/\//i.test(String(u || ''));
+  }
+
+  function showMixed() {
+    showPlayErr('العمل ده على سيرفر غير مشفّر',
+      'المتصفح بيمنع تشغيله من هنا. شغّله من داخل التطبيق.', '');
+    var d = document.querySelector('.play-err');
+    if (!d) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'pe-btn'; b.textContent = 'شغّل داخل التطبيق';
+    b.onclick = function () {
+      if (d.parentNode) d.parentNode.removeChild(d);
+      startLocal();
+    };
+    d.appendChild(b);
+  }
+
   function tryNext() {
     clearTimeout(candWatch);
     if (QI >= QUEUE.length) { showFinalErr(); return; }
     var url = QUEUE[QI++];
     attempt.url = url;
+    if (mixedContent(url)) { showMixed(); return; }
     if (hasBridge()) {
       if (HANDOFFS >= 1) {
         /* the shell already took one address for this action and said no:
@@ -677,14 +700,12 @@
     var more = document.createElement('div');
     more.className = 'pe-more';
     more.hidden = true;
-    more.innerHTML =
-      '<span class="pe-d">' + bridgeInfo() + '</span>' +
+    /* what he can read: which address, and what came back, in Arabic. The
+       bridge's command names, the build stamp and the raw engine code are
+       diagnosis, not something to put in front of him. */
+    more.innerHTML = (techHtml ? '<span class="pe-d">' + techHtml + '</span>' : '') +
       '<span class="pe-d pe-url" dir="ltr">' + safeUrl(attempt.url || q.src) + '</span>' +
-      '<span class="pe-d">الحالة: <bdi dir="ltr">' + (attempt.status || 'لم يصل رد') + '</bdi></span>' +
-      '<span class="pe-d">إصدار الصفحة: <bdi dir="ltr">' + (window.AY_BUILD || '—') + '</bdi></span>' +
-      '<span class="pe-d">قيمة <bdi dir="ltr">playLocal</bdi>: <bdi dir="ltr">' +
-        (bridgeRaw === '' ? 'فراغ' : bridgeRaw) + '</bdi></span>' +
-      (window.AYPerf && window.AYPerf.line() ? '<span class="pe-d">الجهاز: ' + window.AYPerf.line() + '</span>' : '');
+      '<span class="pe-d">الحالة: ' + (attempt.status ? 'السيرفر رد بالكود ' + attempt.status : 'مفيش رد من السيرفر') + '</span>';
     /* the address and the status in one tap: a photo of the card, or the text
        of it, tells us which path was tried and what came back */
     var copy = document.createElement('button');
