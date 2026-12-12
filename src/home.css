@@ -256,3 +256,6 @@
   .card { transition: none; }
   .card:focus { transform: none; }
 }
+
+/* a section the server answered with nothing: said in one line, not left blank */
+.row-empty { margin: 0 var(--pad); font-size: 12.5px; color: var(--meta); }

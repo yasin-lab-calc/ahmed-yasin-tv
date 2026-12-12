@@ -301,6 +301,12 @@
     { key: 'live',   label: 'مباشر',    count: 'live' },
     { key: 'films',  label: 'أفلام',     count: 'vod' },
     { key: 'series', label: 'مسلسلات',  count: 'series' },
+    /* the drawer is the whole menu: the screens the dock and the rows already
+       reach (the guide, the favourites, the radio) were missing from it, so the
+       menu said the app had fewer places than it does */
+    { key: 'guide',  label: 'الجدول' },
+    { key: 'fav',    label: 'المفضلة' },
+    { key: 'radio',  label: 'الراديو' },
     { key: 'account', label: 'الملف الشخصي' },
     { key: 'search', label: 'قائمتي والبحث' }
   ];

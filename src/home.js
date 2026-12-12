@@ -316,8 +316,53 @@
     });
   }
 
+  /* a panel has channels as well as films. The live row was only ever built for
+     an M3U list, which is why his home screen showed films and no channels at
+     all: the row is drawn here for any playlist that answers with channels. */
+  function paintLiveRow(list) {
+    var rowsEl = document.getElementById('rows');
+    if (!rowsEl || document.getElementById('row-live')) return;
+    if (!list || list.length < 3) return;
+    var items = list.map(function (c) {
+      return { stream_id: c.stream_id, stream_icon: c.stream_icon || c.icon || '', name: c.name,
+               kind: 'live', url: c.url, added: 0, category_id: c.category_id };
+    });
+    var sec = document.createElement('section');
+    sec.className = 'row row--live';
+    sec.id = 'row-live';
+    sec.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name">قنوات مباشرة</span></h3>' +
+      '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
+      '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div>';
+    rowsEl.insertBefore(sec, rowsEl.firstChild);
+    fillRow(sec, 'قنوات مباشرة', items.slice(0, PER_ROW));
+    setMore(sec, 'live.html?t=' + encodeURIComponent('قنوات مباشرة'));
+  }
+
+  function paintLiveEmpty() {
+    var rowsEl = document.getElementById('rows');
+    if (!rowsEl || document.getElementById('row-live')) return;
+    var sec = document.createElement('section');
+    sec.className = 'row row--live';
+    sec.id = 'row-live';
+    sec.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name">قنوات مباشرة</span></h3></div>' +
+      '<p class="row-empty">مفيش قنوات على السيرفر ده.</p>';
+    rowsEl.insertBefore(sec, rowsEl.firstChild);
+    try { if (window.console) console.log('[live] 0 channels from the server'); } catch (e) {}
+  }
+
   function load() {
     if (pl && pl.type === 'm3u' && window.AYM3U) { loadChannels(); return; }
+    /* the channel row is asked for beside the films, so it is on screen in the
+       same pass instead of after the whole library */
+    try {
+      window.AYData.live(pl, function (e0, chans) {
+        if (!e0 && chans && chans.length) { paintLiveRow(chans); return; }
+        /* an empty answer is said out loud: a server with no channels and an app
+           that does not draw them are two different faults */
+        if (!e0 && (!chans || !chans.length)) paintLiveEmpty();
+      });
+    } catch (e) {}
     var rowsEl = document.getElementById('rows');
     var hm = document.getElementById('hero-meta');
     var catsNow = [], sCats = [];

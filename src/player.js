@@ -365,8 +365,17 @@
   /* the shell's player is the one that decodes: it carries HLS and every
      container the WebView cannot. The page hands it the stream first, always,
      and only uses the browser element for a plain mp4 with no bridge. */
+  /* what this page can really play. An .m3u8 is playable through hls.js and a
+     .ts through mpegts.js; treating them as unplayable is what turned every
+     live channel into an error card before the engine was ever asked. */
   function browserFriendly(u) {
-    return /\.(mp4|m4v|webm)(\?|$)/i.test(String(u));
+    var s = String(u || '');
+    if (/\.(mp4|m4v|webm)(\?|$)/i.test(s)) return true;
+    if (/\.m3u8(\?|$)/i.test(s)) return !!(window.Hls && window.Hls.isSupported()) || !!(vid && vid.canPlayType && vid.canPlayType('application/vnd.apple.mpegurl'));
+    if (/\.ts(\?|$)/i.test(s)) {
+      try { return !!(window.mpegts && window.mpegts.getFeatureList && window.mpegts.getFeatureList().mseLivePlayback); } catch (e) { return false; }
+    }
+    return false;
   }
 
   /* ---------- the attempt queue ----------
@@ -398,7 +407,15 @@
           return (e.toLowerCase() === 'm3u8' ? '.ts' : '.m3u8') + t;
         });
         if (alt !== first) list.push(alt);
-        if (window.AYData.liveUrl) list.push(window.AYData.liveUrl(pl, { stream_id: q.id, id: q.id }));
+        if (window.AYData.liveUrl) {
+          /* both shapes of the same channel: the panel serves the .m3u8 and the
+             .ts, and which one this device can read is decided by the engine,
+             not by the panel's default */
+          var liveU = window.AYData.liveUrl(pl, { stream_id: q.id, id: q.id });
+          list.push(liveU);
+          if (/\.m3u8(\?|$)/i.test(liveU)) list.push(liveU.replace(/\.m3u8(\?|$)/i, '.ts$1'));
+          else if (/\.ts(\?|$)/i.test(liveU)) list.unshift(liveU.replace(/\.ts(\?|$)/i, '.m3u8$1'));
+        }
       } else if (q.ep && window.AYData.epCandidates) {
         list = list.concat(window.AYData.epCandidates(pl, { id: q.id, container_extension: q.ext || '' }));
       } else if (window.AYData.vodCandidates) {
@@ -493,7 +510,7 @@
         }, 7000);
         return;
       }
-      TRIED.push({ u: url, why: 'المشغّل رفض: ' + (bridgeRaw || '—') });
+      TRIED.push({ u: url, why: bridgeRaw || 'رفض' });
       tryNext();
       return;
     }
@@ -503,7 +520,12 @@
       attempt.status = String((info && info.status) || '');
       if (info && info.type) diagSet('type', info.type);
       if (info && !info.ok) { TRIED.push({ u: url, why: info.why || 'لا يصلح' }); tryNext(); return; }
-      if (browserFriendly(url)) { q.src = url; startLocal(); return; }
+      if (browserFriendly(url)) {
+        q.src = url;
+        try { if (window.console) console.log('[play] ' + url); } catch (e) {}
+        startLocal();
+        return;
+      }
       TRIED.push({ u: url, why: 'ليس ملف فيديو للمتصفح' });
       tryNext();
     };
@@ -522,6 +544,19 @@
     return s.length > 46 ? s.slice(0, 46) + '…' : s;
   }
 
+  /* the bridge's own words are diagnosis, never something to read: an engine
+     name or a stack of extractor names is what made the card look like a virus */
+  function plainWhy(w) {
+    var s = String(w || '');
+    if (/3003|PARSING_CONTAINER|UnrecognizedInputFormat/i.test(s)) return 'الصيغة مش مدعومة على الجهاز';
+    if (/404/.test(s)) return 'الملف مش موجود على السيرفر';
+    if (/403/.test(s)) return 'السيرفر رفض الطلب';
+    if (/401/.test(s)) return 'بيانات الدخول مش مقبولة';
+    if (/timeout|مهلة/i.test(s)) return 'السيرفر اتأخر في الرد';
+    if (/no-bridge|refused|رفض/i.test(s)) return 'المشغّل رفض الرابط';
+    return 'الرابط مش شغال';
+  }
+
   function showFinalErr() {
     if (pageNotVideo(probeOf(attempt.url))) { showServerPage(); return; }
     if (mixedContent(attempt.url)) { showMixed(); return; }
@@ -530,7 +565,7 @@
       /* one line per address: its last segment (the extension is what matters)
          and the short reason it failed */
       var seg = String(TRIED[i].u || '').split('?')[0].split('/').pop() || '—';
-      lines += '<span class="pe-att" dir="ltr">' + seg + ' — ' + shortWhy(TRIED[i].why) + '</span>';
+      lines += '<span class="pe-att">' + plainWhy(TRIED[i].why) + '</span>';
     }
     showPlayErr('جُرّبت ' + loc(TRIED.length) + ' عناوين لهذا العمل وكلها فشلت',
       lines || 'لا يوجد عنوان لهذا العمل.');
@@ -681,6 +716,23 @@
     }
   }
 
+  var hlsEngine = null, tsEngine = null;
+
+  /* which engine can read this address on this device */
+  function engineFor(url) {
+    var u = String(url || '').split('#')[0];
+    var nativeHls = false;
+    try { nativeHls = !!(vid && vid.canPlayType && vid.canPlayType('application/vnd.apple.mpegurl')); } catch (e) {}
+    if (/\.m3u8(\?|$)/i.test(u)) {
+      if (window.Hls && window.Hls.isSupported()) return 'hls';
+      return nativeHls ? 'native' : 'hls';
+    }
+    if (/\.ts(\?|$)/i.test(u) && window.mpegts) {
+      try { if (window.mpegts.getFeatureList && window.mpegts.getFeatureList().mseLivePlayback) return 'mpegts'; } catch (e) {}
+    }
+    return 'native';
+  }
+
   function startLocal() {
     if (vid) return;
     diagSet('engine', 'المتصفح');
@@ -688,7 +740,6 @@
     applyAspect();
     document.body.setAttribute('data-native', '0');
     vid = document.createElement('video');
-    vid.src = srcFor(q.src);
     vid.playsInline = true;
     vid.preload = 'metadata';
     /* the four sides, not the `inset` shorthand: a WebView that does not know
@@ -696,6 +747,39 @@
        instead of filling the stage */
     vid.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;background:#000';
     $('#video').appendChild(vid);
+    /* The address decides the engine, not the browser's opinion of itself.
+       Chrome and the Android WebView play neither MPEG-TS nor HLS on their own,
+       so a live channel handed straight to <video> died with «3003». hls.js
+       plays the .m3u8 form, mpegts.js plays the raw .ts form, and the element
+       keeps whatever it can play natively (mp4, and HLS on iOS). */
+    var engine = engineFor(q.src);
+    diagSet('engine', engine === 'hls' ? 'hls.js' : engine === 'mpegts' ? 'mpegts.js' : 'المتصفح');
+    if (engine === 'hls' && window.Hls) {
+      try {
+        hlsEngine = new window.Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
+        hlsEngine.on(window.Hls.Events.ERROR, function (ev, data) {
+          if (!data || !data.fatal) return;
+          /* one Arabic sentence, never the engine's own words */
+          showPlayErr('القناة دي مش راضية تشتغل دلوقتي', '');
+        });
+        hlsEngine.attachMedia(vid);
+        hlsEngine.on(window.Hls.Events.MEDIA_ATTACHED, function () {
+          try { hlsEngine.loadSource(q.src); } catch (e) { showPlayErr('القناة دي مش راضية تشتغل دلوقتي', ''); }
+        });
+      } catch (e) { vid.src = srcFor(q.src); }
+    } else if (engine === 'mpegts' && window.mpegts) {
+      try {
+        tsEngine = window.mpegts.createPlayer({ type: 'mse', isLive: true, url: q.src }, { enableStashBuffer: false });
+        tsEngine.attachMediaElement(vid);
+        tsEngine.on(window.mpegts.Events.ERROR, function () {
+          showPlayErr('القناة دي مش راضية تشتغل دلوقتي', '');
+        });
+        tsEngine.load();
+        tsEngine.play();
+      } catch (e) { vid.src = srcFor(q.src); }
+    } else {
+      vid.src = srcFor(q.src);
+    }
     /* the poster is what he sees until the first frame is decoded, and then it
        is gone for good: a rebuffer must not put it back over the picture */
     var firstFrame = function () {

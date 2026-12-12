@@ -125,16 +125,18 @@
     if (n === 0) return 'موسم واحد';
     if (n === 1) return 'موسم واحد';
     if (n === 2) return 'موسمان';
-    if (n <= 10) return arNum(n) + ' مواسم';
-    return arNum(n) + ' موسم';
+    /* the count and its noun stay on one line: the pair wraps as a unit, so a
+       card never ends up with a lone «حلقة» on its own line */
+    if (n <= 10) return arNum(n) + '\u00A0مواسم';
+    return arNum(n) + '\u00A0موسم';
   }
 
   function episodesText(n) {
     n = Number(n) || 0;
     if (n === 1) return 'حلقة واحدة';
     if (n === 2) return 'حلقتان';
-    if (n <= 10) return arNum(n) + ' حلقات';
-    return arNum(n) + ' حلقة';
+    if (n <= 10) return arNum(n) + '\u00A0حلقات';
+    return arNum(n) + '\u00A0حلقة';
   }
 
   /* only the groups this section really has items in, so a film list never
@@ -506,10 +508,10 @@
 
   function mapItem(it) {
     if (isSeries) {
-      return { id: it.series_id, name: it.name, cover: it.cover, cat: it.category_id,
+      return { id: it.series_id, name: it.name, cover: it.cover || it.poster || it.stream_icon || '', cat: it.category_id,
         seasons: it.seasons, episodes: it.episodes, rating: it.rating, added: it.added };
     }
-    return { id: it.stream_id, name: it.name, cover: it.stream_icon, cat: it.category_id,
+    return { id: it.stream_id, name: it.name, cover: it.stream_icon || it.poster || it.cover || '', cat: it.category_id,
       rating: it.rating, added: it.added, direct: it.direct_source || '' };
   }
 

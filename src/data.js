@@ -514,9 +514,28 @@
     });
   }
 
+  /* Xtream panels disagree on the poster key: the same field arrives as
+     stream_icon, poster, cover or icon depending on the panel and the action.
+     A card built from the one the app happened to expect came out blank, so
+     every item leaves here with all of them filled from whichever one it has. */
+  function posterOf(x) {
+    return x.stream_icon || x.poster || x.cover || x.icon || x.cover_big || '';
+  }
   function listOf(j) {
     if (!Array.isArray(j)) return [];
-    return j.filter(function (x) { return x && x.name; });
+    var out = [], i, x;
+    for (i = 0; i < j.length; i++) {
+      x = j[i];
+      if (!x) continue;
+      /* a panel that sends no name still sends a number: an unnamed channel is
+         a channel, and dropping it is how a list of 900 came out as 40 */
+      if (!x.name) x.name = x.title || (x.num ? 'قناة ' + x.num : (x.stream_id ? 'قناة ' + x.stream_id : ''));
+      if (!x.name) continue;
+      if (!x.stream_icon) x.stream_icon = posterOf(x);
+      if (!x.cover) x.cover = posterOf(x);
+      out.push(x);
+    }
+    return out;
   }
 
   function vod(pl, cb, opts) {
