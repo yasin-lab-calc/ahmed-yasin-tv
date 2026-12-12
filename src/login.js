@@ -12,7 +12,13 @@
   var STR = {
     ar: {
       owner: 'Ahmed Yasin',
-      tabs: ['Xtream', 'M3U', 'هاتفك', 'تلفاز', 'ماك'],
+      tabs: ['Xtream', 'M3U', 'هاتفك', 'تلفاز', 'ماك', 'ملف'],
+      fPick: 'اختيار ملف من الجهاز',
+      fHint: 'اقبل ملف قائمة (m3u أو m3u8) أو ملف بيانات اشتراك بصيغة JSON. الملف بيتقرأ على جهازك ومش بيتبعت لأي حتة.',
+      fName: 'اسم القائمة (اختياري)',
+      eFile: 'الملف ده مش قائمة ولا بيانات اشتراك. جرّب ملف m3u أو m3u8 أو JSON.',
+      eFileBig: 'الملف كبير أكتر من مساحة الجهاز. جرّب ملف أصغر.',
+      fRead: 'بنقرا الملف…',
       macPortal: 'رابط البوابة',
       macAddr: 'عنوان الماك',
       macHint: 'بيتحاول على البوابة، ولو البوابة ما قبلتش التفعيل بالماك بنقولك بصراحة.',
@@ -60,7 +66,13 @@
     },
     en: {
       owner: 'Ahmed Yasin',
-      tabs: ['Xtream', 'M3U', 'Phone', 'TV', 'MAC'],
+      tabs: ['Xtream', 'M3U', 'Phone', 'TV', 'MAC', 'File'],
+      fPick: 'Choose a file from this device',
+      fHint: 'A playlist file (m3u or m3u8) or a JSON subscription file. It is read on your device and never uploaded.',
+      fName: 'Playlist name (optional)',
+      eFile: 'That file is neither a playlist nor subscription data. Try an m3u, m3u8 or JSON file.',
+      eFileBig: 'The file is bigger than the device storage allows. Try a smaller one.',
+      fRead: 'Reading the file…',
       macPortal: 'Portal address',
       macAddr: 'MAC address',
       macHint: 'We try it on your portal; if the portal does not accept MAC activation we say so.',
@@ -117,7 +129,7 @@
 
   function t(k) { return STR[lang][k]; }
 
-  var PANEL = { xtream: 'p-xtream', m3u: 'p-m3u', phone: 'p-phone', tv: 'p-tv', mac: 'p-mac' };
+  var PANEL = { xtream: 'p-xtream', m3u: 'p-m3u', phone: 'p-phone', tv: 'p-tv', mac: 'p-mac', file: 'p-file' };
   var STATUS = { xtream: 'st-xtream', m3u: 'st-m3u', phone: 'st-phone', tv: 'st-tv' };
 
   /* ---------- language ---------- */
@@ -139,7 +151,12 @@
     $('#l-m-epg').textContent = s.epg;
     $('#l-t-code').textContent = s.tvCode;
     $('#btn-cancel').textContent = s.cancel;
-    var labels = { xtream: s.go, m3u: s.go, phone: s.refresh, tv: s.link, mac: s.go };
+    var labels = { xtream: s.go, m3u: s.go, phone: s.refresh, tv: s.link, mac: s.go, file: s.go };
+    if (s.fPick) {
+      $('#l-f-pick').textContent = s.fPick;
+      $('#h-f-input').textContent = s.fHint;
+      $('#l-f-name').textContent = s.fName;
+    }
     if (s.macPortal) {
       $('#l-mac-portal').textContent = s.macPortal;
       $('#l-mac-addr').textContent = s.macAddr;
@@ -167,7 +184,7 @@
         b.tabIndex = on_ ? 0 : -1;
       }
     });
-    $('#btn-go').textContent = { xtream: t('go'), m3u: t('go'), phone: t('refresh'), tv: t('link'), mac: t('go') }[name];
+    $('#btn-go').textContent = { xtream: t('go'), m3u: t('go'), phone: t('refresh'), tv: t('link'), mac: t('go'), file: t('go') }[name];
     var panel = $('#panels');
     if (panel) panel.scrollTop = 0;
     if (name === 'phone' || name === 'tv') drawCodes();
@@ -424,6 +441,77 @@
     });
   }
 
+  /* ---------- a list from a file on the device ---------- */
+  function setFileStatus(kind, text) {
+    var el = $('#st-file');
+    if (!el) return;
+    el.className = 'status' + (kind ? ' ' + kind : '');
+    el.textContent = text || '';
+  }
+
+  function importJson(j, name) {
+    var ui = j && j.user_info ? j.user_info : null;
+    if (ui) {
+      var si = j.server_info || {};
+      var host = si.url || si.server || '';
+      if (!host && si.host) host = (si.protocol || 'http') + '://' + si.host + (si.port ? ':' + si.port : '');
+      var user = ui.username || j.username || '';
+      var pass = ui.password || j.password || '';
+      if (!host || !user) { setFileStatus('err', t('eFile')); return; }
+      window.AYStore.save({ type: 'xtream', name: name || host.replace(/^https?:\/\//, ''), host: host, user: user, pass: pass, exp: String(ui.exp_date || ''), since: String(ui.created_at || '') });
+      setFileStatus('ok', t('ok'));
+      signedIn();
+      return;
+    }
+    var arr = Array.isArray(j) ? j : (j && (j.items || j.playlists || j.lists));
+    if (arr && arr.length) {
+      var x = arr[0] || {};
+      var host2 = String(x.host || x.url || x.server || '');
+      if (!host2) { setFileStatus('err', t('eFile')); return; }
+      var type = (x.type === 'm3u' || /\.m3u(\?|$)/i.test(host2)) ? 'm3u' : 'xtream';
+      window.AYStore.save({
+        type: type, name: name || String(x.name || ''),
+        host: host2, user: String(x.user || x.username || ''), pass: String(x.pass || x.password || ''),
+        epg: String(x.epg || ''), exp: String(x.exp || ''), since: String(x.since || '')
+      });
+      setFileStatus('ok', t('ok'));
+      signedIn();
+      return;
+    }
+    setFileStatus('err', t('eFile'));
+  }
+
+  /* the file is read here, on the device: nothing is uploaded. A playlist is
+     turned into channels by the same parser the M3U tab uses, and the text is
+     kept with the list so the app never needs the file again. */
+  function handleFile(f) {
+    if (!f) return;
+    if (busy) return;
+    setBusy(true);
+    setFileStatus('busy', t('fRead'));
+    var r = new FileReader();
+    r.onload = function () {
+      setBusy(false);
+      var text = String(r.result || '');
+      var name = ($('#f-name').value || '').trim() || String(f.name || '').replace(/\.[a-z0-9]+$/i, '');
+      var j = null;
+      try { j = JSON.parse(text); } catch (e) { j = null; }
+      if (j) { importJson(j, name); return; }
+      if (/#EXTINF/i.test(text) && window.AYM3U) {
+        var list = window.AYM3U.parse(text);
+        if (!list.length) { setFileStatus('err', t('eFile')); return; }
+        var pl = window.AYStore.save({ type: 'm3u', name: name || 'ملف', host: '', user: '', pass: '', local: 1 });
+        if (!window.AYM3U.saveText(pl.id, text)) { setFileStatus('err', t('eFileBig')); return; }
+        setFileStatus('ok', t('ok'));
+        signedIn();
+        return;
+      }
+      setFileStatus('err', t('eFile'));
+    };
+    r.onerror = function () { setBusy(false); setFileStatus('err', t('eFile')); };
+    r.readAsText(f);
+  }
+
   function setMacStatus(kind, text) {
     var el = $('#st-mac');
     if (!el) return;
@@ -451,6 +539,11 @@
     if (tab === 'xtream') submitXtream();
     else if (tab === 'm3u') submitM3u();
     else if (tab === 'mac') submitMac();
+    else if (tab === 'file') {
+      var fi = $('#f-input');
+      if (fi && fi.files && fi.files[0]) handleFile(fi.files[0]);
+      else if (fi) fi.click();
+    }
     else if (tab === 'tv') submitTv();
     else drawCodes();
   }
@@ -462,6 +555,10 @@
     } else if (tab === 'm3u') {
       ['m-name', 'm-url', 'm-epg'].forEach(function (id) { $('#' + id).value = ''; });
       setXmltv(false);
+    } else if (tab === 'file') {
+      ['f-name'].forEach(function (id) { $('#' + id).value = ''; });
+      setFileStatus('', '');
+      $('#f-input').value = '';
     } else if (tab === 'mac') {
       ['mac-portal', 'mac-addr', 'mac-name'].forEach(function (id) { $('#' + id).value = ''; });
       $('#st-mac').textContent = '';
@@ -501,6 +598,8 @@
 
   on($('#lang'), 'click', function () { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); });
   on($('#btn-go'), 'click', submit);
+  on($('#f-pick'), 'click', function () { var fi = $('#f-input'); if (fi) fi.click(); });
+  on($('#f-input'), 'change', function () { handleFile(this.files && this.files[0]); });
   on($('#btn-cancel'), 'click', cancel);
   on($('#m-xmltv'), 'click', function () {
     setXmltv($('#m-xmltv').getAttribute('aria-checked') !== 'true');

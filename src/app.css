@@ -168,8 +168,8 @@ input { font: inherit; color: inherit; }
 /* ---------- tabs ---------- */
 .tabs {
   display: grid;
-  /* five ways in: Xtream, M3U, phone, another TV, MAC */
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* six ways in: Xtream, M3U, phone, another TV, MAC, a file */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
   height: var(--h-tabs);
   padding: 4px;
@@ -436,3 +436,10 @@ html body .ay-tabs-wrap{display:none!important}
 @media (max-width: 400px) {
   .tab { font-size: 11.5px; padding: 0 1px; }
 }
+
+/* the small step of the name size, everywhere names are drawn */
+.names-s .ch-name { font-size: 11px; }
+.names-s .pc-name { font-size: 11.5px; }
+.names-s .w-row-t { font-size: 12.5px; }
+.names-l .pc-name { font-size: 14.5px; }
+.names-l .w-row-t { font-size: 15px; }

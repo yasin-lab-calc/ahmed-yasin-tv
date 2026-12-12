@@ -176,7 +176,7 @@
   g.AYStore = {
     list: function () {
       return read().items.map(function (it) {
-        return { id: it.id, type: it.type, name: it.name, host: it.host, user: it.user, mac: it.mac || '', epg: it.epg || '', exp: it.exp || '' };
+        return { id: it.id, type: it.type, name: it.name, host: it.host, user: it.user, mac: it.mac || '', local: it.local || 0, epg: it.epg || '', exp: it.exp || '' };
       });
     },
     active: function () {
@@ -229,6 +229,7 @@
         id: 'pl_' + Date.now().toString(36) + rnd(4),
         type: p.type || 'xtream',
         mac: p.mac || '',
+        local: p.local ? 1 : 0,
         name: p.name || '',
         host: p.host || '',
         user: p.user || '',

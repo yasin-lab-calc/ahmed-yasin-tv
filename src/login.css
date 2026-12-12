@@ -72,3 +72,12 @@ body.is-en .steps { padding-inline-start: 18px; }
 .tabs { height: 54px; }
 .tab { height: 44px; }
 .x-testbtn { height: 44px; padding: 0 16px; }
+
+/* the file tab: one clear target, and the browser's own picker does the rest */
+.file-pick { display: grid; gap: 8px; }
+.file-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  width: 100%; height: 52px; border-radius: 14px;
+  border: 1px dashed var(--line-2); background: var(--surface-1); color: var(--fg);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.file-btn:active { background: var(--surface-2); }
+.file-btn svg { color: var(--accent); }

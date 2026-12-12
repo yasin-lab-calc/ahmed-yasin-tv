@@ -168,6 +168,34 @@
     render();
   });
 
+  /* the three name sizes sit in the same strip as the three view modes and
+     are remembered with them: «صغير · وسط · كبير» */
+  function applySize(k) {
+    document.body.classList.remove('names-s', 'names-l', 'big-names');
+    if (k === 'l') document.body.classList.add('names-l', 'big-names');
+    else if (k === 's') document.body.classList.add('names-s');
+    var bs = $$('.lv-size-b');
+    for (var i = 0; i < bs.length; i++) {
+      var on_ = bs[i].getAttribute('data-size') === k;
+      bs[i].classList.toggle('is-on', on_);
+      bs[i].setAttribute('aria-pressed', on_ ? 'true' : 'false');
+    }
+  }
+  on($('#lv-size'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this && !t.getAttribute('data-size')) t = t.parentNode;
+    if (!t || t === this) return;
+    var k = t.getAttribute('data-size');
+    try { localStorage.setItem('aytv.namesize', k); } catch (e) {}
+    if (window.AYShell && window.AYShell.setSetting) window.AYShell.setSetting('nameSize', k);
+    applySize(k);
+  });
+  (function () {
+    var k = 'm';
+    try { k = localStorage.getItem('aytv.namesize') || (window.AYShell ? window.AYShell.nameSize() : 'm'); } catch (e) { k = 'm'; }
+    applySize(k);
+  })();
+
   on($('#lv-live'), 'click', function () {
     state.liveOnly = !state.liveOnly;
     this.classList.toggle('is-on', state.liveOnly);

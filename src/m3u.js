@@ -94,10 +94,29 @@
 
   /* the list is fetched once and kept for ten minutes: a channel list does not
      change between two taps, and the player must not wait on it */
+  /* a list imported from a file on the device: the text is kept next to the
+     playlist, so the app reads it the same way it reads a link - and the file
+     itself is never needed again */
+  function textKey(id) { return 'aytv.m3utext.v1.' + id; }
+  function saveText(id, text) {
+    try { localStorage.setItem(textKey(id), String(text || '')); return true; } catch (e) { return false; }
+  }
+  function readText(id) {
+    try { return localStorage.getItem(textKey(id)) || ''; } catch (e) { return ''; }
+  }
+
   function load(pl, cb) {
     if (!pl) { cb({ empty: true }); return; }
     var hit = cacheGet(pl);
     if (hit) { cb(null, hit); }
+    if (pl.local) {
+      var raw = readText(pl.id);
+      var local = raw ? parse(raw) : [];
+      if (!local.length) { if (!hit) cb({ empty: true }); return; }
+      cacheSet(pl, local);
+      if (!hit) cb(null, local);
+      return;
+    }
     var url = String(pl.host || '');
     if (!/^https?:\/\//i.test(url)) { if (!hit) cb({ bad: true }); return; }
     var x = new XMLHttpRequest();
@@ -125,5 +144,5 @@
     return out;
   }
 
-  g.AYM3U = { parse: parse, load: load, groups: groups };
+  g.AYM3U = { parse: parse, load: load, groups: groups, saveText: saveText, readText: readText };
 })(window);

@@ -331,3 +331,11 @@ body[data-chview="rows"] .ch-fav { position: static; grid-column: 3; grid-row: 1
 .lp-next { display: grid; gap: 7px; margin-top: 2px; }
 .lp-nrow { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; align-items: baseline; }
 .lp-nt { font-size: 11px; color: var(--meta); }
+
+/* three name sizes, in the same strip as the three view modes */
+.lv-size { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--line-2); }
+.lv-size-b { border: 0; background: transparent; color: var(--meta); font: inherit; font-size: 11px;
+  padding: 4px 7px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.lv-size-b.is-on { background: var(--fg); color: var(--surface-1); font-weight: 700; }
+@media (min-width: 820px) { .lv-size-b { padding: 6px 10px; font-size: 12px; } }

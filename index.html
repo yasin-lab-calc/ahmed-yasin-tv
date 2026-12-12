@@ -12,11 +12,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play</title>
-<link rel="stylesheet" href="src/tokens.css?v=78dd90b"><link rel="stylesheet" href="src/palette-aqua.css?v=78dd90b">
-<link rel="stylesheet" href="src/app.css?v=78dd90b">
-<link rel="stylesheet" href="src/login.css?v=78dd90b">
-<script src="src/exitlog.js?v=78dd90b"></script>
-<script src="src/store.js?v=78dd90b"></script>
+<link rel="stylesheet" href="src/tokens.css?v=fec7481"><link rel="stylesheet" href="src/palette-aqua.css?v=fec7481">
+<link rel="stylesheet" href="src/app.css?v=fec7481">
+<link rel="stylesheet" href="src/login.css?v=fec7481">
+<script src="src/exitlog.js?v=fec7481"></script>
+<script src="src/store.js?v=fec7481"></script>
 <script>
   /* Cold start: a saved playlist goes straight to the home screen, before the
      login form is drawn. With no playlist this does nothing. */
@@ -62,6 +62,7 @@
           <button class="tab" type="button" role="tab" id="tab-phone" aria-selected="false" aria-controls="p-phone" data-tab="phone" tabindex="-1">هاتفك</button>
           <button class="tab" type="button" role="tab" id="tab-tv" aria-selected="false" aria-controls="p-tv" data-tab="tv" tabindex="-1">تلفاز</button>
           <button class="tab" type="button" role="tab" id="tab-mac" aria-selected="false" aria-controls="p-mac" data-tab="mac" tabindex="-1">ماك</button>
+          <button class="tab" type="button" role="tab" id="tab-file" aria-selected="false" aria-controls="p-file" data-tab="file" tabindex="-1">ملف</button>
         </div>
 
         <section class="card panel is-on" id="p-xtream" role="tabpanel" aria-labelledby="tab-xtream">
@@ -161,6 +162,22 @@
           </div>
           <p class="status" id="st-mac" role="status" aria-live="polite"></p>
         </section>
+
+        <section class="card panel" id="p-file" role="tabpanel" aria-labelledby="tab-file" hidden>
+          <input type="file" id="f-input" accept=".m3u,.m3u8,.txt,.json,text/plain,application/json" hidden>
+          <div class="file-pick">
+            <button class="file-btn" id="f-pick" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>
+              <span id="l-f-pick">اختيار ملف من الجهاز</span>
+            </button>
+            <p class="hint" id="h-f-input">اقبل ملف قائمة (m3u أو m3u8) أو ملف بيانات اشتراك بصيغة JSON. الملف بيتقرأ على جهازك ومش بيتبعت لأي حتة.</p>
+          </div>
+          <div class="field field-wide field-opt">
+            <label for="f-name" id="l-f-name">اسم القائمة (اختياري)</label>
+            <input class="input" id="f-name" type="text" autocomplete="off" spellcheck="false" maxlength="40">
+          </div>
+          <p class="status" id="st-file" role="status" aria-live="polite"></p>
+        </section>
       </div>
 
     </div>
@@ -181,8 +198,9 @@
   <p class="foot-line" id="foot-line">مشغّل IPTV ببيانات اشتراكك على جميع أجهزتك.</p>
 </div>
 
-<script src="src/mac.js?v=78dd90b"></script>
-<script src="src/qr.js?v=78dd90b"></script>
-<script src="src/login.js?v=78dd90b"></script>
+<script src="src/mac.js?v=fec7481"></script>
+<script src="src/m3u.js?v=fec7481"></script>
+<script src="src/qr.js?v=fec7481"></script>
+<script src="src/login.js?v=fec7481"></script>
 </body>
 </html>

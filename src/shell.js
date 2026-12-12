@@ -59,6 +59,13 @@
     } catch (e) { return d; }
   }
   function homeHidden() { return stg('showHome', true) === false; }
+  /* name size: three steps, one place. The old «أسماء محتوى أكبر» switch is
+     read as «كبير» so a device that already has it on keeps its look. */
+  function nameSize() {
+    var v = stg('nameSize', null);
+    if (v === 's' || v === 'm' || v === 'l') return v;
+    return stg('bigNames', false) === true ? 'l' : 'm';
+  }
 
   /* His rule: every number in the app is written in Latin digits, including
      inside Arabic text. The helper stays so every screen goes through one
@@ -205,6 +212,7 @@
     { key: 'live',   label: 'مباشر',    count: 'live' },
     { key: 'films',  label: 'أفلام',     count: 'vod' },
     { key: 'series', label: 'مسلسلات',  count: 'series' },
+    { key: 'account', label: 'الملف الشخصي' },
     { key: 'search', label: 'قائمتي والبحث' }
   ];
   var DWMORE = [
@@ -306,6 +314,7 @@
       { go: 'live', t: 'البث المباشر' },
       { go: 'films', t: 'الأفلام' },
       { go: 'series', t: 'المسلسلات' },
+      { go: 'account', t: 'الملف الشخصي' },
       { go: 'st-catalog', t: 'إدارة التصنيفات' }
     ];
     var h = '', i;
@@ -725,7 +734,9 @@
       keysInit();
       loadAdhan();
       /* «أسماء محتوى أكبر» is one class on the body; the CSS does the rest */
-      if (stg('bigNames', false)) document.body.classList.add('big-names');
+      var ns = nameSize();
+      if (ns === 'l') document.body.classList.add('big-names', 'names-l');
+      else if (ns === 's') document.body.classList.add('names-s');
       /* the footer carries the build: the commit it was cut from and the minute,
          so a photo of any screen says which build is on the device */
       if (window.AY_BUILD) {
@@ -847,6 +858,14 @@
         var v = JSON.parse(localStorage.getItem('aytv.settings.v1')) || {};
         return (k in v) ? v[k] : d;
       } catch (e) { return d; }
+    },
+    nameSize: nameSize,
+    setSetting: function (k, v) {
+      try {
+        var o = JSON.parse(localStorage.getItem(STKEY)) || {};
+        o[k] = v;
+        localStorage.setItem(STKEY, JSON.stringify(o));
+      } catch (e) {}
     },
     toggleDrawer: toggleDrawer,
     toggleSheet: toggleSheet
