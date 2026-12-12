@@ -14,6 +14,12 @@
     return m;
   });
 
+  /* the channel that is playing, remembered: the channels screen puts it back
+     in its picture when he returns, instead of the first one in the list */
+  if (q.live && q.id) {
+    try { localStorage.setItem('aytv.lastch', String(q.id)); } catch (e) {}
+  }
+
   /* what we actually asked for, and what it answered: the failure card carries
      both, so a photograph of the screen is enough to diagnose it */
   var attempt = { url: '', status: '' };

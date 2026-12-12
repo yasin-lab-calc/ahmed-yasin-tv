@@ -128,13 +128,22 @@
        answers «what is on now» without opening the player. It only re-takes the
        picture when the channel changes, so switching a group does not restart
        the same stream for nothing. */
-    if (list.length && window.AYLivePrev && (!prevId || String(prevId) !== String(list[0].stream_id))) {
-      prevId = list[0].stream_id;
-      window.AYLivePrev.show(list[0], pl);
+    /* the picture is the channel he is on, not the first one in the list: the
+       one he last opened is kept and shown again when he comes back */
+    var last = '';
+    try { last = localStorage.getItem('aytv.lastch') || ''; } catch (e) { last = ''; }
+    var pick = list[0], pi;
+    if (last) {
+      for (pi = 0; pi < list.length; pi++) if (String(list[pi].stream_id) === String(last)) { pick = list[pi]; break; }
+    }
+    if (pick && window.AYLivePrev && (!prevId || String(prevId) !== String(pick.stream_id))) {
+      prevId = pick.stream_id;
+      window.AYLivePrev.show(pick, pl);
     }
   }
 
   function open(id) {
+    try { localStorage.setItem('aytv.lastch', String(id)); } catch (e) {}
     var ch = null, i;
     for (i = 0; i < state.all.length; i++) if (String(state.all[i].stream_id) === String(id)) ch = state.all[i];
     if (!ch) return;

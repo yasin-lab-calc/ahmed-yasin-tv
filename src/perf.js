@@ -6,7 +6,7 @@
   'use strict';
   /* the dist build rewrites the next line with its own stamp: the commit it
      was cut from and the minute it was cut */
-  if (!g.AY_BUILD) g.AY_BUILD = '796a21a 0738';
+  if (!g.AY_BUILD) g.AY_BUILD = '2042199 0741';
   var KEY = 'aytv.perf.v1';
   var P = { firstCard: 0, longest: 0, longestAt: 0, parse: 0, fcp: 0, lcp: 0, page: '' };
   try { P.page = (location.pathname.split('/').pop() || 'index.html'); } catch (e) {}
