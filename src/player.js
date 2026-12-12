@@ -1207,7 +1207,6 @@
     } else if (sheetTab === 'info') {
       $('#sheet-title').textContent = 'معلومات البث';
       h += '<div class="sheet-info">' +
-        '<span>الإصدار: <bdi dir="ltr">' + (window.AY_BUILD || '—') + '</bdi></span>' +
         '<span>المحرّك: ' + (diagBits.engine || '—') + '</span>' +
         '<span>الجسر: <bdi dir="ltr">' + (bridgeRaw || 'no-bridge') + '</bdi></span>' +
         '<span>الهوست: <bdi dir="ltr">' + (diagBits.host || '—') + '</bdi></span>' +

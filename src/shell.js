@@ -740,7 +740,9 @@
       /* the footer carries the build: the commit it was cut from and the minute,
          so a photo of any screen says which build is on the device */
       if (window.AY_BUILD) {
-        var feet = document.querySelectorAll('.st-foot, .w-note');
+        /* the build number lives in the settings footer only: he asked for it
+           there, and nowhere else on any screen */
+        var feet = document.querySelectorAll('.st-foot');
         for (var fi = 0; fi < feet.length; fi++) {
           feet[fi].innerHTML = 'Yasin Play · نسخة البناء <bdi dir="ltr">' +
             String(window.AY_BUILD).replace(/[<>&]/g, '') + '</bdi>';
