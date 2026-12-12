@@ -1,5 +1,7 @@
 /* Splash, lock, people, playlists (catlist), sections (sec), about. */
 (function () {
+  /* the account form's open state, kept above the functions that redraw it */
+  var profForm = { open: false, name: '' };
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -156,6 +158,44 @@
     });
   }
 
+  /* ---------- the people in the house ----------
+     Bound here, not inside one screen's block: the row is drawn on the account
+     screen and the handler has to exist there. */
+  function addProfile() {
+    var inp = document.getElementById('pg-prof-name');
+    var nm = inp ? String(inp.value || profForm.name || '').trim() : '';
+    if (!nm || !window.AYProfiles) return;
+    var p = window.AYProfiles.add(nm);
+    if (!p) return;
+    window.AYProfiles.use(p.id);
+  }
+  on(document, 'input', function (e) {
+    if (e.target && e.target.id === 'pg-prof-name') profForm.name = String(e.target.value || '');
+  });
+  on(document, 'click', function (e) {
+    var t = e.target;
+    if (t && t.id === 'pg-prof-save') { addProfile(); return; }
+    var add = t && t.closest ? t.closest('[data-prof-add]') : null;
+    if (add) {
+      profForm.open = !profForm.open;
+      var box = document.getElementById('pg-prof-form');
+      if (box) {
+        box.hidden = !profForm.open;
+        var inp = box.querySelector('input');
+        if (inp && profForm.open) inp.focus();
+      }
+      return;
+    }
+    var pick = t && t.closest ? t.closest('[data-prof]') : null;
+    if (pick && window.AYProfiles) window.AYProfiles.use(pick.getAttribute('data-prof'));
+  });
+  on(document, 'keydown', function (e) {
+    if (e.target && e.target.id === 'pg-prof-name' && (e.key === 'Enter' || e.keyCode === 13)) {
+      e.preventDefault();
+      addProfile();
+    }
+  });
+
   /* the exit record, on the screen and copyable: a log nobody can read is not
      a log. The text is already stripped of the server, the user and the pass. */
   function showExitLog() {
@@ -214,6 +254,25 @@
          panel is not "expired", so the row says it could not read the state */
       var live2 = (!exp || exp * 1000 > Date.now()) && st.toLowerCase() !== 'disabled' && st.toLowerCase() !== 'banned';
       var h = '';
+      /* the house has several people in it: the profile he is in, and the
+         others one tap away */
+      if (window.AYProfiles) {
+        var plist = window.AYProfiles.list(), act = window.AYProfiles.active(), pi;
+        h += '<div class="pg-profiles" id="pg-profiles">';
+        for (pi = 0; pi < plist.length; pi++) {
+          h += '<button class="pg-prof' + (plist[pi].id === act.id ? ' is-on' : '') + '" type="button" data-prof="' + plist[pi].id + '">' +
+            '<span class="pg-prof-av">' + (plist[pi].mark || '•') + '</span>' +
+            '<span class="pg-prof-n">' + plist[pi].name + '</span></button>';
+        }
+        h += '<button class="pg-prof add" type="button" data-prof-add="1"><span class="pg-prof-av">+</span><span class="pg-prof-n">إضافة</span></button>';
+        h += '</div>';
+        /* the account body is redrawn as the counts arrive, so the open form
+           and the name typed into it are kept outside the markup */
+        h += '<div class="pg-prof-form" id="pg-prof-form"' + (profForm.open ? '' : ' hidden') + '>' +
+          '<input class="pg-prof-in" id="pg-prof-name" type="text" placeholder="اسم البروفايل" maxlength="14" value="' +
+            String(profForm.name || '').replace(/"/g, '&quot;') + '">' +
+          '<button class="pg-prof-save" type="button" id="pg-prof-save">حفظ</button></div>';
+      }
       h += '<div class="pg-hero"><span class="ac-av">' + name.charAt(0) + '</span>' +
         '<span class="pg-hero-t">' + name + '</span>' +
         '<span class="pg-hero-s">' + (apl && apl.name ? apl.name : '') + '</span></div>';

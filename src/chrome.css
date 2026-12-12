@@ -178,6 +178,28 @@
 .drawer-head .dw-who { display: flex; flex-direction: column; gap: 2px; }
 .drawer-head .brand-name { font-size: 16px; letter-spacing: 0.2px; }
 .drawer-head .dw-user { font-size: 11.5px; color: var(--meta); }
+
+/* who is watching, in the drawer: one row of people, the active one lit */
+.dw-profs { display: flex; gap: 8px; overflow-x: auto; padding: 10px var(--pad) 4px; scrollbar-width: none; }
+.dw-profs::-webkit-scrollbar { display: none; }
+.dw-prof {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  flex: 0 0 auto; min-width: 54px; padding: 6px 8px; border: 0; border-radius: 14px;
+  background: transparent; color: var(--meta); text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dw-prof-av {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 15px; font-weight: 700; color: var(--fg);
+  background: var(--surface-2, rgba(255,255,255,.07));
+  border: 1.5px solid transparent;
+}
+.dw-prof-n { font-size: 11px; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-prof.is-on .dw-prof-av { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-a35); color: var(--accent); }
+.dw-prof.is-on .dw-prof-n { color: var(--fg); font-weight: 700; }
+.dw-prof.add .dw-prof-av { border-style: dashed; border-color: var(--line, rgba(255,255,255,.18)); }
+body.tv .dw-prof:focus { outline: none; }
+body.tv .dw-prof:focus .dw-prof-av { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-a35); }
 .drawer-list { padding: 8px; overflow-y: auto; }
 .drawer-item {
   display: flex; align-items: center;

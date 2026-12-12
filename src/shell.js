@@ -508,7 +508,24 @@
     return h + '</nav>';
   }
 
-  function drawerHTML() { return dwListHTML(); }
+  /* who is watching: one tap in the drawer, the way he asked for it. The
+     profile keeps its own favourites and its own «كمّل مشاهدة», so switching
+     is a change of person, not a filter. */
+  function dwProfsHTML() {
+    if (!window.AYProfiles) return '';
+    var list = window.AYProfiles.list(), act = window.AYProfiles.active(), i, h = '';
+    if (!list || !list.length) return '';
+    h = '<div class="dw-profs" id="dw-profs">';
+    for (i = 0; i < list.length; i++) {
+      h += '<button class="dw-prof' + (list[i].id === act.id ? ' is-on' : '') + '" type="button" data-prof="' + list[i].id + '">' +
+        '<span class="dw-prof-av">' + (list[i].mark || '•') + '</span>' +
+        '<span class="dw-prof-n">' + list[i].name + '</span></button>';
+    }
+    h += '<a class="dw-prof add" href="account.html"><span class="dw-prof-av">+</span><span class="dw-prof-n">إضافة</span></a>';
+    return h + '</div>';
+  }
+
+  function drawerHTML() { return dwProfsHTML() + dwListHTML(); }
 
   function refreshDrawer() {
     var list = document.getElementById('drawer-list');
@@ -1078,6 +1095,15 @@
         if (e.target === document.getElementById('sheet')) toggleSheet(false);
       });
       on(document.getElementById('drawer'), 'click', function (e) {
+        var pr = e.target && e.target.closest ? e.target.closest('[data-prof]') : null;
+        if (pr && window.AYProfiles) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (pr.getAttribute('data-prof') !== window.AYProfiles.activeId()) {
+            window.AYProfiles.use(pr.getAttribute('data-prof'));
+          } else { toggleDrawer(false); }
+          return;
+        }
         var row = e.target.closest ? e.target.closest('[data-pl]') : null;
         if (row) { e.stopPropagation(); toggleDrawer(false); toggleSheet(false); toggleQuick(true); }
       });
