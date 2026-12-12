@@ -158,3 +158,26 @@
 .st-tile-n { font-size: 11px; color: var(--accent-2, var(--accent)); }
 @media (min-width: 620px) { .st-tiles { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 340px) { .st-tiles { grid-template-columns: 1fr; } }
+
+/* the back button leads: at tablet and desktop widths it is a 44px target,
+   like every other control that carries an action */
+@media (min-width: 820px) {
+  .st-head { min-height: 56px; }
+}
+
+/* the back button is 44px at every width, not only from 820 up: it is the
+   first thing a finger reaches for, and the header has the room */
+.st-back { height: 44px; padding: 0 13px 0 14px; font-size: 13px; }
+/* a 24px segment keeps its drawn size (the strip it sits in is 3px of padding
+   around it) and takes a 44px touch area from an overlay */
+.st-seg-b { position: relative; }
+.st-seg-b::after { content: ''; position: absolute; left: 0; right: 0; top: -10px; bottom: -10px; }
+/* the switch is 26px tall everywhere: its knob owns ::after, so the touch
+   area rides on ::before */
+.st-sw::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; bottom: -9px; }
+
+/* desktop: a settings list is a column, not a banner. Measured at 1920 the
+   rows ran 1429px wide with the label and its arrow at opposite ends. */
+@media (min-width: 900px) {
+  #scroll > * { max-width: 860px; margin-inline: auto; }
+}

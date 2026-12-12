@@ -371,3 +371,9 @@
 /* the two quiet rows under the five big buttons */
 .drawer-item.small { min-height: 44px; font-size: 13.5px; font-weight: 600; background: transparent; border-color: transparent; color: var(--meta); }
 .drawer-item.small svg { width: 20px; height: 20px; }
+
+/* A finger needs 44px. These chips were drawn 34px tall on a phone (they only
+   grew at 820), so they are 44 at every width now: the bar is 52px, so a 44px
+   chip still breathes, and no width shrinks a control under the thumb. */
+.pill, .circle { height: 44px; }
+.circle { width: 44px; }

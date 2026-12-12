@@ -126,3 +126,10 @@
 .w-set-row.is-soon .st-sw { background: transparent; border: 1px solid var(--line-3); opacity: .5; }
 .w-set-row.is-soon .st-sw::after { background: var(--line-3); }
 .w-set-row.is-soon:active { background: var(--surface-1); }
+
+/* the same thumb-sized rule the settings pages follow: from tablet up the
+   back button is 44px, because it is the first control a remote reaches */
+
+
+/* the back button is 44px at every width, like the settings pages */
+.w-back { height: 44px; padding: 0 13px 0 14px; font-size: 13px; }

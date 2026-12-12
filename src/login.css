@@ -48,3 +48,27 @@ body.is-en .steps { padding-inline-start: 18px; }
 .x-test.is-ok { color: var(--ok); }
 .x-test.is-err { color: var(--err); }
 .x-test.is-busy { color: var(--meta); }
+
+/* tablet and up: the login controls are thumb- and remote-sized too.
+   Measured at 820 the method tabs were 30px tall and the test button 36px:
+   the two controls a person hits first when signing in. */
+@media (min-width: 820px) {
+  .tabs { height: 54px; }
+  .tab { height: 44px; font-size: 13px; }
+  .x-testbtn { height: 44px; padding: 0 16px; }
+  .field-opt { grid-template-rows: var(--lbl-h) 44px; }
+  .field-opt .input { height: 44px; }
+  .switch { width: 52px; height: 30px; }
+  .switch .knob { width: 22px; height: 22px; }
+}
+
+/* a 26px switch inside a 44px row: the drawn size stays, the touch area does
+   not. The overlay is part of the button, so a tap on it toggles it. */
+.switch { position: relative; }
+.switch::after { content: ''; position: absolute; left: -4px; right: -4px; top: -9px; bottom: -9px; }
+
+/* the login controls are thumb-sized at every width: the method tabs were
+   30px and the test button 36px on a phone */
+.tabs { height: 54px; }
+.tab { height: 44px; }
+.x-testbtn { height: 44px; padding: 0 16px; }

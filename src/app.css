@@ -387,3 +387,24 @@ input { font: inherit; color: inherit; }
 /* the installed shell injects its own tabs strip as a fourth grid child and
    squeezes the body; it is not part of this app, so it never shows */
 html body .ay-tabs-wrap{display:none!important}
+
+/* ---------- tablet and desktop: the same controls, thumb-sized ----------
+   Measured on 820 and 1920 the small chips were 24-34px tall: fine for a
+   mouse, not for a finger or a remote. From 820 up every control that carries
+   an action is at least 44px, and the back button leads. */
+@media (min-width: 820px) {
+  .st-back { height: 44px; padding: 0 14px; }
+  .st-seg-b { min-height: 44px; padding: 0 14px; font-size: 12.5px; }
+  .st-seg { padding: 4px; }
+  .pill, .iconbtn { min-height: 44px; min-width: 44px; }
+  .cat-chip, .lv-cat { min-height: 44px; padding-inline: 14px; }
+  .row-more, .lv-mode, .lv-live { min-height: 44px; padding-inline: 14px; }
+  .dock-item { min-height: 44px; }
+  .btn { min-height: 44px; }
+}
+
+/* the login card on a tablet held upright: a 820-wide form reads as a banner */
+@media (min-width: 700px) and (max-width: 899px) {
+  .login-col { max-width: 460px; margin-inline: auto; width: 100%; }
+  .login-grid { padding-inline: 24px; }
+}
