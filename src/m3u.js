@@ -9,16 +9,40 @@
   var TTL = 10 * 60 * 1000;
 
   function attr(line, name) {
-    var m = new RegExp(name + '="([^"]*)"', 'i').exec(line);
+    /* attributes live inside quotes, and a quoted value can carry commas of its
+       own (a User-Agent string, a list of groups) */
+    var m = new RegExp(name + '\\s*=\\s*"([^"]*)"', 'i').exec(line);
     return m ? m[1] : '';
   }
 
+  /* The name is what comes after the last comma that is not inside quotes.
+     Splitting on the first comma put the User-Agent and the attribute list
+     inside the channel name: «…Safari/537.36" group-title="News",101tv Malaga». */
+  function splitName(line) {
+    var inQ = false, cut = -1, i, ch;
+    for (i = 0; i < line.length; i++) {
+      ch = line.charAt(i);
+      if (ch === '"') inQ = !inQ;
+      else if (ch === ',' && !inQ) cut = i;
+    }
+    if (cut < 0) return '';
+    return line.slice(cut + 1);
+  }
+
+  function cleanName(n) {
+    var s = String(n || '');
+    /* a name that still carries the attributes is not a name */
+    s = s.replace(/[a-z-]+\s*=\s*"[^"]*"/gi, ' ');
+    s = s.replace(/group-title|tvg-id|tvg-logo|tvg-name/gi, ' ');
+    s = s.replace(/["']/g, '');
+    s = s.replace(/\s*\((1080p|720p|480p|360p|HD|SD|4K|FHD)\)\s*/gi, ' ');
+    s = s.replace(/\s*\[[^\]]*\]\s*/g, ' ');
+    s = s.replace(/\s{2,}/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
+    return s;
+  }
+
   function nameOf(line) {
-    var i = line.indexOf(',');
-    if (i < 0) return '';
-    var n = line.slice(i + 1).trim();
-    /* providers append the quality and a note after the name */
-    n = n.replace(/\s*\((1080p|720p|480p|HD|SD|4K)\)\s*/i, ' ').replace(/\s*\[[^\]]*\]\s*$/, '').trim();
+    var n = cleanName(splitName(line));
     return n || 'قناة';
   }
 
@@ -35,9 +59,11 @@
       var url = line;
       if (!/^https?:\/\//i.test(url) && !/^rtmp|^udp|^rtp/i.test(url)) { cur = null; continue; }
       var nm = nameOf(cur);
+      /* a group name can carry the same pollution; it is a label, not markup */
+      var grp = cleanName(attr(cur, 'group-title')) || 'قنوات';
       if (!nm || seen[nm + '|' + url]) { cur = null; continue; }
       seen[nm + '|' + url] = 1;
-      var group = attr(cur, 'group-title') || 'قنوات';
+      var group = grp;
       out.push({
         stream_id: 'm' + (id++),
         num: out.length + 1,
