@@ -468,7 +468,57 @@
     }
   }
 
-  if (q.src && !q.off) {
+  /* A series tap is a tap on a picture, not a request to read a page. The
+     episode is resolved here — from the copy warmed on the previous screen when
+     there is one, from the panel otherwise — and playback starts in this page,
+     so the detail screen is never in the way. */
+  function allEpisodes(d) {
+    var out = [], map = d && d.episodes, k, i, list = (d && d.seasons) || [];
+    if (map && !Array.isArray(map)) {
+      for (k in map) { if (!map.hasOwnProperty(k)) continue; for (i = 0; i < map[k].length; i++) out.push(map[k][i]); }
+      if (out.length) return out;
+    }
+    if (Array.isArray(map)) return map;
+    for (i = 0; i < list.length; i++) {
+      var eps = list[i].episodes || [], j;
+      for (j = 0; j < eps.length; j++) out.push(eps[j]);
+    }
+    return out;
+  }
+
+  function startSeries(sid) {
+    var pl = window.AYStore ? window.AYStore.active() : null;
+    if (!pl || !window.AYData || !window.AYData.seriesInfo) { showPlayErr('مفيش قائمة شغالة', 'افتح قائمة الأول.'); return; }
+    showWaiting();
+    window.AYData.seriesInfo(pl, sid, function (err, data) {
+      if (err || !data) { showFinalErr(); return; }
+      var eps = allEpisodes(data);
+      if (!eps.length) { showPlayErr('المسلسل ملوش حلقات', 'البانل ما رجّعش حلقات لهذا المسلسل.'); return; }
+      var pos = {}, k;
+      try { pos = JSON.parse(localStorage.getItem('aytv.pos.v1')) || {}; } catch (e) { pos = {}; }
+      var pick = eps[0], at = 0, best = -1;
+      for (k = 0; k < eps.length; k++) {
+        var rec = pos[String(eps[k].id)];
+        if (rec && Number(rec.pos) > 5 && Number(rec.ts) > best) { best = Number(rec.ts); pick = eps[k]; at = Number(rec.pos); }
+      }
+      var name = ((data.info && data.info.name) || q.title || '') + ' — الحلقة ' + (pick.episode_num || 1);
+      q.ep = '1';
+      q.id = pick.id;
+      q.title = name;
+      q.poster = (data.info && data.info.cover) || q.poster || '';
+      q.ext = pick.container_extension || '';
+      state.pos = at || 0;
+      var cands = [];
+      try { cands = window.AYData.epCandidates(pl, pick); } catch (e) { cands = []; }
+      if (!cands || !cands.length) { showPlayErr('مفيش رابط للحلقة', 'البانل ما رجّعش عنوانًا للحلقة.'); return; }
+      hideWaiting();
+      startQueue(cands[0]);
+    });
+  }
+
+  if (q.ser && !q.off) {
+    startSeries(q.ser);
+  } else if (q.src && !q.off) {
     attempt.url = q.src;
     startQueue(q.src);
   } else if (!q.off) {

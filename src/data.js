@@ -691,12 +691,37 @@
         cb(null, j);
       }, { extra: '&vod_id=' + encodeURIComponent(id), obj: true, priority: true, budget: 'play' });
     },
+    /* A series page is opened from a tap that has to feel instant. The answer
+       is kept for the session, so the second tap on the same series paints from
+       the device and the network only refreshes what is already on screen. */
     seriesInfo: function (pl, id, cb) {
+      var key = 'aytv.cache.ser.' + String(pl && pl.id ? pl.id : '') + '.' + String(id);
+      var hit = null, answered = false;
+      try { hit = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { hit = null; }
+      if (hit && hit.data) { answered = true; cb(null, hit.data); }
       api(pl, 'get_series_info', function (err, j) {
-        if (err) { cb(err); return; }
-        if (!j) { cb({ empty: true }); return; }
-        cb(null, j);
+        if (err) { if (!answered) cb(err); return; }
+        if (!j) { if (!answered) cb({ empty: true }); return; }
+        try { sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data: j })); } catch (e) {}
+        if (!answered) { answered = true; cb(null, j); }
       }, { extra: '&series_id=' + encodeURIComponent(id), obj: true, priority: true, budget: 'play' });
+    },
+
+    /* warm the cache for a series the screen is about to offer: called while he
+       is still on the previous page, so the tap lands on data already here */
+    prefetchSeries: function (pl, ids) {
+      var i;
+      if (!ids || !ids.length) return;
+      for (i = 0; i < ids.length && i < 6; i++) {
+        (function (id) {
+          var key = 'aytv.cache.ser.' + String(pl && pl.id ? pl.id : '') + '.' + String(id);
+          try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+          api(pl, 'get_series_info', function (err, j) {
+            if (err || !j) return;
+            try { sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data: j })); } catch (e) {}
+          }, { extra: '&series_id=' + encodeURIComponent(id), obj: true, budget: 'idle', tries: 1 });
+        })(ids[i]);
+      }
     },
     seriesCats: function (pl, cb) {
       api(pl, 'get_series_categories', function (err, list) {

@@ -110,6 +110,8 @@
     });
   }
 
+  var prevId = null;
+
   function render() {
     var list = visible();
     var grid = $('#lv-grid');
@@ -122,6 +124,14 @@
     }
     $('#lv-count').textContent = countText(list.length);
     document.body.setAttribute('data-count', String(list.length));
+    /* the first channel of what is on screen plays above the list: the screen
+       answers «what is on now» without opening the player. It only re-takes the
+       picture when the channel changes, so switching a group does not restart
+       the same stream for nothing. */
+    if (list.length && window.AYLivePrev && (!prevId || String(prevId) !== String(list[0].stream_id))) {
+      prevId = list[0].stream_id;
+      window.AYLivePrev.show(list[0], pl);
+    }
   }
 
   function open(id) {

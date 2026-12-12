@@ -27,23 +27,33 @@
 
   /* the same scrub runs on the way in and on the way out, so a name or a
      password can never reach the stored record even if a message carries one */
+  /* every list he has, not only the one that happens to be active: a log line
+     written while another list was in use still carries that list's host and
+     user, and the panel address is the one thing that must never be readable */
+  function bits() {
+    var out = [], items = [], i;
+    try { items = (g.AYStore && g.AYStore.list) ? (g.AYStore.list() || []) : []; } catch (e) { items = []; }
+    for (i = 0; i < items.length; i++) {
+      var pl = items[i];
+      if (!pl) continue;
+      out.push(pl.host, String(pl.host || '').replace(/^https?:\/\//i, '').replace(/\/.*$/, ''));
+      out.push(pl.user);
+      try { out.push(g.AYStore.password(pl.id)); } catch (e) {}
+    }
+    return out;
+  }
+
   function scrub(s) {
     s = String(s == null ? '' : s);
-    s = s.replace(/(username|password|user|pass)=[^&\s"'<>]+/gi, '$1=***');
-    var pl = null;
-    try { pl = g.AYStore && g.AYStore.active ? g.AYStore.active() : null; } catch (e) { pl = null; }
-    if (pl) {
-      var bits = [pl.host, String(pl.host || '').replace(/^https?:\/\//i, ''), pl.user];
-      try { bits.push(g.AYStore.password(pl.id)); } catch (e) {}
-      for (var i = 0; i < bits.length; i++) {
-        var b = String(bits[i] || '');
-        if (b.length >= 4) s = s.split(b).join('***');
-      }
+    s = s.replace(/(username|password|user|pass|token|key|auth)=[^&\s"'<>]+/gi, '$1=***');
+    var list = bits(), i;
+    for (i = 0; i < list.length; i++) {
+      var b = String(list[i] || '');
+      if (b.length >= 4) s = s.split(b).join('***');
     }
     /* a bare address carries the host; the log keeps the fact, not the place */
-    s = s.replace(/https?:\/\/[^\s"'<>]+/g, function (u) {
-      return u.replace(/^(https?:\/\/[^\/?#]+).*$/, '$1/…');
-    });
+    s = s.replace(/https?:\/\/[^\s"'<>]+/g, '…');
+    s = s.replace(/\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b/g, '…');
     return s.slice(0, 220);
   }
 
@@ -60,7 +70,9 @@
   function verdict(rec) {
     if (!rec) return '';
     if (rec.clean) return 'خروج طبيعي';
-    var why = String(rec.why || '');
+    /* the stored line is scrubbed again on the way out: a record written by an
+       older build, or restored from a backup, still has to read clean */
+    var why = scrub(String(rec.why || ''));
     if (why.indexOf('exception') === 0) return 'خطأ غير معالج — ' + why.slice(10).trim();
     if (why.indexOf('rejection') === 0) return 'خطأ في طلب غير معالج — ' + why.slice(9).trim();
     if (why.indexOf('freeze') === 0) return 'تجمّد طويل (زي ANR) — ' + why.slice(6).trim();

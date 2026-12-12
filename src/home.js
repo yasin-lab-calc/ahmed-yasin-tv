@@ -677,6 +677,16 @@
         }
         observeRows();
 
+        /* the series he is most likely to tap next are fetched while he is
+           still reading this screen, so the tap does not wait on the panel */
+        try {
+          if (window.AYData && window.AYData.prefetchSeries) {
+            var warm = [], wi;
+            for (wi = 0; wi < sNew.length && warm.length < 3; wi++) warm.push(sNew[wi].stream_id);
+            setTimeout(function () { window.AYData.prefetchSeries(pl, warm); }, 1500);
+          }
+        } catch (e) {}
+
         if (window.AYShell && window.AYShell.saveCounts) window.AYShell.saveCounts(null, items.length, null);
         closeUpd();
         document.body.setAttribute('data-loaded', '1');
@@ -722,15 +732,33 @@
        kinds carry different ids and a film player cannot play a series id */
     /* a series plays on the tap: the series page starts the last episode he
        watched, or the first one, and only stays open when asked for */
-    if (kind === 'series') { location.href = 'detail.html?id=' + encodeURIComponent(id) + '&play=1'; return; }
+    if (kind === 'series') {
+      var sIt = null, si;
+      for (si = 0; si < (state.series || []).length; si++) if (String(state.series[si].series_id) === String(id)) sIt = state.series[si];
+      location.href = 'player.html?ser=' + encodeURIComponent(id) +
+        '&title=' + encodeURIComponent((sIt && sIt.name) || '') +
+        '&poster=' + encodeURIComponent((sIt && sIt.cover) || '');
+      return;
+    }
     var it = null, i;
     for (i = 0; i < state.items.length; i++) if (String(state.items[i].stream_id) === String(id)) it = state.items[i];
     if (!it) return;
     var r = resumeOf(it.stream_id);
+    /* The address travels with the tap. Before this, the player opened with an
+       id only and spent a round trip on get_vod_info before it could hand the
+       shell anything, which is the wait he saw on a film. The address is built
+       here, where the film's own record already is, so the player can start on
+       its first frame of work. */
+    var src = '';
+    try {
+      var cand = window.AYData && window.AYData.vodCandidates ? window.AYData.vodCandidates(pl, it) : [];
+      src = (cand && cand[0]) || '';
+    } catch (e) { src = ''; }
     location.href = 'player.html?id=' + encodeURIComponent(it.stream_id) +
       '&title=' + encodeURIComponent(it.name) +
       '&poster=' + encodeURIComponent(it.stream_icon) +
-      /* no direct link for a film: see openHero */
+      (src ? '&src=' + encodeURIComponent(src) : '') +
+      (it.container_extension ? '&ext=' + encodeURIComponent(String(it.container_extension).replace(/^\./, '')) : '') +
       (r ? '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0) : '');
   }
 

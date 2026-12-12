@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play — مباشر</title>
-<link rel="stylesheet" href="src/tokens.css?v=ec5b9cf"><link rel="stylesheet" href="src/palette-aqua.css?v=ec5b9cf">
-<link rel="stylesheet" href="src/app.css?v=ec5b9cf">
-<link rel="stylesheet" href="src/chrome.css?v=ec5b9cf">
-<link rel="stylesheet" href="src/live.css?v=ec5b9cf">
+<link rel="stylesheet" href="src/tokens.css?v=9a01c0d"><link rel="stylesheet" href="src/palette-aqua.css?v=9a01c0d">
+<link rel="stylesheet" href="src/app.css?v=9a01c0d">
+<link rel="stylesheet" href="src/chrome.css?v=9a01c0d">
+<link rel="stylesheet" href="src/live.css?v=9a01c0d">
 </head>
 <body>
 
@@ -52,6 +52,24 @@
       </div>
     </div>
 
+    <!-- the channel that is on right now, playing: the screen shows the
+         picture first and the list under it, the way his apps do it -->
+    <section class="lv-prev" id="lv-prev" hidden>
+      <div class="lp-frame" id="lp-frame">
+        <video id="lp-video" playsinline muted preload="metadata"></video>
+        <span class="lp-logo" id="lp-logo"></span>
+        <span class="lp-epg" id="lp-epg"></span>
+        <button class="lp-pause" id="lp-pause" type="button" aria-label="إيقاف مؤقت">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="7" y="5" width="4" height="14" rx="1"/><rect x="13" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+      </div>
+      <div class="lp-meta">
+        <span class="lp-name" id="lp-name"></span>
+        <span class="lp-now" id="lp-now"></span>
+        <span class="lp-clock" id="lp-clock"></span>
+      </div>
+    </section>
+
     <div class="lv-cats" id="lv-cats"></div>
     <section class="lv-guide" id="lv-guide" hidden>
       <div class="lg-days" id="lg-days"></div>
@@ -62,12 +80,13 @@
 
 </div>
 
-<script src="src/exitlog.js?v=ec5b9cf"></script>
-<script src="src/perf.js?v=ec5b9cf"></script>
-<script src="src/store.js?v=ec5b9cf"></script>
-<script src="src/data.js?v=ec5b9cf"></script>
-<script src="src/shell.js?v=ec5b9cf"></script>
-<script src="src/lv-guide.js?v=ec5b9cf"></script>
-<script src="src/live.js?v=ec5b9cf"></script>
+<script src="src/exitlog.js?v=9a01c0d"></script>
+<script src="src/perf.js?v=9a01c0d"></script>
+<script src="src/store.js?v=9a01c0d"></script>
+<script src="src/data.js?v=9a01c0d"></script>
+<script src="src/shell.js?v=9a01c0d"></script>
+<script src="src/lv-guide.js?v=9a01c0d"></script>
+<script src="src/lv-prev.js?v=9a01c0d"></script>
+<script src="src/live.js?v=9a01c0d"></script>
 </body>
 </html>

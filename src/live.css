@@ -184,3 +184,60 @@
 .lg-p.is-now { border-color: var(--accent); background: var(--accent-a14, rgba(56,160,255,.16)); }
 .lg-p.is-empty { color: var(--meta); }
 .lg-empty { color: var(--meta); font-size: 12.5px; padding: 12px 0; }
+
+/* ---------- the channel that is on, playing ---------- */
+.lv-prev { padding: 6px var(--pad) 2px; }
+.lv-prev[hidden] { display: none; }
+.lp-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #050B14;
+  background-image: var(--grad-live);
+  border: 1px solid var(--line-2);
+  box-shadow: 0 10px 26px rgba(3, 9, 18, 0.45);
+}
+.lp-frame video {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  background: #050B14;
+}
+.lp-logo {
+  position: absolute; top: 8px; inset-inline-start: 8px;
+  width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: rgba(6, 16, 31, 0.72);
+  border: 1px solid var(--line-2);
+  color: var(--fg-2); font-size: 12px; font-weight: 700;
+  overflow: hidden;
+}
+.lp-logo img { width: 100%; height: 100%; object-fit: contain; }
+.lp-epg {
+  position: absolute; top: 8px; inset-inline-end: 8px;
+  max-width: 62%;
+  padding: 4px 9px; border-radius: 999px;
+  background: rgba(6, 16, 31, 0.72);
+  border: 1px solid var(--line-2);
+  color: var(--fg); font-size: 11.5px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lp-epg[hidden] { display: none; }
+.lp-pause {
+  position: absolute; bottom: 8px; inset-inline-start: 8px;
+  width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(6, 16, 31, 0.72);
+  border: 1px solid var(--line-2);
+  color: var(--fg); cursor: pointer;
+}
+.lp-pause.is-paused { background: var(--accent); color: #06101F; border-color: transparent; }
+.lp-meta {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 2px 2px;
+}
+.lp-name { font-size: 13.5px; font-weight: 700; color: var(--fg); }
+.lp-now { font-size: 11.5px; color: var(--meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-clock { margin-inline-start: auto; font-size: 11.5px; color: var(--dim); }
