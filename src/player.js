@@ -1047,9 +1047,18 @@
     else vid.pause();
   }
 
-  window.addEventListener('pagehide', function () { savePos(true); }, false);
+  /* leaving the app or locking the screen stops the sound: nothing keeps
+     playing in his pocket after he has put the phone away */
+  function stopForBackground() {
+    savePos(true);
+    try {
+      if (vid && !vid.paused) { vid.pause(); state.playing = false; paint(); }
+    } catch (e) {}
+  }
+  window.addEventListener('pagehide', stopForBackground, false);
+  window.addEventListener('blur', function () { if (document.hidden) stopForBackground(); }, false);
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') savePos(true);
+    if (document.visibilityState === 'hidden') stopForBackground();
   }, false);
 
   /* ---------- controls hide after 8s ---------- */
