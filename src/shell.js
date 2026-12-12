@@ -52,6 +52,54 @@
 
   /* the settings the shell itself has to honour */
   var STKEY = 'aytv.settings.v1';
+  /* ---------- which device is this ----------
+     One build runs on a phone, on a tablet and on an Android TV box. The TV is
+     told apart by the address (?tv=1), by the leanback user agent, or by the
+     switch in settings; a weak device is told apart by the memory and the cores
+     it reports, and then by how long its own frames take. */
+  var DEV = { tv: false, low: false, mem: 0, cores: 0, fps: 0 };
+
+  function detectDevice() {
+    var ua = String(navigator.userAgent || '');
+    var forced = '';
+    try { forced = String(stg('tvMode', 'auto')); } catch (e) { forced = 'auto'; }
+    var byParam = /[?&]tv=1/.test(location.search);
+    var byUa = /Android ?TV|Google ?TV|Leanback|BRAVIA|AFT[MBSP]|Smart-?TV|NetCast|webOS\.TV|Tizen/i.test(ua);
+    DEV.tv = byParam || byUa || forced === 'on';
+    if (forced === 'off') DEV.tv = false;
+    DEV.mem = Number(navigator.deviceMemory || 0);
+    DEV.cores = Number(navigator.hardwareConcurrency || 0);
+    var lowParam = /[?&]perf=low/.test(location.search);
+    var hiParam = /[?&]perf=high/.test(location.search);
+    DEV.low = lowParam || (!hiParam && ((DEV.mem && DEV.mem <= 2) || (DEV.cores && DEV.cores <= 2)));
+    applyDevice();
+    /* the frame time decides too: a device that reports four cores and still
+       draws at twenty frames a second is a weak device */
+    /* the frame sample only decides for a device that is not already strong:
+       a fast box whose frames were throttled by the system is not a weak box */
+    if (!hiParam && !lowParam && !DEV.low) {
+      setTimeout(function () {
+        var frames = 0, t0 = 0;
+        (function sample(t) {
+          if (!t0) t0 = t;
+          frames++;
+          if (t - t0 < 600) { requestAnimationFrame(sample); return; }
+          DEV.fps = Math.round(frames / ((t - t0) / 1000));
+          var modest = (DEV.mem && DEV.mem <= 4) || (DEV.cores && DEV.cores <= 4) || !DEV.mem;
+          if (DEV.fps && DEV.fps < 24 && modest) { DEV.low = true; applyDevice(); }
+        })(performance.now());
+      }, 1500);
+    }
+  }
+
+  function applyDevice() {
+    try {
+      document.body.classList.toggle('tv', !!DEV.tv);
+      document.body.classList.toggle('perf-low', !!DEV.low);
+      document.body.setAttribute('data-device', DEV.tv ? 'tv' : (DEV.low ? 'low' : 'normal'));
+    } catch (e) {}
+  }
+
   function stg(k, d) {
     try {
       var v = JSON.parse(localStorage.getItem(STKEY)) || {};
@@ -948,6 +996,7 @@
   g.AYShell = {
     init: function (key) {
       active = key || 'home';
+      detectDevice();
       keysInit();
       loadAdhan();
       /* «أسماء محتوى أكبر» is one class on the body; the CSS does the rest */
@@ -969,6 +1018,18 @@
       refreshAccount();
       /* the line came back: a screen showing the failure card reloads itself
          rather than waiting for him to press the button again */
+      /* on a television the first press of the remote should land on the
+         content, not on a header button: the first card takes the focus */
+      if (DEV.tv) {
+        setTimeout(function () {
+          var cards = document.querySelectorAll('#rows .card[data-id], #rows .pc[data-id], #live-box .card[data-id]');
+          var i, el = null;
+          for (i = 0; i < cards.length; i++) {
+            if (cards[i].getBoundingClientRect().width > 0) { el = cards[i]; break; }
+          }
+          if (el) { try { el.focus({ preventScroll: true }); } catch (e) {} }
+        }, 1200);
+      }
       window.addEventListener('online', function () {
         if (document.body.getAttribute('data-failed') === '1') location.reload();
       });
@@ -1083,6 +1144,7 @@
     linkBox: linkBox,
     saveCounts: saveCounts,
     arNum: arNum,
+    device: DEV,
     /* the settings a screen actually honours read through one place, so a
        switch that saves and a screen that shows are never two different
        answers */

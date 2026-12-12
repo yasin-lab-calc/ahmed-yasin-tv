@@ -457,3 +457,57 @@ html body .ay-tabs-wrap{display:none!important}
 .names-s .w-row-t { font-size: 12.5px; }
 .names-l .pc-name { font-size: 14.5px; }
 .names-l .w-row-t { font-size: 15px; }
+
+/* ---------- a television across the room ----------
+   The same screens, read from three metres: bigger cards, wider rows, a focus
+   ring that can be seen from the sofa, and the phone dock out of the way. */
+body.tv { --pad: 40px; }
+body.tv .row-track { gap: 18px; padding-top: 4px; padding-bottom: 10px; }
+body.tv .card { width: 220px; }
+body.tv .card-poster { height: 124px; }
+body.tv .card-name { font-size: 15px; height: 22px; line-height: 22px; }
+body.tv .card-poster { border-radius: 14px; }
+body.tv .pc { width: 176px; }
+body.tv .pc-name { font-size: 14.5px; height: 36px; line-height: 18px; }
+body.tv .row-name { font-size: 24px; height: 34px; line-height: 34px; }
+body.tv .row-head { margin-bottom: 10px; }
+body.tv #dock, body.tv .dock { display: none; }
+body.tv .scroll { padding-bottom: 24px; }
+body.tv .ch-name, body.tv .fv-name { font-size: 14.5px; }
+body.tv .top { height: 72px; }
+body.tv .brand-name { font-size: 20px; }
+/* the focus ring: the only thing that tells him where the remote is pointing */
+body.tv :focus { outline: none; }
+body.tv :focus-visible,
+body.tv .card:focus,
+body.tv .pc:focus,
+body.tv .ch:focus,
+body.tv .st-row:focus,
+body.tv .row-more:focus,
+body.tv button:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+body.tv .card:focus .card-poster,
+body.tv .pc:focus .pc-poster {
+  transform: scale(1.06);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* ---------- a device that cannot afford the show ----------
+   Nothing is removed: the same content, without the movement and the paint
+   that costs frames on a two-core box. */
+body.perf-low *, body.perf-low *::before, body.perf-low *::after {
+  animation-duration: 0.001s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.001s !important;
+}
+body.perf-low .card-poster img,
+body.perf-low .pc-poster img,
+body.perf-low .hero-poster img { filter: none !important; }
+body.perf-low .row-track { scroll-behavior: auto; }
+body.perf-low .hero { box-shadow: none; }
+body.perf-low .card:focus .card-poster,
+body.perf-low .pc:focus .pc-poster { transform: none; box-shadow: none; }
