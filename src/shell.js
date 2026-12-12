@@ -151,6 +151,11 @@
     if (mixedPanel()) {
       return 'سيرفرك على اتصال غير مشفّر، والمتصفح بيمنعه من صفحة آمنة. افتح التطبيق على الأندرويد، أو استخدم رابط السيرفر المشفّر.';
     }
+    /* the server itself is not answering: one sentence he can act on, and the
+       retry that sits under it */
+    if (err && (err.net || err.timeout || err.status === 0)) {
+      return 'السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.';
+    }
     if (err && err.limit) {
       if (err.max > 0) {
         return 'الاشتراك يسمح بـ ' + arNum(err.max) + (err.max === 1 ? ' اتصال واحد' : ' اتصالات') +
@@ -264,6 +269,25 @@
       (it.pos ? '&pos=' + Math.floor(Number(it.pos) || 0) : '');
   }
 
+  /* A tap plays; a hold asks for the work's own page. The click that follows a
+     hold is swallowed, so one gesture never does two things. */
+  function holdToDetails(el, onHold, ms) {
+    if (!el) return;
+    var timer = 0, held = false, wait = ms || 550;
+    function clear() { if (timer) { clearTimeout(timer); timer = 0; } }
+    el.addEventListener('pointerdown', function () {
+      held = false;
+      clear();
+      timer = setTimeout(function () { held = true; onHold(); }, wait);
+    }, false);
+    el.addEventListener('pointerup', clear, false);
+    el.addEventListener('pointercancel', clear, false);
+    el.addEventListener('pointerleave', clear, false);
+    el.addEventListener('click', function (e) {
+      if (held) { e.preventDefault(); e.stopPropagation(); held = false; }
+    }, true);
+  }
+
   /* A panel can refuse its own posters to a plain <img> (403 without the right
      Referer and User-Agent), and an <img> cannot send headers. The shell's
      bridge fetches the picture with those headers and hands back a data URL;
@@ -286,6 +310,35 @@
   function posterSrc(url) {
     return poster(url) || String(url || '');
   }
+  /* The bridge call blocks the page until it answers, so a screen of forty
+     posters cannot be fetched in one go: the picture on screen is painted
+     first, and the bridge fills them in one at a time when the main thread is
+     idle. A poster already in the cache is used at once. */
+  var POSTER_Q = [], POSTER_RUN = 0;
+  function posterPump() {
+    if (POSTER_RUN) return;
+    POSTER_RUN = 1;
+    function step() {
+      var job = POSTER_Q.shift();
+      if (!job) {
+        POSTER_RUN = 0;
+        /* a block that was re-drawn while its posters were in flight comes back
+           with the cached answer, not with the plain address */
+        if (POSTER_N) setTimeout(function () { applyPosters(document); }, 60);
+        return;
+      }
+      var el = job.el;
+      if (!el || !el.parentNode || el.getAttribute('data-pd') === '1') { next(); return; }
+      var d = poster(job.url);
+      if (d) { el.src = d; el.setAttribute('data-pd', '1'); }
+      next();
+      function next() {
+        if (window.requestIdleCallback) requestIdleCallback(step, { timeout: 400 });
+        else setTimeout(step, 16);
+      }
+    }
+    step();
+  }
   /* every image in a freshly drawn block that carries data-p */
   function applyPosters(root) {
     var box = root || document;
@@ -296,9 +349,12 @@
       if (el.getAttribute('data-pd') === '1') continue;
       u = el.getAttribute('data-p');
       if (!u) continue;
-      d = poster(u);
-      if (d) { el.src = d; el.setAttribute('data-pd', '1'); }
+      d = POSTERS[u];
+      if (d) { el.src = d; el.setAttribute('data-pd', '1'); continue; }
+      if (POSTER_Q.length > 120) continue;
+      POSTER_Q.push({ el: el, url: u });
     }
+    if (POSTER_Q.length) posterPump();
   }
 
   /* when the browser refuses the clipboard, the address is still his to take:
@@ -987,6 +1043,7 @@
     poster: poster,
     posterSrc: posterSrc,
     applyPosters: applyPosters,
+    holdToDetails: holdToDetails,
     openWork: openWork,
     linkBox: linkBox,
     saveCounts: saveCounts,

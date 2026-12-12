@@ -439,6 +439,20 @@
     if (id) open(id);
   });
 
+  /* a hold on a card asks for the work's own page; the tap still plays */
+  on($('#cat-grid'), 'pointerdown', function (e) {
+    var t = e.target;
+    while (t && t !== this && !(t.getAttribute && t.getAttribute('data-id'))) t = t.parentNode;
+    if (!t || t === this || !window.AYShell.holdToDetails) return;
+    var id = t.getAttribute('data-id'), it = null, i;
+    for (i = 0; i < state.all.length; i++) if (String(state.all[i].id) === String(id)) it = state.all[i];
+    if (!it) return;
+    window.AYShell.holdToDetails(t, function () {
+      location.href = (isSeries ? 'detail.html' : 'film.html') + '?id=' + encodeURIComponent(it.id) +
+        '&title=' + encodeURIComponent(it.name || '') + '&poster=' + encodeURIComponent(it.cover || '');
+    });
+  });
+
   on($('#cat-grid'), 'click', function (e) {
     var t = e.target;
     while (t && t !== this) {

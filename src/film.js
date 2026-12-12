@@ -37,6 +37,7 @@
      painted on every open and stayed there when the call failed. */
   var LOADING = true;
   var WORK = { id: id, name: q.title || '', poster: q.poster || '', kind: 'film' };
+  var state = { info: null };
 
   function seconds(t) {
     var p = String(t || '').split(':'), i, s = 0;
@@ -121,6 +122,7 @@
     LOADING = false;
     var info = d.info || {}, mv = d.movie_data || {};
     WORK.name = info.name || WORK.name;
+    try { state.info = info; } catch (e) {}
     WORK.poster = info.cover || info.cover_big || info.backdrop || WORK.poster;
     var total = Number(info.duration_secs) || seconds(info.duration) || 0;
     var at = savedAt() || 0;
@@ -131,7 +133,8 @@
     var art = info.backdrop || info.cover_big || info.cover || '';
     h += '<div class="fm-hero">';
     if (art) {
-      h += '<img referrerpolicy="no-referrer" src="' + art + '" alt="" onerror="this.style.display=\'none\'">';
+      var artSrc = (window.AYShell && window.AYShell.poster) ? (window.AYShell.poster(art) || art) : art;
+      h += '<img referrerpolicy="no-referrer" src="' + artSrc + '" alt="" onerror="this.style.display=\'none\'">';
     }
     h += '<span class="fm-hero-ic"><i class="fm-hero-btn">' + ic('<path d="M8 5.5v13l11-6.5z"/>', 30) + '</i></span></div>';
     h += '<div class="fm-wrap"><div class="fm-in">';
@@ -173,10 +176,14 @@
         '<button class="fm-more" id="fm-more" type="button">المزيد</button>';
     }
 
-    h += '<div class="fm-btns"><button class="fm-btn" type="button" id="fm-sub">' +
-      ic('<path d="M12 5v14M5 12h14"/>', 15) + 'الاشتراك في القناة</button>' +
-      '<button class="fm-btn" type="button" id="fm-trailer">' +
-      ic('<circle cx="12" cy="12" r="8"/><path d="M10 9l5 3-5 3z"/>', 15) + 'تريلر</button></div>';
+    /* only a button that does something is drawn: the trailer appears when the
+       panel really sent one, and «الاشتراك في القناة» is gone — it saved
+       nothing and only said it did */
+    var trailer = String(info.youtube_trailer || mv.youtube_trailer || '');
+    if (trailer) {
+      h += '<div class="fm-btns"><button class="fm-btn" type="button" id="fm-trailer">' +
+        ic('<circle cx="12" cy="12" r="8"/><path d="M10 9l5 3-5 3z"/>', 15) + 'تريلر</button></div>';
+    }
     h += '</div>';
 
     if (cast.length) {
@@ -250,8 +257,13 @@
       if (pos > 5 && window.AYShell.resumePrompt) window.AYShell.resumePrompt(pos, function () { go(pos); }, function () { go(0); });
       else go(0);
     });
-    on($('#fm-trailer'), 'click', function () { window.AYShell.toast('التريلر غير متاح لهذا العمل'); });
-    on($('#fm-sub'), 'click', function () { window.AYShell.toast('اتضفت للاشتراكات'); });
+    on($('#fm-trailer'), 'click', function () {
+      var u = String((state.info && state.info.youtube_trailer) || '');
+      if (!u) return;
+      /* a youtube id is not a page address: the watch URL is the page */
+      var url = /^https?:/i.test(u) ? u : ('https://www.youtube.com/watch?v=' + encodeURIComponent(u));
+      window.open(url, '_blank', 'noopener');
+    });
     on($('#fm-body'), 'click', function (e) {
       var t = e.target;
       while (t && t !== this && !t.getAttribute('data-more') && !t.getAttribute('data-seg')) t = t.parentNode;

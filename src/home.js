@@ -154,7 +154,8 @@
       img.decoding = 'async';
       img.loading = 'lazy';
       img.width = 105; img.height = 158;
-      img.src = window.AYShell.posterSrc(it.stream_icon);
+      img.src = it.stream_icon;
+      if (it.stream_icon) img.setAttribute('data-p', it.stream_icon);
       box.insertBefore(img, box.firstChild);
       /* the letter of the work: reads as a fallback when the poster is missing */
       $('.card-num', card).textContent = firstLetter(it.name);
@@ -169,6 +170,10 @@
       card.tabIndex = 0;
       card.setAttribute('role', 'button');
       card.addEventListener('click', function () { openItem(it.stream_id, it.kind); }, false);
+      /* a hold asks for the work's own page: the tap stays the play button */
+      if (window.AYShell.holdToDetails) {
+        window.AYShell.holdToDetails(card, function () { openDetails(it); });
+      }
       card.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter' || ev.key === ' ' || ev.keyCode === 13) {
           ev.preventDefault();
@@ -176,6 +181,7 @@
         }
       }, false);
     });
+    if (window.AYShell && window.AYShell.applyPosters) window.AYShell.applyPosters(sec);
   }
 
   /* a card that carries its own progress line and resumes at the exact second */
@@ -191,7 +197,8 @@
       img.alt = '';
       img.referrerPolicy = 'no-referrer';
       img.loading = i < 4 ? 'eager' : 'lazy';
-      img.src = window.AYShell.posterSrc(it.poster || '');
+      img.src = it.poster || '';
+      if (it.poster) img.setAttribute('data-p', it.poster);
       box.insertBefore(img, box.firstChild);
       $('.card-num', box).textContent = firstLetter(it.name);
       var pct = it.dur ? Math.min(100, Math.max(0, (Number(it.pos) / Number(it.dur)) * 100)) : 0;
@@ -319,7 +326,27 @@
   /* a panel has channels as well as films. The live row was only ever built for
      an M3U list, which is why his home screen showed films and no channels at
      all: the row is drawn here for any playlist that answers with channels. */
+  /* the live row is a content row like the rest, so it takes its place inside
+     #rows after the three named rows (continue, programmes, anime) instead of
+     pushing them down */
   function liveHost() {
+    var rowsEl = document.getElementById('rows');
+    if (!rowsEl) return null;
+    var box = document.getElementById('live-box');
+    if (box) return box;
+    box = document.createElement('div');
+    box.id = 'live-box';
+    var shown = [], i, kids = rowsEl.children;
+    for (i = 0; i < kids.length; i++) {
+      if (kids[i].classList && kids[i].classList.contains('row') && kids[i].style.display !== 'none') shown.push(kids[i]);
+    }
+    var anchor = shown.length > 3 ? shown[3] : null;
+    if (anchor) rowsEl.insertBefore(box, anchor);
+    else rowsEl.appendChild(box);
+    return box;
+  }
+
+  function liveHostOld() {
     /* outside #rows on purpose: the row slots are counted from the sections
        inside #rows, and a section inserted there was reused by the first film
        row and painted over */
@@ -373,12 +400,26 @@
     if (pl && pl.type === 'm3u' && window.AYM3U) { loadChannels(); return; }
     /* the channel row is asked for beside the films, so it is on screen in the
        same pass instead of after the whole library */
+    /* the channel row is drawn only after the film rows have taken their
+       slots: a section inserted before that pass was counted as one of them and
+       moved into the continue box, on top of the row already there */
+    function whenRowsPainted(fn) {
+      var tries = 0;
+      (function check() {
+        var names = document.querySelectorAll('#rows .row .card-name');
+        var painted = false, i;
+        for (i = 0; i < names.length; i++) if (String(names[i].textContent || '').trim()) { painted = true; break; }
+        if (document.querySelector('#rows .load-box')) painted = false;
+        if (painted || tries++ > 40) { fn(); return; }
+        setTimeout(check, 250);
+      })();
+    }
     try {
       window.AYData.live(pl, function (e0, chans) {
-        if (!e0 && chans && chans.length) { paintLiveRow(chans); return; }
+        if (!e0 && chans && chans.length) { whenRowsPainted(function () { paintLiveRow(chans); }); return; }
         /* an empty answer is said out loud: a server with no channels and an app
            that does not draw them are two different faults */
-        if (!e0 && (!chans || !chans.length)) paintLiveEmpty();
+        if (!e0 && (!chans || !chans.length)) whenRowsPainted(paintLiveEmpty);
       });
     } catch (e) {}
     var rowsEl = document.getElementById('rows');
@@ -900,6 +941,16 @@
       '&poster=' + encodeURIComponent(it.poster || '') +
       /* no direct link for a film: it is not an address, the player builds one */
       (r ? '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0) : '');
+  }
+
+  /* the work's own page: poster, year and length, the story, play and the
+     heart. Reached by a hold or by «خيارات», never by the tap */
+  function openDetails(it) {
+    if (!it) return;
+    var q = '?id=' + encodeURIComponent(it.stream_id || it.id || '') +
+      '&title=' + encodeURIComponent(it.name || '') +
+      '&poster=' + encodeURIComponent(it.stream_icon || it.poster || '');
+    location.href = (it.kind === 'series' ? 'detail.html' : 'film.html') + q;
   }
 
   /* a card opens the work it shows, the same way the hero does */
