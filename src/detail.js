@@ -98,6 +98,9 @@
     var eps = info.episodes || 0, seasons = info.seasons || 0;
     if (info.cover) { $('#dt-back-img').src = info.cover; $('#dt-back').classList.remove('sk'); }
     $('#dt-name').textContent = info.name || q.title || 'مسلسل';
+    WORK.name = info.name || WORK.name;
+    WORK.poster = info.cover || info.cover_big || WORK.poster;
+    if (heartBtn) heartBtn.classList.toggle('is-on', window.AYShell.workFav.has(state.id));
     $('#dt-info').textContent = 'عربي · ' + arNum(seasons) + ' مواسم · ' + arNum(eps) + ' حلقة · ' + (info.year || '2026');
     $('#dt-score').textContent = info.rating || '—';
     $('#dt-plot').textContent = info.plot || '';
@@ -228,6 +231,23 @@
       scrollH: $('#scroll') ? $('#scroll').scrollHeight : 0
     };
   };
+
+  /* the heart keeps the series and says what it did; the share copies the
+     address for real and admits a copy the browser refused */
+  var WORK = { id: state.id, name: q.title || '', poster: q.poster || '', kind: 'series' };
+  var heartBtn = $('#dt-heart');
+  if (heartBtn) heartBtn.classList.toggle('is-on', window.AYShell.workFav.has(state.id));
+  on(heartBtn, 'click', function () {
+    var added = window.AYShell.workFav.toggle(WORK);
+    this.classList.toggle('is-on', added);
+    window.AYShell.toast(added ? 'اتضاف للمفضلة' : 'اتشال من المفضلة');
+  });
+  on($('#dt-share'), 'click', function () {
+    window.AYShell.copyLink(location.href, function (ok) {
+      if (ok) window.AYShell.toast('تم نسخ الرابط');
+      else window.AYShell.linkBox(location.href);
+    });
+  });
 
   window.AYShell.init('series');
 

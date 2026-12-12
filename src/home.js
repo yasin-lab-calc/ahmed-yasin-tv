@@ -208,12 +208,9 @@
       nm.textContent = it.name;
       card.style.cursor = 'pointer';
       card.addEventListener('click', function () {
-        /* a series resumes on its own page: the film player cannot play a
-           series id */
-        if (it.kind === 'series') {
-          location.href = 'detail.html?id=' + encodeURIComponent(it.id);
-          return;
-        }
+        /* a series and a film both start on the tap: the player asks the
+           panel for the right stream (the series resumes on its last episode) */
+        if (it.kind === 'series') { window.AYShell.openWork(it); return; }
         location.href = 'player.html?id=' + encodeURIComponent(it.id) +
           '&title=' + encodeURIComponent(it.name) +
           '&poster=' + encodeURIComponent(it.poster || '') +
@@ -275,7 +272,7 @@
   function openHero() {
     var it = state.active;
     if (!it) return;
-    if (it.kind === 'series') { location.href = 'detail.html?id=' + encodeURIComponent(it.id); return; }
+    if (it.kind === 'series') { window.AYShell.openWork(it); return; }
     var r = resumeOf(it.id);
     location.href = 'player.html?id=' + encodeURIComponent(it.id) +
       '&title=' + encodeURIComponent(it.name) +
@@ -833,7 +830,7 @@
     var it = null, i;
     for (i = 0; i < state.pool.length; i++) if (String(state.pool[i].id) === String(id)) it = state.pool[i];
     if (!it) return;
-    if (it.kind === 'series') { location.href = 'detail.html?id=' + encodeURIComponent(it.id); return; }
+    if (it.kind === 'series') { window.AYShell.openWork(it); return; }
     var r = resumeOf(it.id);
     location.href = 'player.html?id=' + encodeURIComponent(it.id) +
       '&title=' + encodeURIComponent(it.name) +

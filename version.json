@@ -1,18 +1,18 @@
 {
-  "updated": "2026-12-12T10:41:26Z",
+  "updated": "2026-12-12T11:00:23Z",
   "platforms": {
     "android": {
-      "versionCode": 1757,
-      "version": "1757",
+      "versionCode": 1758,
+      "version": "1758",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk",
-      "sha256": "4df05cb02efd4eb2be0e46322b1aa472dcbc5e29d1e88544adb915140875d9e8",
-      "size": 23794001,
-      "notes": "a805136 0757"
+      "sha256": "c7692f118c070fbf720fff4bf226deaa069ca19cda598210d4bc814c694850e6",
+      "size": 23797408,
+      "notes": "6dc66b8 1254"
     },
     "web": {
-      "version": "3.9.49",
-      "code": 1678,
-      "notes": "a805136 0757",
+      "version": "3.9.50",
+      "code": 1679,
+      "notes": "6dc66b8 1254",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
       "sha256": "",
       "size": 0

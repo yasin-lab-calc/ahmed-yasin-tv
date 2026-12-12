@@ -59,3 +59,39 @@
   background: linear-gradient(180deg, var(--gold), var(--gold-2));
   color: var(--bg); font-size: 13px; font-weight: 700;
 }
+
+/* two shelves in one screen: the channels, and the works kept by heart */
+.fv-tabs {
+  display: flex; gap: 8px;
+  padding: 12px var(--pad) 0;
+}
+.fv-tab {
+  height: 36px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line);
+  color: var(--meta); font-size: 13px; font-weight: 600;
+}
+.fv-tab b { font-size: 12px; font-weight: 700; color: var(--meta); }
+.fv-tab.is-on { background: var(--accent-a18); border-color: var(--accent-a35); color: var(--fg); }
+.fv-tab.is-on b { color: var(--accent); }
+
+.fv-grid[hidden], .fv-works[hidden] { display: none; }
+
+.fv-works {
+  display: grid;
+  gap: 14px 10px;
+  padding: 14px var(--pad) calc(var(--h-dock) + 26px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (min-width: 520px) { .fv-works { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .fv-works { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px 14px; } }
+@media (min-width: 1100px) { .fv-works { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+
+.fv-poster {
+  aspect-ratio: 2 / 3;
+  padding: 0; border-radius: 12px; overflow: hidden;
+  background: var(--fg);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.fv-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }

@@ -36,6 +36,7 @@
      film (name, story, duration, rating, a resume point at 0:47) used to be
      painted on every open and stayed there when the call failed. */
   var LOADING = true;
+  var WORK = { id: id, name: q.title || '', poster: q.poster || '', kind: 'film' };
 
   function seconds(t) {
     var p = String(t || '').split(':'), i, s = 0;
@@ -119,13 +120,15 @@
   function render(d) {
     LOADING = false;
     var info = d.info || {}, mv = d.movie_data || {};
+    WORK.name = info.name || WORK.name;
+    WORK.poster = info.cover || info.cover_big || info.backdrop || WORK.poster;
     var total = Number(info.duration_secs) || seconds(info.duration) || 0;
     var at = savedAt() || 0;
     var pct = total > 0 ? Math.min(100, Math.round(at / total * 100)) : 0;
     var cast = info.cast || [], more = info.more || [];
     var h = '';
 
-    var art = info.backdrop || info.cover_big || '';
+    var art = info.backdrop || info.cover_big || info.cover || '';
     h += '<div class="fm-hero">';
     if (art) {
       h += '<img referrerpolicy="no-referrer" src="' + art + '" alt="" onerror="this.style.display=\'none\'">';
@@ -267,11 +270,22 @@
   });
 
   on($('#fm-back'), 'click', function () { if (history.length > 1) history.back(); else location.href = 'films.html'; });
-  on($('#fm-heart'), 'click', function () {
-    window.AYShell.toast('اتضاف للمفضلة');
-    this.classList.add('is-on');
+  /* the heart keeps the work, and says what it did: added, or taken back out */
+  var heart = $('#fm-heart');
+  if (heart) heart.classList.toggle('is-on', window.AYShell.workFav.has(id));
+  on(heart, 'click', function () {
+    var on = window.AYShell.workFav.toggle(WORK);
+    this.classList.toggle('is-on', on);
+    window.AYShell.toast(on ? 'اتضاف للمفضلة' : 'اتشال من المفضلة');
   });
-  on($('#fm-share'), 'click', function () { window.AYShell.toast('تم نسخ الرابط'); });
+  /* the address of this work goes to the clipboard for real, and a copy the
+     browser refused is reported as a failure, not as done */
+  on($('#fm-share'), 'click', function () {
+    window.AYShell.copyLink(location.href, function (ok) {
+      if (ok) window.AYShell.toast('تم نسخ الرابط');
+      else window.AYShell.linkBox(location.href);
+    });
+  });
 
   function fetchInfo() {
     if (!(window.AYData && AYData.vodInfo)) { renderError('تعذّر تحميل بيانات هذا العمل.'); return; }

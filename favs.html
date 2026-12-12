@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play — المفضلة</title>
-<link rel="stylesheet" href="src/tokens.css?v=a805136"><link rel="stylesheet" href="src/palette-aqua.css?v=a805136">
-<link rel="stylesheet" href="src/app.css?v=a805136">
-<link rel="stylesheet" href="src/chrome.css?v=a805136">
-<link rel="stylesheet" href="src/favs.css?v=a805136">
+<link rel="stylesheet" href="src/tokens.css?v=6dc66b8"><link rel="stylesheet" href="src/palette-aqua.css?v=6dc66b8">
+<link rel="stylesheet" href="src/app.css?v=6dc66b8">
+<link rel="stylesheet" href="src/chrome.css?v=6dc66b8">
+<link rel="stylesheet" href="src/favs.css?v=6dc66b8">
 </head>
 <body>
 
@@ -42,24 +42,29 @@
       <h1 class="fv-title">المفضلة</h1>
       <p class="fv-count" id="fv-count">—</p>
     </div>
+    <div class="fv-tabs" id="fv-tabs" role="tablist">
+      <button class="fv-tab is-on" type="button" role="tab" data-tab="ch">القنوات <b id="fv-n-ch">٠</b></button>
+      <button class="fv-tab" type="button" role="tab" data-tab="wk">الأعمال <b id="fv-n-wk">٠</b></button>
+    </div>
     <div class="fv-grid" id="fv-grid"></div>
+    <div class="fv-works" id="fv-works" hidden></div>
     <div class="fv-empty" id="fv-empty" hidden>
       <span class="fv-empty-ic">
         <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
       </span>
-      <p class="fv-empty-t">لا توجد عناصر في المفضلة بعد</p>
-      <p class="fv-empty-s">دوس على القلب في أي قناة وهيظهر هنا.</p>
+      <p class="fv-empty-t" id="fv-empty-t">لا توجد قنوات في المفضلة بعد</p>
+      <p class="fv-empty-s" id="fv-empty-s">دوس على القلب في أي قناة وهيظهر هنا.</p>
       <button class="fv-go" id="fv-go" type="button">افتح القنوات</button>
     </div>
   </main>
 
 </div>
 
-<script src="src/exitlog.js?v=a805136"></script>
-<script src="src/store.js?v=a805136"></script>
-<script src="src/mac.js?v=a805136"></script>
-<script src="src/data.js?v=a805136"></script>
-<script src="src/shell.js?v=a805136"></script>
-<script src="src/favs.js?v=a805136"></script>
+<script src="src/exitlog.js?v=6dc66b8"></script>
+<script src="src/store.js?v=6dc66b8"></script>
+<script src="src/mac.js?v=6dc66b8"></script>
+<script src="src/data.js?v=6dc66b8"></script>
+<script src="src/shell.js?v=6dc66b8"></script>
+<script src="src/favs.js?v=6dc66b8"></script>
 </body>
 </html>

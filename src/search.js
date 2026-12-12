@@ -163,14 +163,18 @@
       if (t.getAttribute && t.getAttribute('data-vod')) {
         var v = null, k;
         for (k = 0; k < state.vod.length; k++) if (String(state.vod[k].id) === t.getAttribute('data-vod')) v = state.vod[k];
-        if (v) {
-          location.href = 'player.html?title=' + encodeURIComponent(v.name) + '&poster=' + encodeURIComponent(v.cover) +
-            '';   /* a film's direct_source is not an address: the player builds one */
-        }
+        /* the tap plays the work: the player builds the address from the id,
+           since a film's direct_source is not an address */
+        if (v) window.AYShell.openWork({ id: v.id, kind: 'film', name: v.name, poster: v.cover });
         return;
       }
       if (t.getAttribute && t.getAttribute('data-ser')) {
-        location.href = 'detail.html?id=' + t.getAttribute('data-ser');
+        var sid = t.getAttribute('data-ser'), sv = null, j;
+        for (j = 0; j < state.ser.length; j++) if (String(state.ser[j].id) === String(sid)) sv = state.ser[j];
+        window.AYShell.openWork({
+          id: sid, kind: 'series',
+          name: sv ? sv.name : '', poster: sv ? sv.cover : ''
+        });
         return;
       }
       t = t.parentNode;

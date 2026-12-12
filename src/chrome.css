@@ -32,6 +32,7 @@
   color: var(--fg);
 }
 .pill-sep { width: 1px; height: 15px; background: var(--line-2); }
+.circle.is-on { color: var(--accent); border-color: var(--accent-a35); }
 .circle {
   width: 34px; height: 34px; border-radius: 50%;
   display: grid; place-items: center;
@@ -377,3 +378,28 @@
    chip still breathes, and no width shrinks a control under the thumb. */
 .pill, .circle { height: 44px; }
 .circle { width: 44px; }
+
+/* the address of a page, shown when the browser will not copy it */
+.linkbox {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 400; display: grid; place-items: center;
+  padding: 24px; background: rgba(4, 12, 24, 0.72);
+}
+.linkbox-in {
+  width: 100%; max-width: 420px;
+  padding: 16px; border-radius: 16px;
+  background: var(--card); border: 1px solid var(--line);
+}
+.linkbox-t { margin: 0 0 10px; font-size: 13.5px; font-weight: 600; color: var(--fg); }
+.linkbox-i {
+  width: 100%; height: 42px; padding: 0 12px;
+  border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg-a55); color: var(--fg);
+  font-size: 12.5px; direction: ltr; text-align: left;
+}
+.linkbox-b {
+  margin-top: 12px; width: 100%; height: 42px;
+  border-radius: 999px;
+  background: var(--accent-a18); border: 1px solid var(--accent-a35);
+  color: var(--fg); font-size: 13.5px; font-weight: 700;
+}

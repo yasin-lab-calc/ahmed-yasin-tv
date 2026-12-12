@@ -193,6 +193,95 @@
     } catch (e) { return 0; }
   }
 
+  /* the works he hearted: a film or a series kept next to the channels, with
+     what it needs to be drawn again and reopened from the favourites screen */
+  var WFAV = 'aytv.fav.work.v1';
+  function wfAll() {
+    try { return JSON.parse(localStorage.getItem(WFAV)) || {}; } catch (e) { return {}; }
+  }
+  function wfSave(o) {
+    try { localStorage.setItem(WFAV, JSON.stringify(o)); } catch (e) {}
+  }
+  function wfList() {
+    var o = wfAll(), out = [], k;
+    for (k in o) if (o.hasOwnProperty(k)) out.push(o[k]);
+    out.sort(function (a, b) { return Number(b.ts || 0) - Number(a.ts || 0); });
+    return out;
+  }
+  function wfHas(id) { return !!wfAll()[String(id)]; }
+  function wfToggle(item) {
+    var o = wfAll(), id = String((item && item.id) || '');
+    if (!id) return false;
+    if (o[id]) delete o[id];
+    else o[id] = { id: id, name: item.name || '', kind: item.kind === 'series' ? 'series' : 'film',
+      poster: item.poster || '', ts: Date.now() };
+    wfSave(o);
+    return !!o[id];
+  }
+  function wfRemove(id) {
+    var o = wfAll();
+    delete o[String(id)];
+    wfSave(o);
+  }
+
+  /* the page address, copied for real: a copy that fails says it failed
+     instead of claiming the link is on the clipboard */
+  function copyLink(url, done) {
+    function ok() { if (done) done(true); }
+    function no() { if (done) done(false); }
+    function legacy() {
+      try {
+        var t = document.createElement('textarea');
+        t.value = url;
+        t.setAttribute('readonly', '');
+        t.style.position = 'fixed';
+        t.style.top = '-1000px';
+        document.body.appendChild(t);
+        t.select();
+        var good = document.execCommand && document.execCommand('copy');
+        document.body.removeChild(t);
+        if (good) ok(); else no();
+      } catch (e) { no(); }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(ok, legacy);
+        return;
+      }
+    } catch (e) {}
+    legacy();
+  }
+
+  /* one tap on a film or a series starts it: the player opens and loads the
+     work itself. The work's own page is a deliberate stop (the «خيارات»
+     button and the player's back), never something in the way of playing. */
+  function openWork(it) {
+    if (!it || !it.id) return;
+    var tail = '&title=' + encodeURIComponent(it.name || '') +
+      '&poster=' + encodeURIComponent(it.poster || '');
+    if (it.kind === 'series') { location.href = 'player.html?ser=' + encodeURIComponent(it.id) + tail; return; }
+    location.href = 'player.html?id=' + encodeURIComponent(it.id) + tail +
+      (it.pos ? '&pos=' + Math.floor(Number(it.pos) || 0) : '');
+  }
+
+  /* when the browser refuses the clipboard, the address is still his to take:
+     the link shows in a box, already selected, and goes away when he is done */
+  function linkBox(url) {
+    var box = document.createElement('div');
+    box.className = 'linkbox';
+    box.innerHTML = '<div class="linkbox-in">' +
+      '<p class="linkbox-t">النسخ مش متاح هنا، خد الرابط</p>' +
+      '<input class="linkbox-i" type="text" readonly value="' +
+        String(url).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '">' +
+      '<button class="linkbox-b" type="button">تم</button></div>';
+    document.body.appendChild(box);
+    var inp = box.querySelector('input');
+    try { inp.focus(); inp.select(); } catch (e) {}
+    function close() { if (box.parentNode) box.parentNode.removeChild(box); }
+    box.querySelector('.linkbox-b').onclick = close;
+    box.onclick = function (e) { if (e.target === box) close(); };
+  }
+
   function toast(msg) {
     if (!toastEl) {
       toastEl = document.createElement('div');
@@ -850,6 +939,10 @@
     errText: errText,
     resumePrompt: resumePrompt,
     savedPos: savedPos,
+    workFav: { list: wfList, has: wfHas, toggle: wfToggle, remove: wfRemove },
+    copyLink: copyLink,
+    openWork: openWork,
+    linkBox: linkBox,
     saveCounts: saveCounts,
     arNum: arNum,
     /* the settings a screen actually honours read through one place, so a

@@ -390,9 +390,13 @@
     var it = null, i;
     for (i = 0; i < state.all.length; i++) if (String(state.all[i].id) === String(id)) it = state.all[i];
     if (!it) return;
-    if (isSeries) { location.href = 'detail.html?id=' + encodeURIComponent(it.id); return; }
-    /* films open their own work-detail page; the player starts from there */
-    location.href = 'film.html?id=' + encodeURIComponent(it.id);
+    /* the tap is the play button: the player opens and loads the work */
+    window.AYShell.openWork({
+      id: it.id,
+      kind: isSeries ? 'series' : 'film',
+      name: it.name || '',
+      poster: it.cover || it.stream_icon || ''
+    });
   }
 
   /* ---------- wiring ---------- */

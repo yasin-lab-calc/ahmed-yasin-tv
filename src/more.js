@@ -35,7 +35,9 @@
   }
 
   function card(it) {
-    return '<article class="pc" data-id="' + it.id + '" data-kind="' + (it.kind || 'vod') + '">' +
+    return '<article class="pc" data-id="' + it.id + '" data-kind="' + (it.kind || 'vod') + '"' +
+      ' data-name="' + String(it.name || '').replace(/"/g, '&quot;') + '"' +
+      ' data-poster="' + String(it.poster || '').replace(/"/g, '&quot;') + '">' +
       '<div class="pc-poster">' +
         (it.rating ? '<span class="pc-rate">★ ' + it.rating + '</span>' : '') +
         '<img referrerpolicy="no-referrer" alt="" loading="lazy" src="' + (it.poster || '') + '">' +
@@ -184,7 +186,12 @@
             '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0);
           return;
         }
-        location.href = (t.getAttribute('data-kind') === 'series' ? 'detail.html?id=' : 'film.html?id=') + encodeURIComponent(id);
+        window.AYShell.openWork({
+          id: id,
+          kind: t.getAttribute('data-kind') === 'series' ? 'series' : 'film',
+          name: t.getAttribute('data-name') || '',
+          poster: t.getAttribute('data-poster') || ''
+        });
         return;
       }
       t = t.parentNode;

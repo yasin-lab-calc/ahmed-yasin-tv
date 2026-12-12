@@ -29,6 +29,60 @@
   }
 
   var all = [];
+  var TAB = 'ch';
+
+  function works() { return window.AYShell.workFav.list(); }
+
+  function renderWorks() {
+    var list = works();
+    var box = $('#fv-works');
+    var h = '', i;
+    for (i = 0; i < list.length; i++) {
+      var w = list[i];
+      h += '<article class="fv" data-w="' + w.id + '">' +
+        '<button class="fv-tile fv-poster" type="button" data-wopen="' + w.id + '" aria-label="' + (w.name || '') + '">' +
+          (w.poster ? '<img referrerpolicy="no-referrer" alt="" loading="lazy" src="' + w.poster + '">' : '') +
+        '</button>' +
+        '<button class="fv-remove" type="button" data-wremove="' + w.id + '" aria-label="شيل من المفضلة">' + HEART_ON + '</button>' +
+        '<span class="fv-name">' + (w.name || '—') + '</span>' +
+      '</article>';
+    }
+    box.innerHTML = h;
+  }
+
+  /* one tab at a time: the channels he hearted, or the works */
+  function showTab(tab) {
+    TAB = tab === 'wk' ? 'wk' : 'ch';
+    $$('.fv-tab').forEach(function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-tab') === TAB);
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === TAB ? 'true' : 'false');
+    });
+    var nCh = all.filter(function (ch) { return fav[String(ch.stream_id)]; }).length;
+    var nWk = works().length;
+    $('#fv-grid').hidden = TAB !== 'ch';
+    $('#fv-works').hidden = TAB !== 'wk';
+    $('#fv-n-ch').textContent = arNum(nCh);
+    $('#fv-n-wk').textContent = arNum(nWk);
+    var empty = TAB === 'ch' ? !nCh : !nWk;
+    $('#fv-empty').hidden = !empty;
+    if (empty) {
+      $('#fv-empty-t').textContent = TAB === 'ch' ? 'لا توجد قنوات في المفضلة بعد' : 'لا توجد أعمال في المفضلة بعد';
+      $('#fv-empty-s').textContent = TAB === 'ch'
+        ? 'دوس على القلب في أي قناة وهيظهر هنا.'
+        : 'دوس على القلب في أي فيلم أو مسلسل وهيظهر هنا.';
+      $('#fv-go').textContent = TAB === 'ch' ? 'افتح القنوات' : 'افتح الأفلام';
+    }
+    $('#fv-count').textContent = TAB === 'ch' ? countText(nCh) : countWorks(nWk);
+    document.body.setAttribute('data-tab', TAB);
+  }
+
+  function countWorks(n) {
+    if (n === 0) return 'لا توجد أعمال محفوظة';
+    if (n === 1) return 'عمل واحد';
+    if (n === 2) return 'عملان';
+    if (n <= 10) return arNum(n) + ' أعمال';
+    return arNum(n) + ' عمل';
+  }
 
   function render() {
     var list = all.filter(function (ch) { return fav[String(ch.stream_id)]; });
@@ -52,8 +106,9 @@
       }
       grid.innerHTML = h;
     }
-    $('#fv-count').textContent = countText(list.length);
     document.body.setAttribute('data-count', String(list.length));
+    renderWorks();
+    showTab(TAB);
   }
 
   on($('#fv-grid'), 'click', function (e) {
@@ -77,7 +132,37 @@
     }
   });
 
-  on($('#fv-go'), 'click', function () { location.href = 'live.html'; });
+  on($('#fv-tabs'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this) {
+      if (t.getAttribute && t.getAttribute('data-tab')) { showTab(t.getAttribute('data-tab')); return; }
+      t = t.parentNode;
+    }
+  });
+
+  on($('#fv-works'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this) {
+      var rm = t.getAttribute && t.getAttribute('data-wremove');
+      if (rm) {
+        window.AYShell.workFav.remove(rm);
+        renderWorks();
+        showTab('wk');
+        window.AYShell.toast('اتشال من المفضلة');
+        return;
+      }
+      var op = t.getAttribute && t.getAttribute('data-wopen');
+      if (op) {
+        var one = null, list = works(), i;
+        for (i = 0; i < list.length; i++) if (String(list[i].id) === String(op)) one = list[i];
+        if (one) window.AYShell.openWork(one);
+        return;
+      }
+      t = t.parentNode;
+    }
+  });
+
+  on($('#fv-go'), 'click', function () { location.href = TAB === 'ch' ? 'live.html' : 'films.html'; });
   on($('#btn-shuffle'), 'click', function () { window.AYShell.toast('الخلط شغال في الشبكات'); });
 
   window.__probe = function () {
@@ -103,6 +188,10 @@
   };
 
   window.AYShell.init('fav');
+  window.addEventListener('pageshow', function () {
+    renderWorks();
+    showTab(TAB);
+  });
 
   window.AYData.live(pl, function (err, list) {
     all = list || [];
