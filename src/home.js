@@ -158,7 +158,17 @@
       card.setAttribute('data-id', it.stream_id);
       card.setAttribute('data-kind', it.kind || 'vod');
       card.style.cursor = 'pointer';
+      /* a remote has no pointer: every card is a stop on the arrow path and
+         answers Enter the way a button does */
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
       card.addEventListener('click', function () { openItem(it.stream_id, it.kind); }, false);
+      card.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.keyCode === 13) {
+          ev.preventDefault();
+          openItem(it.stream_id, it.kind);
+        }
+      }, false);
     });
   }
 
@@ -262,7 +272,43 @@
       (r ? '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0) : '');
   }
 
+  /* An M3U list has channels and nothing else: no films, no series, no panel.
+     The home screen used to be blank for it, because every row it knows is built
+     from a film or series list. A list of channels gets a channel row instead. */
+  function loadChannels() {
+    window.AYData.live(pl, function (err, list) {
+      var secs = $$('.row');
+      if (err || !list || !list.length) {
+        document.body.setAttribute('data-loaded', '1');
+        document.body.setAttribute('data-count', '0');
+        if (window.AYShell && window.AYShell.failCard && err) {
+          window.AYShell.failCard('#rows', window.AYShell.errText(err, 'تعذّر قراءة قائمة القنوات.'));
+        }
+        return;
+      }
+      var items = list.map(function (c) {
+        return { stream_id: c.stream_id, stream_icon: c.stream_icon, name: c.name,
+                 kind: 'live', url: c.url, added: 0, category_id: c.category_id };
+      });
+      if (secs[0]) {
+        secs[0].className = 'row row--live';
+        queueRow(secs[0], 'قنوات مباشرة', items.slice(0, 24), 'live.html?t=' + encodeURIComponent('قنوات مباشرة'));
+      }
+      var i;
+      for (i = 1; i < secs.length; i++) secs[i].style.display = 'none';
+      /* a channel list has no film to feature: the hero would sit there
+         shimmering for something that is never coming */
+      var heroEl = document.getElementById('hero');
+      if (heroEl) heroEl.style.display = 'none';
+      observeRows();
+      document.body.setAttribute('data-loaded', '1');
+      document.body.setAttribute('data-count', String(items.length));
+      closeUpd();
+    });
+  }
+
   function load() {
+    if (pl && pl.type === 'm3u' && window.AYM3U) { loadChannels(); return; }
     var rowsEl = document.getElementById('rows');
     var hm = document.getElementById('hero-meta');
     var catsNow = [], sCats = [];
@@ -728,6 +774,20 @@
 
   /* a card opens the work it shows, the same way the hero does */
   function openItem(id, kind) {
+    if (kind === 'live') {
+      var ch = null, ci;
+      for (ci = 0; ci < (state.items || []).length; ci++) if (String(state.items[ci].stream_id) === String(id)) ch = state.items[ci];
+      if (!ch) {
+        /* the M3U row keeps its channels in the row itself */
+        for (ci = 0; ci < (state.channels || []).length; ci++) if (String(state.channels[ci].stream_id) === String(id)) ch = state.channels[ci];
+      }
+      if (!ch) return;
+      location.href = 'player.html?title=' + encodeURIComponent(ch.name || '') +
+        '&poster=' + encodeURIComponent(ch.stream_icon || '') +
+        '&src=' + encodeURIComponent(ch.url || window.AYData.liveUrl(pl, ch)) +
+        '&live=1&id=' + encodeURIComponent(ch.stream_id);
+      return;
+    }
     /* a series card opens the series page, never the film player: the two
        kinds carry different ids and a film player cannot play a series id */
     /* a series plays on the tap: the series page starts the last episode he

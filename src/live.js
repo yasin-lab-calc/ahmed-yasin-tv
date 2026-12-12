@@ -61,7 +61,7 @@
     var off = ch.status === 'off';
     /* the whole card opens the channel, not only the picture: a tap on the
        name used to do nothing at all */
-    return '<article class="ch' + (off ? ' is-off' : '') + '" data-id="' + id + '" data-open="' + id + '" data-cat="' + String(ch.category_id || '') + '">' +
+    return '<article class="ch' + (off ? ' is-off' : '') + '" tabindex="0" role="button" data-id="' + id + '" data-open="' + id + '" data-cat="' + String(ch.category_id || '') + '">' +
       '<div class="ch-tile" data-open="' + id + '" role="button" tabindex="0" aria-label="' + ch.name + '">' +
         (ch.hd ? '<span class="ch-hd">HD</span>' : '') +
         '<img referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" src="' + ch.stream_icon + '" onerror="this.style.display=\'none\'">' +

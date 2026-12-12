@@ -103,7 +103,7 @@
     if (isSeries) {
       meta = '<span class="pc-meta">' + seasonsText(it.seasons) + ' · ' + episodesText(it.episodes) + '</span>';
     }
-    return '<article class="pc" data-id="' + it.id + '">' +
+    return '<article class="pc" tabindex="0" role="button" data-id="' + it.id + '">' +
       '<div class="pc-poster">' +
         (SHOW_RATE && it.rating ? '<span class="pc-rate">★ ' + it.rating + '</span>' : '') +
         '<span class="pc-letter">' + letterOf(it.name) + '</span>' +

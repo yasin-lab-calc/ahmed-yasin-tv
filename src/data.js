@@ -210,7 +210,12 @@
     return host + '/live/' + encodeURIComponent(pl.user) + '/' +
       encodeURIComponent(cred(pl)) + '/' + ch.stream_id + ext;
   }
-  var liveUrl = liveAddress;
+  /* an M3U channel carries its own address; a panel channel has to be built */
+  function liveUrlFor(pl, ch) {
+    if (ch && ch.url) return ch.url;
+    return liveAddress(pl, ch);
+  }
+  var liveUrl = liveUrlFor;
 
   /* the same address from the channel id alone, for a player that arrived
      without one: the shape is fixed by the panel's interface switch */
@@ -649,6 +654,12 @@
     clearLog: function () { LOG = []; },
 
     liveCats: function (pl, cb) {
+      if (pl && pl.type === 'm3u' && window.AYM3U) {
+        window.AYM3U.load(pl, function (err, list) {
+          cb(err || null, err ? [] : window.AYM3U.groups(list));
+        });
+        return;
+      }
       api(pl, 'get_live_categories', function (err, list) {
         cb(err, Array.isArray(list) ? list : []);
       });
@@ -664,6 +675,15 @@
     epCandidates: epCandidates,
     epResolve: epResolve,
     live: function (pl, cb) {
+      /* an M3U link is a file, not a panel: read it instead of asking a server
+         that is not there for a channel list it never had */
+      if (pl && pl.type === 'm3u' && window.AYM3U) {
+        window.AYM3U.load(pl, function (err, list) {
+          if (err) { cb(err); return; }
+          cb(null, list);
+        });
+        return;
+      }
       api(pl, 'get_live_streams', function (err, list) {
         if (err || !Array.isArray(list)) { cb(err || { empty: true }); return; }
         cb(null, listOf(list));

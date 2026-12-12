@@ -261,7 +261,9 @@
   /* The list is five entries, not thirteen: the five he opens every day stay
      here, and everything else moved to settings. A long list of equal rows is
      what made the drawer read as a wall. */
-  var MENU_TOP = ['home', 'live', 'films', 'series', 'search'];
+  /* the guide and the favourites are screens he opens, not settings: they sit
+     with the rest of the destinations instead of three taps inside settings */
+  var MENU_TOP = ['home', 'live', 'guide', 'films', 'series', 'fav', 'search'];
   var MENU_BOTTOM = ['account', 'settings'];
 
   function menuHTML() {
@@ -468,6 +470,94 @@
     return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
   }
 
+  /* ---------- a remote with four arrows ----------
+     The screens were reachable by Tab only, which no television remote has.
+     Every visible control is one flat list, walked with the arrows: in Arabic
+     the layout runs right to left, so Left and Down go forward and Right and Up
+     go back. The focused control is scrolled into view, because a focus ring
+     below the fold is the same as no focus ring. Escape and Backspace step back
+     one screen, and close a layer first when one is open. */
+  var keysOn = false;
+  function focusables() {
+    var all = document.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"]), input, select, textarea');
+    var out = [], i, el, r;
+    for (i = 0; i < all.length; i++) {
+      el = all[i];
+      if (el.disabled) continue;
+      if (el.getAttribute('aria-hidden') === 'true') continue;
+      r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      var cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue;
+      if (el.closest && el.closest('[hidden]')) continue;
+      out.push(el);
+    }
+    return out;
+  }
+
+  function typingIn(el) {
+    if (!el) return false;
+    var t = String(el.tagName || '').toLowerCase();
+    return t === 'input' || t === 'textarea' || t === 'select' || el.isContentEditable;
+  }
+
+  function closeTop() {
+    var d = document.getElementById('drawer');
+    var sh = document.getElementById('sheet');
+    var q = document.getElementById('quick');
+    var c = document.getElementById('content');
+    if (sh && sh.classList.contains('is-on')) { toggleSheet(false); return true; }
+    if (d && d.classList.contains('is-on')) { toggleDrawer(false); return true; }
+    if (q && q.classList.contains('is-on')) { toggleQuick(false); return true; }
+    if (c && c.classList.contains('is-on')) { c.classList.remove('is-on'); c.setAttribute('aria-hidden', 'true'); return true; }
+    var add = document.getElementById('x-panel');
+    if (add && !add.hidden) { add.hidden = true; return true; }
+    return false;
+  }
+
+  /* the first control takes the focus when a screen opens: a television with
+     a remote has no mouse to click the page with first */
+  function firstFocus() {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    var list = focusables();
+    if (!list.length) return;
+    try { list[0].focus({ preventScroll: true }); } catch (e) { list[0].focus(); }
+  }
+
+  function keysInit() {
+    if (keysOn) return;
+    keysOn = true;
+    setTimeout(firstFocus, 900);
+    setTimeout(function () { if (!document.activeElement || document.activeElement === document.body) firstFocus(); }, 2600);
+    document.addEventListener('keydown', function (e) {
+      var k = e.key || '';
+      var t = e.target;
+      if (typingIn(t) && (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown')) return;
+      if (k === 'Escape' || k === 'Backspace') {
+        if (typingIn(t) && k === 'Backspace') return;
+        e.preventDefault();
+        if (closeTop()) return;
+        if (history.length > 1) { history.back(); return; }
+        if (!/home\.html/.test(location.pathname)) location.href = 'home.html';
+        return;
+      }
+      var fwd = (k === 'ArrowLeft' || k === 'ArrowDown');
+      var back = (k === 'ArrowRight' || k === 'ArrowUp');
+      if (!fwd && !back) return;
+      e.preventDefault();
+      var list = focusables();
+      if (!list.length) return;
+      var cur = document.activeElement, i, at = -1;
+      for (i = 0; i < list.length; i++) if (list[i] === cur) { at = i; break; }
+      var next;
+      if (at < 0) next = list[fwd ? 0 : list.length - 1];
+      else next = list[Math.min(list.length - 1, Math.max(0, at + (fwd ? 1 : -1)))];
+      if (!next) return;
+      try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+      if (next.scrollIntoView) next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }, false);
+  }
+
   function paintSwap(b) {
     if (!b) return;
     var n = window.AYStore ? window.AYStore.list().length : 0;
@@ -616,6 +706,7 @@
   g.AYShell = {
     init: function (key) {
       active = key || 'home';
+      keysInit();
       loadAdhan();
       /* «أسماء محتوى أكبر» is one class on the body; the CSS does the rest */
       if (stg('bigNames', false)) document.body.classList.add('big-names');
