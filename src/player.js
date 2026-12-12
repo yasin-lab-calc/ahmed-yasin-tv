@@ -251,6 +251,56 @@
     } catch (e) {}
   }
 
+  /* What the server actually answered, asked through the shell before the
+     player is blamed for it. A panel that answers a page or a JSON error with a
+     200 makes ExoPlayer say "unrecognised format" — a codec message for a
+     problem that has nothing to do with a codec. The shell reads the first
+     bytes and the content type and says which one it is. */
+  var PROBE = {};
+  function probe(url, cb) {
+    var N = window.AYNative;
+    if (!N || typeof N.httpProbe !== 'function') { cb(null); return; }
+    var o = null;
+    try {
+      var raw = N.httpProbe(String(url || ''));
+      o = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+    } catch (e) { o = null; }
+    if (o && typeof o === 'object') PROBE[String(url || '')] = o;
+    cb(o);
+  }
+
+  function probeOf(url) { return PROBE[String(url || '')] || null; }
+
+  function pageNotVideo(p) {
+    if (!p) return false;
+    var k = String(p.kind || '').toLowerCase();
+    if (k === 'html' || k === 'json') return true;
+    var ct = String(p.contentType || '').toLowerCase();
+    return /text\/html|application\/json/.test(ct);
+  }
+
+  /* one card, in his words, with the way that still works */
+  function showServerPage() {
+    showPlayErr('السيرفر رجّع صفحة مش فيلم',
+      'الرابط غالبًا انتهى أو مش مسموح. جرّبه على مشغّل خارجي.', '');
+    var d = document.querySelector('.play-err');
+    if (!d) return;
+    /* one way forward, not four: a retry on the same address and an in-app
+       attempt are the same road that just failed */
+    var old = d.querySelectorAll('.pe-btn'), oi;
+    for (oi = 0; oi < old.length; oi++) {
+      var t = String(old[oi].textContent || '');
+      if (t === 'إعادة المحاولة' || t === 'تشغيل داخل التطبيق') old[oi].parentNode.removeChild(old[oi]);
+    }
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'pe-btn'; b.textContent = 'جرّبه على مشغّل خارجي';
+    b.onclick = function () {
+      if (d.parentNode) d.parentNode.removeChild(d);
+      startLocal();
+    };
+    d.appendChild(b);
+  }
+
   function handToNative(url, title, posMs) {
     if (!window.AYNative || typeof window.AYNative.playLocal !== 'function') {
       bridgeRaw = 'no-bridge';
@@ -283,6 +333,10 @@
     diagSet('note', 'المشغّل: ' + String(msg || 'بلا رسالة'));
     TRIED.push({ u: attempt.url || '', why: 'المشغّل: ' + String(msg || 'بلا رسالة').slice(0, 70) });
     NATIVE = false;
+    /* the address answered a page or a JSON error, not a stream: say that, and
+       stop asking the player to read what is not there */
+    if (pageNotVideo(probeOf(attempt.url))) { showServerPage(); return; }
+    if (mixedContent(attempt.url)) { showMixed(); return; }
     /* a failure is a step, not a screen: the next address goes over in silence */
     if (QI < QUEUE.length) { tryNext(); return; }
     showFinalErr();
@@ -386,6 +440,10 @@
       'المتصفح بيمنع تشغيله من هنا. شغّله من داخل التطبيق.', '');
     var d = document.querySelector('.play-err');
     if (!d) return;
+    var old = d.querySelectorAll('.pe-btn'), oi;
+    for (oi = 0; oi < old.length; oi++) {
+      if (String(old[oi].textContent || '') === 'إعادة المحاولة') old[oi].parentNode.removeChild(old[oi]);
+    }
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'pe-btn'; b.textContent = 'شغّل داخل التطبيق';
     b.onclick = function () {
@@ -399,7 +457,12 @@
     clearTimeout(candWatch);
     if (QI >= QUEUE.length) { showFinalErr(); return; }
     var url = QUEUE[QI++];
+    /* a candidate can arrive as an object (a channel record rather than an
+       address): the card used to print «[object Object]» where the address goes */
+    if (url && typeof url === 'object') url = String(url.url || url.src || url.direct_source || '');
+    url = String(url || '');
     attempt.url = url;
+    if (!url) { tryNext(); return; }
     if (mixedContent(url)) { showMixed(); return; }
     if (hasBridge()) {
       if (HANDOFFS >= 1) {
@@ -410,6 +473,9 @@
         return;
       }
       HANDOFFS++;
+      /* the probe runs beside the handoff, not in front of it: the picture must
+         not wait on a diagnosis, but the diagnosis is ready when it fails */
+      probe(url, function () {});
       if (handToNative(url, q.title, state.pos)) {
         NATIVE = true;
         document.body.setAttribute('data-native', '1');
@@ -451,6 +517,8 @@
   }
 
   function showFinalErr() {
+    if (pageNotVideo(probeOf(attempt.url))) { showServerPage(); return; }
+    if (mixedContent(attempt.url)) { showMixed(); return; }
     var lines = '', i;
     for (i = 0; i < TRIED.length; i++) {
       /* one line per address: its last segment (the extension is what matters)
@@ -679,7 +747,7 @@
 
   /* one honest failure card: what happened, what the bridge answered, the URL
      with the credentials taken out, and two ways forward */
-  function showPlayErr(reason, detail) {
+  function showPlayErr(reason, detail, techHtml) {
     if (LEAVING) return;
     hideWaiting();
     var old = document.querySelector('.play-err');
@@ -688,8 +756,7 @@
     d.className = 'play-err';
     /* one sentence, one button. The facts that used to be printed here are
        still collected, behind «تفاصيل»: the screen is his, not a log. */
-    d.innerHTML = '<b>تعذّر تشغيل هذا العنوان</b>' +
-      '<span class="pe-r">' + reason + '</span>' +
+    d.innerHTML = '<b>' + reason + '</b>' +
       (detail ? '<span class="pe-d">' + detail + '</span>' : '');
     var close = document.createElement('button');
     close.type = 'button'; close.className = 'pe-x'; close.setAttribute('aria-label', 'إغلاق');
