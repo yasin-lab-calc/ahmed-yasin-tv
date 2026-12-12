@@ -154,7 +154,7 @@
       img.decoding = 'async';
       img.loading = 'lazy';
       img.width = 105; img.height = 158;
-      img.src = it.stream_icon;
+      img.src = window.AYShell.posterSrc(it.stream_icon);
       box.insertBefore(img, box.firstChild);
       /* the letter of the work: reads as a fallback when the poster is missing */
       $('.card-num', card).textContent = firstLetter(it.name);
@@ -191,7 +191,7 @@
       img.alt = '';
       img.referrerPolicy = 'no-referrer';
       img.loading = i < 4 ? 'eager' : 'lazy';
-      img.src = it.poster || '';
+      img.src = window.AYShell.posterSrc(it.poster || '');
       box.insertBefore(img, box.firstChild);
       $('.card-num', box).textContent = firstLetter(it.name);
       var pct = it.dur ? Math.min(100, Math.max(0, (Number(it.pos) / Number(it.dur)) * 100)) : 0;
@@ -319,14 +319,32 @@
   /* a panel has channels as well as films. The live row was only ever built for
      an M3U list, which is why his home screen showed films and no channels at
      all: the row is drawn here for any playlist that answers with channels. */
-  function paintLiveRow(list) {
+  function liveHost() {
+    /* outside #rows on purpose: the row slots are counted from the sections
+       inside #rows, and a section inserted there was reused by the first film
+       row and painted over */
     var rowsEl = document.getElementById('rows');
-    if (!rowsEl || document.getElementById('row-live')) return;
+    if (!rowsEl || !rowsEl.parentNode) return null;
+    var box = document.getElementById('live-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'live-box';
+      rowsEl.parentNode.insertBefore(box, rowsEl);
+    }
+    return box;
+  }
+
+  function paintLiveRow(list) {
+    var host = liveHost();
+    if (!host || document.getElementById('row-live')) return;
     if (!list || list.length < 3) return;
     var items = list.map(function (c) {
       return { stream_id: c.stream_id, stream_icon: c.stream_icon || c.icon || '', name: c.name,
                kind: 'live', url: c.url, added: 0, category_id: c.category_id };
     });
+    /* the tap finds its channel here: a card that cannot resolve its own id is
+       a card that answers nothing */
+    state.channels = items;
     var sec = document.createElement('section');
     sec.className = 'row row--live';
     sec.id = 'row-live';
@@ -334,20 +352,20 @@
       '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
       '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
       '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div>';
-    rowsEl.insertBefore(sec, rowsEl.firstChild);
+    host.appendChild(sec);
     fillRow(sec, 'قنوات مباشرة', items.slice(0, PER_ROW));
     setMore(sec, 'live.html?t=' + encodeURIComponent('قنوات مباشرة'));
   }
 
   function paintLiveEmpty() {
-    var rowsEl = document.getElementById('rows');
-    if (!rowsEl || document.getElementById('row-live')) return;
+    var host = liveHost();
+    if (!host || document.getElementById('row-live')) return;
     var sec = document.createElement('section');
     sec.className = 'row row--live';
     sec.id = 'row-live';
     sec.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name">قنوات مباشرة</span></h3></div>' +
       '<p class="row-empty">مفيش قنوات على السيرفر ده.</p>';
-    rowsEl.insertBefore(sec, rowsEl.firstChild);
+    host.appendChild(sec);
     try { if (window.console) console.log('[live] 0 channels from the server'); } catch (e) {}
   }
 

@@ -107,7 +107,7 @@
       '<div class="pc-poster">' +
         (SHOW_RATE && it.rating ? '<span class="pc-rate">★ ' + it.rating + '</span>' : '') +
         '<span class="pc-letter">' + letterOf(it.name) + '</span>' +
-        '<img referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" src="' + it.cover + '">' +
+        '<img referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" data-p="' + String(it.cover || '').replace(/"/g, '&quot;') + '" src="' + it.cover + '">' +
       '</div>' +
       '<span class="pc-name">' + it.name + '</span>' + meta +
     '</article>';
@@ -302,6 +302,7 @@
     if (!WIN.list.length) return;
     if (g) winMeasure(g);
     winPaint(true);
+    if (window.AYShell && window.AYShell.applyPosters) window.AYShell.applyPosters(g);
     if (window.AYPerf) window.AYPerf.mark();
   }
 
@@ -360,6 +361,7 @@
         '<div class="cs-track">' + cards + '</div></section>';
     }
     box.innerHTML = h || '';
+    if (window.AYShell && window.AYShell.applyPosters) window.AYShell.applyPosters(box);
   }
 
   function render() {

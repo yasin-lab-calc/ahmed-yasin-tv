@@ -264,6 +264,43 @@
       (it.pos ? '&pos=' + Math.floor(Number(it.pos) || 0) : '');
   }
 
+  /* A panel can refuse its own posters to a plain <img> (403 without the right
+     Referer and User-Agent), and an <img> cannot send headers. The shell's
+     bridge fetches the picture with those headers and hands back a data URL;
+     the answer is kept here so one poster is one call, not one per paint. */
+  var POSTERS = {}, POSTER_MAX = 200, POSTER_N = 0;
+  function poster(url) {
+    var u = String(url || '');
+    if (!u) return '';
+    if (POSTERS[u]) return POSTERS[u];
+    if (!window.AYNative || typeof window.AYNative.fetchImage !== 'function') return '';
+    var d = '';
+    try { d = window.AYNative.fetchImage(u) || ''; } catch (e) { d = ''; }
+    if (!d || d.indexOf('data:') !== 0) return '';
+    if (POSTER_N >= POSTER_MAX) { POSTERS = {}; POSTER_N = 0; }
+    POSTERS[u] = d; POSTER_N++;
+    return d;
+  }
+  /* the source for a poster: the bridge's data URL when it has one, the plain
+     address otherwise */
+  function posterSrc(url) {
+    return poster(url) || String(url || '');
+  }
+  /* every image in a freshly drawn block that carries data-p */
+  function applyPosters(root) {
+    var box = root || document;
+    var list = box.querySelectorAll ? box.querySelectorAll('img[data-p]') : [];
+    var i, el, u, d;
+    for (i = 0; i < list.length; i++) {
+      el = list[i];
+      if (el.getAttribute('data-pd') === '1') continue;
+      u = el.getAttribute('data-p');
+      if (!u) continue;
+      d = poster(u);
+      if (d) { el.src = d; el.setAttribute('data-pd', '1'); }
+    }
+  }
+
   /* when the browser refuses the clipboard, the address is still his to take:
      the link shows in a box, already selected, and goes away when he is done */
   function linkBox(url) {
@@ -947,6 +984,9 @@
     savedPos: savedPos,
     workFav: { list: wfList, has: wfHas, toggle: wfToggle, remove: wfRemove },
     copyLink: copyLink,
+    poster: poster,
+    posterSrc: posterSrc,
+    applyPosters: applyPosters,
     openWork: openWork,
     linkBox: linkBox,
     saveCounts: saveCounts,
