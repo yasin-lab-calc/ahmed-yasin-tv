@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play — الرئيسية</title>
-<link rel="stylesheet" href="src/tokens.css?v=50db8c9"><link rel="stylesheet" href="src/palette-aqua.css?v=50db8c9">
-<link rel="stylesheet" href="src/app.css?v=50db8c9">
-<link rel="stylesheet" href="src/chrome.css?v=50db8c9">
-<link rel="stylesheet" href="src/home.css?v=50db8c9">
+<link rel="stylesheet" href="src/tokens.css?v=8b4f898"><link rel="stylesheet" href="src/palette-aqua.css?v=8b4f898">
+<link rel="stylesheet" href="src/app.css?v=8b4f898">
+<link rel="stylesheet" href="src/chrome.css?v=8b4f898">
+<link rel="stylesheet" href="src/home.css?v=8b4f898">
 </head>
 <body>
 
@@ -66,17 +66,28 @@
 
     <div id="rows"></div>
 
+    <!-- shows only when loading passes three seconds: every section reports itself -->
+    <div class="upd" id="upd" hidden aria-live="polite">
+      <div class="upd-card">
+        <span class="upd-t">جارٍ تحديث المحتوى</span>
+        <span class="upd-row" data-s="live"><i></i>القنوات</span>
+        <span class="upd-row" data-s="vod"><i></i>الأفلام</span>
+        <span class="upd-row" data-s="ser"><i></i>المسلسلات</span>
+        <button class="upd-x" id="upd-x" type="button">متابعة بدون انتظار</button>
+      </div>
+    </div>
+
   </main>
 
 </div>
 
-<script src="src/exitlog.js?v=50db8c9"></script>
-<script src="src/perf.js?v=50db8c9"></script>
-<script src="src/store.js?v=50db8c9"></script>
-<script src="src/data.js?v=50db8c9"></script>
-<script src="src/shell.js?v=50db8c9"></script>
-<script src="src/prayer.js?v=50db8c9"></script>
-<script src="src/greet.js?v=50db8c9"></script>
-<script src="src/home.js?v=50db8c9"></script>
+<script src="src/exitlog.js?v=8b4f898"></script>
+<script src="src/perf.js?v=8b4f898"></script>
+<script src="src/store.js?v=8b4f898"></script>
+<script src="src/data.js?v=8b4f898"></script>
+<script src="src/shell.js?v=8b4f898"></script>
+<script src="src/prayer.js?v=8b4f898"></script>
+<script src="src/greet.js?v=8b4f898"></script>
+<script src="src/home.js?v=8b4f898"></script>
 </body>
 </html>

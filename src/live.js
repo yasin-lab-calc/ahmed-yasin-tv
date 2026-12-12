@@ -143,6 +143,12 @@
   }
 
   /* ---------- wiring ---------- */
+  /* the schedule inside this screen: the same channels, as rows of programmes */
+  on($('#lv-mode'), 'click', function () {
+    if (!window.AYLiveGuide) return;
+    window.AYLiveGuide.toggle(null, visible(), pl);
+  });
+
   on($('#lv-cats'), 'click', function (e) {
     var t = e.target;
     while (t && t !== this && !t.getAttribute('data-cat')) t = t.parentNode;

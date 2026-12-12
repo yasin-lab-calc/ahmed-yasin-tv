@@ -114,22 +114,23 @@
   transition: opacity 0.16s ease;
 }
 .scrim.is-on { opacity: 1; pointer-events: auto; }
+/* The panel he chose: a gradient of the app's own blue, the app and the
+   account at the top, five large buttons, and the subscription pinned to the
+   bottom. It is the same panel on a phone and on a television. */
 .drawer {
-  position: fixed; top: 0; bottom: 0; left: 0; z-index: 20;   /* map item 8: always from the left */
-  width: 236px;
-  display: flex; flex-direction: column;
-  background: var(--bg-2);
-  border-right: 1px solid var(--line);
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 20;
+  width: min(304px, 86vw);
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 0 12px 12px;
+  background: linear-gradient(160deg, #0E3A5C 0%, #08243C 45%, #05121F 100%);
+  border-inline-end: 1px solid var(--accent-a32);
   transform: translateX(-102%);
   transition: transform 0.18s ease;
 }
 .drawer.is-on { transform: none; }
-@media (max-width: 899px) {
-  .drawer, .drawer.is-on { display: none; }
-}
 @media (min-width: 900px) {
   .app.screen { transition: padding-left 0.18s ease; }
-  body.drawer-open .app.screen { padding-left: 236px; }
+  body.drawer-open .app.screen { padding-left: min(304px, 24vw); }
   body.drawer-open .scrim { display: none; }
 }
 
@@ -164,28 +165,38 @@
 
 /* ---------- drawer head, items, subscription card ---------- */
 .drawer-head {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 18px 16px 14px;
-  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px;
+  padding: 20px 4px 14px;
+  border-bottom: 1px solid rgba(56,160,255,0.28);
 }
-.drawer-head .brand-name { font-size: 19px; letter-spacing: 0.2px; }
+.drawer-head .dw-av {
+  width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+  font-size: 17px; font-weight: 800; color: var(--accent-2);
+  background: rgba(56,160,255,0.18); border: 1px solid var(--accent-a32);
+}
+.drawer-head .dw-who { display: flex; flex-direction: column; gap: 2px; }
+.drawer-head .brand-name { font-size: 16px; letter-spacing: 0.2px; }
+.drawer-head .dw-user { font-size: 11.5px; color: var(--meta); }
 .drawer-list { padding: 8px; overflow-y: auto; }
 .drawer-item {
   display: flex; align-items: center;
-  width: 100%; height: 44px; padding: 0 12px;
-  border-radius: 10px;
-  color: var(--fg); font-size: 14px; text-align: start;
+  width: 100%; min-height: 54px; padding: 0 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.07);
+  color: var(--fg); font-size: 15px; font-weight: 600; text-align: start;
+  text-decoration: none;
 }
-.drawer-item.is-on { background: var(--accent-a12); color: var(--gold); }
-.drawer-item svg { margin-inline-end: 10px; opacity: 0.9; flex: 0 0 auto; }
+.drawer-item.is-on { background: rgba(56,160,255,0.2); border-color: rgba(56,160,255,0.6); color: var(--fg); }
+.drawer-item svg { margin-inline-end: 12px; opacity: 0.95; flex: 0 0 auto; width: 26px; height: 26px; }
 
 .sub-card {
   flex: 0 0 auto;
-  margin: auto 10px 12px;
+  margin: auto 0 0;
   padding: 12px 14px;
   border-radius: 14px;
-  background: linear-gradient(180deg, var(--accent-a14), var(--accent-a5));
-  border: 1px solid var(--accent-a32);
+  background: rgba(56,160,255,0.14);
+  border: 1px solid rgba(56,160,255,0.45);
   display: grid; gap: 3px;
 }
 .sub-owner { font-size: 15px; font-weight: 700; color: var(--gold); }
@@ -354,3 +365,7 @@
 .pl-name { font-size: 12.5px; font-weight: 600; color: var(--fg); max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sh-badge { display: block; margin-top: 2px; }
 .sh-days { display: block; font-size: 11px; color: var(--accent-2, var(--accent)); margin-top: 2px; }
+
+/* the two quiet rows under the five big buttons */
+.drawer-item.small { min-height: 44px; font-size: 13.5px; font-weight: 600; background: transparent; border-color: transparent; color: var(--meta); }
+.drawer-item.small svg { width: 20px; height: 20px; }

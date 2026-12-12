@@ -1,7 +1,7 @@
 /* Live channels screen: header with the count and the LIVE filter, category
    chips, and a logo grid. The chrome is shared, see chrome.css. */
 
-.lv-head {
+.lv-head { flex-wrap: wrap;
   display: flex; flex-direction: column; gap: 2px;
   padding: 6px var(--pad) 0;
 }
@@ -162,3 +162,25 @@
 /* the channel number, when the setting asks for it: small, above the name,
    in the same meta colour so it never competes with the name */
 .ch-num{display:block;font-size:10.5px;line-height:1.4;color:var(--meta);letter-spacing:.4px}
+
+/* ---------- the schedule inside the channels screen ---------- */
+.lv-mode { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line); color: var(--fg); font: inherit; font-size: 12px; }
+.lv-mode.is-on { background: var(--accent-a14, rgba(56,160,255,.16)); border-color: var(--accent); }
+.lv-guide { padding: 0 12px 20px; }
+.lg-days { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 10px; position: sticky; top: 0; z-index: 3;
+  background: linear-gradient(180deg, var(--bg) 70%, transparent); }
+.lg-day { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 7px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--fg); font: inherit; }
+.lg-day b { font-size: 12px; font-weight: 600; }
+.lg-day i { font-style: normal; font-size: 10.5px; color: var(--meta); }
+.lg-day.is-on { background: var(--accent-a14, rgba(56,160,255,.16)); border-color: var(--accent); }
+.lg-row { display: flex; gap: 10px; align-items: stretch; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.lg-ch { flex: 0 0 96px; font-size: 12px; font-weight: 600; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-progs { display: flex; gap: 6px; overflow-x: auto; }
+.lg-p { flex: 0 0 auto; display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 10px;
+  background: var(--card); border: 1px solid var(--line); font-size: 11.5px; color: var(--fg-2, var(--fg)); }
+.lg-p b { font-size: 11px; color: var(--meta); font-weight: 600; }
+.lg-p.is-now { border-color: var(--accent); background: var(--accent-a14, rgba(56,160,255,.16)); }
+.lg-p.is-empty { color: var(--meta); }
+.lg-empty { color: var(--meta); font-size: 12.5px; padding: 12px 0; }

@@ -60,9 +60,10 @@
   }
   function homeHidden() { return stg('showHome', true) === false; }
 
-  function arNum(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); });
-  }
+  /* His rule: every number in the app is written in Latin digits, including
+     inside Arabic text. The helper stays so every screen goes through one
+     place, and that place returns the digits unchanged. */
+  function arNum(n) { return String(n); }
 
   /* «أضيف حديثًا»: the add date in whatever shape the panel sends it — unix
      seconds, milliseconds, or a date string. A value that cannot be read is 0,
@@ -231,15 +232,13 @@
         '<svg ' + MENU_ICON + '>' + iconOf(it.key) + '</svg><span class="dw-l">' + it.label + '</span>' +
         (c ? '<span class="dw-c">' + c + '</span>' : '') + '</button>';
     }
-    h += '<button class="drawer-item" type="button" data-pl="1">' +
-      '<svg ' + MENU_ICON + '><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>' +
-      '<span class="dw-l">قوائم التشغيل</span></button>';
+    /* five buttons, as he asked: the rest of the screens live in settings */
     h += '<div class="dw-sep"></div>';
-    for (i = 0; i < DWMORE.length; i++) {
-      it = DWMORE[i];
-      h += '<button class="drawer-item' + (it.key === active ? ' is-on' : '') + '" type="button" data-go="' + it.key + '">' +
-        '<svg ' + MENU_ICON + '>' + iconOf(it.key) + '</svg><span class="dw-l">' + it.label + '</span></button>';
-    }
+    h += '<button class="drawer-item small" type="button" data-go="settings">' +
+      '<svg ' + MENU_ICON + '>' + iconOf('settings') + '</svg><span class="dw-l">الإعدادات</span></button>';
+    h += '<a class="drawer-item small" href="about.html">' +
+      '<svg ' + MENU_ICON + '><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4"/></svg>' +
+      '<span class="dw-l">مساعدة</span></a>';
     return h + '</nav>';
   }
 
@@ -500,7 +499,9 @@
     wrap.innerHTML =
       '<div class="scrim" id="scrim"></div>' +
       '<aside class="drawer" id="drawer" aria-hidden="true">' +
-        '<div class="drawer-head"><span class="brand-name">Yasin Play</span></div>' +
+        '<div class="drawer-head"><span class="dw-av">ي</span>' +
+          '<span class="dw-who"><span class="brand-name">Yasin Play</span>' +
+          '<span class="dw-user">أحمد ياسين</span></span></div>' +
         drawerHTML() +
         '<div class="sub-card" id="sub-card">' +
           '<span class="sub-owner" id="sub-owner">Ahmed Yasin</span>' +
@@ -620,9 +621,8 @@
         }
       } catch (e) {}
 
-      on(document.getElementById('btn-drawer'), 'click', function () {
-        if (window.innerWidth >= 900) toggleDrawer(); else toggleSheet();
-      });
+      /* one panel at every width: the gradient side panel he picked */
+      on(document.getElementById('btn-drawer'), 'click', function () { toggleDrawer(); });
       on(document.getElementById('scrim'), 'click', function () { toggleDrawer(false); toggleSheet(false); });
       on(window, 'resize', function () {
         var c = document.getElementById('content');

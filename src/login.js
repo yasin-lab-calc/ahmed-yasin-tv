@@ -272,6 +272,43 @@
     });
   }
 
+  /* The connection test: exactly the call that saving makes, without saving,
+     so he knows the panel answers before he commits the list. Green when it
+     answers and the credentials are accepted, red when either fails. */
+  function testXtream() {
+    var out = $('#x-test');
+    if (!out) return;
+    var host = normServer($('#x-host').value || '');
+    var user = ($('#x-user').value || '').trim();
+    var pass = $('#x-pass').value || '';
+    if (!host || !user || !pass) {
+      out.className = 'x-test is-err';
+      out.textContent = 'املأ السيرفر والمستخدم وكلمة المرور أولًا';
+      return;
+    }
+    out.className = 'x-test is-busy';
+    out.textContent = 'جارٍ الاختبار…';
+    var url = host + '/player_api.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass);
+    req(url, function (err, body) {
+      if (err) {
+        out.className = 'x-test is-err';
+        out.textContent = err.status ? 'فشل — السيرفر رد ' + err.status : 'فشل — لا يوجد رد من السيرفر';
+        return;
+      }
+      var j = null;
+      try { j = JSON.parse(body); } catch (e) {}
+      if (!j || !j.user_info || String(j.user_info.auth) !== '1') {
+        out.className = 'x-test is-err';
+        out.textContent = 'السيرفر رد لكن بيانات الدخول مرفوضة';
+        return;
+      }
+      var exp = Number(j.user_info.exp_date || 0);
+      out.className = 'x-test is-ok';
+      out.textContent = 'الاتصال ناجح' + (exp ? ' — ينتهي ' + new Date(exp * 1000).toISOString().slice(0, 10) : '');
+    });
+  }
+  on($('#x-test-btn'), 'click', testXtream);
+
   /* ---------- submit ---------- */
   function submitXtream() {
     var hostRaw = $('#x-host').value || '';

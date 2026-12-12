@@ -8,10 +8,9 @@
   var root = document.getElementById('greet');
   if (!root) return;
 
-  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-  function ar(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS.charAt(Number(d)); });
-  }
+  /* Latin digits, by his rule: the clock, the date and the prayer times all
+     read in the same digits as the rest of the app */
+  function ar(n) { return String(n); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
   function settings() {

@@ -90,3 +90,14 @@
   .sr-card-n { font-size: 13px; }
   .sr-group-title { font-size: 16px; }
 }
+
+/* the on-screen keyboard: a remote has no letters, and a phone keyboard
+   covers the results */
+.sr-keys { padding: 6px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+.ok-row { display: flex; gap: 5px; justify-content: center; }
+.ok-key { flex: 1 1 0; min-width: 0; height: 40px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--card); color: var(--fg); font: inherit; font-size: 15px; font-weight: 600; }
+.ok-key:active { background: var(--accent-a14, rgba(56,160,255,.16)); border-color: var(--accent); }
+.ok-space { flex: 3 1 0; font-size: 12px; }
+.ok-del { flex: 1.4 1 0; }
+@media (max-height: 700px) { .ok-key { height: 34px; font-size: 14px; } }

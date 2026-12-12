@@ -200,3 +200,16 @@
 /* استكمال المشاهدة sits above the hero, outside the row list */
 .cont-wrap { padding-top: 4px; }
 .cont-wrap:empty { display: none; }
+
+/* the content-update screen: only after three seconds, never as a decoration */
+.upd { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4,10,19,0.82); }
+.upd[hidden] { display: none; }
+.upd-card { width: min(300px, 86vw); padding: 16px; border-radius: 16px; background: var(--card);
+  border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.upd-t { font-size: 14px; font-weight: 700; color: var(--fg); }
+.upd-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--meta); }
+.upd-row i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-2, rgba(255,255,255,.2)); border-top-color: var(--accent); animation: updspin .8s linear infinite; }
+.upd-row.is-done i { animation: none; border-color: var(--accent); background: var(--accent); }
+@keyframes updspin { to { transform: rotate(360deg); } }
+.upd-x { margin-top: 4px; height: 36px; border-radius: 999px; border: 1px solid var(--line-2, rgba(255,255,255,.2));
+  background: transparent; color: var(--fg); font: inherit; font-size: 12.5px; }

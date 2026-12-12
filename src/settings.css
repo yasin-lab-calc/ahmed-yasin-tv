@@ -137,3 +137,24 @@
   vertical-align:middle;font-weight:400}
 .st-row.is-soon .st-sw,.st-row.is-soon .st-seg{opacity:.42}
 .st-row.is-soon .st-seg-b{color:var(--meta);background:transparent;font-weight:400}
+
+/* ---------- six sections, as tiles ----------
+   Large icon, a name, one line under it. Two columns on a phone, three on a
+   tablet: the grid is what makes the section readable at a glance instead of
+   a list of equal rows that all look the same. */
+.st-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 4px 14px 18px; }
+.st-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 14px 13px; border-radius: 14px; text-decoration: none;
+  background: var(--card, rgba(255,255,255,0.04));
+  border: 1px solid var(--line, rgba(255,255,255,0.07));
+  color: var(--fg);
+}
+.st-tile:active { background: var(--accent-weak, rgba(56,160,255,0.12)); }
+.st-tile-ic { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px;
+  border-radius: 12px; background: rgba(56,160,255,0.14); color: var(--accent); margin-bottom: 4px; }
+.st-tile-t { font-size: 14px; font-weight: 700; }
+.st-tile-s { font-size: 11.5px; color: var(--meta); line-height: 1.45; }
+.st-tile-n { font-size: 11px; color: var(--accent-2, var(--accent)); }
+@media (min-width: 620px) { .st-tiles { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 340px) { .st-tiles { grid-template-columns: 1fr; } }

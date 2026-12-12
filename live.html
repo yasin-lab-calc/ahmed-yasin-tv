@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play — مباشر</title>
-<link rel="stylesheet" href="src/tokens.css?v=50db8c9"><link rel="stylesheet" href="src/palette-aqua.css?v=50db8c9">
-<link rel="stylesheet" href="src/app.css?v=50db8c9">
-<link rel="stylesheet" href="src/chrome.css?v=50db8c9">
-<link rel="stylesheet" href="src/live.css?v=50db8c9">
+<link rel="stylesheet" href="src/tokens.css?v=8b4f898"><link rel="stylesheet" href="src/palette-aqua.css?v=8b4f898">
+<link rel="stylesheet" href="src/app.css?v=8b4f898">
+<link rel="stylesheet" href="src/chrome.css?v=8b4f898">
+<link rel="stylesheet" href="src/live.css?v=8b4f898">
 </head>
 <body>
 
@@ -42,6 +42,10 @@
       <h1 class="lv-title">كل القنوات</h1>
       <div class="lv-sub">
         <p class="lv-count" id="lv-count">—</p>
+        <button class="lv-mode" id="lv-mode" type="button" aria-pressed="false" aria-label="الجدول">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/></svg>
+          <span>الجدول</span>
+        </button>
         <button class="lv-live" id="lv-live" type="button" aria-pressed="false">
           <i class="lv-dot"></i><span>مباشر</span>
         </button>
@@ -49,16 +53,21 @@
     </div>
 
     <div class="lv-cats" id="lv-cats"></div>
+    <section class="lv-guide" id="lv-guide" hidden>
+      <div class="lg-days" id="lg-days"></div>
+      <div class="lg-rows" id="lg-rows"></div>
+    </section>
     <div class="lv-grid" id="lv-grid"></div>
   </main>
 
 </div>
 
-<script src="src/exitlog.js?v=50db8c9"></script>
-<script src="src/perf.js?v=50db8c9"></script>
-<script src="src/store.js?v=50db8c9"></script>
-<script src="src/data.js?v=50db8c9"></script>
-<script src="src/shell.js?v=50db8c9"></script>
-<script src="src/live.js?v=50db8c9"></script>
+<script src="src/exitlog.js?v=8b4f898"></script>
+<script src="src/perf.js?v=8b4f898"></script>
+<script src="src/store.js?v=8b4f898"></script>
+<script src="src/data.js?v=8b4f898"></script>
+<script src="src/shell.js?v=8b4f898"></script>
+<script src="src/lv-guide.js?v=8b4f898"></script>
+<script src="src/live.js?v=8b4f898"></script>
 </body>
 </html>

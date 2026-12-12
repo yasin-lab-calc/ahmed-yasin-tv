@@ -98,11 +98,8 @@
   var vbar = $('#vbar'), vfill = $('#v-fill');
 
   /* digits follow the interface language: Arabic UI, Arabic-Indic numerals */
-  function loc(n) {
-    var t = String(n);
-    if (document.documentElement.lang.indexOf('ar') !== 0) return t;
-    return t.replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); });
-  }
+  /* Latin digits everywhere, by his rule */
+  function loc(n) { return String(n); }
   function fmt(s) {
     s = Math.max(0, Math.floor(s));
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;

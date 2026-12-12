@@ -263,6 +263,28 @@
        seconds, say it failed and offer the retry */
     var hardStop = setTimeout(function () { if (!paintedRows) failCard(); }, 9000);
 
+    /* The content-update screen: it appears only when loading really is slow,
+       three seconds in, and each section reports itself. Before three seconds
+       the skeletons are enough and a message would be noise. */
+    var updTimer = setTimeout(function () {
+      if (paintedRows) return;
+      var u = document.getElementById('upd');
+      if (u) u.hidden = false;
+    }, 3000);
+    function updMark(kind, done) {
+      var r = document.querySelector('#upd .upd-row[data-s="' + kind + '"]');
+      if (!r) return;
+      r.classList.toggle('is-done', !!done);
+      r.classList.toggle('is-busy', !done);
+    }
+    function updClose() {
+      clearTimeout(updTimer);
+      var u = document.getElementById('upd');
+      if (u) u.hidden = true;
+    }
+    var updX = document.getElementById('upd-x');
+    if (updX) updX.onclick = updClose;
+
     /* the stored copy is on screen but the refresh failed: say so plainly
        instead of leaving the screen looking fresh when it is not */
     function staleNote() {
@@ -643,10 +665,18 @@
         observeRows();
 
         if (window.AYShell && window.AYShell.saveCounts) window.AYShell.saveCounts(null, items.length, null);
+        closeUpd();
         document.body.setAttribute('data-loaded', '1');
         document.body.setAttribute('data-count', String(items.length));
         restoreScroll();
     }
+
+  /* the update screen lives outside load(): closing it must work from any path
+     that finishes the first paint, not only from inside that closure */
+  function closeUpd() {
+    var u = document.getElementById('upd');
+    if (u) u.hidden = true;
+  }
 
   function shuffle() {
     var track = $('.row-track');
