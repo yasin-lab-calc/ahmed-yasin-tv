@@ -12,14 +12,17 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play — المشغّل</title>
-<link rel="stylesheet" href="src/tokens.css?v=c908abd"><link rel="stylesheet" href="src/palette-aqua.css?v=c908abd">
-<link rel="stylesheet" href="src/app.css?v=c908abd">
-<link rel="stylesheet" href="src/player.css?v=c908abd">
+<link rel="stylesheet" href="src/tokens.css?v=650bb44"><link rel="stylesheet" href="src/palette-aqua.css?v=650bb44">
+<link rel="stylesheet" href="src/app.css?v=650bb44">
+<link rel="stylesheet" href="src/player.css?v=650bb44">
 </head>
 <body class="is-player">
 
 <div class="stage" id="stage">
   <div class="video" id="video">
+    <!-- المشغّل موجود من أول لحطة: كان بيتعمل بالجافاسكريبت،
+         فالمستخدم كان بيشوف شاشة سودا بأزرار ثم شاشة تانية بعدها -->
+    <video id="pl-video" playsinline preload="metadata"></video>
     <img class="poster" id="poster" alt="">
   </div>
 
@@ -101,17 +104,17 @@
   </div>
 </div>
 
-<script src="src/remind.js?v=c908abd"></script>
-<script src="src/kids.js?v=c908abd"></script>
-<script src="src/profiles.js?v=c908abd"></script>
-<script src="src/exitlog.js?v=c908abd"></script>
-<script src="src/perf.js?v=c908abd"></script>
-<script src="src/store.js?v=c908abd"></script>
-<script src="src/mac.js?v=c908abd"></script>
-<script src="src/data.js?v=c908abd"></script>
-<script src="src/vendor/hls.min.js?v=c908abd"></script>
-<script src="src/vendor/mpegts.min.js?v=c908abd"></script>
-<script src="src/player.js?v=c908abd"></script>
-<script src="src/subs.js?v=c908abd"></script>
+<script src="src/remind.js?v=650bb44"></script>
+<script src="src/kids.js?v=650bb44"></script>
+<script src="src/profiles.js?v=650bb44"></script>
+<script src="src/exitlog.js?v=650bb44"></script>
+<script src="src/perf.js?v=650bb44"></script>
+<script src="src/store.js?v=650bb44"></script>
+<script src="src/mac.js?v=650bb44"></script>
+<script src="src/data.js?v=650bb44"></script>
+<script src="src/vendor/hls.min.js?v=650bb44"></script>
+<script src="src/vendor/mpegts.min.js?v=650bb44"></script>
+<script src="src/player.js?v=650bb44"></script>
+<script src="src/subs.js?v=650bb44"></script>
 </body>
 </html>

@@ -15,7 +15,8 @@
   /* ten row boxes: the rows he named (newest series, Arabic series, foreign
      series, new programmes, new anime, the newest films, the top rated) and
      two left for whatever categories his panel actually has */
-  var ROWS = 22, PER_ROW = 12;
+  /* عشرين عنصر في الصف والمربعات بتتراح بالإصبع جوّه */
+  var ROWS = 22, PER_ROW = 20;
   /* the strip carries the newest eight and stops: more cards meant more to
      paint and a longer slide, and the dots ran the whole width of the screen */
   var HERO_MAX = 7;
@@ -336,13 +337,19 @@
     if (box) return box;
     box = document.createElement('div');
     box.id = 'live-box';
-    var shown = [], i, kids = rowsEl.children;
+    var shown = [], i, kids = rowsEl.children, after = null;
     for (i = 0; i < kids.length; i++) {
-      if (kids[i].classList && kids[i].classList.contains('row') && kids[i].style.display !== 'none') shown.push(kids[i]);
+      if (!(kids[i].classList && kids[i].classList.contains('row')) || kids[i].style.display === 'none') continue;
+      shown.push(kids[i]);
+      var nmEl = kids[i].querySelector('.row-name');
+      if (nmEl && String(nmEl.textContent).indexOf('مسلسلات') === 0) after = kids[i];
     }
-    var anchor = shown.length > 3 ? shown[3] : null;
+    /* القنوات بعد «مسلسلات» بالظبط، ولو مفيش مسلسلات بعد تالت صف */
+    var anchor = after ? after.nextSibling : (shown.length > 3 ? shown[3] : null);
     if (anchor) rowsEl.insertBefore(box, anchor);
     else rowsEl.appendChild(box);
+    /* لو المرساة جوّه المربع نفسه نحطّه بعدها */
+    if (anchor && anchor.parentNode === rowsEl && anchor.nextSibling !== box && box.nextSibling !== anchor) rowsEl.insertBefore(box, anchor.nextSibling);
     return box;
   }
 
@@ -767,37 +774,32 @@
 
         var secs = $$('.row'), used = 0;
 
-        /* series are their own rows. He reads films and series as two things,
-           so the newest series, the Arabic ones and the foreign ones each get
-           a row of their own instead of being buried in the film categories. */
-        var sers = (state.series || []).slice().sort(window.AYShell.byAdded);
-        var sNew = sers.map(function (x) {
-          return { stream_id: x.series_id, stream_icon: x.cover, name: x.name,
-                   category_id: x.category_id, kind: 'series', added: x.added,
-                   seasons: x.seasons, episodes: x.episodes, rating: x.rating };
-        });
-        function sInCats(re) {
-          var ids = {}, i;
-          var sc = state.sCats || [];
-          for (i = 0; i < sc.length; i++) {
-            if (re.test(String(sc[i].category_name))) ids[String(sc[i].category_id)] = 1;
-          }
-          return sNew.filter(function (x) { return ids[String(x.category_id)]; });
+        /* صف جديد لو المخزون خلص: البانل بتاعه فيه أكتر من عدد المربعات الجاهزة */
+        function newRowEl() {
+          var el = document.createElement('section');
+          el.className = 'row';
+          el.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name"></span></h3>' +
+            '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
+            '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
+            '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div>';
+          var host = document.getElementById('rows');
+          if (host) host.appendChild(el);
+          return el;
         }
 
-        /* one slot per named row: it is filled when it has enough to read as a
-           row, and hidden when it does not. A row with one or two cards in it
-           reads as a broken screen, so three is the floor everywhere. */
-        function slot(title, items, url, kind) {
-          var sec = secs[used];
-          if (!sec) return;
-          if (kind) sec.className = 'row row--' + kind;
-          if (items && items.length >= 3) {
-            queueRow(sec, title, items.slice(0, PER_ROW), url);
-          } else {
-            sec.style.display = 'none';
-          }
+        /* القاعدة اللي اتكسرت: مفيش صف من غير كروت، ومفيش هيدر فاضي خالص.
+           أقل حاجة 4 كروت عشان الصف يبان صف مش كرت واحد في نص الشاشة. */
+        function rowOf(title, list, url, kind, min) {
+          var sec = secs[used] || null;
           used++;
+          var need = (min == null ? 1 : min);
+          if (!list || list.length < need) { if (sec) sec.style.display = 'none'; return null; }
+          if (!sec) sec = newRowEl();
+          if (!sec) return null;
+          sec.style.display = '';
+          sec.className = 'row' + (kind ? ' row--' + kind : '');
+          queueRow(sec, title, list.slice(0, PER_ROW), url);
+          return sec;
         }
 
         var resume = resumeAll();
@@ -805,117 +807,56 @@
           secs[used].className = 'row row--mix';
           fillContinue(secs[used], resume.slice(0, PER_ROW));
           setMore(secs[used], 'more.html?k=continue&t=' + encodeURIComponent('استكمال المشاهدة'));
-          /* the row belongs above the hero: the thing he was watching is worth
-             more than a poster he has already scrolled past */
           var contBox = document.getElementById('continue');
           if (contBox) contBox.appendChild(secs[used]);
         } else { secs[used].style.display = 'none'; }
         used++;
 
-        /* his order right under the hero: what he was watching, then the new
-           programmes, then the new anime. These two were being skipped: they
-           are series categories, and the loop that walks the panel's series
-           categories ran out of slots before it reached them, so the rows never
-           appeared at all. They are named rows now, and the loop below skips
-           their categories so nothing is drawn twice. */
-        function catListOf(items) {
-          var seen = {}, out = [], i;
-          for (i = 0; i < items.length; i++) {
-            var id = String(items[i].category_id);
-            if (!seen[id]) { seen[id] = 1; out.push(id); }
-          }
-          return out.join(',');
+        /* الصفوف بترتيبه: أضيف حديثًا (أفلام + مسلسلات مدمجين) ثم أفلام ثم مسلسلات
+           ثم «لأنك شاهدت» ثم قنوات مباشرة (بتترسم في مكانها) ثم صف لكل تصنيف من البانل. */
+        /* المسلسلات بتتحوّل لنفس شكل الكرت: id، اسم، غلاف، تصنيف، تاريخ الإضافة */
+        var sers = (state.series || []).slice().sort(window.AYShell.byAdded);
+        var sNew = sers.map(function (x) {
+          return { stream_id: x.series_id, stream_icon: x.cover, name: x.name,
+                   category_id: x.category_id, kind: 'series', added: x.added,
+                   seasons: x.seasons, episodes: x.episodes, rating: x.rating };
+        });
+        var filmsAll = items.slice().sort(window.AYShell.byAdded);
+        var serAll = sNew.slice().sort(window.AYShell.byAdded);
+        var merged = filmsAll.concat(serAll).sort(window.AYShell.byAdded);
+        var filmsAll = items.slice().sort(window.AYShell.byAdded);
+        var serAll = sNew.slice().sort(window.AYShell.byAdded);
+        var merged = filmsAll.concat(serAll).sort(window.AYShell.byAdded);
+        function catNameOf(id) {
+          for (var q = 0; q < cats.length; q++) if (String(cats[q].category_id) === String(id)) return String(cats[q].category_name || '');
+          return '';
         }
-        var progS = sInCats(/برامج|برنامج|program/i);
-        var animS = sInCats(/أنمي|انمي|anime/i);
-        slot('برامج جديدة', progS, 'more.html?k=scat&c=' + encodeURIComponent(catListOf(progS)) + '&t=' + encodeURIComponent('برامج جديدة'), 'series');
-        slot('أنمي جديد', animS, 'more.html?k=scat&c=' + encodeURIComponent(catListOf(animS)) + '&t=' + encodeURIComponent('أنمي جديد'), 'series');
+        function filmsIn(re) { return filmsAll.filter(function (x) { return re.test(catNameOf(x.category_id)); }); }
+        function serIn(re) { return serAll.filter(function (x) { return re.test(catNameOf(x.category_id)); }); }
 
-        /* «وصل حديثًا» comes first in the rows, before the sections: the newest
-           20 titles by the date they were added, not by their production year */
-        secs[used].className = 'row row--mix';
-        queueRow(secs[used], 'أُضيف حديثًا', byNew.slice(0, nNew), 'more.html?k=new&t=' + encodeURIComponent('أُضيف حديثًا'));
-        used++;
-
-        /* «لأنك شاهدت…»: من آخر حاجة اتفرج عليها، نفس القسم ونفس النوع، ومن غير اللي شافه.
-           الصف مايتعملش خالص لو مفيش حاجة مشاهدة أو مفيش رفيق في نفس القسم. */
-        (function () {
-          if (used >= ROWS) return;
-          var pos = null, best = null, k;
-          try { pos = JSON.parse(localStorage.getItem('aytv.pos.v1') || '{}') || {}; } catch (e) { return; }
-          for (k in pos) {
-            if (!pos.hasOwnProperty(k)) continue;
-            var p = pos[k];
-            if (!p || !p.name || String(p.kind || '') === 'live') continue;
-            if (!best || Number(p.ts || 0) > Number(best.ts || 0)) best = p;
-          }
-          if (!best) return;
-          var seenIt = null, i2;
-          for (i2 = 0; i2 < items.length; i2++) {
-            if (String(items[i2].stream_id) === String(best.id) || String(items[i2].name) === String(best.name)) { seenIt = items[i2]; break; }
-          }
-          if (!seenIt) return;
-          var cid2 = String(seenIt.category_id), same = [];
-          for (i2 = 0; i2 < items.length; i2++) {
-            if (String(items[i2].category_id) !== cid2) continue;
-            if (String(items[i2].stream_id) === String(seenIt.stream_id)) continue;
-            same.push(items[i2]);
-          }
-          if (same.length < 3) return;
-          same.sort(function (a, b) { return (rateOf(b) - rateOf(a)) || (Number(window.AYShell.addedTs(b.added) || 0) - Number(window.AYShell.addedTs(a.added) || 0)); });
-          var nm2 = String(seenIt.name || '');
-          if (nm2.length > 22) nm2 = nm2.slice(0, 21) + '…';
-          var cname = '';
-          for (i2 = 0; i2 < cats.length; i2++) if (String(cats[i2].category_id) === cid2) cname = String(cats[i2].category_name || '');
-          secs[used].className = 'row row--film';
-          queueRow(secs[used], 'لأنك شاهدت «' + nm2 + '»', same.slice(0, PER_ROW),
-            'more.html?k=cat&c=' + encodeURIComponent(cid2) + '&t=' + encodeURIComponent(cname));
-          used++;
-        })();
-
-        /* His order, and only his order: top rated, then Arabic films, then
-           foreign films, then the programmes. Each of these is built from the
-           film categories the panel itself named, so a row never invents a
-           section that does not exist in his subscription. */
-        slot('الأعلى تقييمًا', byRate, 'more.html?k=rate&t=' + encodeURIComponent('الأعلى تقييمًا'), 'mix');
-
-        var arIds = catIds(/عربي|عربية|arabic/i);
-        var foIds = catIds(/أجنبي|اجنبي|foreign/i);
-        var pgIds = catIds(/برامج|برنامج|program/i);
-        slot('أفلام عربي حديث', inCats(arIds), 'more.html?k=cat&c=' + encodeURIComponent(Object.keys(arIds).join(',')) + '&t=' + encodeURIComponent('أفلام عربي حديث'), 'film');
-        slot('أفلام أجنبي حديث', inCats(foIds), 'more.html?k=cat&c=' + encodeURIComponent(Object.keys(foIds).join(',')) + '&t=' + encodeURIComponent('أفلام أجنبي حديث'), 'film');
+        /* الترتيب اللي حدده بنفسه: أضيف حديثًا، أفلام عربي، أفلام أجنبي، برامج، أنمي، مسلسلات، وبعدين كل تصنيف من البانل */
+        rowOf('أُضيف حديثًا', merged, 'more.html?k=new&t=' + encodeURIComponent('أُضيف حديثًا'), 'mix', 4);
+        rowOf('أفلام عربي جديدة', filmsIn(/عربي|عربية|arabic/i), 'films.html', 'film', 4);
+        rowOf('أفلام أجنبي جديدة', filmsIn(/أجنبي|اجنبي|foreign|english|إنجليزي/i), 'films.html', 'film', 4);
+        rowOf('برامج جديدة', serIn(/برامج|برنامج|program/i), 'series.html', 'series', 4);
+        rowOf('أنمي جديد', serIn(/أنمي|انمي|anime/i), 'series.html', 'series', 4);
+        rowOf('مسلسلات جديدة', serAll, 'series.html', 'series', 4);
 
         var i;
-        for (i = 0; i < cats.length && used < ROWS; i++) {
+        for (i = 0; i < cats.length; i++) {
           var cid = String(cats[i].category_id);
-          /* وضع الأطفال: القسم اللي مش للعيال مابيتعملوش صف خالص */
           if (window.AYKids && window.AYKids.on() && window.AYKids.adult(cats[i].category_name)) continue;
-          /* a category already carried by a named row is not repeated here */
-          if (arIds[cid] || foIds[cid] || pgIds[cid]) continue;
-          var list = byNew.filter(function (x) { return String(x.category_id) === cid; });
-          if (list.length < 3) continue;
-          secs[used].className = 'row row--film';
-          queueRow(secs[used], cats[i].category_name, list.slice(0, PER_ROW), 'more.html?k=cat&c=' + encodeURIComponent(cid) + '&t=' + encodeURIComponent(cats[i].category_name));
-          used++;
+          var list = filmsAll.filter(function (x) { return String(x.category_id) === cid; });
+          rowOf(cats[i].category_name, list, 'more.html?k=cat&c=' + encodeURIComponent(cid) + '&t=' + encodeURIComponent(cats[i].category_name), 'film', 4);
         }
-        /* then the series categories his panel has, in the panel's own order */
         var sAll = state.sCats || [];
-        var namedS = {};
-        (function () {
-          var a = progS.concat(animS), q;
-          for (q = 0; q < a.length; q++) namedS[String(a[q].category_id)] = 1;
-        })();
-        for (i = 0; i < sAll.length && used < ROWS; i++) {
+        for (i = 0; i < sAll.length; i++) {
           var scid = String(sAll[i].category_id);
-          if (namedS[scid]) continue;
           if (window.AYKids && window.AYKids.on() && window.AYKids.adult(sAll[i].category_name)) continue;
-          var slist = sNew.filter(function (x) { return String(x.category_id) === scid; });
-          if (slist.length < 3) continue;
-          secs[used].className = 'row row--series';
-          queueRow(secs[used], sAll[i].category_name, slist.slice(0, PER_ROW),
-            'more.html?k=scat&c=' + encodeURIComponent(scid) + '&t=' + encodeURIComponent(sAll[i].category_name));
-          used++;
+          var slist = serAll.filter(function (x) { return String(x.category_id) === scid; });
+          rowOf(sAll[i].category_name, slist, 'more.html?k=scat&c=' + encodeURIComponent(scid) + '&t=' + encodeURIComponent(sAll[i].category_name), 'series', 4);
         }
+
         while (used < ROWS) { secs[used].style.display = 'none'; used++; }
 
         /* the hero is a section, not the opening screen: after «وصل حديثًا» and

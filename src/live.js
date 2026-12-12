@@ -64,7 +64,9 @@
     return '<article class="ch' + (off ? ' is-off' : '') + '" tabindex="0" role="button" data-id="' + id + '" data-open="' + id + '" data-cat="' + String(ch.category_id || '') + '">' +
       '<div class="ch-tile" data-open="' + id + '" role="button" tabindex="0" aria-label="' + ch.name + '">' +
         (ch.hd ? '<span class="ch-hd">HD</span>' : '') +
-        '<img referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" src="' + ch.stream_icon + '" onerror="this.style.display=\'none\'">' +
+        '<img data-p="' + String(ch.stream_icon || '').replace(/"/g, '&quot;') + '" referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" src="' +
+          (window.AYShell && window.AYShell.posterSrc ? window.AYShell.posterSrc(ch.stream_icon) : ch.stream_icon) +
+          '" onerror="this.style.display=\'none\';var t=this.parentNode;if(t)t.classList.add(\'no-logo\')">' +
         '<span class="ch-letter">' + letter(ch.name) + '</span>' +
         (off ? '<span class="ch-off">متوقف</span>' : '') +
       '</div>' +
@@ -133,6 +135,8 @@
       var h = '', i;
       for (i = 0; i < list.length; i++) h += cardHTML(list[i], i);
       grid.innerHTML = h;
+      /* اللوجو بيتجاب عن طريق الجسر زي البوسترات: كتير من السيرفرات بترفض الصورة من غير هيدر */
+      if (window.AYShell && window.AYShell.applyPosters) window.AYShell.applyPosters(grid);
     }
     $('#lv-count').textContent = countText(list.length);
     document.body.setAttribute('data-count', String(list.length));

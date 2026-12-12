@@ -349,7 +349,16 @@
       x.open('GET', u, true);
       try { x.setRequestHeader('Range', 'bytes=0-2047'); } catch (e) {}
       x.timeout = 6000;
-      x.onload = function () { end(x.status); };
+      x.onload = function () {
+        /* الرد نفسه بيتسجّل لو الصفحة مسموح لها تقراه: نوع المحتوى وحجمه هما اللي بيقولوا إذا كان فيديو ولا صفحة */
+        try {
+          var ty = '', ln = '';
+          try { ty = x.getResponseHeader('Content-Type') || ''; } catch (e0) {}
+          try { ln = x.getResponseHeader('Content-Length') || ''; } catch (e1) {}
+          window.__ayProbe = { u: u, s: x.status, type: ty, len: ln };
+        } catch (e2) {}
+        end(x.status);
+      };
       x.onerror = function () { end(0); };
       x.ontimeout = function () { end(0); };
       x.send();

@@ -1054,8 +1054,9 @@
            there, and nowhere else on any screen */
         var feet = document.querySelectorAll('.st-foot');
         for (var fi = 0; fi < feet.length; fi++) {
-          feet[fi].innerHTML = 'Yasin Play · نسخة البناء <bdi dir="ltr">' +
-            String(window.AY_BUILD).replace(/[<>&]/g, '') + '</bdi>';
+          /* رقم البناء مايبانش للمستخدم: مكانه في لوحة التشخيص والتقرير بس */
+          feet[fi].innerHTML = 'Yasin Play';
+          feet[fi].setAttribute('data-build', String(window.AY_BUILD || '').replace(/[<>&"]/g, ''));
         }
       }
       buildChrome();

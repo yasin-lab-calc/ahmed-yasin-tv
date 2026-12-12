@@ -556,7 +556,7 @@
     if (/401/.test(s)) return 'بيانات الدخول مش مقبولة';
     if (/timeout|مهلة/i.test(s)) return 'السيرفر اتأخر في الرد';
     if (/no-bridge|refused|رفض/i.test(s)) return 'المشغّل رفض الرابط';
-    return 'الرابط مش شغال';
+    return whyRefused();
   }
 
   function showFinalErr() {
@@ -757,14 +757,20 @@
     NATIVE = false;
     applyAspect();
     document.body.setAttribute('data-native', '0');
-    vid = document.createElement('video');
+    /* the element is in the page from the start: one screen, never two */
+    vid = document.getElementById('pl-video');
+    if (!vid) {
+      vid = document.createElement('video');
+      vid.id = 'pl-video';
+      $('#video').appendChild(vid);
+    }
     vid.playsInline = true;
     vid.preload = 'metadata';
     /* the four sides, not the `inset` shorthand: a WebView that does not know
        `inset` ignored it and the picture sat in the top corner at its own size
        instead of filling the stage */
     vid.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;background:#000';
-    $('#video').appendChild(vid);
+    if (!vid.parentNode) $('#video').appendChild(vid);
     /* The address decides the engine, not the browser's opinion of itself.
        Chrome and the Android WebView play neither MPEG-TS nor HLS on their own,
        so a live channel handed straight to <video> died with «3003». hls.js
@@ -1033,6 +1039,18 @@
       else if (/ERROR|error|فشل|خطأ/.test(String(diagBits[k] || ''))) { diagBits[k] = ''; dirty = true; }
     }
     if (dirty) diagPaint();
+  }
+
+  /* لما المتصفح يرفض المصدر كله (code 4) معناه إن اللي راجع مش فيديو: صفحة ويب، أو ملف ناقص. الرسالة لازم تقول كده بدل رمز المحرك. */
+  function whyRefused() {
+    var pr = window.__ayProbe || null;
+    if (pr && pr.type) {
+      if (/text\/html|json|text\/plain/i.test(pr.type)) {
+        return 'السيرفر رد \u00ab' + String(pr.type).split(';')[0] + '\u00bb مش فيديو' + (pr.len ? ' \u00b7 ' + pr.len + ' بايت' : '');
+      }
+      return 'الرد \u0628\u0646\u0648\u0639 ' + String(pr.type).split(';')[0];
+    }
+    return 'الرابط مش شغال';
   }
 
   function showHlsWarn() {

@@ -91,7 +91,8 @@
   aspect-ratio: 16 / 10;
   border-radius: 12px;
   overflow: hidden;
-  background: var(--fg);                 /* the light tile the map asks for */
+  /* مش أبيض: المربع كان أبيض، ولما اللوجو مايوصلش كان بيبان مستطيل أبيض فاضي */
+  background: var(--card-2);
   border: 1px solid rgba(255, 255, 255, 0.07);
   display: grid; place-items: center;
 }
