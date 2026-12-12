@@ -30,8 +30,14 @@
   function resumeAll() {
     var all = {}, k, out = [];
     try { all = JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch (e) { all = {}; }
+    /* the stored value does not carry its own key, and the card needs it to
+       open the right title: without it the player was opened with id=undefined
+       and the film never played */
     for (k in all) {
-      if (all.hasOwnProperty(k) && all[k] && Number(all[k].pos) > 5) out.push(all[k]);
+      if (!all.hasOwnProperty(k) || !all[k]) continue;
+      var v = all[k];
+      if (!(Number(v.pos) > 5)) continue;
+      out.push({ id: k, pos: v.pos, dur: v.dur, name: v.name, poster: v.poster, kind: v.kind, ts: v.ts });
     }
     out.sort(function (a, b) { return Number(b.ts) - Number(a.ts); });
     return out;
@@ -202,6 +208,12 @@
       nm.textContent = it.name;
       card.style.cursor = 'pointer';
       card.addEventListener('click', function () {
+        /* a series resumes on its own page: the film player cannot play a
+           series id */
+        if (it.kind === 'series') {
+          location.href = 'detail.html?id=' + encodeURIComponent(it.id);
+          return;
+        }
         location.href = 'player.html?id=' + encodeURIComponent(it.id) +
           '&title=' + encodeURIComponent(it.name) +
           '&poster=' + encodeURIComponent(it.poster || '') +
