@@ -1100,14 +1100,19 @@
       box.innerHTML = '<span>الكاست محتاج نسخة التطبيق على نفس شبكة التلفزيون.</span>';
       return;
     }
-    if (CAST.busy) { box.innerHTML = '<span>بندوّر…</span>'; return; }
+    /* the scan takes a few seconds on a real network: say it is running, and
+       say so again when it ends with nothing, instead of showing an empty list
+       that reads as «مفيش شاشة» */
+    if (CAST.busy) { box.innerHTML = '<span>بيدوّر على شاشات…</span>'; return; }
     var list = CAST.list || [], h = '', i;
     if (CAST.connected) {
       h += '<span class="cast-on">متصل بـ ' + CAST.connected + '</span>' +
         '<button class="opt row" type="button" data-k="cast-stop"><span>فصل</span><b>إيقاف الإرسال</b></button>';
     }
     if (!list.length) {
-      box.innerHTML = h + '<span>مفيش أجهزة ظاهرة على الشبكة. اتأكد إن التلفزيون شغال وعلى نفس الواي فاي.</span>';
+      box.innerHTML = h + (CAST.done
+        ? '<span>مفيش شاشة ردّت. اتأكد إن التلفزيون شغال وعلى نفس الواي فاي.</span>'
+        : '<span>بيدوّر على شاشات…</span>');
       return;
     }
     for (i = 0; i < list.length; i++) {
@@ -1117,16 +1122,57 @@
     box.innerHTML = h;
   }
 
-  function castScan() {
-    CAST.busy = true; castPaint();
-    castApi.scan();
-    /* the shell answers by event; if it does not, the device list still answers */
-    setTimeout(function () {
-      CAST.list = castApi.devices();
-      CAST.busy = false;
-      castPaint();
-    }, 1200);
+  /* The shell reports devices when the scan finds them, and the scan takes a
+     few seconds. Reading the list once after a fixed wait left the panel empty
+     on the first open, which reads as «مفيش شاشة» while the search is still
+     running. So: listen for the event, and also ask the list until it answers
+     or the search times out. */
+  var CAST_TIMEOUT = 9000;
+
+  function castTake(list) {
+    if (!list || !list.length) return false;
+    CAST.list = list;
+    CAST.busy = false;
+    CAST.done = true;
+    castPaint();
+    return true;
   }
+
+  function castScan() {
+    CAST.busy = true; CAST.done = false; CAST.list = []; castPaint();
+    castApi.scan();
+    var started = Date.now();
+    clearInterval(CAST.timer);
+    CAST.timer = setInterval(function () {
+      var list = castApi.devices();
+      if (castTake(list)) { clearInterval(CAST.timer); return; }
+      if (Date.now() - started > CAST_TIMEOUT) {
+        clearInterval(CAST.timer);
+        CAST.busy = false; CAST.done = true;
+        castPaint();
+      }
+    }, 700);
+  }
+
+  /* the shell calls one of these when its scan finishes */
+  window.AYCastDevices = function (list) {
+    var l = (typeof list === 'string') ? parseJson(list, []) : list;
+    var out = [], i;
+    for (i = 0; i < (l || []).length; i++) out.push({ id: String(l[i].id || ''), name: l[i].name || l[i].model || 'شاشة', kind: 'cast' });
+    castTake(out);
+  };
+  window.AYDLNADevices = function (list) {
+    var l = (typeof list === 'string') ? parseJson(list, []) : list;
+    var out = [], i;
+    for (i = 0; i < (l || []).length; i++) out.push({ id: String(l[i].id || ''), name: l[i].name || 'شاشة', kind: 'dlna' });
+    var merged = (CAST.list || []).filter(function (d) { return d.kind !== 'dlna'; }).concat(out);
+    castTake(merged);
+  };
+  window.AYCastError = function (msg) {
+    CAST.busy = false; CAST.done = true;
+    var box = document.getElementById('cast-box');
+    if (box) box.innerHTML = '<span>مقدرناش نكمّل مع الشاشة دي. جرّب شاشة تانية.</span>';
+  };
 
   function paintSheet() {
     var h = '', i, list;
