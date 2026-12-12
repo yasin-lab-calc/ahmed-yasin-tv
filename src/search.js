@@ -48,6 +48,19 @@
     return out;
   }
 
+  /* a poster that never arrives must not leave an empty square: the first
+     letter of the name on a colour of its own, picked from the name itself so
+     the same title always gets the same colour */
+  function letterOf(n) {
+    var s = String(n || '').replace(/^[^\u0621-\u064A\u0600-\u06FFA-Za-z0-9]+/, '');
+    return (s.charAt(0) || '?').toUpperCase();
+  }
+  function hueOf(n) {
+    var s = String(n || ''), h = 0, i;
+    for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+    return h;
+  }
+
   /* the same shape the guide uses for a channel number: 001, 002, 014 */
   function pad3(n) {
     var v = String(n == null ? '' : n);
@@ -57,14 +70,16 @@
 
   function chHTML(ch) {
     return '<button class="sr-ch" type="button" data-ch="' + ch.stream_id + '">' +
-      '<span class="sr-ch-logo"><img referrerpolicy="no-referrer" alt="" loading="lazy" src="' + ch.stream_icon + '">' +
+      '<span class="sr-ch-logo"><span class="sr-ch-l" style="--h:' + hueOf(ch.name) + '">' + letterOf(ch.name) + '</span>' +
+        '<img referrerpolicy="no-referrer" alt="" loading="lazy" src="' + ch.stream_icon + '">' +
         '<span class="sr-ch-num">' + pad3(ch.num) + '</span></span>' +
       '<span class="sr-ch-name">' + ch.name + '</span></button>';
   }
 
   function cardHTML(it, kind) {
     return '<button class="sr-card" type="button" data-' + kind + '="' + it.id + '">' +
-      '<span class="sr-card-p"><img referrerpolicy="no-referrer" alt="" loading="lazy" src="' + it.cover + '"></span>' +
+      '<span class="sr-card-p"><span class="sr-card-l" style="--h:' + hueOf(it.name) + '">' + letterOf(it.name) + '</span>' +
+        '<img referrerpolicy="no-referrer" alt="" loading="lazy" src="' + it.cover + '"></span>' +
       '<span class="sr-card-n">' + it.name + '</span>' +
       '<span class="sr-card-m">' + (it.meta || '') + '</span></button>';
   }

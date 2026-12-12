@@ -114,3 +114,22 @@
 .ok-space { flex: 3 1 0; font-size: 12px; }
 .ok-del { flex: 1.4 1 0; }
 @media (max-height: 700px) { .ok-key { height: 34px; font-size: 14px; } }
+
+/* the letter behind every poster: it shows when the image fails, and the
+   image covers it when the panel really has artwork */
+.sr-card-p { position: relative; }
+.sr-card-l {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  display: grid; place-items: center;
+  font-size: 30px; font-weight: 800; color: #fff;
+  background: hsl(var(--h, 215) 42% 30%);
+}
+.sr-ch-logo { position: relative; }
+.sr-ch-l {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  font-size: 15px; font-weight: 800; color: #fff;
+  background: hsl(var(--h, 215) 42% 30%);
+}
+.sr-card-p img, .sr-ch-logo img { position: relative; z-index: 1; }
