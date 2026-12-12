@@ -761,8 +761,6 @@
   });
   on($('#btn-back10'), 'click', function () { state.pos = Math.max(0, state.pos - 10); showUI(); apply(); paint(); });
   on($('#btn-fwd10'), 'click', function () { state.pos = Math.min(state.dur, state.pos + 10); showUI(); apply(); paint(); });
-  on($('#btn-prev'), 'click', function () { state.pos = 0; paint(); });
-  on($('#btn-next'), 'click', function () { state.pos = Math.min(state.dur, state.pos + 300); paint(); });
 
   /* ---------- seek / volume by drag ---------- */
   function seekAt(ev) {
@@ -785,28 +783,75 @@
   on(window, 'pointermove', function (e) { if (drag === 'p') seekAt(e); else if (drag === 'v') volAt(e); });
   on(window, 'pointerup', function () { drag = null; });
 
-  /* ---------- sheets ---------- */
-  var SHEET = {
-    subs: [['off', 'إيقاف'], ['Arabic', 'Arabic'], ['English', 'English'], ['t3', 'مسار 3']],
-    audio: [['off', 'إيقاف'], ['Arabic', 'Arabic'], ['English', 'English'], ['t3', 'مسار 3']],
-    qual: [['auto', 'تلقائي'], ['1080p', '1080p'], ['720p', '720p'], ['480p', '480p'], ['360p', '360p']]
+  /* ---------- «المزيد» ----------
+     Five controls in the bar and one menu behind the fifth. The crowded bar is
+     what cannot be read from across a room, and every setting that used to be
+     its own button lives in this one list. */
+  var chosen = { subs: 'off', audio: 'off', qual: 'auto', speed: '1', aspect: 'fit' };
+  var sheetTab = 'more';
+
+  var LISTS = {
+    qual: [['auto', 'تلقائي'], ['1080p', '1080p'], ['720p', '720p'], ['480p', '480p'], ['360p', '360p']],
+    speed: [['0.5', '0.5×'], ['0.75', '0.75×'], ['1', 'عادي'], ['1.25', '1.25×'], ['1.5', '1.5×'], ['2', '2×']],
+    aspect: [['fit', 'ملء الشاشة'], ['stretch', 'تمديد'], ['orig', 'الحجم الأصلي']],
+    subs: [['off', 'إيقاف'], ['Arabic', 'عربي'], ['English', 'إنجليزي']],
+    audio: [['off', 'إيقاف'], ['Arabic', 'عربي'], ['English', 'إنجليزي']]
   };
-  var sheetTab = 'subs';
-  var chosen = { subs: 'Arabic', audio: 'Arabic', qual: 'auto' };
+  var MORE = [['qual', 'الجودة'], ['speed', 'سرعة التشغيل'], ['aspect', 'نسبة العرض'],
+    ['subs', 'الترجمة'], ['audio', 'الصوت'], ['multi', 'تعدد الشاشات'], ['info', 'معلومات البث']];
+
+  function labelOf(k) {
+    var list = LISTS[k] || [], i;
+    for (i = 0; i < list.length; i++) if (list[i][0] === String(chosen[k])) return list[i][1];
+    return '';
+  }
+
+  function setSetting(k, v) {
+    try {
+      var o = JSON.parse(localStorage.getItem('aytv.settings.v1') || '{}');
+      o[k] = v;
+      localStorage.setItem('aytv.settings.v1', JSON.stringify(o));
+    } catch (e) {}
+  }
 
   function paintSheet() {
-    var h = '', i, list = SHEET[sheetTab];
-    for (i = 0; i < list.length; i++) {
-      var v = list[i][0], label = list[i][1];
-      h += '<button class="opt' + (chosen[sheetTab] === v ? ' is-on' : '') + '" type="button" data-v="' + v + '">' +
-        '<i class="dot"></i><span>' + label + '</span></button>';
+    var h = '', i, list;
+    try { document.body.setAttribute('data-sheet', sheetTab); } catch (e) {}
+    if (sheetTab === 'more') {
+      $('#sheet-title').textContent = 'المزيد';
+      for (i = 0; i < MORE.length; i++) {
+        var k = MORE[i][0];
+        var val = k === 'multi' ? 'شاشة واحدة' : (k === 'info' ? '' : labelOf(k));
+        h += '<button class="opt row" type="button" data-k="' + k + '"><span>' + MORE[i][1] + '</span>' +
+          '<b>' + val + '</b></button>';
+      }
+    } else if (sheetTab === 'info') {
+      $('#sheet-title').textContent = 'معلومات البث';
+      h += '<div class="sheet-info">' +
+        '<span>الإصدار: <bdi dir="ltr">' + (window.AY_BUILD || '—') + '</bdi></span>' +
+        '<span>المحرّك: ' + (diagBits.engine || '—') + '</span>' +
+        '<span>الجسر: <bdi dir="ltr">' + (bridgeRaw || 'no-bridge') + '</bdi></span>' +
+        '<span>الهوست: <bdi dir="ltr">' + (diagBits.host || '—') + '</bdi></span>' +
+        '<span>الامتداد: <bdi dir="ltr">' + (diagBits.ext || '—') + '</bdi></span>' +
+        '<span class="pe-url" dir="ltr">' + safeUrl(attempt.url || q.src || '—') + '</span>' +
+        '</div>' +
+        '<button class="opt row back" type="button" data-k="back"><span>رجوع</span></button>';
+    } else {
+      $('#sheet-title').textContent = '';
+      for (i = 0; i < MORE.length; i++) if (MORE[i][0] === sheetTab) $('#sheet-title').textContent = MORE[i][1];
+      list = LISTS[sheetTab] || [];
+      for (i = 0; i < list.length; i++) {
+        var v = list[i][0], lb = list[i][1];
+        h += '<button class="opt' + (String(chosen[sheetTab]) === v ? ' is-on' : '') + '" type="button" data-v="' + v + '">' +
+          '<i class="dot"></i><span>' + lb + '</span></button>';
+      }
+      h += '<button class="opt row back" type="button" data-k="back"><span>رجوع</span></button>';
     }
     $('#sheet-opts').innerHTML = h;
   }
 
   function openSheet(tab) {
-    sheetTab = tab || 'subs';
-    $$('.stab').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-s') === sheetTab); });
+    sheetTab = tab || 'more';
     paintSheet();
     $('#sheet').classList.add('is-on');
     $('#sheet').setAttribute('aria-hidden', 'false');
@@ -817,9 +862,7 @@
     $('#sheet').setAttribute('aria-hidden', 'true');
   }
 
-  on($('#btn-subs'), 'click', function () { openSheet('subs'); });
-  on($('#btn-audio'), 'click', function () { openSheet('audio'); });
-  on($('#btn-set'), 'click', function () { openSheet('qual'); });
+  on($('#btn-more'), 'click', function () { openSheet('more'); });
 
   /* The controls at the top of the screen. They were drawn and never
      connected: he pressed all three and nothing happened, which is exactly
@@ -858,9 +901,6 @@
     if (window.history.length > 1) window.history.back();
     else location.href = 'home.html';
   });
-  /* «تخطي» has no destination it can honour from a single stream address:
-     a button that does nothing is worse than no button, so it is not shown */
-  if ($('#btn-skip')) $('#btn-skip').hidden = true;
   /* the bar's back control: to the film or channel page we came from */
   on($('#btn-menu'), 'click', function () {
     if (window.history.length > 1) window.history.back();
@@ -868,13 +908,22 @@
   });
   on($('#sheet-x'), 'click', closeSheet);
   on($('#sheet'), 'click', function (e) { if (e.target === $('#sheet')) closeSheet(); });
-  $$('.stab').forEach(function (b) {
-    on(b, 'click', function () { sheetTab = b.getAttribute('data-s'); openSheet(sheetTab); });
-  });
   on($('#sheet-opts'), 'click', function (e) {
     var b = e.target.closest ? e.target.closest('.opt') : null;
     if (!b) return;
-    chosen[sheetTab] = b.getAttribute('data-v');
+    var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
+    if (k === 'back') { sheetTab = 'more'; paintSheet(); return; }
+    if (k === 'info') { sheetTab = 'info'; paintSheet(); return; }
+    if (k === 'multi') {
+      if (window.AYShell && window.AYShell.toast) window.AYShell.toast('تعدد الشاشات يعمل في نسخة التلفاز');
+      return;
+    }
+    if (k) { sheetTab = k; paintSheet(); return; }
+    if (v == null) return;
+    chosen[sheetTab] = v;
+    if (sheetTab === 'speed' && vid) { try { vid.playbackRate = Number(v); } catch (e) {} }
+    if (sheetTab === 'aspect') { setSetting('aspect', v); applyAspect(); }
+    if (sheetTab === 'subs') { setSetting('subs', v === 'off' ? false : true); }
     paintSheet();
   });
 

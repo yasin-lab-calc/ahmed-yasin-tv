@@ -349,3 +349,8 @@
   background: linear-gradient(180deg, var(--accent), var(--accent-2));
   border-color: transparent; color: #06101F; font-weight: 700;
 }
+
+/* the playlist name on the bar, and the days left in the list */
+.pl-name { font-size: 12.5px; font-weight: 600; color: var(--fg); max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-badge { display: block; margin-top: 2px; }
+.sh-days { display: block; font-size: 11px; color: var(--accent-2, var(--accent)); margin-top: 2px; }

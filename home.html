@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play — الرئيسية</title>
-<link rel="stylesheet" href="src/tokens.css?v=898d671"><link rel="stylesheet" href="src/palette-aqua.css?v=898d671">
-<link rel="stylesheet" href="src/app.css?v=898d671">
-<link rel="stylesheet" href="src/chrome.css?v=898d671">
-<link rel="stylesheet" href="src/home.css?v=898d671">
+<link rel="stylesheet" href="src/tokens.css?v=50db8c9"><link rel="stylesheet" href="src/palette-aqua.css?v=50db8c9">
+<link rel="stylesheet" href="src/app.css?v=50db8c9">
+<link rel="stylesheet" href="src/chrome.css?v=50db8c9">
+<link rel="stylesheet" href="src/home.css?v=50db8c9">
 </head>
 <body>
 
@@ -38,6 +38,12 @@
   </header>
 
   <main class="scroll" id="scroll">
+
+    <!-- the first block: greeting, clock, Hijri date and the six prayer times -->
+    <section class="greet" id="greet" aria-label="التاريخ والمواقيت"></section>
+
+    <!-- استكمال المشاهدة: above the hero, the first thing worth continuing -->
+    <div class="cont-wrap" id="continue"></div>
 
     <section class="hero" id="hero">
       <div class="hero-strip" id="hero-strip">
@@ -64,11 +70,13 @@
 
 </div>
 
-<script src="src/exitlog.js?v=898d671"></script>
-<script src="src/perf.js?v=898d671"></script>
-<script src="src/store.js?v=898d671"></script>
-<script src="src/data.js?v=898d671"></script>
-<script src="src/shell.js?v=898d671"></script>
-<script src="src/home.js?v=898d671"></script>
+<script src="src/exitlog.js?v=50db8c9"></script>
+<script src="src/perf.js?v=50db8c9"></script>
+<script src="src/store.js?v=50db8c9"></script>
+<script src="src/data.js?v=50db8c9"></script>
+<script src="src/shell.js?v=50db8c9"></script>
+<script src="src/prayer.js?v=50db8c9"></script>
+<script src="src/greet.js?v=50db8c9"></script>
+<script src="src/home.js?v=50db8c9"></script>
 </body>
 </html>

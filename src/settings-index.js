@@ -72,8 +72,34 @@
     $('#st-index').innerHTML = '<div class="st-idx">' + h + '</div>';
   }
 
+  /* the screens that used to sit in the drawer: they live here now, one tap
+     from settings, so the drawer can stay five entries */
+  var EXTRA = [
+    { t: 'الجدول', s: 'دليل البرامج والقنوات', href: 'guide.html', ic: IC.guide },
+    { t: 'المفضلة', s: 'قنواتك وأفلامك', href: 'favs.html', ic: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>' },
+    { t: 'الراديو', s: 'المحطات', href: 'radio.html', ic: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="m7 9 9-4"/><circle cx="8" cy="14.5" r="2.2"/>' },
+    { t: 'القرآن والعبادات', s: 'المصحف والمواقيت', href: 'worship.html', ic: '<path d="M12 3v18M8 21h8M9 10a3 3 0 0 1 6 0v11"/>' }
+  ];
+
+  function buildExtra() {
+    var h = '', i, p, box = document.getElementById('st-extra');
+    if (!box) return;
+    for (i = 0; i < EXTRA.length; i++) {
+      p = EXTRA[i];
+      h += '<a class="st-idx-row" href="' + p.href + '">' +
+        '<span class="st-idx-ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p.ic + '</svg></span>' +
+        '<span class="st-idx-txt"><span class="st-idx-t">' + p.t + '</span>' +
+        '<span class="st-idx-s">' + p.s + '</span></span>' +
+        '<span class="st-idx-arrow"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></a>';
+    }
+    box.innerHTML = h ? '<div class="st-idx">' + h + '</div>' : '';
+  }
+
   fillAccount();
   buildIndex();
+  buildExtra();
 
   on($('#st-back'), 'click', function () {
     if (history.length > 1) history.back(); else location.href = 'home.html';

@@ -170,3 +170,33 @@
 /* the card number waits for the poster */
 .card-poster.sk .card-num { visibility: hidden; }
 .poster, .card { content-visibility: auto; contain-intrinsic-size: 132px 210px; }
+
+/* ---------- the greeting block ----------
+   The first thing the screen says: who he is being greeted, the time, the
+   Hijri date and the six prayer times with the next one marked. It sits above
+   the hero because a home screen that opens on a poster says nothing. */
+.greet { padding: 4px 16px 10px; }
+.greet-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.greet-hi { font-size: 17px; font-weight: 700; color: var(--fg); }
+.greet-clock { font-size: 15px; font-weight: 600; color: var(--accent-2, var(--accent)); font-variant-numeric: tabular-nums; }
+.greet-date { margin-top: 2px; font-size: 12px; color: var(--meta); }
+.pray-strip {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+  margin-top: 10px;
+}
+.pr {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 7px 4px; border-radius: 10px;
+  background: var(--card, rgba(255,255,255,0.04));
+  border: 1px solid var(--line, rgba(255,255,255,0.06));
+}
+.pr b { font-size: 11px; font-weight: 600; color: var(--meta); }
+.pr span { font-size: 12px; color: var(--fg-2, var(--fg)); font-variant-numeric: tabular-nums; }
+/* the prayer that comes next is the one highlight on the strip */
+.pr.is-next { background: var(--accent-weak, rgba(56,160,255,0.14)); border-color: var(--accent); }
+.pr.is-next b, .pr.is-next span { color: var(--fg); font-weight: 700; }
+@media (max-width: 380px) { .pray-strip { gap: 4px; } .pr span { font-size: 11px; } }
+
+/* استكمال المشاهدة sits above the hero, outside the row list */
+.cont-wrap { padding-top: 4px; }
+.cont-wrap:empty { display: none; }

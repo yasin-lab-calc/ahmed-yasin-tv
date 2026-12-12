@@ -259,22 +259,29 @@
     return '';
   }
 
+  /* The list is five entries, not thirteen: the five he opens every day stay
+     here, and everything else moved to settings. A long list of equal rows is
+     what made the drawer read as a wall. */
+  var MENU_TOP = ['home', 'live', 'films', 'series', 'search'];
+  var MENU_BOTTOM = ['account', 'settings'];
+
   function menuHTML() {
-    var h = '', i, it;
-    for (i = 0; i < ITEMS.length; i++) {
-      it = ITEMS[i];
-      h += '<button class="drawer-item' + (it.key === active ? ' is-on' : '') + '" type="button" data-go="' + it.key + '">' +
-        '<svg ' + MENU_ICON + '>' + it.icon + '</svg><span>' + it.label + '</span></button>';
+    var h = '', i, j, it;
+    function row(key) {
+      var found = null;
+      for (j = 0; j < ITEMS.length; j++) if (ITEMS[j].key === key) found = ITEMS[j];
+      if (!found) return '';
+      return '<button class="drawer-item' + (found.key === active ? ' is-on' : '') + '" type="button" data-go="' + found.key + '">' +
+        '<svg ' + MENU_ICON + '>' + found.icon + '</svg><span>' + found.label + '</span></button>';
     }
-    /* the playlists live here now that the swap circle is gone */
-    h += '<div class="dw-sep"></div>' +
-      '<button class="drawer-item" type="button" data-pl="1">' +
-      '<svg ' + MENU_ICON + '><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>' +
-      '<span>قوائم التشغيل</span></button>';
+    for (i = 0; i < MENU_TOP.length; i++) h += row(MENU_TOP[i]);
+    h += '<div class="dw-sep"></div>';
+    for (i = 0; i < MENU_BOTTOM.length; i++) h += row(MENU_BOTTOM[i]);
+    h += '<a class="drawer-item" href="about.html">' +
+      '<svg ' + MENU_ICON + '><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8.2v.1"/></svg><span>مساعدة</span></a>';
     return h;
   }
 
-  /* the dock order is fixed and separate from the drawer order */
   var DOCK = ['home', 'live', 'films', 'series', 'account'];
 
   function contentHTML() {
@@ -296,8 +303,8 @@
      its position comes from that button's own rect and is clamped to the
      viewport, and it follows the button if the bar reflows or the screen
      turns */
-  function placeContent() {
-    var c = document.getElementById('content');
+  function placePanel(id) {
+    var c = document.getElementById(id);
     var b = document.getElementById('btn-pl');
     if (!c || !b) return;
     var r = b.getBoundingClientRect();
@@ -313,6 +320,8 @@
     c.style.top = Math.round(r.bottom + 6) + 'px';
     c.style.bottom = 'auto';
   }
+
+  function placeContent() { placePanel('content'); }
 
   function toggleContent(force) {
     var c = document.getElementById('content');
@@ -345,8 +354,9 @@
       h += '<div class="sh-row' + (on ? ' is-on' : '') + '" data-pl="' + it.id + '">' +
         '<span class="sh-ic"><svg ' + MENU_ICON + '><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>' +
         '<span class="sh-txt"><span class="sh-name">' + (it.name || it.host || 'قائمة') +
-        (on ? ' <span class="sh-badge">تعمل الآن</span>' : '') + '</span>' +
-        '<span class="sh-url" dir="ltr">' + String(it.host || '') + '</span></span>' +
+        '</span>' + (on ? '<span class="sh-badge">تعمل الآن</span>' : '') +
+        '<span class="sh-url" dir="ltr">' + String(it.host || '') + '</span>' +
+        (daysLeft(it) ? '<span class="sh-days">' + daysLeft(it) + '</span>' : '') + '</span>' +
         '<button class="sh-edit" type="button" data-editpl="' + it.id + '" aria-label="تعديل">' +
         '<svg ' + MENU_ICON + '><path d="M4 20h4l10-10-4-4L4 16z"/></svg></button></div>';
     }
@@ -393,7 +403,7 @@
     pill.id = 'btn-pl';
     pill.type = 'button';
     pill.setAttribute('aria-label', 'قوائم التشغيل');
-    pill.innerHTML = CHEV + FILM;
+    paintPill(pill);
 
     var swap = document.createElement('button');
     swap.className = 'circle swap-btn';
@@ -401,14 +411,46 @@
     swap.type = 'button';
     swap.setAttribute('aria-label', 'تبديل القائمة');
 
-    ham.parentNode.insertBefore(pill, ham);
-    ham.parentNode.insertBefore(swap, ham);
+    /* the playlists sit at the far start of the bar with the list's own name
+       next to the chevron: he asked for the name on the bar, not an icon he has
+       to remember */
+    ham.parentNode.appendChild(pill);
+    ham.parentNode.insertBefore(swap, pill);
     paintSwap(swap);
+    /* bound here as well as in the init block: the pill is created after that
+       block runs, so the delegated listener missed it and the click fell
+       through to the sections menu */
+    pill.onclick = function (e) { e.stopPropagation(); toggleQuick(); };
   }
 
   /* the circle next to the pill: with two lists or more it switches to the
      next one; with a single list it opens the playlists panel, so the button
      is never inert */
+  /* the active list's name, short enough for the bar */
+  function paintPill(b) {
+    var pl = window.AYStore ? window.AYStore.active() : null;
+    var name = pl && (pl.name || pl.host) ? String(pl.name || pl.host) : 'قوائم التشغيل';
+    if (name.length > 14) name = name.slice(0, 13) + '…';
+    if (b) b.innerHTML = CHEV + '<span class="pl-name">' + name + '</span>';
+  }
+
+  /* how long the subscription has left, in the list itself: he should not have
+     to open a playlist to find out it ends tomorrow */
+  function daysLeft(it) {
+    var raw = String((it && (it.exp || it.exp_date)) || '').replace(/[^0-9]/g, '');
+    if (!raw) return '';
+    var end = Number(raw);
+    if (raw.length <= 10) end *= 1000;
+    if (!end) return '';
+    var d = Math.ceil((end - Date.now()) / 86400000);
+    if (d < 0) return 'انتهى الاشتراك';
+    if (d === 0) return 'ينتهي اليوم';
+    if (d === 1) return 'يوم واحد متبقي';
+    if (d === 2) return 'يومان متبقيان';
+    if (d <= 10) return arNum(d) + ' أيام متبقية';
+    return arNum(d) + ' يومًا متبقيًا';
+  }
+
   function paintSwap(b) {
     if (!b) return;
     var n = window.AYStore ? window.AYStore.list().length : 0;
@@ -439,6 +481,7 @@
       if (list && !q.classList.contains('is-on')) list.innerHTML = playlistHTML();
     }
     var open = typeof force === 'boolean' ? force : !q.classList.contains('is-on');
+    if (open) placePanel('quick');
     q.classList.toggle('is-on', open);
     q.setAttribute('aria-hidden', open ? 'false' : 'true');
     if (b) b.classList.toggle('is-on', open);
@@ -475,7 +518,7 @@
         '<nav class="content-list">' + contentHTML() + '</nav>' +
       '</div>' +
       /* the swap circle: the playlists he has, switch or add */
-      '<div class="quick" id="quick" aria-hidden="true">' +
+      '<div class="quick content-pop" id="quick" aria-hidden="true">' +
         '<nav class="quick-list" id="quick-list">' + playlistHTML() + '</nav>' +
       '</div>';
     while (wrap.firstChild) document.body.appendChild(wrap.firstChild);
@@ -585,16 +628,15 @@
         var c = document.getElementById('content');
         if (c && c.classList.contains('is-on')) placeContent();
       });
+      /* the circle switches to the next list in one tap; with a single list it
+         opens the playlists */
       on(document.getElementById('btn-swap'), 'click', function (e) {
         e.stopPropagation();
-        toggleContent(false);
+        toggleQuick(false);
         if (nextPlaylist()) return;
         toggleQuick(true);
       });
-      on(document.getElementById('btn-pl'), 'click', function (e) {
-        e.stopPropagation();
-        toggleContent();
-      });
+      /* the pill's own handler is set in splitPill: one listener, one open */
       on(document, 'click', function (e) {
         var q = document.getElementById('quick');
         var c = document.getElementById('content');
@@ -623,7 +665,9 @@
           if (t.getAttribute && t.getAttribute('data-pl')) {
             var id = t.getAttribute('data-pl');
             toggleQuick(false);
-            if (window.AYStore && window.AYStore.use(id)) location.href = 'home.html';
+            /* one tap swaps the list and stays on this screen: the page
+               reloads with the new list instead of sending him home */
+            if (window.AYStore && window.AYStore.use(id)) location.reload();
             return;
           }
           if (t.getAttribute && t.getAttribute('data-openpl')) {

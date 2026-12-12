@@ -508,7 +508,19 @@
     function paint(items, cats) {
         state.items = items;
 
-        var byNew = items.slice().sort(window.AYShell.byAdded);
+        /* His rule: a title released before 2020 does not sit in a default
+           row. It stays findable in search and in the categories, so the
+           filter is applied to the rows only. A title with no year at all is
+           not judged: the panel did not say, and hiding it would be a guess. */
+        function yearOf(x) {
+          var v = x && (x.year || x.releaseDate || x.release_date || x.releasedate);
+          if (!v) return 0;
+          var m = String(v).match(/(19|20)[0-9]{2}/);
+          return m ? Number(m[0]) : 0;
+        }
+        function fresh(x) { var y = yearOf(x); return !y || y >= 2020; }
+
+        var byNew = items.filter(fresh).slice().sort(window.AYShell.byAdded);
         /* «أُضيف حديثًا» is the newest N he chose (7 / 14 / 30), not a day
            window and not one screenful */
         var nNew = window.AYShell.recentN();
@@ -538,7 +550,7 @@
         /* series are their own rows. He reads films and series as two things,
            so the newest series, the Arabic ones and the foreign ones each get
            a row of their own instead of being buried in the film categories. */
-        var sers = (state.series || []).slice().sort(window.AYShell.byAdded);
+        var sers = (state.series || []).filter(fresh).slice().sort(window.AYShell.byAdded);
         var sNew = sers.map(function (x) {
           return { stream_id: x.series_id, stream_icon: x.cover, name: x.name,
                    category_id: x.category_id, kind: 'series', added: x.added,
@@ -571,7 +583,16 @@
         if (resume.length) {
           fillContinue(secs[used], resume.slice(0, PER_ROW));
           setMore(secs[used], 'more.html?k=continue&t=' + encodeURIComponent('استكمال المشاهدة'));
+          /* the row belongs above the hero: the thing he was watching is worth
+             more than a poster he has already scrolled past */
+          var contBox = document.getElementById('continue');
+          if (contBox) contBox.appendChild(secs[used]);
         } else { secs[used].style.display = 'none'; }
+        used++;
+
+        /* «وصل حديثًا» comes first in the rows, before the sections: the newest
+           20 titles by the date they were added, not by their production year */
+        queueRow(secs[used], 'أُضيف حديثًا', byNew.slice(0, nNew), 'more.html?k=new&t=' + encodeURIComponent('أُضيف حديثًا'));
         used++;
 
         slot('مسلسلات جديدة', sNew, 'more.html?k=series&t=' + encodeURIComponent('مسلسلات جديدة'));
@@ -585,9 +606,6 @@
 
         var anime = inCats(catIds(/أنمي|انمي|أنيمي|anime/i));
         slot('الأنمي الجديد', anime, 'more.html?k=anime&t=' + encodeURIComponent('الأنمي الجديد'));
-
-        queueRow(secs[used], 'أُضيف حديثًا', byNew.slice(0, nNew), 'more.html?k=new&t=' + encodeURIComponent('أُضيف حديثًا'));
-        used++;
 
         /* a titled row with one or two cards in it reads as broken: the row
            exists only when the panel actually rates enough titles to fill it */
@@ -612,6 +630,16 @@
           used++;
         }
         while (used < ROWS) { secs[used].style.display = 'none'; used++; }
+
+        /* the hero is a section, not the opening screen: after «وصل حديثًا» and
+           the first section row, so the fold holds three blocks he can act on */
+        var heroEl = document.getElementById('hero');
+        var rowsEl2 = document.getElementById('rows');
+        if (heroEl && rowsEl2 && heroEl.parentNode !== rowsEl2) {
+          var kids = rowsEl2.children;
+          var at = kids.length > 2 ? kids[2] : null;
+          rowsEl2.insertBefore(heroEl, at);
+        }
         observeRows();
 
         if (window.AYShell && window.AYShell.saveCounts) window.AYShell.saveCounts(null, items.length, null);

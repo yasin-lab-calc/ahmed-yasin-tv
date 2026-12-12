@@ -183,6 +183,11 @@
       else panel.appendChild(noteEl);
     }
     var s = settings();
+    /* the note belongs inside the subtitles list, not over the whole menu: on
+       the «المزيد» list it read as a warning about a row he had not opened */
+    var tab = document.body.getAttribute('data-sheet') || '';
+    if (tab !== 'subs') { noteEl.textContent = ''; noteEl.style.display = 'none'; return; }
+    noteEl.style.display = '';
     if (!subsOn(s)) noteEl.textContent = 'الترجمة مقفولة من الإعدادات — افتحها من الإعدادات ← الترجمة.';
     else if (!trackUrl(lang || 'ar')) noteEl.textContent = 'لا توجد ترجمة لهذا البث.';
     else if (!cues.length) noteEl.textContent = 'جارٍ تحميل الترجمة…';
