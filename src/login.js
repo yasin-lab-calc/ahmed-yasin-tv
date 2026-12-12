@@ -516,6 +516,7 @@
      the smaller box instead of being clipped. */
   var panelsEl = $('#panels');
   function syncPanelH() {
+    fitActions();
     if (!panelsEl) return;
     if (window.innerWidth < 900) {
       document.documentElement.style.removeProperty('--panel-h');
@@ -527,6 +528,32 @@
   on(window, 'resize', syncPanelH);
   on(window, 'orientationchange', syncPanelH);
   if (window.visualViewport) on(window.visualViewport, 'resize', syncPanelH);
+
+  /* The note line and the two buttons are their own rows of the fixed frame,
+     so on a wide screen they run the full width while the form is a 420
+     column: the buttons look wider than the form they submit. Here they take
+     the card's exact width and the card's x, measured from the live box. On a
+     phone nothing is touched: there they are the page's width, as designed. */
+  var noteEl = $('#note'), actEl = $('#actions'), colEl = $('.login-col');
+  function fitActions() {
+    if (!noteEl || !actEl || !colEl) return;
+    noteEl.style.width = ''; noteEl.style.transform = '';
+    actEl.style.width = ''; actEl.style.transform = '';
+    if (window.innerWidth < 900) return;
+    var c = colEl.getBoundingClientRect();
+    if (!c.width) return;
+    var fix = function (el) {
+      /* width first, then read where the box actually landed (in RTL a box
+         with an explicit width settles on the right edge), then move it onto
+         the card's x. */
+      el.style.width = Math.round(c.width) + 'px';
+      var r = el.getBoundingClientRect();
+      el.style.transform = 'translateX(' + Math.round(c.left - r.left) + 'px)';
+    };
+    fix(noteEl);
+    fix(actEl);
+  }
+  fitActions();
 
   applyLang();
   setTab('xtream');
