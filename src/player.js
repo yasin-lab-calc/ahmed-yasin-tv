@@ -693,6 +693,22 @@
     var pl0 = window.AYStore ? window.AYStore.active() : null;
     /* an episode id lives under /series/, a film id under /movie/: asking for a
        film address for an episode id answers 404 on every episode */
+    /* a channel opened by id alone (a favourites card, a resume of a live
+       channel) is a live address, never a film: asking the film path for a
+       channel id asked the panel for /movie/… and answered 404 */
+    if (q.live && q.id && pl0 && window.AYData && window.AYData.liveUrl) {
+      var lv = '';
+      try { lv = window.AYData.liveUrl(pl0, { stream_id: q.id, id: q.id }) || ''; } catch (e) { lv = ''; }
+      if (!lv && window.AYData.liveById) lv = window.AYData.liveById(pl0, q.id) || '';
+      if (lv) {
+        /* the .m3u8 form leads: it is the one a browser or WebView can read */
+        var liveFirst = /\.ts(\?|$)/i.test(lv) ? lv.replace(/\.ts(\?|$)/i, '.m3u8$1') : lv;
+        startQueue(liveFirst);
+        return;
+      }
+      showPlayErr('القناة دي مش راضية تشتغل دلوقتي', '');
+      return;
+    }
     if (q.id && q.ep && pl0 && window.AYData && window.AYData.epCandidates) {
       var ec = [];
       try { ec = window.AYData.epCandidates(pl0, { id: q.id, container_extension: q.ext || '' }); } catch (e) { ec = []; }
