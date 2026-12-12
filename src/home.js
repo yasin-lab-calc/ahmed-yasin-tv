@@ -322,7 +322,9 @@
        three seconds in, and each section reports itself. Before three seconds
        the skeletons are enough and a message would be noise. */
     var updTimer = setTimeout(function () {
-      if (paintedRows) return;
+      /* never over a failure: the card with its retry is the thing to read,
+         and a layer on top of it makes the screen look stuck */
+      if (paintedRows || rowsFailed || document.body.getAttribute('data-failed') === '1') return;
       var u = document.getElementById('upd');
       if (u) u.hidden = false;
     }, 3000);
@@ -367,6 +369,11 @@
       if (paintedRows) { staleNote(); return; }
       if (rowsFailed) return;
       rowsFailed = true;
+      /* the update layer covers the screen: it was left on top of the error
+         card, so the message and its retry were there but unreachable */
+      closeUpd();
+      var updEl = document.getElementById('upd');
+      if (updEl) updEl.hidden = true;
       if (!rowsEl) return;
       stopHeroSkeleton();
       var msg = (window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'تعذّر تحميل المحتوى.';

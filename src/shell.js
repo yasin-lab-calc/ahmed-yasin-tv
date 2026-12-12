@@ -114,10 +114,13 @@
 
   /* A failed call may never wipe a screen that already shows something.
      The empty-state card is written only when the container is really empty. */
-  function failCard(sel, msg) {
+  /* Skeletons are not content: a screen that failed used to keep 36 grey
+     tiles and never say a word, because the guard below counted them as
+     something already on screen. `force` replaces whatever is there. */
+  function failCard(sel, msg, force) {
     var el = typeof sel === 'string' ? document.querySelector(sel) : sel;
     if (!el) return false;
-    if (el.querySelector('.pc, .lv, .card, .hero-slot, img, article')) return false;
+    if (!force && el.querySelector('.pc, .lv, .card, .hero-slot, img, article:not(.ch)')) return false;
     el.innerHTML = '<div class="load-box"><p class="load-card">' + msg + '</p>' +
       '<button class="load-retry" type="button" onclick="location.reload()">إعادة المحاولة</button></div>';
     document.body.setAttribute('data-failed', '1');

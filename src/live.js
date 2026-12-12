@@ -239,14 +239,28 @@
   window.AYShell.init('live');
   skeleton();
 
+  /* a screen that never answers is a failure too: after nine seconds the
+     skeletons are replaced by one sentence and a retry, instead of an endless
+     grey grid that says nothing */
+  var painted = false;
+  var watch = setTimeout(function () {
+    if (painted) return;
+    window.AYShell.failCard('#lv-grid', window.AYShell.errText(null, 'تعذّر جلب القنوات من السيرفر.'), true);
+    var c = $('#lv-count');
+    if (c) c.textContent = '—';
+  }, 9000);
+
   window.AYData.liveCats(pl, function (e1, cats) {
     if (cats && cats.length) $('#lv-cats').innerHTML = chipsHTML(cats);
     window.AYData.live(pl, function (err, list) {
       if (err || !list || !list.length) {
-        window.AYShell.failCard('#lv-grid', window.AYShell.errText(err, 'تعذّر جلب القنوات من السيرفر.'));
+        clearTimeout(watch);
+        window.AYShell.failCard('#lv-grid', window.AYShell.errText(err, 'تعذّر جلب القنوات من السيرفر.'), true);
         $('#lv-count').textContent = '—';
         return;
       }
+      painted = true;
+      clearTimeout(watch);
       state.all = list;
       sortChannels();
       if (window.AYShell && window.AYShell.saveCounts) window.AYShell.saveCounts(list.length, null, null);
