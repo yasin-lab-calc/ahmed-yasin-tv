@@ -14,9 +14,22 @@
   var arNum = window.AYShell.arNum;
   var state = { ch: [], vod: [], ser: [], q: '' };
 
+  /* one shape for both sides of the comparison: Arabic letters that are
+     written differently and typed the same way collapse to one, the marks and
+     the tatweel go, and Latin is lower-cased. So «أحمد» finds «احمد», «مصطفي»
+     finds «مصطفى», and «The Crown» is found by «crown». */
   function norm(s) {
     return String(s == null ? '' : s).toLowerCase()
-      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[ًٌٍَُِّْ]/g, '');
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[ًٌٍَُِّْـ]/g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/^\s+|\s+$/g, '');
+  }
+
+  /* the name he sees and the name the panel kept: a title is often listed in
+     Arabic and in its original language, and either one should find it */
+  function names(it) {
+    return norm(it.name) + ' ' + norm(it.alt || '') + ' ' + norm(it.num || '');
   }
 
   function countText(n, one, two, few, many) {
@@ -26,10 +39,10 @@
     return arNum(n) + ' ' + many;
   }
 
-  function match(list, nameKey, q) {
+  function match(list, q) {
     var out = [], i;
     for (i = 0; i < list.length; i++) {
-      if (norm(list[i][nameKey]).indexOf(q) !== -1) out.push(list[i]);
+      if (names(list[i]).indexOf(q) !== -1) out.push(list[i]);
       if (out.length >= 24) break;
     }
     return out;
@@ -72,9 +85,9 @@
       $('#sr-hint').style.display = '';
       return;
     }
-    var chs = match(state.ch, 'name', q);
-    var vods = match(state.vod, 'name', q);
-    var sers = match(state.ser, 'name', q);
+    var chs = match(state.ch, q);
+    var vods = match(state.vod, q);
+    var sers = match(state.ser, q);
     var total = chs.length + vods.length + sers.length;
 
     $('#sr-hint').textContent = total ? '' : 'لا توجد نتائج لـ «' + state.q + '».';
@@ -163,11 +176,11 @@
     state.ch = list || [];
     window.AYData.vod(pl, function (e2, vods) {
       state.vod = (vods || []).map(function (it) {
-        return { id: it.stream_id, name: it.name, cover: it.stream_icon, direct: it.direct_source || '', meta: it.genre || '' };
+        return { id: it.stream_id, name: it.name, alt: it.name_original || it.o_name || '', cover: it.stream_icon, direct: it.direct_source || '', meta: it.genre || '' };
       });
       window.AYData.series(pl, function (e3, sers) {
         state.ser = (sers || []).map(function (it) {
-          return { id: it.series_id, name: it.name, cover: it.cover, meta: arNum(it.seasons) + ' مواسم' };
+          return { id: it.series_id, name: it.name, alt: it.name_original || it.o_name || '', cover: it.cover, meta: arNum(it.seasons) + ' مواسم' };
         });
         document.body.setAttribute('data-loaded', '1');
         $('#sr-input').focus();
