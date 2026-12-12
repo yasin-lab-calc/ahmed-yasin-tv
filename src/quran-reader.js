@@ -27,7 +27,7 @@
   function num(n) {
     var t = String(n);
     if (LATIN) return t;
-    return t.replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); });
+    return t.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
   }
 
   function param(k) {

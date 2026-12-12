@@ -118,7 +118,11 @@
   /* His rule: every number in the app is written in Latin digits, including
      inside Arabic text. The helper stays so every screen goes through one
      place, and that place returns the digits unchanged. */
-  function arNum(n) { return String(n); }
+  var AR_DIG = '٠١٢٣٤٥٦٧٨٩';
+  /* every number he reads is Arabic-Indic: a Latin digit in the interface
+     reads as a machine talking, and he has said so more than once */
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_DIG.charAt(Number(d)); }); }
+  var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
   /* «أضيف حديثًا»: the add date in whatever shape the panel sends it — unix
      seconds, milliseconds, or a date string. A value that cannot be read is 0,
@@ -159,10 +163,11 @@
     return Math.min(60, Math.round(n));
   }
 
+  /* «٢٨ أكتوبر ٢٠٢٥»: the shape a person reads */
   function fmtDate(ts) {
     var d = new Date(ts * 1000);
-    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-    return d.getFullYear() + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate());
+    if (isNaN(d.getTime())) return '—';
+    return arNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()] + ' ' + arNum(d.getFullYear());
   }
 
   var active = 'home', toastEl = null, toastTimer = 0;
@@ -750,8 +755,7 @@
     if (!end) return '';
     var d = new Date(end);
     if (isNaN(d.getTime())) return '';
-    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    return arNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()] + ' ' + arNum(d.getFullYear());
   }
 
   /* ---------- a remote with four arrows ----------
@@ -896,7 +900,7 @@
           '<span class="dw-user">أحمد ياسين</span></span></div>' +
         drawerHTML() +
         '<div class="sub-card" id="sub-card">' +
-          '<span class="sub-owner" id="sub-owner">Ahmed Yasin</span>' +
+          '<span class="sub-owner" id="sub-owner">أحمد ياسين</span>' +
           '<span class="sub-role">المالك والمطوّر</span>' +
           '<span class="sub-list" id="sub-list">—</span>' +
           '<span class="sub-days" id="sub-days"></span>' +
@@ -953,7 +957,7 @@
     var pl = g.AYStore ? g.AYStore.active() : null;
     var owner = document.getElementById('sub-owner');
     if (!owner) return;
-    owner.textContent = 'Ahmed Yasin';
+    owner.textContent = 'أحمد ياسين';
     document.getElementById('sub-list').textContent = (pl && pl.name) ? pl.name : '—';
     var exp = Number((pl && pl.exp) || 0);
     var since = Number((pl && pl.since) || 0);

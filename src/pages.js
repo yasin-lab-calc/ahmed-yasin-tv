@@ -7,7 +7,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var on = function (el, ev, fn) { if (el) el.addEventListener(ev, fn, false); };
   var PAGE = document.body.getAttribute('data-page');
-  var arNum = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); }); };
+  var arNum = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }); };
 
   var KEY = 'aytv.settings.v1';
   function settings() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
@@ -134,7 +134,7 @@
       '<span class="pg-hero-t">Yasin Play</span><span class="pg-hero-s">نسخة البناء 1.0 · بلا إعلانات</span></div>' +
       rows([
         '<div class="pg-row"><span class="pg-ic">' + ic('<path d="M12 3v18M8 21h8M9 10a3 3 0 0 1 6 0v11"/>') + '</span>' +
-        '<span class="pg-txt"><span class="pg-t">المالك والمطوّر</span><span class="pg-s">Ahmed Yasin</span></span></div>',
+        '<span class="pg-txt"><span class="pg-t">المالك والمطوّر</span><span class="pg-s">أحمد ياسين</span></span></div>',
         '<button class="pg-row" type="button" data-go="wa"><span class="pg-ic">' + ic('<path d="M4 20l1.4-4A8 8 0 1 1 9 19.3z"/>') + '</span>' +
         '<span class="pg-txt"><span class="pg-t">تواصل واتساب</span><span class="pg-s pg-ltr" dir="ltr">+20 106 734 5171</span></span>' + ARROW + '</button>',
         '<button class="pg-row" type="button" data-go="tel"><span class="pg-ic">' + ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>') + '</span>' +
@@ -233,9 +233,11 @@
   /* ---------- account ---------- */
   if (PAGE === 'account') {
     var apl = window.AYStore ? window.AYStore.active() : null;
+    /* a date he reads, not a date a machine reads: «١١ يناير ٢٠٢٧» */
+    var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     function arDate(sec) {
-      var d = new Date(Number(sec) * 1000), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-      return arNum(p2(d.getDate())) + '/' + arNum(p2(d.getMonth() + 1)) + '/' + arNum(d.getFullYear());
+      var d = new Date(Number(sec) * 1000);
+      return arNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()] + ' ' + arNum(d.getFullYear());
     }
     function arClock(d) {
       var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'ص' : 'م';
@@ -246,7 +248,7 @@
        reads as a broken screen, a dash reads as "still loading" */
     function nOr(v) { return (v === null || v === undefined || v === '' || isNaN(Number(v))) ? '—' : arNum(Number(v)); }
     function paintAccount(ui, si, counts) {
-      var name = 'Ahmed Yasin';
+      var name = 'أحمد ياسين';
       var st = (ui && ui.status) || '';
       var exp = ui && ui.exp_date ? Number(ui.exp_date) : 0;
       var days = exp ? Math.max(0, Math.ceil((exp * 1000 - Date.now()) / 86400000)) : 0;
@@ -359,11 +361,11 @@
       for (i = 0; i < people.length; i++) {
         h += '<div class="pg-row"><span class="pg-ic">' + ic('<circle cx="12" cy="9" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/>') + '</span>' +
           '<span class="pg-txt"><span class="pg-t">' + people[i].n + (people[i].owner ? ' <span class="pg-tag">المالك</span>' : '') + '</span>' +
-          '<span class="pg-s">الكود ' + people[i].c + '</span></span>' +
+          '<span class="pg-s">الكود ' + arNum(people[i].c) + '</span></span>' +
           '<button class="pg-del" type="button" data-del="' + i + '" aria-label="حذف">حذف</button></div>';
       }
       h += '<button class="pg-row pg-add" type="button" data-add="1"><span class="pg-ic">' + ic('<path d="M12 5v14M5 12h14"/>') + '</span>' +
-        '<span class="pg-txt"><span class="pg-t">أضف شخص</span><span class="pg-s">اسم وكود من 4 أرقام</span></span></button>';
+        '<span class="pg-txt"><span class="pg-t">أضف شخص</span><span class="pg-s">اسم وكود من ٤ أرقام</span></span></button>';
       $('#pg-body').innerHTML = rows([h]) + '<p class="pg-foot">كل شخص يفتح التطبيق بشفرة الدخول الخاصة به، وتبقى المفضلة والقوائم محفوظة على الجهاز.</p>';
     }
     paintPeople();

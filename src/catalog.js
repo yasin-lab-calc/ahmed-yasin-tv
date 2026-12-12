@@ -105,7 +105,7 @@
     }
     return '<article class="pc" tabindex="0" role="button" data-id="' + it.id + '">' +
       '<div class="pc-poster">' +
-        (SHOW_RATE && it.rating ? '<span class="pc-rate">★ ' + it.rating + '</span>' : '') +
+        (SHOW_RATE && it.rating ? '<span class="pc-rate">★ ' + arNum(it.rating) + '</span>' : '') +
         '<span class="pc-letter">' + letterOf(it.name) + '</span>' +
         '<img referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" data-p="' + String(it.cover || '').replace(/"/g, '&quot;') + '" src="' + it.cover + '">' +
       '</div>' +

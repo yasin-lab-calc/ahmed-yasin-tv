@@ -115,7 +115,7 @@
 
   /* digits follow the interface language: Arabic UI, Arabic-Indic numerals */
   /* Latin digits everywhere, by his rule */
-  function loc(n) { return String(n); }
+  function loc(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }); }
   function fmt(s) {
     s = Math.max(0, Math.floor(s));
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;

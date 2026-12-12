@@ -173,7 +173,7 @@
   })();
 
   /* the app's rule for digits: English numerals, so they match the reader */
-  function num(n) { return String(n); }
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }); }
 
   /* matching ignores the marks and the alef/ya/ta forms people type */
   function plain(s) {

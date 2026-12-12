@@ -9,7 +9,7 @@
 
   var WDAY = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   /* Latin digits, by his rule */
-  function ar(n) { return String(n); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }); }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function hhmm(d) { return ar(d.getHours() % 12 === 0 ? 12 : d.getHours() % 12) + ':' + ar(p2(d.getMinutes())); }
 

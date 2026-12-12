@@ -10,7 +10,7 @@
 
   window.AYShell.init('films');
   var arNum = window.AYShell.arNum;
-  function ar(t) { return String(t == null ? '' : t).replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); }); }
+  function ar(t) { return String(t == null ? '' : t).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }); }
   /* a number inside RTL text must keep its own order */
   function iso(t) {
     return String(t == null ? '' : t).replace(/([0-9\u0660-\u0669]+(?:[.\u066B][0-9\u0660-\u0669]+)?)/g,

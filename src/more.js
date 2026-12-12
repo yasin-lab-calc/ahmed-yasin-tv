@@ -39,7 +39,7 @@
       ' data-name="' + String(it.name || '').replace(/"/g, '&quot;') + '"' +
       ' data-poster="' + String(it.poster || '').replace(/"/g, '&quot;') + '">' +
       '<div class="pc-poster">' +
-        (it.rating ? '<span class="pc-rate">★ ' + it.rating + '</span>' : '') +
+        (it.rating ? '<span class="pc-rate">★ ' + arNum(it.rating) + '</span>' : '') +
         '<img referrerpolicy="no-referrer" alt="" loading="lazy" src="' + (it.poster || '') + '">' +
       '</div>' +
       '<span class="pc-name">' + it.name + '</span>' +

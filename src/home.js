@@ -61,7 +61,7 @@
   }
 
   function arNum(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); });
+    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
   }
 
   var STAR = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg>';

@@ -19,7 +19,7 @@
   var arNum = window.AYShell.arNum;
   /* server strings can carry Latin digits; the app writes Arabic-Indic */
   function ar(text) {
-    return String(text == null ? '' : text).replace(/[0-9]/g, function (d) { return '0123456789'.charAt(Number(d)); });
+    return String(text == null ? '' : text).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
   }
   var state = { data: null, season: 1, id: q.id || '9000' };
 

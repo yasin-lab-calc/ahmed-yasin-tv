@@ -11,7 +11,7 @@
 
   var STR = {
     ar: {
-      owner: 'Ahmed Yasin',
+      owner: 'أحمد ياسين',
       tabs: ['Xtream', 'M3U', 'هاتفك', 'تلفاز', 'ماك', 'ملف'],
       fPick: 'اختيار ملف من الجهاز',
       fHint: 'اقبل ملف قائمة (m3u أو m3u8) أو ملف بيانات اشتراك بصيغة JSON. الملف بيتقرأ على جهازك ومش بيتبعت لأي حتة.',
@@ -65,7 +65,7 @@
       cleared: 'تم المسح.'
     },
     en: {
-      owner: 'Ahmed Yasin',
+      owner: 'أحمد ياسين',
       tabs: ['Xtream', 'M3U', 'Phone', 'TV', 'MAC', 'File'],
       fPick: 'Choose a file from this device',
       fHint: 'A playlist file (m3u or m3u8) or a JSON subscription file. It is read on your device and never uploaded.',
@@ -341,7 +341,7 @@
       }
       var exp = Number(j.user_info.exp_date || 0);
       out.className = 'x-test is-ok';
-      out.textContent = 'الاتصال ناجح' + (exp ? ' — ينتهي ' + new Date(exp * 1000).toISOString().slice(0, 10) : '');
+      out.textContent = 'الاتصال ناجح' + (exp ? ' — ينتهي ' + (function(d){return String(d.getDate()).replace(/[0-9]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(x))})+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][d.getMonth()]+' '+String(d.getFullYear()).replace(/[0-9]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(x))})})(new Date(exp * 1000)) : '');
     });
   }
   on($('#x-test-btn'), 'click', testXtream);

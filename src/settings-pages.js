@@ -135,7 +135,7 @@
 
     about: { title: 'حول التطبيق', sub: 'الإصدار والتواصل', rows: [
       { t: 'Yasin Play', s: 'نسخة البناء 1.0', ic: IC.info, type: 'info' },
-      { t: 'المالك والمطوّر', s: 'Ahmed Yasin', ic: IC.users, type: 'info' },
+      { t: 'المالك والمطوّر', s: 'أحمد ياسين', ic: IC.users, type: 'info' },
       { t: 'تواصل واتساب', s: 'يفتح محادثة على نفس الرقم', ic: IC.users, type: 'action', act: 'wa' },
       { t: 'اتصال', s: 'يفتح دايلر التليفون', ic: IC.info, type: 'action', act: 'tel' }
     ] },

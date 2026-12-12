@@ -10,7 +10,7 @@
 
   /* Latin digits, by his rule: the clock, the date and the prayer times all
      read in the same digits as the rest of the app */
-  function ar(n) { return String(n); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
   function settings() {
