@@ -575,7 +575,15 @@
   var pSub = pinfo.querySelector('.pinfo-sub');
   var pActs = pinfo.querySelector('.pinfo-acts');
 
+  /* اسم العمل: سطر واحد فوق شريط التقدم مع بيانات التشغيل، مش معلق لوحده
+     تحت — والنسخة القديمة في pinfo بتختفي عشان مايتكررش */
+  var cap = document.createElement('div');
+  cap.className = 'stage-cap';
+  cap.id = 'stage-cap';
+  (document.getElementById('stage') || document.body).appendChild(cap);
+
   function fillInfo() {
+    cap.textContent = q.title || 'مشاهدة';
     pTitle.textContent = q.title || 'مشاهدة';
     var bits = [];
     if (SER) bits.push('مسلسل');

@@ -425,7 +425,7 @@ body[data-orient="portrait"] .ui-eps { max-height: 54%; }
 .vbar { width: 84px; height: 5px; }
 .v-fill { border-radius: 3px; }
 
-body[data-orient="portrait"] .pbar { bottom: 66px; height: 6px; }
+body[data-orient="portrait"] .pbar { bottom: 66px; height: 8px; border-radius: 4px; }
 body[data-orient="portrait"] .bottom { bottom: 14px; }
 body[data-orient="portrait"] .cbtn { width: 58px; height: 58px; }
 body[data-orient="portrait"] .cbtn.play { width: 68px; height: 68px; }
@@ -498,3 +498,49 @@ body[data-orient="portrait"] .ui-epsbtn b { font-size: 12px; }
 .ui-sleep-box button { min-width: 150px; padding: 11px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16);
   background: rgba(255,255,255,.08); color: inherit; font-size: 14px; }
 .ui-fav.is-on { color: var(--accent-2, var(--accent)); }
+
+/* ---------- تصميم المشغل: مقاسات أوضح على التابلت ---------- */
+.stage-cap {
+  position: absolute; z-index: 6;
+  left: 20px; right: 20px; bottom: 84px;
+  font-size: 14px; font-weight: 600; line-height: 1.4;
+  color: var(--fg);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .75);
+  pointer-events: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-align: start;
+}
+/* الاسم بقى فوق، فمابنكررهوش في بلوك المعلومات */
+body .pinfo-title { display: none; }
+
+@media (min-width: 900px) {
+  .bl { gap: 12px; }
+  .rbtn, .bl .rbtn { width: 44px; height: 44px; }
+  .rbtn svg { width: 20px; height: 20px; }
+  .rbtn.more, .ui-devbtn, .bl .ui-devbtn { width: auto; height: 44px; padding: 0 14px; border-radius: 999px; }
+  .rbtn.more { padding: 0 16px; }
+  .rbtn.more span { font-size: 13px; }
+  .ui-speed b { font-size: 14px; }
+  .pbar { height: 8px; border-radius: 4px; bottom: 62px; }
+  .p-dot { width: 18px; height: 18px; margin-left: -9px; }
+  .bottom { bottom: 14px; }
+  .stage-cap { font-size: 16px; bottom: 92px; }
+}
+body[data-orient="portrait"] .stage-cap { bottom: 96px; font-size: 15px; }
+body[data-orient="portrait"] .p-dot { width: 18px; height: 18px; margin: 0 0 0 -9px; }
+
+/* ---------- استغلال الشاشة: خيارات الحواف السودة ---------- */
+body[data-fit="zoom"] .video video { transform: scale(1.12); transform-origin: center center; }
+body[data-fit="cover"] .video video { object-fit: cover; }
+
+/* سطر اسم العمل: شريط رفيع فوق شريط التقدم بخلفية متدرجة، مش نص سايب فوق الصورة */
+.stage-cap {
+  left: 0; right: 0; bottom: 76px;
+  padding: 10px 22px 12px;
+  background: linear-gradient(to top, rgba(4, 8, 16, .88), rgba(4, 8, 16, 0));
+  font-size: 15px;
+}
+@media (min-width: 900px) { .stage-cap { font-size: 16px; bottom: 78px; padding: 12px 24px 14px; } }
+/* في الطولي مكانه تحت الفيديو مع بيانات التشغيل، مش فوق الصورة */
+body[data-orient="portrait"] .stage-cap { display: none; }
+body[data-orient="portrait"] .pinfo-title { display: block; font-size: 16px; font-weight: 700; }
