@@ -219,7 +219,8 @@
     gtbtn.className = 'rbtn ui-goto';
     gtbtn.type = 'button';
     gtbtn.setAttribute('aria-label', 'الانتقال لوقت');
-    gtbtn.innerHTML = '<b>⏱</b>';
+    /* نفس الحكاية: الرمز ⏱ إيموجي وبيختلف شكله/بيغيب حسب خط الجهاز */
+    gtbtn.innerHTML = '<b><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.9"/></svg></b>';
     on(gtbtn, 'click', function (e) {
       e.stopPropagation();
       var old = $('.ui-goto-box');
@@ -437,7 +438,8 @@
   function paintSleep() {
     var b = document.querySelector('.ui-sleep b');
     if (!b) return;
-    b.textContent = sleepLeft > 0 ? String(Math.ceil(sleepLeft / 60)) + 'د' : '⏾';
+    if (sleepLeft > 0) b.textContent = String(Math.ceil(sleepLeft / 60)) + 'د';
+    else b.innerHTML = MOON;
   }
   function stopSleep() {
     if (sleepTimer) { clearInterval(sleepTimer); sleepTimer = 0; }
@@ -447,7 +449,10 @@
   slp.className = 'rbtn ui-sleep';
   slp.type = 'button';
   slp.setAttribute('aria-label', 'مؤقت النوم');
-  slp.innerHTML = '<b>⏾</b>';
+  /* الرمز ⏾ مش موجود في خطوط أندرويد، فالزرار كان بيطلع دايرة فاضية.
+     أيقونة SVG مش محتاجة أي خط. */
+  var MOON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/></svg>';
+  slp.innerHTML = '<b>' + MOON + '</b>';
   on(slp, 'click', function (e) {
     e.stopPropagation();
     if (sleepLeft > 0) {

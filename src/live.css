@@ -406,3 +406,19 @@ body[data-chview="rows"] .ch-fav { position: static; grid-column: 3; grid-row: 1
 .lc-chip .lc-t { font-size: 11.5px; color: var(--meta); }
 .lc-chip .lc-n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lc-chip .lc-go { font-size: 11.5px; color: var(--accent-2, var(--accent)); }
+
+/* ---------- تنظيم صفحة البث: شرايط فئات أوضح واختيار أسهل بالريموت ---------- */
+@media (min-width: 900px) {
+  .lv-cats { gap: 10px; }
+  .lv-cat { height: 38px; padding: 0 18px; font-size: 14px; }
+  .lv-cat.is-on { box-shadow: inset 0 0 0 2px var(--accent-a45); font-weight: 700; }
+  .ch-name { font-size: 14px; height: 20px; line-height: 20px; }
+  .ch-tile { border-radius: 14px; }
+  .lv-grid { gap: 20px 14px; }
+}
+/* الريموت: الفوكس لازم يبان من بعيد على الشرايط والكروت */
+.lv-cat:focus-visible, .ch:focus-visible, .lv-live:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.ch:focus-visible { border-radius: 14px; }

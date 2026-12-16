@@ -755,7 +755,18 @@
         });
         return;
       }
+      /* آخر تصنيفات ناجحة بتتحفظ، فلو البانل رد فاضي أو الشبكة وقعت الشرايط
+         مابتختفيش من الشاشة (كانت بتفضل فاضية تماماً) */
+      var ck = 'aytv.livecats.v1.' + ((pl && pl.id) || 'x');
+      var cached = null;
+      try { cached = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) { cached = null; }
       api(pl, 'get_live_categories', function (err, list) {
+        if (!err && Array.isArray(list) && list.length) {
+          try { localStorage.setItem(ck, JSON.stringify(list)); } catch (e) {}
+          cb(err, list);
+          return;
+        }
+        if (cached && cached.length) { cb(null, cached); return; }
         cb(err, Array.isArray(list) ? list : []);
       });
     },
