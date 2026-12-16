@@ -52,11 +52,19 @@
     var d = state.data || {}, out = [], i, k;
     var list = d.seasons || [];
     for (i = 0; i < list.length; i++) {
-      out.push({ n: Number(list[i].season_number) || (i + 1), name: list[i].name || '' });
+      var sn = Number(list[i].season_number);
+      /* البانل بيبعت 0 للمسلسلات اللي ملهاش مواسم: 0 مش موسم، ومايتعرضش
+         كشرايبة «الموسم 0». لو مفيش مواسم حقيقية خالص، بنسيب موسم واحد بس
+         بالحلقات اللي عنده (مش بنخفي حلقات) */
+      if (sn >= 1) out.push({ n: sn, name: list[i].name || '' });
     }
     if (!out.length && d.episodes && !Array.isArray(d.episodes)) {
-      for (k in d.episodes) if (d.episodes.hasOwnProperty(k)) out.push({ n: Number(k), name: '' });
+      for (k in d.episodes) if (d.episodes.hasOwnProperty(k) && Number(k) >= 1) out.push({ n: Number(k), name: '' });
       out.sort(function (a, b) { return a.n - b.n; });
+    }
+    if (!out.length && d.episodes && !Array.isArray(d.episodes)) {
+      /* كله 0: نعرض الحلقات تحت موسم واحد بدل ما الشاشة تفضل فاضية */
+      out.push({ n: Number(state.season) || 1, name: '' });
     }
     return out;
   }
@@ -83,12 +91,29 @@
     $('#dt-eps').innerHTML = h || '<p class="dt-ep-d">لا توجد حلقات في هذا الموسم.</p>';
   }
 
+  /* أرقام المواسم بالحروف: الرقم ٥ بالخط العربي شكله دايرة زي الصفر،
+     فكان بيقرا غلط على إنه «الموسم 0». الحروف مابتتلخبطش. */
+  var SEASON_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس',
+    'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
+  var SEASON_COUNT_WORD = { 3: 'ثلاثة', 4: 'أربعة', 5: 'خمسة', 6: 'ستة', 7: 'سبعة', 8: 'ثمانية', 9: 'تسعة', 10: 'عشرة' };
+  function seasonLabel(n) {
+    var w = SEASON_ORD[n - 1];
+    return w ? ('الموسم ' + w) : ('موسم ' + n);
+  }
+  /* البانل بيسمّي الموسم «الموسم 5» بالرقم، و٥ بالخط العربي شكلها زي الصفر
+     فبتتقري «الموسم 0». بنحوّل الاسم الرقمي لحروف، وأي اسم تاني من البانل
+     بيفضل زي ما هو */
+  function seasonText(name, n) {
+    var t = (name || '').trim();
+    if (!t || /^(الموسم|موسم|Season|season)\s*[0-9٠-٩]+$/.test(t)) return seasonLabel(n);
+    return t;
+  }
   function renderSeasons() {
     var list = seasonList(), h = '', i;
     for (i = 0; i < list.length; i++) {
       var n = list[i].n;
       h += '<button class="dt-season' + (n === Number(state.season) ? ' is-on' : '') + '" type="button" data-season="' + n + '">' +
-        ar(list[i].name || ('الموسم ' + n)) + '</button>';
+        ar(seasonText(list[i].name, n)) + '</button>';
     }
     $('#dt-seasons').innerHTML = h;
   }
@@ -96,12 +121,44 @@
   function fill() {
     var info = (state.data && state.data.info) || {};
     var eps = info.episodes || 0, seasons = info.seasons || 0;
-    if (info.cover) { $('#dt-back-img').src = info.cover; $('#dt-back').classList.remove('sk'); }
+    /* لو البانل مبعتش بوستر، مكانه مايفضلش فاضي: خلفية بلون مشتق من اسم
+       العمل والاسم بخط كبير في نص المكان */
+    var back = $('#dt-back');
+    if (info.cover) {
+      $('#dt-back-img').src = info.cover;
+      back.classList.remove('sk', 'is-plain');
+      document.body.classList.remove('dt-plain');
+    } else if (back) {
+      document.body.classList.add('dt-plain');
+      var nm = info.name || q.title || 'مسلسل';
+      var h = 0, ci;
+      for (ci = 0; ci < nm.length; ci++) h = (h * 31 + nm.charCodeAt(ci)) % 360;
+      back.classList.add('is-plain');
+      back.classList.remove('sk');
+      back.style.background = 'linear-gradient(160deg, hsl(' + h + ' 46% 26%) 0%, hsl(' + ((h + 40) % 360) + ' 52% 14%) 60%, #06101F 100%)';
+      var big = back.querySelector('.dt-back-name');
+      if (!big) {
+        big = document.createElement('span');
+        big.className = 'dt-back-name';
+        back.appendChild(big);
+      }
+      big.textContent = nm;
+    }
     $('#dt-name').textContent = info.name || q.title || 'مسلسل';
     WORK.name = info.name || WORK.name;
     WORK.poster = info.cover || info.cover_big || WORK.poster;
     if (heartBtn) heartBtn.classList.toggle('is-on', window.AYShell.workFav.has(state.id));
-    $('#dt-info').textContent = 'عربي · ' + arNum(seasons) + ' مواسم · ' + arNum(eps) + ' حلقة · ' + (info.year || '2026');
+    /* «٠ مواسم» مش معلومة: لو البانل مبعتش عدد مواسم بنشيل الجزء ده */
+    var bitsInfo = ['عربي'];
+    /* عدد المواسم بالحروف: «٥ مواسم» الرقم فيها شكله زي الصفر فبيتقري «٠ مواسم» */
+    var sn = Number(seasons);
+    if (sn === 1) bitsInfo.push('موسم واحد');
+    else if (sn === 2) bitsInfo.push('موسمان');
+    else if (sn >= 3 && sn <= 10) bitsInfo.push(SEASON_COUNT_WORD[sn] + ' مواسم');
+    else if (sn > 10) bitsInfo.push(arNum(sn) + ' موسم');
+    if (Number(eps) >= 1) bitsInfo.push(arNum(eps) + ' حلقة');
+    if (info.year) bitsInfo.push(arNum(String(info.year)));
+    $('#dt-info').textContent = bitsInfo.join(' · ');
     $('#dt-score').textContent = info.rating || '—';
     $('#dt-plot').textContent = info.plot || '';
     /* this line was hardcoded to a made-up 47%: a bar that never moves reads
@@ -155,6 +212,58 @@
     });
   }
 
+  /* فحص كل مرشحين الحلقة قبل أي تسليم: أول عنوان بيرد ٢٠٠/٢٠٦ هو اللي
+     يروح للمشغّل. ولو كل العناوين ردّت بكود فشل، بنعرض كود كل عنوان بالحرف
+     هنا في صفحة المسلسل بدل ما المشغّل يتفتح على عنوان ميت. ولو الأكواد كلها
+     مش مقروءة (صفحة https وبانل http)، بنسلّم أول مرشح — mp4 الأول — والمشغّل
+     بيكمّل على المرشح اللي بعده لو فشل. */
+  function pickAddress(ep, cb) {
+    var pl = window.AYStore && window.AYStore.active ? window.AYStore.active() : null;
+    var cands = [], log = [], i = 0;
+    try { cands = (window.AYData && window.AYData.epCandidates) ? (window.AYData.epCandidates(pl, ep) || []) : []; } catch (e) { cands = []; }
+    if (!cands.length) { cb('', log); return; }
+    function next() {
+      if (i >= cands.length) {
+        var real = false;
+        for (var k = 0; k < log.length; k++) if (log[k].s) real = true;
+        /* كل الأكواد مش مقروءة: منقفش قدام المستخدم بعنوان مش متأكد منه */
+        cb(real ? '' : cands[0], log);
+        return;
+      }
+      var u = cands[i++];
+      window.AYData.probe(u, function (st) {
+        log.push({ u: u, s: st });
+        if (st === 200 || st === 206) { cb(u, log); return; }
+        next();
+      });
+    }
+    next();
+  }
+
+  function maskAddr(u) {
+    return String(u || '').replace(/^(https?:\/\/[^\/]+\/series\/)[^\/?#]+\/[^\/?#]+\//i, '$1•••/•••/');
+  }
+
+  function showEpFail(log) {
+    var box = document.getElementById('dt-epfail');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'dt-epfail';
+      box.className = 'dt-epfail';
+      var host = document.getElementById('dt-eps');
+      if (host && host.parentNode) host.parentNode.insertBefore(box, host);
+    }
+    var rows = '';
+    for (var i = 0; i < log.length; i++) {
+      rows += '<div class="ef-row"><bdi dir="ltr">' + maskAddr(log[i].u) + '</bdi><span>' +
+        (log[i].s ? ('كود ' + ar(String(log[i].s))) : 'مفيش رد') + '</span></div>';
+    }
+    box.innerHTML = '<b>مفيش عنوان حلقة بيرد</b>' +
+      '<div class="ef-sub">جرّبنا كل العناوين دي وكلها فشلت:</div>' + rows;
+    box.style.display = 'block';
+    if (window.AYShell && window.AYShell.toast) window.AYShell.toast('مفيش عنوان حلقة بيرد');
+  }
+
   on($('#dt-eps'), 'click', function (e) {
     var t = e.target;
     /* an episode with no direct link still has the attribute, empty: walking
@@ -169,6 +278,8 @@
     }
     var go = function (src) {
       location.href = 'player.html?title=' + title + '&ep=1' +
+        '&ser=' + encodeURIComponent(String((state.data && state.data.info && (state.data.info.series_id || state.data.info.id)) || state.id || '')) +
+        (ep && ep.id ? '&id=' + encodeURIComponent(ep.id) : '') +
         '&poster=' + encodeURIComponent(($('#dt-back-img') || {}).src || '') +
         (src ? '&src=' + encodeURIComponent(src) : '');
     };
@@ -180,7 +291,13 @@
       go('');
       return;
     }
-    epAddress(ep, go);
+    /* نفحص كل المرشحين الأول، وبعدين نسلّم اللي بيرد */
+    var box = document.getElementById('dt-epfail');
+    if (box) box.style.display = 'none';
+    pickAddress(ep, function (url, log) {
+      if (url) { go(url); return; }
+      showEpFail(log);
+    });
   });
 
   on($('#dt-play'), 'click', function () {

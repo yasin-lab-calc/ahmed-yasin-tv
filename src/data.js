@@ -76,8 +76,12 @@
   function depth() { return q.length + running; }
 
   /* ---------- one request ---------- */
+  var INFLIGHT = {};
   function get(url, timeout, cb) {
     var xhr = new XMLHttpRequest(), done = false, t0 = Date.now();
+    /* نفس الطلب لو اتعاد واللي قبله لسه شغال: القديم بيتلغى، فمافيش طلبات متراكمة ورا بعضها */
+    var old = INFLIGHT[url];
+    if (old) { try { old.abort(); } catch (e9) {} }
     function once(err, text) { if (done) return; done = true; cb(err, text, Date.now() - t0); }
     try { xhr.open('GET', url, true); } catch (e) { once({ status: 0, net: true }); return xhr; }
     xhr.timeout = timeout;
@@ -88,6 +92,7 @@
     xhr.onerror = function () { once({ status: 0, net: true }); };
     xhr.ontimeout = function () { once({ status: 0, timeout: true }); };
     xhr.onabort = function () { once({ status: 0, abort: true }); };
+    INFLIGHT[url] = xhr;
     try { xhr.send(); } catch (e) { once({ status: 0, net: true }); }
     return xhr;
   }
@@ -124,7 +129,8 @@
   function api(pl, action, cb, opts) {
     opts = opts || {};
     var tries = opts.tries || 2;
-    var timeout = opts.timeout || (opts.budget === 'play' ? 8000 : 20000);
+    /* مهلة واحدة لكل طلب: 8 ثواني. طلب مابيردش خلالها مش هيخلّي الشاشة معلقة */
+    var timeout = opts.timeout || 8000;
     var url = baseUrl(pl) + (action ? '&action=' + action : '') + (opts.extra || '');
     var attempt = 0;
     enqueue(function (release) {
@@ -246,6 +252,37 @@
      Guessing mkv when the panel holds mp4 answers 404 on every film, so the
      candidates are built from what the panel actually said, and the plain mp4
      and mkv shapes are kept as the last resort to try, not as an answer. */
+  /* خريطة host→امتداد: أول امتداد ينجح على سيرفر معيّن بيتسجّل، والمرة
+     الجاية يبدأ بيه. لو السيرفر رفضه بعد كده، بنمسحه ونرجع للمرشحين العاديين. */
+  var EXTMAP = 'aytv.extmap.v1';
+  function extMap() {
+    try { return JSON.parse(localStorage.getItem(EXTMAP) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function hostKey(pl) { return String(hostOf(pl) || '').toLowerCase(); }
+  function getExt(pl, kind) {
+    var m = extMap(), h = m[hostKey(pl)];
+    return (h && h[kind || 'vod']) ? String(h[kind || 'vod']) : '';
+  }
+  function setExt(pl, kind, ext) {
+    if (!ext) return;
+    try {
+      var m = extMap(), h = m[hostKey(pl)] || {};
+      if (h[kind || 'vod'] === ext) return;
+      h[kind || 'vod'] = String(ext);
+      m[hostKey(pl)] = h;
+      localStorage.setItem(EXTMAP, JSON.stringify(m));
+    } catch (e) {}
+  }
+  function forgetExt(pl, kind) {
+    try {
+      var m = extMap(), h = m[hostKey(pl)] || {};
+      if (!h[kind || 'vod']) return;
+      delete h[kind || 'vod'];
+      m[hostKey(pl)] = h;
+      localStorage.setItem(EXTMAP, JSON.stringify(m));
+    } catch (e) {}
+  }
+
   function vodCandidates(pl, it) {
     var out = [], seen = {}, ext = [], host = hostOf(pl);
     function push(u) {
@@ -255,8 +292,10 @@
     }
     /* the panel's direct link is not a candidate for a film */
     var list = [];
+    var learned = getExt(pl, 'vod');
+    if (learned) list.push(learned);
     var given = (it && it.container_extension) ? String(it.container_extension).replace(/^\./, '').toLowerCase() : '';
-    if (given) list.push(given);
+    if (given && list.indexOf(given) < 0) list.push(given);
     if (list.indexOf('mp4') < 0) list.push('mp4');
     if (list.indexOf('mkv') < 0) list.push('mkv');
     for (var i = 0; i < list.length; i++) {
@@ -270,9 +309,11 @@
   /* ask each candidate what it answers, and hand back the first one that is
      really there. One short range request per candidate, never a full file. */
   function resolveList(cands, cb) {
-    var i = 0, log = [];
+    var i = 0, log = [], soft = '';
     function next() {
       if (i >= cands.length) {
+        /* ٤٠٣ ساعات بيبقى بسبب الهيدر مش الملف: بيفضل مرشح يتسلّم */
+        if (soft) { cb(soft, log); return; }
         /* nothing answered a plain success: if any check could not run, the
            address is not proven wrong, so the first candidate still goes to
            the player instead of refusing to play */
@@ -283,7 +324,8 @@
       probe(u, function (status) {
         log.push({ u: u, s: status });
         if (status === 200 || status === 206) { cb(u, log); return; }
-        if (!status) { cb(u, log); return; }
+        if (status === 403 && !soft) soft = u;
+        if (!status) { cb(soft || u, log); return; }
         next();
       });
     }
@@ -300,13 +342,24 @@
     var out = [], seen = {}, host = hostOf(pl), list = [];
     function push(u) { if (!u || seen[u]) return; seen[u] = 1; out.push(u); }
     /* nor for an episode */
-    var given = (ep && ep.container_extension) ? String(ep.container_extension).replace(/^\./, '').toLowerCase() : '';
-    if (given) list.push(given);
+    var learnedS = getExt(pl, 'series');
+    if (learnedS) list.push(learnedS);
+    /* mp4 قبل امتداد البانل: بانل أحمد بيكتب mkv على حلقات السيرفر بيرد عليها
+       404، والفيلم اللي اشتغل عنده كان mp4. كل مرشح بيتفحص قبل التسليم */
     if (list.indexOf('mp4') < 0) list.push('mp4');
+    var given = (ep && ep.container_extension) ? String(ep.container_extension).replace(/^\./, '').toLowerCase() : '';
+    if (given && list.indexOf(given) < 0) list.push(given);
     if (list.indexOf('mkv') < 0) list.push('mkv');
+    if (list.indexOf('ts') < 0) list.push('ts');
     for (var i = 0; i < list.length; i++) {
       push(epAddress(pl, { id: ep && (ep.id != null ? ep.id : ep.stream_id), container_extension: list[i] }));
     }
+    /* آخر مرشح: direct_source بتاع الحلقة، بس لو شكله عنوان بث فعلي
+       (/series/user/pass/id.ext) — البانل بيكتب فيه مسار صفحة، وده مش عنوان */
+    /* بلا امتداد كمان: بانل بيسيب الحقل فاضي والعنوان الصح بيبقى من غير امتداد */
+    push(epAddress(pl, { id: ep && (ep.id != null ? ep.id : ep.stream_id) }));
+    var ds = ep && ep.direct_source ? String(ep.direct_source) : '';
+    if (ds && /^https?:\/\/[^\/]+\/series\/[^\/?#]+\/[^\/?#]+\/[^\/?#]+\.[a-z0-9]{2,5}(\?|$)/i.test(ds)) push(ds);
     return out;
   }
 
@@ -315,11 +368,12 @@
     /* same rule for episodes: built from the panel's data, never direct_source */
     var host = hostOf(pl);
     var given = (ep && ep.container_extension) ? String(ep.container_extension).replace(/^\./, '').toLowerCase() : '';
-    var ext = given || 'mkv';
+    /* مفيش امتداد من البانل = مفيش تخمين: العنوان بيتبني من غير امتداد،
+       والمرشحين (mp4/mkv/ts) بيتجرّبوا واحد واحد بعد كده */
     if (!given) note('ep.no-ext', 0, 'id ' + String(ep && (ep.id != null ? ep.id : ep.stream_id)));
     var id = ep && (ep.id != null ? ep.id : ep.stream_id);
     return host + '/series/' + encodeURIComponent(pl.user) + '/' +
-      encodeURIComponent(cred(pl)) + '/' + encodeURIComponent(id) + '.' + ext;
+      encodeURIComponent(cred(pl)) + '/' + encodeURIComponent(id) + (given ? '.' + given : '');
   }
 
   function epResolve(pl, ep, cb) {
@@ -335,8 +389,17 @@
   function probe(u, done) {
     var N = window.AYNative;
     if (N && typeof N.httpGet === 'function') {
-      var raw;
-      try { raw = N.httpGet(u); } catch (e) { raw = null; }
+      var raw = null;
+      /* نفس الهيدرز اللي المشغّل بيبعتها: UA بتاع الـWebView وReferer أصل البانل.
+         من غيرهم السيرفر ممكن يرد 403 ويفوّت علينا عنوان شغال. */
+      var hdr = '';
+      try {
+        var h = /^(https?:\/\/[^\/]+)/i.exec(String(u)) || [];
+        hdr = JSON.stringify({ 'User-Agent': navigator.userAgent, 'Referer': (h[1] || '') + '/' });
+      } catch (e) { hdr = ''; }
+      try { raw = hdr ? N.httpGet(u, hdr) : N.httpGet(u); } catch (e) {
+        try { raw = N.httpGet(u); } catch (e2) { raw = null; }
+      }
       done(readStatus(raw));
       return;
     }
@@ -349,16 +412,7 @@
       x.open('GET', u, true);
       try { x.setRequestHeader('Range', 'bytes=0-2047'); } catch (e) {}
       x.timeout = 6000;
-      x.onload = function () {
-        /* الرد نفسه بيتسجّل لو الصفحة مسموح لها تقراه: نوع المحتوى وحجمه هما اللي بيقولوا إذا كان فيديو ولا صفحة */
-        try {
-          var ty = '', ln = '';
-          try { ty = x.getResponseHeader('Content-Type') || ''; } catch (e0) {}
-          try { ln = x.getResponseHeader('Content-Length') || ''; } catch (e1) {}
-          window.__ayProbe = { u: u, s: x.status, type: ty, len: ln };
-        } catch (e2) {}
-        end(x.status);
-      };
+      x.onload = function () { end(x.status); };
       x.onerror = function () { end(0); };
       x.ontimeout = function () { end(0); };
       x.send();
@@ -692,8 +746,12 @@
 
     liveCats: function (pl, cb) {
       if (pl && pl.type === 'm3u' && window.AYM3U) {
-        window.AYM3U.load(pl, function (err, list) {
-          cb(err || null, err ? [] : window.AYM3U.groups(list));
+        window.AYM3U.load(pl, function (err, list, meta) {
+          if (err) { cb(err, []); return; }
+          /* التصنيفات بتتحسب مرة واحدة بعد ما التحميل يخلص: حسابها مع كل دفعة
+             تقدّم كان بيعيد اللف على ١١٩ ألف عنصر كل ٢٠٠ms (مهمة طويلة) */
+          if (meta && meta.progress) return;
+          cb(null, window.AYM3U.groups(list));
         });
         return;
       }
@@ -708,6 +766,7 @@
     checkPlayable: checkPlayable,
     vodUrl: vodUrl,
     vodCandidates: vodCandidates,
+    getExt: getExt, setExt: setExt, forgetExt: forgetExt, resolveList: resolveList, probe: probe,
     vodResolve: vodResolve,
     epCandidates: epCandidates,
     epResolve: epResolve,
@@ -726,9 +785,10 @@
       /* an M3U link is a file, not a panel: read it instead of asking a server
          that is not there for a channel list it never had */
       if (pl && pl.type === 'm3u' && window.AYM3U) {
-        window.AYM3U.load(pl, function (err, list) {
+        /* القايمة بتوصل على دفعات: أول ٢٠٠ عنصر بسرعة، والباقي أثناء التحميل */
+        window.AYM3U.load(pl, function (err, list, meta) {
           if (err) { cb(err); return; }
-          cb(null, list);
+          cb(null, list, meta || {});
         });
         return;
       }

@@ -104,7 +104,7 @@
 }
 
 /* ---------- rows ---------- */
-.row { margin-top: 16px; }
+.row { margin-top: 18px; }
 .row-head {
   display: flex; align-items: center; justify-content: space-between;
   height: 24px; padding: 0 var(--pad);
@@ -172,20 +172,16 @@
 }
 
 /* resume card: progress line at the foot of the poster, remaining time on it */
-/* التقدم والمتبقي جوّه البوستر: `inset-inline` ماتتفهمش في الويب فيو القديم، فالشريط كان بيطلع برّه الحافة */
 .card-bar {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  position: absolute; inset-inline: 0; bottom: 0; height: 3px;
   background: rgba(255, 255, 255, 0.20);
-  border-radius: 0 0 12px 12px;
 }
 .card-bar i { display: block; height: 100%; background: var(--accent); }
 .card-left {
-  position: absolute; left: 6px; right: auto; bottom: 10px;
-  max-width: calc(100% - 12px);
+  position: absolute; inset-inline-end: 6px; bottom: 8px;
   font-size: 9.5px; line-height: 1; padding: 3px 5px;
   border-radius: 6px; color: var(--fg);
   background: rgba(4, 10, 18, 0.72);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 /* the card number waits for the poster */
@@ -196,7 +192,8 @@
    The first thing the screen says: who he is being greeted, the time, the
    Hijri date and the six prayer times with the next one marked. It sits above
    the hero because a home screen that opens on a poster says nothing. */
-.greet { padding: 4px 16px 10px; }
+/* مساحة فوق التحية والساعة: كانوا لازقين في شريط العنوان وبيتقصّوا من فوق */
+.greet { padding: 12px 16px 10px; }
 .greet-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .greet-hi { font-size: 17px; font-weight: 700; color: var(--fg); }
 .greet-clock { font-size: 15px; font-weight: 600; color: var(--accent-2, var(--accent)); font-variant-numeric: tabular-nums; }
@@ -206,20 +203,20 @@
   margin-top: 10px;
 }
 .pr {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-height: 46px; padding: 7px 3px; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 7px 4px; border-radius: 10px;
   background: var(--card, rgba(255,255,255,0.04));
   border: 1px solid var(--line, rgba(255,255,255,0.06));
 }
 .pr b { font-size: 11px; font-weight: 600; color: var(--meta); }
-.pr b { white-space: nowrap; }
-.pr span { font-size: 11.5px; color: var(--fg-2, var(--fg)); font-variant-numeric: tabular-nums;
-  white-space: nowrap; letter-spacing: -0.2px; }
+.pr span { font-size: 12px; color: var(--fg-2, var(--fg)); font-variant-numeric: tabular-nums; }
+.pr .pr-t { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.pr .pr-t i { font-style: normal; }
+@media (max-width: 420px) { .pr .pr-t { font-size: 11.5px; gap: 2px; } }
 /* the prayer that comes next is the one highlight on the strip */
 .pr.is-next { background: var(--accent-weak, rgba(56,160,255,0.14)); border-color: var(--accent); }
 .pr.is-next b, .pr.is-next span { color: var(--fg); font-weight: 700; }
-@media (max-width: 400px) { .pray-strip { gap: 4px; } .pr { padding: 6px 2px; } .pr span { font-size: 10.5px; } .pr b { font-size: 10.5px; } }
-@media (max-width: 360px) { .pr span { font-size: 10px; } .pr b { font-size: 10px; } }
+@media (max-width: 380px) { .pray-strip { gap: 4px; } .pr span { font-size: 11px; } }
 
 /* استكمال المشاهدة sits above the hero, outside the row list */
 .cont-wrap { padding-top: 4px; }
@@ -267,12 +264,100 @@
 /* a section the server answered with nothing: said in one line, not left blank */
 .row-empty { margin: 0 var(--pad); font-size: 12.5px; color: var(--meta); }
 
-/* خانة البحث في أول الرئيسية */
-.home-search { display: flex; align-items: center; gap: 8px; margin: 10px var(--pad) 0; padding: 6px 8px 6px 6px;
-  border-radius: 14px; background: var(--surface-1); border: 1px solid var(--line-2); }
-.hs-in { flex: 1; min-width: 0; height: 34px; border: 0; background: transparent; color: var(--fg); font: inherit; font-size: 13px; outline: none; }
-.hs-in::placeholder { color: var(--meta); }
-.hs-mic { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--accent); display: grid; place-items: center; }
-body.tv .home-search { margin-top: 14px; padding: 8px 10px; }
-body.tv .hs-in { height: 44px; font-size: 16px; }
-body.tv .hs-mic { width: 44px; height: 44px; }
+/* × على كارت استكمال المشاهدة */
+#continue .card { position: relative; }
+.cc-x { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 3; width: 22px; height: 22px;
+  border-radius: 50%; border: 0; background: rgba(8, 12, 20, .72); color: #fff; font-size: 14px; line-height: 1;
+  display: grid; place-items: center; padding: 0; }
+
+/* شاشة تلفزيون: الصفوف بتاخد العرض كله. العرض محسوب من عرض الصف نفسه،
+   فآخر كارت بيقف عند آخر مسافة ومافيش فراغ على الشمال. */
+@media (min-width: 1100px) {
+  :root { --card-w: calc((100% - 4 * 22px) / 5); }
+  /* الكارت اللي لسه ماترسمش بياخد عرضه المقدّر (132px) بدل العرض المحسوب،
+     فالصف بيطلع ناقص وبيبان فراغ. على شاشة تلفزيون بنلغي الاختصار ده عشان
+     كل الكروت تاخد نفس العرض وتوزّع الصف كله. */
+  .poster, .card { content-visibility: visible; contain-intrinsic-size: auto; }
+  /* مقاس الكارت واحد في كل الصفوف: الصف اللي فيه كروت أقل بيسيب فراغ على
+     الشمال زي نتفليكس، ومفيش كارت بيكبر أو بيتقص. */
+  .row-track > .card { flex: 0 0 var(--card-w); }
+}
+@media (min-width: 1600px) {
+  :root { --card-w: calc((100% - 5 * 22px) / 6); }
+}
+
+/* ---------- جولة ٢: صفوف الرئيسية ----------
+   صف فيه كروت أقل من عرض الشاشة كان بيسيب فراغ كبير على الشمال. الصف القصير
+   بيتوسّط وكروته بتكبر لحد ٣٠٠ (مش أكتر، عشان الكارت مايبقاش صورة عملاقة)،
+   والصف اللي بيتتمرر بيبان على طرفه تلاشي خفيف يقول إن فيه باقي. */
+.row-track.is-short { justify-content: center; }
+.row-track.is-short .card { flex: 1 1 0; max-width: 300px; }
+.row-track.can-scroll {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 34px);
+          mask-image: linear-gradient(to left, transparent 0, #000 34px);
+}
+@media (min-width: 1100px) {
+  .row-track.is-short .card { max-width: 340px; }
+}
+
+/* سطر «لسه مابدأتش حاجة» مكان استكمال المشاهدة */
+.cont-empty {
+  display: flex; flex-direction: column; gap: 3px;
+  margin: 10px var(--pad) 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+}
+.cont-empty b { font-size: 13.5px; color: var(--fg); }
+.cont-empty span { font-size: 11.5px; color: var(--meta); }
+
+/* زرار إيقاف تنقّل الهيرو: على يمين الدوتس، صغير ومش باين زيادة */
+.hero-pause {
+  position: absolute; top: 10px; left: 10px;
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface-a72, rgba(0, 0, 0, 0.55));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--fg);
+  z-index: 4;
+}
+.hero-pause.is-paused { color: var(--accent-2, var(--accent)); border-color: var(--accent-a32, rgba(56,160,255,.5)); }
+.hero { position: relative; }
+
+/* أسهم الصفوف: ظاهرة على أي صف بيتمرر، ومخفية على الصفوف اللي بتدخل كلها */
+.row { position: relative; }
+.row-arrows { display: none; }
+.row-track.can-scroll ~ .row-arrows { display: block; }
+.row-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(6, 16, 31, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--fg);
+  z-index: 3;
+  backdrop-filter: blur(6px);
+}
+.row-arrow.is-next { left: 6px; }
+.row-arrow.is-prev { right: 6px; }
+.row-arrow:active { background: rgba(56, 160, 255, 0.3); }
+@media (min-width: 1100px) {
+  .row-arrow { width: 44px; height: 44px; }
+  .row-arrow.is-next { left: 10px; }
+  .row-arrow.is-prev { right: 10px; }
+}
+
+/* الأسهم بقت في سطر عنوان الصف مش فوق الكروت */
+.row-head .row-arrows { display: none; align-items: center; gap: 6px; }
+.row-track.can-scroll ~ .row-head .row-arrows,
+.row:has(.row-track.can-scroll) .row-head .row-arrows { display: inline-flex; }
+.row-head .row-arrow {
+  position: static; transform: none;
+  width: 32px; height: 32px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .18);
+  backdrop-filter: none;
+}
+@media (min-width: 1100px) { .row-head .row-arrow { width: 34px; height: 34px; } }
+.row-head .row-arrows { margin-inline-start: auto; margin-inline-end: 10px; }

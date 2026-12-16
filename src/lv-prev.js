@@ -11,7 +11,10 @@
   var state = { ch: null, pl: null, clock: 0, epg: 0 };
 
   function p2(n) { return (n < 10 ? '0' : '') + n; }
-  function hhmm(d) { return d.getHours() + ':' + p2(d.getMinutes()); }
+  function hhmm(d) {
+    if (window.AYShell && window.AYShell.clock12) return window.AYShell.clock12(d);
+    return d.getHours() + ':' + p2(d.getMinutes());
+  }
 
   /* a panel sends the programme title either as plain text or base64 */
   function decode(b) {
@@ -117,22 +120,19 @@
 
   /* show a channel: the video takes the panel's own address for it, so this is
      the real stream, not a poster standing in for one */
-  function show(ch, pl) {
+  /* الاشتراك على البانل بجهاز واحد (max_connections=1): معاينة بتشتغل لوحدها
+     بتحجز الخط الوحيد، فالفيلم اللي بعده بياخد ٥٠٩. فالمعاينة بقت ترسم بس،
+     والبث يبدأ لما هو يدوس — أو لما يدوس على الصورة فيتفتح المشغل الكامل. */
+  function paint(ch, pl) {
     if (!ch) return;
     state.ch = ch; state.pl = pl || state.pl;
-    var box = $('#lv-prev'), vid = $('#lp-video'), name = $('#lp-name');
-    if (!box || !vid) return;
+    var box = $('#lv-prev'), name = $('#lp-name');
+    if (!box) return;
     box.hidden = false;
     paintLogo(ch);
     if (name) name.textContent = ch.name || '';
     setEpg('');
-    try {
-      vid.src = window.AYData.liveUrl(state.pl, ch);
-      vid.load();
-      var pr = vid.play();
-      if (pr && pr.catch) pr.catch(function () {});
-    } catch (e) {}
-    setPause(false);
+    setPause(true);
     clock();
     clearInterval(state.clock);
     state.clock = setInterval(clock, 20000);
@@ -140,6 +140,30 @@
     clearTimeout(state.epgRefresh);
     state.epgRefresh = setTimeout(loadEpg, 60000);
   }
+
+  function start() {
+    var vid = $('#lp-video');
+    if (!vid || !state.ch) return;
+    if (vid.getAttribute('src')) { var pr0 = vid.play(); if (pr0 && pr0.catch) pr0.catch(function () {}); setPause(false); return; }
+    try {
+      vid.src = window.AYData.liveUrl(state.pl, state.ch);
+      vid.load();
+      var pr = vid.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+    setPause(false);
+  }
+
+  /* قفل الخط: بيتنادي قبل أي انتقال أو لما الصفحة تتقفل */
+  function stop() {
+    var vid = $('#lp-video');
+    if (!vid) return;
+    try { vid.pause(); } catch (e) {}
+    try { vid.removeAttribute('src'); vid.load(); } catch (e) {}
+    setPause(true);
+  }
+
+  function show(ch, pl) { paint(ch, pl); start(); }
 
   function setPause(paused) {
     var b = $('#lp-pause');
@@ -154,9 +178,12 @@
   on($('#lp-pause'), 'click', function () {
     var vid = $('#lp-video');
     if (!vid) return;
+    if (!vid.getAttribute('src')) { start(); return; }
     if (vid.paused) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); setPause(false); }
     else { vid.pause(); setPause(true); }
   });
+  window.addEventListener('pagehide', stop, false);
+  window.addEventListener('beforeunload', stop, false);
 
   /* a tap on the picture is the full player for that channel */
   on($('#lp-frame'), 'click', function (e) {
@@ -169,5 +196,5 @@
       '&live=1&id=' + encodeURIComponent(ch.stream_id);
   });
 
-  window.AYLivePrev = { show: show };
+  window.AYLivePrev = { show: show, paint: paint, start: start, stop: stop };
 })();

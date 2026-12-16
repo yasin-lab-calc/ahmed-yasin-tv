@@ -171,13 +171,37 @@
       '<span class="sr-group-count">' + count + '</span></div>' + body + '</section>';
   }
 
+  /* الاقتراحات: المفضلة الأول لو فيه، وبعدها أول القوائم زي ما هي */
+  function sugHTML() {
+    var favs = {};
+    try { favs = JSON.parse(localStorage.getItem('aytv.fav.ch.v1') || '{}') || {}; } catch (e) { favs = {}; }
+    var chs = state.ch.slice(0, 24).sort(function (a, b) {
+      var fa = favs[String(a.stream_id)] ? 1 : 0, fb = favs[String(b.stream_id)] ? 1 : 0;
+      return fb - fa;
+    }).slice(0, 12);
+    var works = state.vod.slice(0, 6).map(function (it) { return cardHTML(it, 'vod'); })
+      .concat(state.ser.slice(0, 6).map(function (it) { return cardHTML(it, 'ser'); }));
+    var h = '';
+    if (chs.length) {
+      h += group('قنوات تقدر تبدأ بيها', arNum(chs.length),
+        '<div class="sr-chans">' + chs.map(chHTML).join('') + '</div>');
+    }
+    if (works.length) {
+      h += group('أفلام ومسلسلات', arNum(works.length), '<div class="sr-row">' + works.join('') + '</div>');
+    }
+    return h;
+  }
+
   function render() {
     var q = norm(state.q);
     var box = $('#sr-results');
     if (q.length < 2) {
-      box.innerHTML = '';
+      /* نص الشاشة كان فاضي أسود تحت الكيبورد. بدل الفراغ: اقتراحات من نفس
+         القوائم المحمّلة — بيانات حقيقية بس، مفيش حاجة مخترعة */
+      box.innerHTML = sugHTML();
       $('#sr-hint').textContent = 'اكتب حرفين على الأقل.';
       $('#sr-hint').style.display = '';
+      paintRecent();
       return;
     }
     var chs = match(state.ch, q);
@@ -215,56 +239,80 @@
     t = setTimeout(render, 90);
   });
 
-  /* المايك: ضغطة واحدة، النتيجة بتتكتب في الخانة، وأول نتيجة بتتفتح لو البحث لقى حاجة */
-  var micOn = null;
-  on($('#sr-mic'), 'click', function () {
-    var btn = this;
-    function stop() { btn.classList.remove('is-live'); micOn = null; }
-    if (micOn) { try { micOn.stop && micOn.stop(); } catch (e) {} stop(); return; }
-    if (!window.AYVoice) { if (window.AYShell) window.AYShell.toast('البحث بالصوت مش متاح على الجهاز ده'); return; }
-    btn.classList.add('is-live');
-    micOn = window.AYVoice.listen(function (text) {
-      stop();
-      var i = $('#sr-input');
-      i.value = text;
-      state.q = text;
-      i.parentNode.classList.add('has-text');
-      render();
-      /* أول نتيجة بتشتغل على طول: اللي بيتكلم مابيتكلمش عشان يدوس */
-      /* أول نتيجة بتشتغل على طول: اللي بيتكلم مايتكلمش عشان يدوس */
-      setTimeout(function () {
-        var first = document.querySelector('#sr-results [data-ch], #sr-results [data-vod], #sr-results [data-ser]');
-        if (first) { try { first.click(); } catch (e) {} }
-        else if (window.AYShell) window.AYShell.toast('مفيش نتيجة لـ «' + text + '»');
-      }, 600);
-    }, function (msg) {
-      stop();
-      if (window.AYShell) window.AYShell.toast(msg);
-    });
-  });
-
-  /* البحث من الرئيسية بيوصل هنا بالنص: ?q=… */
-  /* جاي من المايك في الرئيسية: ابدأ السمع لوحده */
-  (function () {
-    if (!/[?&]mic=1/.test(location.search)) return;
-    var b = $('#sr-mic');
-    if (b) setTimeout(function () { try { b.click(); } catch (e) {} }, 1200);
-  })();
-
-  (function () {
-    var m = String(location.search).match(/[?&]q=([^&]*)/);
-    if (!m) return;
-    var qv = decodeURIComponent(m[1].replace(/\+/g, ' '));
-    var i = $('#sr-input');
-    if (i && qv) { i.value = qv; state.q = qv; i.parentNode.classList.add('has-text'); setTimeout(render, 200); }
-  })();
-
   on($('#sr-clear'), 'click', function () {
     var i = $('#sr-input');
     i.value = ''; state.q = '';
     i.parentNode.classList.remove('has-text');
-    render(); i.focus();
+    this.hidden = true;
+    render(); paintRecent(); i.focus();
   });
+  /* الزرار مخفي لحد ما يبقى فيه كلام: زرار ظاهر ومابيعملش حاجة بيتلخبط */
+  (function () {
+    var i = $('#sr-input'), b = $('#sr-clear');
+    if (!i || !b) return;
+    b.hidden = !String(i.value || '').trim();
+    on(i, 'input', function () { b.hidden = !String(i.value || '').trim(); });
+  })();
+
+
+  /* آخر عمليات البحث: تظهر شرائح تحت الخانة لما تكون فاضية، وبتتسجل لما
+     المستخدم يوقف كتابة على كلمة ليها نتائج. بتوفر عليه يعيد كتابة نفس الاسم. */
+  var RECENT = 'aytv.srch.v1';
+  function recentGet() {
+    try { return JSON.parse(localStorage.getItem(RECENT) || '[]') || []; } catch (e) { return []; }
+  }
+  function recentPut(list) {
+    try { localStorage.setItem(RECENT, JSON.stringify(list.slice(0, 6))); } catch (e) {}
+  }
+  function paintRecent() {
+    var box = $('#sr-recent');
+    if (!box) return;
+    var list = recentGet(), h = '', i;
+    if (!list.length || String(state.q || '').trim()) { box.innerHTML = ''; box.hidden = true; return; }
+    for (i = 0; i < list.length; i++) {
+      h += '<button class="sr-rec" type="button" data-rec="' + encodeURIComponent(list[i]) + '">' + list[i] + '</button>';
+    }
+    h += '<button class="sr-rec sr-rec-x" type="button" data-rec-clear="1">مسح</button>';
+    box.innerHTML = h;
+    box.hidden = false;
+  }
+  function remember(q) {
+    q = String(q || '').trim();
+    if (q.length < 2) return;
+    var list = recentGet().filter(function (x) { return x !== q; });
+    list.unshift(q);
+    recentPut(list);
+  }
+  var rt = 0;
+  on($('#sr-input'), 'input', function () {
+    /* الشرائح بتتخفي على طول أول ما يكتب، والتسجيل بيحصل بعد ما يهدى */
+    clearTimeout(rt);
+    paintRecent();
+    rt = setTimeout(function () {
+      var v = $('#sr-input').value;
+      var total = document.body.getAttribute('data-results');
+      if (String(total) && Number(total) > 0) remember(v);
+    }, 1200);
+  });
+  var recBox = document.createElement('div');
+  recBox.className = 'sr-recent';
+  recBox.id = 'sr-recent';
+  recBox.hidden = true;
+  var hintEl = $('#sr-hint');
+  if (hintEl && hintEl.parentNode) hintEl.parentNode.insertBefore(recBox, hintEl);
+  on(recBox, 'click', function (e) {
+    var t = e.target;
+    if (t.getAttribute && t.getAttribute('data-rec-clear')) { recentPut([]); paintRecent(); return; }
+    var v = t.getAttribute && t.getAttribute('data-rec');
+    if (!v) return;
+    var i = $('#sr-input');
+    i.value = decodeURIComponent(v);
+    state.q = i.value;
+    i.parentNode.classList.add('has-text');
+    render();
+    paintRecent();
+  });
+  paintRecent();
 
   on($('#sr-results'), 'click', function (e) {
     var t = e.target;
@@ -326,6 +374,7 @@
           return { id: it.series_id, name: it.name, alt: it.name_original || it.o_name || '', cover: it.cover, meta: arNum(it.seasons) + ' مواسم' };
         });
         document.body.setAttribute('data-loaded', '1');
+        render();          /* الاقتراحات محتاجة القوائم، فتترسم أول ما توصل */
         $('#sr-input').focus();
       });
     });

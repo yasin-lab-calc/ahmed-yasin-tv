@@ -78,7 +78,7 @@
 .dt-eps { margin-top: 12px; display: grid; gap: 8px; }
 .dt-ep {
   display: flex; align-items: center; gap: 11px;
-  min-height: 52px; padding: 8px 10px;
+  min-height: 56px; padding: 8px 10px;
   border-radius: 12px;
   background: var(--card);
   border: 1px solid var(--line);
@@ -114,3 +114,28 @@
   .dt-sim { width: 124px; }
   .dt-sim-p { width: 124px; height: 186px; }
 }
+
+/* كارت «مفيش عنوان حلقة بيرد»: كل عنوان وكوده بالحرف، في صفحة المسلسل */
+.dt-epfail { display: none; margin: 12px 0; padding: 14px 16px; border-radius: 14px;
+  background: rgba(255, 92, 92, .10); border: 1px solid rgba(255, 92, 92, .35); }
+.dt-epfail b { display: block; margin-bottom: 6px; font-size: 15px; }
+.dt-epfail .ef-sub { opacity: .8; font-size: 13px; margin-bottom: 8px; }
+.dt-epfail .ef-row { display: flex; gap: 10px; align-items: baseline; justify-content: space-between;
+  padding: 4px 0; font-size: 12.5px; border-top: 1px solid rgba(255, 255, 255, .06); }
+.dt-epfail .ef-row bdi { direction: ltr; unicode-bidi: isolate; opacity: .85; word-break: break-all; }
+.dt-epfail .ef-row span { white-space: nowrap; opacity: .9; }
+
+/* مكان البوستر لما البانل مبيدّيش صورة: لون مشتق من اسم العمل + الاسم بخط كبير */
+.dt-back.is-plain { display: grid; place-items: center; }
+.dt-back.is-plain img { display: none; }
+.dt-back-name {
+  position: relative; z-index: 1;
+  max-width: 88%; text-align: center;
+  font-size: clamp(24px, 4.6vw, 46px); font-weight: 800; line-height: 1.25;
+  color: #fff; letter-spacing: .5px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .45);
+}
+.dt-back.is-plain::after { background: linear-gradient(to bottom, rgba(6,16,31,.10) 40%, var(--bg) 100%); }
+
+/* لما الاسم يبقى كبير في نص مكان البوستر، مانكررهوش في العنوان العادي تحته */
+body.dt-plain .dt-name { display: none; }

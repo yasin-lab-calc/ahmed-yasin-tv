@@ -52,7 +52,19 @@
   function hhmm(ts) {
     var d = new Date(ts * 1000);
     var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    if (window.AYShell && window.AYShell.clock12) return window.AYShell.clock12(d);
     return arNum(p2(d.getHours()) + ':' + p2(d.getMinutes()));
+  }
+
+  /* الوقت ومعه ص/م: كل جزء في عنصر لوحده والترتيب بالـflex، فمافيش bidi
+     يقدر يقلب «٤:٣٠ م» لـ«م ٤:٣٠» جوه خلية عربية */
+  function timeSpan(a, b) {
+    function one(t) {
+      var m = String(t).match(/^(.*?)\s*(ص|م|AM|PM)?$/);
+      var h = (m && m[1]) || t, ap = (m && m[2]) || '';
+      return '<span class="g-t">' + '<span class="g-h">' + h + '</span>' + (ap ? '<span class="g-ap">' + ap + '</span>' : '') + '</span>';
+    }
+    return '<i class="g-range">' + one(a) + (b ? '<span class="g-dash">-</span>' + one(b) : '') + '</i>';
   }
 
   /* ---------- clock under the preview ---------- */
@@ -62,7 +74,9 @@
     var d = new Date();
     var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
     $('#g-date').textContent = DAYS[d.getDay()] + ' ' + arNum(d.getDate()) + ' ' + MONTHS[d.getMonth()];
-    $('#g-time').textContent = arNum(p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()));
+    $('#g-time').textContent = window.AYShell && window.AYShell.clock12
+      ? window.AYShell.clock12(d, true)
+      : arNum(p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()));
   }
   tickClock();
   setInterval(tickClock, 1000);
@@ -72,7 +86,7 @@
     var h = '<div class="g-corner">الوقت</div>';
     var t = winStart;
     while (t < winEnd) {
-      h += '<div class="g-tick" style="width:' + (HALF * PM) + 'px">' + hhmm(t) + '</div>';
+      h += '<div class="g-tick" style="width:' + (HALF * PM) + 'px">' + timeSpan(hhmm(t)) + '</div>';
       t += HALF * 60;
     }
     $('#g-ruler').innerHTML = h;
@@ -115,7 +129,7 @@
       }
       h += '<button class="g-prog' + (isNow ? ' is-now' : '') + (bell ? ' has-bell' : '') + '" type="button" data-open="' + ch.stream_id + '"' +
         ' style="left:' + left.toFixed(1) + 'px;width:' + Math.max(24, right - left - 5).toFixed(1) + 'px">' +
-        '<b>' + p.title + '</b><i>' + hhmm(s) + ' – ' + hhmm(e) + '</i>' + bell + '</button>';
+        '<b>' + p.title + '</b>' + timeSpan(hhmm(s), hhmm(e)) + bell + '</button>';
     }
     cells.innerHTML = h;
   }

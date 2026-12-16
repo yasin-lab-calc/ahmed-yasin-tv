@@ -81,3 +81,11 @@ body.is-en .steps { padding-inline-start: 18px; }
   font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .file-btn:active { background: var(--surface-2); }
 .file-btn svg { color: var(--accent); }
+
+/* كود الجهاز: زر صغير تحت خانة الماك، بيولّد/بيجيب كود ثابت للجهاز */
+.mac-gen {
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}

@@ -15,9 +15,7 @@
   /* ten row boxes: the rows he named (newest series, Arabic series, foreign
      series, new programmes, new anime, the newest films, the top rated) and
      two left for whatever categories his panel actually has */
-  /* عشرين عنصر في الصف والمربعات بتتراح بالإصبع جوّه */
-  /* الصف 20 عنصر، لكن الهيكل الأولي 6 كروت والباقي لما يقرب من الشاشة */
-  var ROWS = 22, PER_ROW = 20, SKEL = 6;
+  var ROWS = 22, PER_ROW = 12;
   /* the strip carries the newest eight and stops: more cards meant more to
      paint and a longer slide, and the dots ran the whole width of the screen */
   var HERO_MAX = 7;
@@ -87,7 +85,7 @@
         '<h3 class="row-title"><span class="row-name"></span></h3>' +
         '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
-        '</button></div><div class="row-track">' + cardsHTML(SKEL) + '</div></section>';
+        '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div></section>';
     }
     $('#rows').innerHTML = h;
 
@@ -95,21 +93,6 @@
     for (i = 0; i < HERO_MAX; i++) dots += '<i></i>';
     $('#hero-dots').innerHTML = dots;
   }
-
-  /* البحث من الرئيسية: الكتابة بتروح لشاشة البحث، والمايك بيدخلها ويبدأ السمع */
-  (function () {
-    var inp = document.getElementById('hs-in');
-    var mic = document.getElementById('hs-mic');
-    if (inp) {
-      inp.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.keyCode === 13) {
-          var v = String(inp.value || '').trim();
-          if (v) location.href = 'search.html?q=' + encodeURIComponent(v);
-        }
-      }, false);
-    }
-    if (mic) mic.addEventListener('click', function () { location.href = 'search.html?mic=1'; }, false);
-  })();
 
   /* ---------- fill ---------- */
   /* a row is built when it comes near the screen: seven rows of cards built up
@@ -161,6 +144,8 @@
     $$('.card', sec).forEach(function (card, i) {
       var it = items[i];
       if (!it) { card.style.display = 'none'; return; }
+      /* الكارت بيحمل id العمل عشان «× استكمال المشاهدة» يعرف يمسح مين */
+      if (it.id != null) card.setAttribute('data-id', String(it.id));
       var box = $('.card-poster', card);
       box.classList.remove('sk');
       var img = document.createElement('img');
@@ -208,6 +193,8 @@
     $$('.card', sec).forEach(function (card, i) {
       var it = entries[i];
       if (!it) { card.style.display = 'none'; return; }
+      /* الكارت بيحمل id العمل عشان «× استكمال المشاهدة» يعرف يمسح مين */
+      if (it.id != null) card.setAttribute('data-id', String(it.id));
       var box = $('.card-poster', card);
       box.classList.remove('sk');
       var img = document.createElement('img');
@@ -353,19 +340,13 @@
     if (box) return box;
     box = document.createElement('div');
     box.id = 'live-box';
-    var shown = [], i, kids = rowsEl.children, after = null;
+    var shown = [], i, kids = rowsEl.children;
     for (i = 0; i < kids.length; i++) {
-      if (!(kids[i].classList && kids[i].classList.contains('row')) || kids[i].style.display === 'none') continue;
-      shown.push(kids[i]);
-      var nmEl = kids[i].querySelector('.row-name');
-      if (nmEl && String(nmEl.textContent).indexOf('مسلسلات') === 0) after = kids[i];
+      if (kids[i].classList && kids[i].classList.contains('row') && kids[i].style.display !== 'none') shown.push(kids[i]);
     }
-    /* القنوات بعد «مسلسلات» بالظبط، ولو مفيش مسلسلات بعد تالت صف */
-    var anchor = after ? after.nextSibling : (shown.length > 3 ? shown[3] : null);
+    var anchor = shown.length > 3 ? shown[3] : null;
     if (anchor) rowsEl.insertBefore(box, anchor);
     else rowsEl.appendChild(box);
-    /* لو المرساة جوّه المربع نفسه نحطّه بعدها */
-    if (anchor && anchor.parentNode === rowsEl && anchor.nextSibling !== box && box.nextSibling !== anchor) rowsEl.insertBefore(box, anchor.nextSibling);
     return box;
   }
 
@@ -401,7 +382,7 @@
     sec.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name">قنوات مباشرة</span></h3>' +
       '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
       '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
-      '</button></div><div class="row-track">' + cardsHTML(SKEL) + '</div>';
+      '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div>';
     host.appendChild(sec);
     fillRow(sec, 'قنوات مباشرة', items.slice(0, PER_ROW));
     setMore(sec, 'live.html?t=' + encodeURIComponent('قنوات مباشرة'));
@@ -419,7 +400,22 @@
     try { if (window.console) console.log('[live] 0 channels from the server'); } catch (e) {}
   }
 
+  /* «تبدأ من» في الإعدادات: كان بيحفظ ومفيش حاجة بتقراه. بيتنفذ مرة واحدة
+     في كل فتحة تطبيق، وبس لو المستخدم مش راجع للرئيسية بنفسه */
+  function startAt() {
+    var want = '';
+    try { want = (window.AYShell && window.AYShell.setting ? window.AYShell.setting('startAt', 'home') : 'home') || 'home'; } catch (e) { want = 'home'; }
+    if (want === 'home' || !want) return false;
+    var map = { live: 'live.html', films: 'films.html', series: 'series.html' };
+    var to = map[want];
+    if (!to) return false;
+    try { if (sessionStorage.getItem('aytv.startat.v1') === '1') return false; sessionStorage.setItem('aytv.startat.v1', '1'); } catch (e) {}
+    location.replace(to);
+    return true;
+  }
+
   function load() {
+    if (startAt()) return;
     if (pl && pl.type === 'm3u' && window.AYM3U) { loadChannels(); return; }
     /* the channel row is asked for beside the films, so it is on screen in the
        same pass instead of after the whole library */
@@ -790,32 +786,37 @@
 
         var secs = $$('.row'), used = 0;
 
-        /* صف جديد لو المخزون خلص: البانل بتاعه فيه أكتر من عدد المربعات الجاهزة */
-        function newRowEl() {
-          var el = document.createElement('section');
-          el.className = 'row';
-          el.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name"></span></h3>' +
-            '<button class="row-more" type="button" aria-label="عرض الكل"><span>عرض</span>' +
-            '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>' +
-            '</button></div><div class="row-track">' + cardsHTML(SKEL) + '</div>';
-          var host = document.getElementById('rows');
-          if (host) host.appendChild(el);
-          return el;
+        /* series are their own rows. He reads films and series as two things,
+           so the newest series, the Arabic ones and the foreign ones each get
+           a row of their own instead of being buried in the film categories. */
+        var sers = (state.series || []).slice().sort(window.AYShell.byAdded);
+        var sNew = sers.map(function (x) {
+          return { stream_id: x.series_id, stream_icon: x.cover, name: x.name,
+                   category_id: x.category_id, kind: 'series', added: x.added,
+                   seasons: x.seasons, episodes: x.episodes, rating: x.rating };
+        });
+        function sInCats(re) {
+          var ids = {}, i;
+          var sc = state.sCats || [];
+          for (i = 0; i < sc.length; i++) {
+            if (re.test(String(sc[i].category_name))) ids[String(sc[i].category_id)] = 1;
+          }
+          return sNew.filter(function (x) { return ids[String(x.category_id)]; });
         }
 
-        /* القاعدة اللي اتكسرت: مفيش صف من غير كروت، ومفيش هيدر فاضي خالص.
-           أقل حاجة 4 كروت عشان الصف يبان صف مش كرت واحد في نص الشاشة. */
-        function rowOf(title, list, url, kind, min) {
-          var sec = secs[used] || null;
+        /* one slot per named row: it is filled when it has enough to read as a
+           row, and hidden when it does not. A row with one or two cards in it
+           reads as a broken screen, so three is the floor everywhere. */
+        function slot(title, items, url, kind) {
+          var sec = secs[used];
+          if (!sec) return;
+          if (kind) sec.className = 'row row--' + kind;
+          if (items && items.length >= 3) {
+            queueRow(sec, title, items.slice(0, PER_ROW), url);
+          } else {
+            sec.style.display = 'none';
+          }
           used++;
-          var need = (min == null ? 1 : min);
-          if (!list || list.length < need) { if (sec) sec.style.display = 'none'; return null; }
-          if (!sec) sec = newRowEl();
-          if (!sec) return null;
-          sec.style.display = '';
-          sec.className = 'row' + (kind ? ' row--' + kind : '');
-          queueRow(sec, title, list.slice(0, PER_ROW), url);
-          return sec;
         }
 
         var resume = resumeAll();
@@ -823,56 +824,130 @@
           secs[used].className = 'row row--mix';
           fillContinue(secs[used], resume.slice(0, PER_ROW));
           setMore(secs[used], 'more.html?k=continue&t=' + encodeURIComponent('استكمال المشاهدة'));
+          /* the row belongs above the hero: the thing he was watching is worth
+             more than a poster he has already scrolled past */
           var contBox = document.getElementById('continue');
           if (contBox) contBox.appendChild(secs[used]);
-        } else { secs[used].style.display = 'none'; }
+        } else {
+          /* مكان فاضي مقصود: بدل ما القسم يختفي خالص ومحدش يعرف إن التطبيق
+             بيفتكر مكانه، بيظهر سطر صغير بيقول له إيه اللي هيحصّل هنا */
+          var cb = document.getElementById('continue');
+          /* الرسم بيحصل أكتر من مرة (نسخة محفوظة بعدين نسخة جديدة)، فالسطر
+             بيتضاف مرة واحدة بس */
+          if (cb && !cb.querySelector('.cont-empty')) {
+            var ce = document.createElement('div');
+            ce.className = 'cont-empty';
+            ce.innerHTML = '<b>لسه مابدأتش حاجة</b><span>أي حاجة تفتحها هتكمّل من مكانها هنا</span>';
+            cb.appendChild(ce);
+          }
+          secs[used].style.display = 'none';
+        }
         used++;
 
-        /* الصفوف بترتيبه: أضيف حديثًا (أفلام + مسلسلات مدمجين) ثم أفلام ثم مسلسلات
-           ثم «لأنك شاهدت» ثم قنوات مباشرة (بتترسم في مكانها) ثم صف لكل تصنيف من البانل. */
-        /* المسلسلات بتتحوّل لنفس شكل الكرت: id، اسم، غلاف، تصنيف، تاريخ الإضافة */
-        var sers = (state.series || []).slice().sort(window.AYShell.byAdded);
-        var sNew = sers.map(function (x) {
-          return { stream_id: x.series_id, stream_icon: x.cover, name: x.name,
-                   category_id: x.category_id, kind: 'series', added: x.added,
-                   seasons: x.seasons, episodes: x.episodes, rating: x.rating };
-        });
-        var filmsAll = items.slice().sort(window.AYShell.byAdded);
-        var serAll = sNew.slice().sort(window.AYShell.byAdded);
-        var merged = filmsAll.concat(serAll).sort(window.AYShell.byAdded);
-        var filmsAll = items.slice().sort(window.AYShell.byAdded);
-        var serAll = sNew.slice().sort(window.AYShell.byAdded);
-        var merged = filmsAll.concat(serAll).sort(window.AYShell.byAdded);
-        function catNameOf(id) {
-          for (var q = 0; q < cats.length; q++) if (String(cats[q].category_id) === String(id)) return String(cats[q].category_name || '');
-          return '';
+        /* his order right under the hero: what he was watching, then the new
+           programmes, then the new anime. These two were being skipped: they
+           are series categories, and the loop that walks the panel's series
+           categories ran out of slots before it reached them, so the rows never
+           appeared at all. They are named rows now, and the loop below skips
+           their categories so nothing is drawn twice. */
+        function catListOf(items) {
+          var seen = {}, out = [], i;
+          for (i = 0; i < items.length; i++) {
+            var id = String(items[i].category_id);
+            if (!seen[id]) { seen[id] = 1; out.push(id); }
+          }
+          return out.join(',');
         }
-        function filmsIn(re) { return filmsAll.filter(function (x) { return re.test(catNameOf(x.category_id)); }); }
-        function serIn(re) { return serAll.filter(function (x) { return re.test(catNameOf(x.category_id)); }); }
+        var progS = sInCats(/برامج|برنامج|program/i);
+        var animS = sInCats(/أنمي|انمي|anime/i);
+        slot('برامج جديدة', progS, 'more.html?k=scat&c=' + encodeURIComponent(catListOf(progS)) + '&t=' + encodeURIComponent('برامج جديدة'), 'series');
+        slot('أنمي جديد', animS, 'more.html?k=scat&c=' + encodeURIComponent(catListOf(animS)) + '&t=' + encodeURIComponent('أنمي جديد'), 'series');
 
-        /* الترتيب اللي حدده بنفسه: أضيف حديثًا، أفلام عربي، أفلام أجنبي، برامج، أنمي، مسلسلات، وبعدين كل تصنيف من البانل */
-        rowOf('أُضيف حديثًا', merged, 'more.html?k=new&t=' + encodeURIComponent('أُضيف حديثًا'), 'mix', 4);
-        rowOf('أفلام عربي جديدة', filmsIn(/عربي|عربية|arabic/i), 'films.html', 'film', 4);
-        rowOf('أفلام أجنبي جديدة', filmsIn(/أجنبي|اجنبي|foreign|english|إنجليزي/i), 'films.html', 'film', 4);
-        rowOf('برامج جديدة', serIn(/برامج|برنامج|program/i), 'series.html', 'series', 4);
-        rowOf('أنمي جديد', serIn(/أنمي|انمي|anime/i), 'series.html', 'series', 4);
-        rowOf('مسلسلات جديدة', serAll, 'series.html', 'series', 4);
+        /* «وصل حديثًا» comes first in the rows, before the sections: the newest
+           20 titles by the date they were added, not by their production year */
+        secs[used].className = 'row row--mix';
+        queueRow(secs[used], 'أُضيف حديثًا', byNew.slice(0, nNew), 'more.html?k=new&t=' + encodeURIComponent('أُضيف حديثًا'));
+        used++;
+
+        /* «لأنك شاهدت…»: من آخر حاجة اتفرج عليها، نفس القسم ونفس النوع، ومن غير اللي شافه.
+           الصف مايتعملش خالص لو مفيش حاجة مشاهدة أو مفيش رفيق في نفس القسم. */
+        (function () {
+          if (used >= ROWS) return;
+          var pos = null, best = null, k;
+          try { pos = JSON.parse(localStorage.getItem('aytv.pos.v1') || '{}') || {}; } catch (e) { return; }
+          for (k in pos) {
+            if (!pos.hasOwnProperty(k)) continue;
+            var p = pos[k];
+            if (!p || !p.name || String(p.kind || '') === 'live') continue;
+            if (!best || Number(p.ts || 0) > Number(best.ts || 0)) best = p;
+          }
+          if (!best) return;
+          var seenIt = null, i2;
+          for (i2 = 0; i2 < items.length; i2++) {
+            if (String(items[i2].stream_id) === String(best.id) || String(items[i2].name) === String(best.name)) { seenIt = items[i2]; break; }
+          }
+          if (!seenIt) return;
+          var cid2 = String(seenIt.category_id), same = [];
+          for (i2 = 0; i2 < items.length; i2++) {
+            if (String(items[i2].category_id) !== cid2) continue;
+            if (String(items[i2].stream_id) === String(seenIt.stream_id)) continue;
+            same.push(items[i2]);
+          }
+          if (same.length < 3) return;
+          same.sort(function (a, b) { return (rateOf(b) - rateOf(a)) || (Number(window.AYShell.addedTs(b.added) || 0) - Number(window.AYShell.addedTs(a.added) || 0)); });
+          var nm2 = String(seenIt.name || '');
+          if (nm2.length > 22) nm2 = nm2.slice(0, 21) + '…';
+          var cname = '';
+          for (i2 = 0; i2 < cats.length; i2++) if (String(cats[i2].category_id) === cid2) cname = String(cats[i2].category_name || '');
+          secs[used].className = 'row row--film';
+          queueRow(secs[used], 'لأنك شاهدت «' + nm2 + '»', same.slice(0, PER_ROW),
+            'more.html?k=cat&c=' + encodeURIComponent(cid2) + '&t=' + encodeURIComponent(cname));
+          used++;
+        })();
+
+        /* His order, and only his order: top rated, then Arabic films, then
+           foreign films, then the programmes. Each of these is built from the
+           film categories the panel itself named, so a row never invents a
+           section that does not exist in his subscription. */
+        slot('الأعلى تقييمًا', byRate, 'more.html?k=rate&t=' + encodeURIComponent('الأعلى تقييمًا'), 'mix');
+
+        var arIds = catIds(/عربي|عربية|arabic/i);
+        var foIds = catIds(/أجنبي|اجنبي|foreign/i);
+        var pgIds = catIds(/برامج|برنامج|program/i);
+        slot('أفلام عربي حديث', inCats(arIds), 'more.html?k=cat&c=' + encodeURIComponent(Object.keys(arIds).join(',')) + '&t=' + encodeURIComponent('أفلام عربي حديث'), 'film');
+        slot('أفلام أجنبي حديث', inCats(foIds), 'more.html?k=cat&c=' + encodeURIComponent(Object.keys(foIds).join(',')) + '&t=' + encodeURIComponent('أفلام أجنبي حديث'), 'film');
 
         var i;
-        for (i = 0; i < cats.length; i++) {
+        for (i = 0; i < cats.length && used < ROWS; i++) {
           var cid = String(cats[i].category_id);
+          /* وضع الأطفال: القسم اللي مش للعيال مابيتعملوش صف خالص */
           if (window.AYKids && window.AYKids.on() && window.AYKids.adult(cats[i].category_name)) continue;
-          var list = filmsAll.filter(function (x) { return String(x.category_id) === cid; });
-          rowOf(cats[i].category_name, list, 'more.html?k=cat&c=' + encodeURIComponent(cid) + '&t=' + encodeURIComponent(cats[i].category_name), 'film', 4);
+          /* a category already carried by a named row is not repeated here */
+          if (arIds[cid] || foIds[cid] || pgIds[cid]) continue;
+          var list = byNew.filter(function (x) { return String(x.category_id) === cid; });
+          if (list.length < 3) continue;
+          secs[used].className = 'row row--film';
+          queueRow(secs[used], cats[i].category_name, list.slice(0, PER_ROW), 'more.html?k=cat&c=' + encodeURIComponent(cid) + '&t=' + encodeURIComponent(cats[i].category_name));
+          used++;
         }
+        /* then the series categories his panel has, in the panel's own order */
         var sAll = state.sCats || [];
-        for (i = 0; i < sAll.length; i++) {
+        var namedS = {};
+        (function () {
+          var a = progS.concat(animS), q;
+          for (q = 0; q < a.length; q++) namedS[String(a[q].category_id)] = 1;
+        })();
+        for (i = 0; i < sAll.length && used < ROWS; i++) {
           var scid = String(sAll[i].category_id);
+          if (namedS[scid]) continue;
           if (window.AYKids && window.AYKids.on() && window.AYKids.adult(sAll[i].category_name)) continue;
-          var slist = serAll.filter(function (x) { return String(x.category_id) === scid; });
-          rowOf(sAll[i].category_name, slist, 'more.html?k=scat&c=' + encodeURIComponent(scid) + '&t=' + encodeURIComponent(sAll[i].category_name), 'series', 4);
+          var slist = sNew.filter(function (x) { return String(x.category_id) === scid; });
+          if (slist.length < 3) continue;
+          secs[used].className = 'row row--series';
+          queueRow(secs[used], sAll[i].category_name, slist.slice(0, PER_ROW),
+            'more.html?k=scat&c=' + encodeURIComponent(scid) + '&t=' + encodeURIComponent(sAll[i].category_name));
+          used++;
         }
-
         while (used < ROWS) { secs[used].style.display = 'none'; used++; }
 
         /* the hero is a section, not the opening screen: after «وصل حديثًا» and
@@ -1064,6 +1139,82 @@
   window.AYShell.init('home');
   buildShell();
 
+  /* قايمة M3U بتبدأ تتحمّل من أول ما التطبيق يفتح، مش لما يفتح شاشة القنوات:
+     التحميل بياخد ٦+ ثواني (مهلة السيرفر) وكان المستخدم بيستناها كل مرة */
+  (function prefetch() {
+    var tries = 0;
+    (function go() {
+      if (pl && pl.type === 'm3u' && window.AYM3U) { window.AYM3U.load(pl, function () {}); return; }
+      if (++tries < 40) setTimeout(go, 150);
+    })();
+  })();
+
+  /* صف فيه كروت أقل من عرض الشاشة كان بيسيب فراغ كبير على الشمال. الصفوف
+     القصيرة بتتوسّط وكروتها بتكبر لحد ٣٠٠؛ والصفوف اللي بتتمرر بيظهر على
+     طرفها تلاشي بسيط يقول إن فيه كروت تانية. الحساب من المقاس الحقيقي. */
+  /* أسهم ظاهرة على الصفوف اللي بتتمرر: التلاشي لوحده مش بيقول للريموت إن
+     فيه كروت تانية. السهم اللي على الشمال بيكمّل، واللي على اليمين بيرجّع،
+     وبيختفوا لما الصف يبقى في أوله أو آخره. */
+  function rowArrows(t) {
+    if (t.__arrows) return t.__arrows;
+    var row = t.parentNode;
+    if (!row) return null;
+    var head = row.querySelector ? row.querySelector('.row-head') : null;
+    var box = document.createElement('div');
+    box.className = 'row-arrows';
+    function mk(cls, label, dir, path) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'row-arrow ' + cls;
+      b.setAttribute('aria-label', label);
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
+      on(b, 'click', function () {
+        var step = Math.round(t.clientWidth * 0.8);
+        try { t.scrollBy({ left: dir * step, behavior: 'smooth' }); }
+        catch (e) { t.scrollLeft = t.scrollLeft + dir * step; }
+        setTimeout(fitRows, 420);
+      });
+      return b;
+    }
+    var next = mk('is-next', 'كروت أكتر', -1, 'M15 6l-6 6 6 6');   /* شمال */
+    var prev = mk('is-prev', 'كروت قبل كده', 1, 'M9 6l6 6-6 6');   /* يمين */
+    box.appendChild(prev);
+    box.appendChild(next);
+    /* الأسهم في سطر عنوان الصف، مش فوق الكروت: على الكارت كانت بتغطي الاسم */
+    if (head) {
+      var more = head.querySelector('.row-more');
+      if (more) head.insertBefore(box, more); else head.appendChild(box);
+    } else {
+      row.appendChild(box);
+    }
+    t.__arrows = { box: box, next: next, prev: prev };
+    return t.__arrows;
+  }
+
+  function fitRows() {
+    var tracks = $$('.row-track');
+    for (var i = 0; i < tracks.length; i++) {
+      var t = tracks[i];
+      if (t.querySelector('.card-poster.sk')) continue;
+      var over = t.scrollWidth > t.clientWidth + 6;
+      t.classList.toggle('can-scroll', over);
+      t.classList.toggle('is-short', !over);
+      var ar = rowArrows(t);
+      if (!ar) continue;
+      if (!over) { ar.box.style.display = 'none'; continue; }
+      ar.box.style.display = '';
+      var max = Math.max(0, t.scrollWidth - t.clientWidth);
+      /* ٢٠ بكسل سماحية: RTL بيسيب الصف مزحزح شوية عند البداية */
+      var atStart = Math.abs(t.scrollLeft) <= 20;
+      var atEnd = Math.abs(t.scrollLeft) >= max - 20;
+      ar.prev.style.display = atStart ? 'none' : '';
+      ar.next.style.display = atEnd ? 'none' : '';
+    }
+  }
+  on(window, 'resize', function () { setTimeout(fitRows, 180); });
+  on(document, 'scroll', function () { setTimeout(fitRows, 60); }, true);
+
   /* the strip does not advance while he is scrolling: rotating it under his
      finger is work on the main thread for a slide nobody asked for */
   var scrolling = false, scrollT = 0;
@@ -1072,10 +1223,43 @@
     clearTimeout(scrollT);
     scrollT = setTimeout(function () { scrolling = false; }, 500);
   }, true);
+  /* زرار إيقاف/تشغيل للهيرو: كان بيتنقل لوحده ومفيش طريقة توقفه وانت بتقرا */
+  var HPK = 'aytv.hero.pause.v1';
+  var heroPaused = false;
+  try { heroPaused = localStorage.getItem(HPK) === '1'; } catch (e) {}
+  function paintHeroBtn() {
+    var b = document.getElementById('hero-pause');
+    if (!b) return;
+    b.innerHTML = heroPaused
+      ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+    b.setAttribute('aria-label', heroPaused ? 'تشغيل التنقل التلقائي' : 'إيقاف التنقل التلقائي');
+    b.setAttribute('aria-pressed', heroPaused ? 'true' : 'false');
+    b.classList.toggle('is-paused', heroPaused);
+  }
+  (function heroPauseBtn() {
+    var hero = document.getElementById('hero');
+    if (!hero || document.getElementById('hero-pause')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'hero-pause';
+    b.className = 'hero-pause';
+    hero.appendChild(b);
+    paintHeroBtn();
+    on(b, 'click', function () {
+      heroPaused = !heroPaused;
+      try { localStorage.setItem(HPK, heroPaused ? '1' : '0'); } catch (e) {}
+      paintHeroBtn();
+    });
+  })();
+
   var rotate = setInterval(function () {
-    if (!state.pool.length || scrolling || document.hidden) return;
+    if (!state.pool.length || scrolling || document.hidden || heroPaused) return;
     showHero(state.page + 1);
   }, 6500);
+
+  setTimeout(fitRows, 1200);
+  setTimeout(fitRows, 4000);
 
   /* ---------- probe for the measuring harness ---------- */
   window.__cls = 0;

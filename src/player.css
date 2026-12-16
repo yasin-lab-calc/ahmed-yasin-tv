@@ -378,16 +378,123 @@ body.is-locked #video, body.is-locked .bar, body.is-locked #sheet { pointer-even
   background: #000; opacity: 0; pointer-events: none;
 }
 
-/* قائمة القنوات جوه المشغّل: شيت جانبي على اليمين، القناة الحالية متعلّمة */
-.zap-sheet {
-  position: fixed; top: 0; right: 0; bottom: 0; width: min(78vw, 320px); z-index: 60;
-  display: flex; flex-direction: column;
-  background: var(--surface-1); border-left: 1px solid var(--line-2);
-  box-shadow: -18px 0 40px rgba(0,0,0,.45);
+/* ---------- طبقة واجهة المشغّل ---------- */
+.ui-speed, .ui-epsbtn { font-size: 12px; padding: 0 8px; min-width: 38px; }
+.ui-speed b, .ui-epsbtn b { font-weight: 600; }
+.ui-data { font-size: 12px; opacity: .72; margin: -4px 0 6px; padding-inline-start: 4px; }
+body[data-live="1"] .center { justify-content: center; }
+
+/* قايمة الحلقات جوه المشغّل */
+.ui-eps { position: absolute; inset: auto 0 0 0; max-height: 62%; display: flex; flex-direction: column;
+  background: rgba(12, 12, 14, .96); border-top: 1px solid rgba(255, 255, 255, .12); z-index: 40; }
+.ui-eps-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.ui-eps-h b { font-size: 15px; }
+.ui-eps-x { background: none; border: 1px solid rgba(255, 255, 255, .2); color: inherit; border-radius: 999px;
+  padding: 5px 12px; font-size: 12.5px; }
+.ui-eps-list { overflow: auto; padding: 6px 8px 14px; display: grid; gap: 6px; }
+.ui-eps-row { text-align: start; padding: 11px 12px; border-radius: 10px; font-size: 13.5px;
+  background: rgba(255, 255, 255, .06); color: inherit; border: 0; }
+.ui-eps-row.on { background: rgba(212, 175, 55, .22); border: 1px solid rgba(212, 175, 55, .5); }
+
+/* التابلت بالطول: التحكم مايفضلش مفرود بالعرض */
+body[data-orient="portrait"] .center { gap: 22px; }
+body[data-orient="portrait"] .bottom { flex-wrap: wrap; row-gap: 8px; }
+body[data-orient="portrait"] .top { flex-wrap: wrap; row-gap: 6px; }
+body[data-orient="portrait"] .ui-eps { max-height: 54%; }
+
+/* الانتقال لوقت معين */
+.ui-goto b { font-weight: 600; font-size: 13px; }
+.ui-goto-box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; background: rgba(8, 8, 10, .82); z-index: 60; }
+.ui-goto-box > b { font-size: 16px; }
+.ui-goto-row { display: flex; gap: 8px; align-items: center; }
+.ui-goto-in { width: 150px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(255, 255, 255, .08); color: inherit; font-size: 14px; text-align: center; }
+.ui-goto-go { padding: 10px 16px; border-radius: 10px; border: 0; background: rgba(212, 175, 55, .9); color: #111; font-size: 14px; }
+.ui-goto-msg { font-size: 12.5px; opacity: .85; min-height: 16px; }
+
+/* ---------- q37: شريط تقدّم أفقي وترتيب التحكم ---------- */
+.pbar { left: 16px; right: 16px; top: auto; bottom: 58px; width: auto; height: 5px; border-radius: 3px;
+  background: rgba(255, 255, 255, .20); }
+.p-fill { left: 0; right: auto; bottom: 0; top: 0; width: 0%; height: auto; background: var(--gold); }
+.p-dot { left: 0; bottom: 50%; margin: 0 0 0 -7px; width: 14px; height: 14px; }
+.bottom { bottom: 12px; left: 16px; right: 16px; gap: 8px; }
+.bl { gap: 8px; }
+.menu-btn, .bl .rbtn { height: 36px; }
+.vbar { width: 84px; height: 5px; }
+.v-fill { border-radius: 3px; }
+
+body[data-orient="portrait"] .pbar { bottom: 66px; height: 6px; }
+body[data-orient="portrait"] .bottom { bottom: 14px; }
+body[data-orient="portrait"] .cbtn { width: 58px; height: 58px; }
+body[data-orient="portrait"] .cbtn.play { width: 68px; height: 68px; }
+body[data-orient="portrait"] .center { gap: 30px; }
+body[data-orient="portrait"] .vbar { width: 110px; }
+
+/* كاست وDLNA */
+.ui-devbtn b { font-size: 12px; }
+.ui-dev { position: absolute; inset: 0; display: flex; flex-direction: column; background: rgba(8,8,10,.9); z-index: 70; }
+.ui-dev-h { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.1); }
+.ui-dev-h b { font-size: 16px; }
+.ui-dev-x, .ui-dev-stop { border: 1px solid rgba(255,255,255,.22); background: none; color: inherit;
+  border-radius: 999px; padding: 6px 12px; font-size: 12.5px; }
+.ui-dev-st { display: flex; gap: 10px; align-items: center; padding: 10px 16px; font-size: 13px; opacity: .9; }
+.ui-dev-list { overflow: auto; padding: 8px 12px 18px; display: grid; gap: 8px; }
+.ui-dev-row { text-align: start; padding: 13px 14px; border-radius: 12px; border: 0;
+  background: rgba(255,255,255,.07); color: inherit; font-size: 14px; }
+.ui-dev-wait { opacity: .7; font-size: 13px; padding: 8px 4px; }
+
+/* ---------- q38: الوضع الطولي زي يوتيوب ---------- */
+/* q72: في الوضع الطولي المشغّل + الاسم + الزراير بلوك واحد بيتوسّط الشاشة،
+   والفيديو بياخد عرض الشاشة كامل من غير هوامش. --pl-top بتتحسب في player-ui.js
+   من الارتفاع الحقيقي للبلوك، فأي مقاس أو اتجاه بيتظبط لوحده. */
+body[data-orient="portrait"] { --pl-sh: calc(100vw * 9 / 16); --pl-top: 0px; background: #0b0b0d; }
+body[data-orient="portrait"] #stage {
+  position: absolute; top: var(--pl-top); left: 0; right: 0; bottom: auto;
+  height: var(--pl-sh); max-height: 62vh;
 }
-.zap-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 10px; border-bottom: 1px solid var(--line); font-weight: 700; }
-.zap-x { height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--fg); font: inherit; font-size: 12px; }
-.zap-list { overflow-y: auto; padding: 6px 8px 20px; }
-.zap-item { display: block; width: 100%; text-align: start; padding: 11px 12px; margin: 4px 0; border-radius: 10px; border: 0; background: transparent; color: var(--fg); font: inherit; font-size: 13px; }
-.zap-item.is-on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-.zap-n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body[data-orient="portrait"] #stage .video {
+  top: 0; right: 0; bottom: 0; left: 0; border-radius: 0;
+}
+body[data-orient="portrait"] #stage .center { top: 50%; }
+body[data-orient="portrait"] .pbar { bottom: 52px; }
+body[data-orient="portrait"] .bottom { bottom: 8px; }
+.pinfo { display: none; }
+body[data-orient="portrait"] .pinfo {
+  display: block; position: absolute;
+  top: calc(var(--pl-top) + var(--pl-sh)); left: 0; right: 0; bottom: auto;
+  max-height: calc(100vh - var(--pl-top) - var(--pl-sh));
+  padding: 12px 14px 18px; overflow: auto; background: #0b0b0d;
+}
+.pinfo-title { font-size: 15px; font-weight: 600; line-height: 1.5; }
+.pinfo-sub { font-size: 12.5px; opacity: .7; margin-top: 2px; }
+.pinfo-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.pinfo-acts .rbtn { height: 38px; }
+body[data-orient="portrait"] .ui-eps {
+  position: absolute; top: calc(var(--pl-top) + var(--pl-sh)); left: 0; right: 0; bottom: 0; max-height: none; z-index: 45;
+}
+body[data-orient="portrait"] .ui-dev { top: calc(var(--pl-top) + var(--pl-sh)); }
+.pinfo-eps { margin-top: 12px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 10px; }
+.pinfo-eps-h { font-size: 13.5px; font-weight: 600; margin-bottom: 8px; }
+.pinfo-eps-list { display: grid; gap: 6px; }
+
+/* q38 polish: أزرار أوسع، وإخفاء سطر البيانات فوق الفيديو في الوضع الطولي */
+.pinfo-acts .rbtn { padding: 0 12px; min-width: 44px; white-space: nowrap; }
+.pinfo-acts .rbtn b { white-space: nowrap; }
+body[data-orient="portrait"] .ui-data { display: none; }
+.pinfo { scrollbar-width: none; }
+.pinfo::-webkit-scrollbar { width: 0; height: 0; }
+body[data-orient="portrait"] .ui-epsbtn b { font-size: 12px; }
+.pinfo-acts .rbtn { width: auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; }
+.ui-subfile b { font-size: 11.5px; letter-spacing: .5px; }
+
+/* مؤقت النوم */
+.ui-sleep b { font-size: 13px; }
+.ui-sleep-box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; background: rgba(8,8,10,.85); z-index: 60; }
+.ui-sleep-box > b { font-size: 15px; margin-bottom: 4px; }
+.ui-sleep-box button { min-width: 150px; padding: 11px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.08); color: inherit; font-size: 14px; }
+.ui-fav.is-on { color: var(--accent-2, var(--accent)); }

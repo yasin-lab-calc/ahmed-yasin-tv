@@ -183,6 +183,66 @@
       .replace(/\s+/g, '');
   }
 
+  /* فهرس الآيات للبحث: بيتبني مرة واحدة وقت أول بحث، والنص الأصلي مايتغيّرش */
+  var AIDX = null;
+  function ayahIndex() {
+    if (AIDX) return AIDX;
+    var q = window.QURAN_UTHMANI, out = [], i, j, s, a;
+    if (q && q.surahs) {
+      for (i = 0; i < q.surahs.length; i++) {
+        s = q.surahs[i];
+        for (j = 0; j < s.ayahs.length; j++) {
+          a = s.ayahs[j];
+          out.push({ s: s.n, sn: s.name, a: a.n, p: plain(a.t), t: String(a.t) });
+        }
+      }
+    }
+    AIDX = out;
+    return out;
+  }
+
+  function esc(t) {
+    return String(t).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  /* مقتطف من الآية حوالين الكلمة اللي اتكتبت، عشان المستخدم يشوف مكانها */
+  function snippet(ayah, term) {
+    var t = ayah.t, at = -1, i, k;
+    /* البحث في النص المخفّف مش هيبين مكان الكلمة في الأصل، فبندور على أول
+       كلمة من النص اللي فيها حروف البحث */
+    var words = t.split(/\s+/);
+    for (i = 0; i < words.length && at < 0; i++) {
+      if (plain(words[i]).indexOf(term) > -1) {
+        at = i;
+        break;
+      }
+    }
+    if (at < 0) return t.length > 90 ? t.slice(0, 90) + '…' : t;
+    var from = Math.max(0, at - 3), to = Math.min(words.length, at + 6);
+    var pre = from > 0 ? '… ' : '', post = to < words.length ? ' …' : '';
+    k = words.slice(from, to).join(' ');
+    return pre + k + post;
+  }
+
+  var QPOS = 'aytv.qpos.v1';
+
+  /* «كمّل من»: آخر موضع قراءة سجّله القارئ نفسه */
+  function renderResume() {
+    var host = $('#w-resume');
+    if (!host) return;
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(QPOS) || 'null'); } catch (e) { p = null; }
+    if (!p || !p.s || !p.a) { host.innerHTML = ''; host.style.display = 'none'; return; }
+    host.style.display = '';
+    host.innerHTML = '<button class="w-resume" type="button" data-ayah="' + p.s + ':' + p.a + '">' +
+      '<span class="w-resume-ic">' + ic('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/>', 17) + '</span>' +
+      '<span class="w-resume-txt"><span class="w-resume-t">كمّل من سورة ' + esc(p.name || '') + '</span>' +
+      '<span class="w-resume-s">آية ' + num(p.a) + ' · آخر ما قرأت</span></span>' +
+      '<span class="w-row-arrow">' + ic('<path d="M15 5l-7 7 7 7"/>', 14) + '</span></button>';
+  }
+
   function renderQuran() {
     var box = $('#w-qsearch'), term = box ? plain(box.value) : '';
     var h = '', i, s, shown = 0;
@@ -196,21 +256,45 @@
         '<span class="w-row-s">' + s.a + ' · ' + num(s.v) + ' آية</span></span>' +
         '<span class="w-row-arrow">' + ic('<path d="M15 5l-7 7 7 7"/>', 14) + '</span></button>';
     }
-    if (!shown) h = '<p class="w-notice">لا توجد سورة بهذا الاسم أو الرقم.</p>';
+    if (!shown) h = term ? '' : '<p class="w-notice">لا توجد سورة بهذا الاسم أو الرقم.</p>';
+
+    /* البحث في نص الآيات: بيبدأ من ٣ حروف عشان كل حرفين هيرجّعوا مئات */
+    var hits = 0, cap = 40;
+    if (term && term.length >= 3) {
+      var idx = ayahIndex(), i2, ay, rows = '';
+      for (i2 = 0; i2 < idx.length; i2++) {
+        ay = idx[i2];
+        if (ay.p.indexOf(term) < 0) continue;
+        hits++;
+        if (hits > cap) continue;
+        rows += '<button class="w-row w-row-ayah" type="button" data-ayah="' + ay.s + ':' + ay.a + '">' +
+          '<span class="w-num">' + num(ay.a) + '</span>' +
+          '<span class="w-row-txt"><span class="w-row-t">سورة ' + esc(ay.sn) + ' · آية ' + num(ay.a) + '</span>' +
+          '<span class="w-row-s w-ayah-s">' + esc(snippet(ay, term)) + '</span></span>' +
+          '<span class="w-row-arrow">' + ic('<path d="M15 5l-7 7 7 7"/>', 14) + '</span></button>';
+      }
+      if (hits) {
+        h += '<p class="w-sec">في الآيات · <bdi dir="ltr">' + num(hits) + '</bdi>' +
+          (hits > cap ? ' نتيجة، أول <bdi dir="ltr">' + num(cap) + '</bdi>' : ' نتيجة') + '</p>' + rows;
+      }
+    }
+    if (!shown && !hits && term) h = '<p class="w-notice">مفيش سورة ولا آية فيها «' + esc(box.value.trim()) + '».</p>';
     $('#w-list').innerHTML = h;
     var c = $('#w-count');
-    if (c) c.innerHTML = term ? 'عرض <bdi dir="ltr">' + shown + '</bdi> من <bdi dir="ltr">' + QSURAHS.length + '</bdi>' : '';
+    if (c) c.innerHTML = term ? 'عرض <bdi dir="ltr">' + shown + '</bdi> من <bdi dir="ltr">' + QSURAHS.length + '</bdi> سورة' +
+      (hits ? ' · <bdi dir="ltr">' + num(hits) + '</bdi> آية' : '') : '';
   }
 
   function renderRadio() {
     var h = '<p class="w-notice">بث المحطات غير جاهز بعد: الأسماء معروضة، والتشغيل قيد الإعداد.</p>', i;
     for (i = 0; i < RADIO.length; i++) {
       var r = RADIO[i];
-      h += '<button class="w-row w-station' + (r.on ? ' is-on' : '') + '" type="button" data-st="' + i + '">' +
+      /* مش أزرار: البث لسه مش جاهز، فالصفوف معلومات مش زراير بتوعد بحاجة */
+      h += '<div class="w-row w-station' + (r.on ? ' is-on' : '') + '" data-st="' + i + '">' +
         '<span class="w-eq"><i></i><i></i><i></i></span>' +
         '<span class="w-row-txt"><span class="w-row-t">' + r.t + '</span>' +
         '<span class="w-row-s">' + r.s + '</span></span>' +
-        '<span class="w-play">' + ic(r.on ? '<rect x="7" y="5" width="3.5" height="14"/><rect x="13.5" y="5" width="3.5" height="14"/>' : '<path d="M8 5.5v13l11-6.5z"/>', 16) + '</span></button>';
+        '<span class="w-play">' + ic(r.on ? '<rect x="7" y="5" width="3.5" height="14"/><rect x="13.5" y="5" width="3.5" height="14"/>' : '<path d="M8 5.5v13l11-6.5z"/>', 16) + '</span></div>';
     }
     $('#w-list').innerHTML = h;
   }
@@ -294,7 +378,8 @@
   if (PAGE === 'times') renderTimes();
   if (PAGE === 'quran') {
     renderQuran();
-    on($('#w-qsearch'), 'input', renderQuran);
+    renderResume();
+  on($('#w-qsearch'), 'input', renderQuran);
     on($('#w-qsearch'), 'search', renderQuran);
   }
   if (PAGE === 'radio') renderRadio();
@@ -316,7 +401,7 @@
   var body = $('#w-main');
   if (body) on(body, 'click', function (e) {
     var t = e.target;
-    while (t && t !== body && !t.getAttribute('data-go') && !t.getAttribute('data-sura') && !t.getAttribute('data-st')) t = t.parentNode;
+    while (t && t !== body && !t.getAttribute('data-go') && !t.getAttribute('data-sura') && !t.getAttribute('data-ayah') && !t.getAttribute('data-st')) t = t.parentNode;
     if (!t || t === body) return;
     var go = t.getAttribute('data-go');
     if (go) {
@@ -326,6 +411,12 @@
       return;
     }
     if (t.getAttribute('data-sura')) { location.href = 'quran.html?n=' + encodeURIComponent(t.getAttribute('data-sura')); return; }
+    var ay = t.getAttribute('data-ayah');
+    if (ay) {
+      var parts = String(ay).split(':');
+      location.href = 'quran.html?n=' + encodeURIComponent(parts[0]) + '&a=' + encodeURIComponent(parts[1]) + '#a' + encodeURIComponent(parts[1]);
+      return;
+    }
     if (t.getAttribute('data-st')) window.AYShell.toast('غير جاهز بعد');
   });
   var optBody = $('#w-main');

@@ -1,0 +1,86 @@
+/* متعدد الشاشات: أربع شاشات في نفس الوقت، كل واحدة بتشتغل لوحدها.
+   الصوت على شاشة واحدة بس (المختارة)، والباقي مكتوم. */
+/* الشاشة دي بتاخد عرض التلفزيون كله: الشبكة بتتوزّع على الشاشة، مش في عمود.
+   ومفيش قائمة جانبية هنا، فمفيش حشوة شمال بحجمها. */
+.multi.app { max-width: none; }
+@media (min-width: 1100px) {
+  .multi.app.screen { padding-left: var(--pad); }
+}
+/* كل شاشة بنسبة ١٦:٩ بالظبط: العرض هو اللي بيحدد الارتفاع، فمفيش حشو أسود.
+   الترتيب حسب اتجاه الشاشة: بالعرض ٢×٢، بالطول تحت بعض بعرض الشاشة كامل. */
+/* المساحة المتاحة معروفة بالظبط (بعد الهيدر)، والشبكة بتتحسب منها في multi.js
+   فمفيش تمرير ولا قص في أي مقاس أو اتجاه. */
+.mv-main { height: calc(100dvh - var(--h-top, 60px)); overflow: hidden;
+  padding: 8px var(--pad); box-sizing: border-box; }
+.mv-grid { display: grid; gap: 8px; height: 100%; align-content: center;
+  justify-content: center; grid-auto-rows: min-content; }
+.mv-grid.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-aspect-ratio: 1 / 1) {
+  .mv-grid { grid-template-columns: minmax(0, 1fr); }
+  .mv-grid.is-two { grid-template-columns: minmax(0, 1fr); }
+}
+.mv-grid.is-one { grid-template-columns: minmax(0, 1fr); }
+.mv-grid.is-one .mv-tile { display: none; }
+.mv-grid.is-one .mv-tile.is-big { display: block; }
+
+.mv-tile { position: relative; border-radius: 14px; overflow: hidden;
+  background: #08111d; border: 1px solid #24405B; }
+/* العرض والارتفاع بييجوا من multi.js محسوبين على المساحة المتاحة */
+.mv-grid .mv-tile { width: var(--mv-tw, 100%); height: var(--mv-th, auto); }
+.mv-tile.is-active { border-color: #16C7D9; box-shadow: 0 0 0 2px rgba(22,199,217,.35) inset; }
+.mv-video { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; background: #000; display: block; }
+
+.mv-name { position: absolute; inset-inline-start: 8px; bottom: 8px; max-width: calc(100% - 60px);
+  padding: 3px 8px; border-radius: 8px; background: rgba(4,10,18,.72); color: #EAF3F8;
+  font-size: 11.5px; line-height: 1.6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-snd { position: absolute; inset-inline-end: 8px; bottom: 8px; display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 8px; border: 1px solid #34597B;
+  background: rgba(4,10,18,.72); color: #A8BDD4; font-size: 13px; }
+.mv-tile.is-active .mv-snd { color: #16C7D9; border-color: #16C7D9; }
+.mv-big { position: absolute; inset-inline-end: 8px; top: 8px; width: 28px; height: 28px;
+  border-radius: 8px; border: 1px solid #34597B; background: rgba(4,10,18,.72);
+  color: #D2E3F6; font-size: 13px; display: grid; place-items: center; }
+.mv-err { position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+  padding: 12px; color: #A8BDD4; font-size: 12px; background: rgba(6,14,24,.9); }
+
+.mv-hint { flex: 0 0 auto; margin: 0 2px; font-size: 11.5px; line-height: 1.7; color: var(--meta); }
+
+/* ورقة اختيار القنوات */
+.mv-sheet { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,12,.66);
+  display: grid; align-items: end; }
+.mv-sheet-card { background: #0B1626; border-top: 1px solid #24405B; border-radius: 18px 18px 0 0;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); max-height: 82dvh; display: flex; flex-direction: column; gap: 10px; }
+.mv-sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mv-sheet-t { font-size: 14px; font-weight: 700; color: #EAF3F8; }
+.mv-sheet-x { width: 34px; height: 34px; border-radius: 10px; border: 1px solid #34597B;
+  background: #10243A; color: #D2E3F6; font-size: 18px; line-height: 1; }
+.mv-search { width: 100%; min-height: 42px; padding: 0 12px; border-radius: 12px;
+  border: 1px solid #34597B; background: #081426; color: #EAF3F8; font: inherit; }
+.mv-list { overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.mv-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px;
+  border-radius: 10px; border: 1px solid #24405B; background: #0E1F33; color: #EAF3F8;
+  font: inherit; text-align: right; }
+.mv-row.is-on { border-color: #16C7D9; background: #10293c; }
+.mv-row-n { flex: 0 0 auto; min-width: 26px; text-align: center; font-size: 11.5px; color: #A8BDD4; }
+.mv-row-t { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-row-c { flex: 0 0 auto; font-size: 12px; color: #16C7D9; }
+.mv-sheet-bot { display: flex; gap: 8px; }
+.mv-apply { flex: 1; min-height: 46px; border-radius: 12px; border: 0; background: #16C7D9; color: #04221c;
+  font: 800 15px/1 inherit; }
+
+/* على شاشة كبيرة الورقة تبقى نافذة في النص، مش صف ممتد على الشاشة كلها */
+@media (min-width: 720px) {
+  .mv-sheet { align-items: center; justify-items: center; }
+  .mv-sheet-card { width: min(560px, 92vw); border: 1px solid #24405B;
+    border-radius: 18px; max-height: 80dvh; }
+}
+
+/* زرار «جرّب تاني» جوه الشاشة الواقعة */
+.mv-err { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.mv-err .mv-retry {
+  padding: 7px 14px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--fg, #fff); font: inherit; font-size: 12.5px; font-weight: 600;
+}

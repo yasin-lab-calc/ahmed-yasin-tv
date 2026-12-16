@@ -42,6 +42,9 @@
     'display:flex;justify-content:center;padding:0 14px;direction:rtl;',
     'transition:opacity .12s linear}',
     '.sub-layer.is-off,.sub-layer.is-empty{opacity:0}',
+    /* القائمة (المزيد) بتطلع من تحت والشريط كان بيترسم فوقها: السطر بيغطى
+       صفوف القائمة، فيتقفل طول ما القائمة مفتوحة */
+    '.sub-layer.is-behind{opacity:0}',
     '.sub-layer .sub-line{max-width:min(94%,900px);text-align:center;color:#fff;',
     'background:rgba(0,0,0,.62);border-radius:8px;padding:.22em .55em;',
     'font-weight:700;line-height:1.35;text-shadow:0 1px 2px rgba(0,0,0,.9);',
@@ -67,6 +70,8 @@
   var cues = [];
   var loadedUrl = '';
   var lang = '';
+  /* القائمة مفتوحة: السطر بيتقفل، لأن paint() بتعيد كتابة className كل ٢٥٠ms */
+  var sheetOpen = false;
 
   function toSec(t) {
     var m = String(t).replace(',', '.').match(/^(?:(\d+):)?(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?$/);
@@ -118,7 +123,13 @@
     return /(^|\/)media\/sample\.mp4(\?|$)/.test(String(q.src || ''));
   }
 
+  function nativeSubs() {
+    return !!(window.AYNative && typeof window.AYNative.playLocalOptions === 'function');
+  }
+
   function trackUrl(l) {
+    /* المشغّل الأصلي هو اللي بيعرض الترجمة، فمفيش ملف نحمّله في المتصفح */
+    if (nativeSubs()) return '';
     if (q.sub) return q.sub;
     if (isSample()) return 'media/sample.' + (l === 'en' ? 'en' : 'ar') + '.srt';
     return '';
@@ -151,7 +162,7 @@
     var s = settings();
     var on = subsOn(s);
     var cls = 'sub-layer is-' + (s.subSize || 'md') + ' is-' + (s.subPos || 'bottom') +
-      (on ? '' : ' is-off') + (cues.length ? '' : ' is-empty');
+      (on ? '' : ' is-off') + (cues.length ? '' : ' is-empty') + (sheetOpen ? ' is-behind' : '');
     if (cls !== lastClass) { layer.className = cls; lastClass = cls; }
     if (!on) { if (line.textContent) line.textContent = ''; shownIdx = -2; return; }
     if (!cues.length) { if (line.textContent) line.textContent = ''; return; }
@@ -191,15 +202,20 @@
     if (!subsOn(s)) noteEl.textContent = 'الترجمة مقفولة من الإعدادات — افتحها من الإعدادات ← الترجمة.';
     else if (!trackUrl(lang || 'ar')) noteEl.textContent = 'لا توجد ترجمة لهذا البث.';
     else if (!cues.length) noteEl.textContent = 'جارٍ تحميل الترجمة…';
-    else noteEl.textContent = 'الترجمة: ' + (lang === 'en' ? 'English' : 'العربية') + ' · ' + cues.length + ' سطور';
+    else noteEl.textContent = 'الترجمة: ' + (lang === 'en' ? 'English' : 'العربية') + ' · ' + String(cues.length).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }) + ' سطور';
   }
 
   function watchSheet() {
     var sheet = document.getElementById('sheet');
     if (!sheet || !window.MutationObserver) return;
-    new MutationObserver(function () {
-      if (sheet.classList.contains('is-on')) setTimeout(note, 0);
-    }).observe(sheet, { attributes: true, attributeFilter: ['class'] });
+    var sync = function () {
+      sheetOpen = sheet.classList.contains('is-on');
+      layer.classList.toggle('is-behind', sheetOpen);
+      paint(true);
+      if (sheetOpen) setTimeout(note, 0);
+    };
+    new MutationObserver(sync).observe(sheet, { attributes: true, attributeFilter: ['class'] });
+    sync();
   }
 
   /* the player paints its own option list; a click on a track is read here too,
@@ -209,7 +225,11 @@
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('#sheet-opts .opt') : null;
     if (!b) return;
+    /* بس صفوف اللغات في تبويب الترجمة: أي دوسة تانية (الحجم، المكان، رجوع،
+       مسار صوت) كانت بتعمل choose('ar') من جديد وتفضّي السطور وتحمّلها تاني */
+    if ((document.body.getAttribute('data-sheet') || '') !== 'subs') return;
     var v = b.getAttribute('data-v');
+    if (v == null) return;
     if (v === 'off') { cues = []; line.textContent = ''; paint(true); note(); return; }
     if (v === 'English') { choose('en'); return; }
     if (v === 'Arabic') { choose('ar'); return; }
@@ -245,6 +265,9 @@
       var s = settings();
       return { on: subsOn(s), size: s.subSize || 'md', pos: s.subPos || 'bottom',
         lang: lang, cues: cues.length, text: line.textContent,
+        /* اللغات اللي فيه ملف ليها فعلًا للبث الحالي: المشغّل بيعرض
+           اللي موجود بس، ومش بيعرض اختيار لملف مش موجود */
+        tracks: { ar: !!trackUrl('ar'), en: !!trackUrl('en') },
         fontSize: g.getComputedStyle(line).fontSize,
         top: Math.round(layer.getBoundingClientRect().top),
         bottom: Math.round(g.innerHeight - layer.getBoundingClientRect().bottom) };

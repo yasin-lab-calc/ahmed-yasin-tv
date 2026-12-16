@@ -48,7 +48,8 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  padding-bottom: 6px;
+  /* شريط التنقل السفلي عائم فوق الصفحة، فلازم مساحة تحته وإلا آخر صف بيتغطى */
+  padding-bottom: calc(var(--h-tabs) + 26px);
 }
 .scroll::-webkit-scrollbar { display: none; }
 
@@ -430,3 +431,87 @@ body.tv .dw-prof:focus .dw-prof-av { border-color: var(--accent); box-shadow: 0 
 body.kids .sub-card,
 body.kids .dw-profs { display: none !important; }
 body.kids .dw-kids { color: var(--accent); font-weight: 700; }
+
+/* الساعة الكبيرة فى الشريط العلوى: الوقت بالأرقام العربية وتحتيه التاريخ */
+.top-clock { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; margin-inline-end: 8px; }
+.top-clock b { font-size: 15px; font-weight: 700; line-height: 1.05; letter-spacing: .2px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.top-clock i { font-style: normal; font-size: 9px; color: var(--dim); line-height: 1; }
+.top-clock { gap: 0; max-height: calc(var(--h-top) - 10px); overflow: hidden; }
+@media (max-width: 520px) { .top-clock b { font-size: 14px; } .top-clock i { font-size: 8.5px; } }
+/* عدّاد الموضع: القناة الحالية من إجمالى القنوات */
+.lv-pos { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px;
+  background: var(--accent-a14, rgba(56,160,255,.16)); border: 1px solid var(--accent);
+  color: var(--fg); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- الشاشات الكبيرة: سايدبار واحد ثابت شمال، ومفيش شريط سفلى ----------
+   على ١٩٢٠ كان فيه شريط سفلى مكرر مع التنقل الجانبى، والسايدبار كان مستخبى
+   ورا زرار. من ١١٠٠px وطالع: السايدبار ثابت مفتوح، المحتوى بيتزق جنبه،
+   والشريط السفلى بيختفى. */
+@media (min-width: 1100px) {
+  .dock { display: none; }
+  .drawer { transform: none; box-shadow: 0 0 0 1px var(--accent-a14) inset; }
+  .scrim { display: none !important; }
+  .app.screen { padding-left: min(304px, 22vw); }
+  #btn-drawer { display: none; }
+  .top { padding-left: calc(min(304px, 22vw) + 18px); }
+}
+
+/* ريموت التلفزيون: حلقة واحدة بس على العنصر اللي واخد التركيز فعلًا.
+   مفيش كلاس زيادة — عنصر واحد في الصفحة بياخد :focus، يعني حلقة واحدة. */
+a[href]:focus,
+button:focus,
+[tabindex]:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 3px solid #16C7D9 !important;
+  outline-offset: 3px !important;
+  border-radius: 10px;
+}
+
+/* ---------- شاشة تلفزيون: الصفوف بتاخد العرض كله ----------
+   على ١٢٨٠ و١٩٢٠ كان الصف بيسيب فراغ كبير على الشمال (آخر الصف مش بيوصل
+   لآخر الشاشة) والكروت بتتزنق في نص الشاشة. من ١١٠٠px وطالع: الكروت بتتوزّع
+   على عرض الصف، وآخر كارت بيقف عند آخر مسافة من الحرف. */
+@media (min-width: 1100px) {
+  /* خمس كروت في الصف على ١١٠٠ وطالع، وستة على ١٦٠٠ — العرض محسوب من عرض
+     الصف نفسه، فآخر كارت بيقف عند آخر مسافة ومافيش فراغ */
+  .hero-strip > .hero-slot { flex: 1 1 0; min-width: 0; }
+}
+
+
+/* ---------- جولة ١: ١٢٨٠ — الدرج بقى شريط أيقونات ٧٢ ----------
+   قبل كده الدرج كان مفتوح بعرض ٣٠٤ والمحتوى بيتزق جنبه (٩٧٦ بس من ١٢٨٠)
+   فالكروت وصفوف القنوات كانوا بيتقطعوا. دلوقتي: شريط أيقونات ٧٢ ثابت،
+   والمحتوى بياخد ١٢٠٨. الشريط بيتفتح بعرضه الكامل لما الماوس عليه أو لما
+   تركيز الريموت يدخل جواه، وساعتها بيطلع فوق المحتوى مش بيزنقه. */
+@media (min-width: 1100px) {
+  .drawer { width: 72px; padding: 0 6px 10px; transition: width 0.16s ease, padding 0.16s ease; }
+  .drawer .dw-who, .drawer .dw-profs, .drawer .sub-card,
+  .drawer .dw-sep, .drawer .dw-l, .drawer .dw-c { display: none; }
+  .drawer-head { justify-content: center; padding: 14px 0 10px; gap: 0; }
+  .drawer-list { padding: 6px; }
+  .drawer-item { justify-content: center; padding: 0; min-height: 50px; }
+  .drawer-item svg { margin-inline-end: 0; }
+  .app.screen { padding-left: 72px; }
+  .top { padding-left: 18px; }
+
+  .drawer:hover, .drawer:focus-within {
+    width: 304px; padding: 0 12px 12px; z-index: 30;
+    box-shadow: 14px 0 44px rgba(0, 0, 0, 0.6);
+  }
+  .drawer:hover .dw-who, .drawer:focus-within .dw-who { display: flex; }
+  .drawer:hover .dw-profs, .drawer:focus-within .dw-profs { display: flex; }
+  .drawer:hover .sub-card, .drawer:focus-within .sub-card { display: grid; }
+  .drawer:hover .dw-sep, .drawer:focus-within .dw-sep { display: block; }
+  .drawer:hover .dw-l, .drawer:focus-within .dw-l { display: inline; }
+  .drawer:hover .dw-c, .drawer:focus-within .dw-c { display: inline; }
+  .drawer:hover .drawer-head, .drawer:focus-within .drawer-head {
+    justify-content: flex-start; padding: 20px 4px 14px; gap: 10px;
+  }
+  .drawer:hover .drawer-list, .drawer:focus-within .drawer-list { padding: 8px; }
+  .drawer:hover .drawer-item, .drawer:focus-within .drawer-item {
+    justify-content: flex-start; padding: 0 14px;
+  }
+  .drawer:hover .drawer-item svg, .drawer:focus-within .drawer-item svg { margin-inline-end: 12px; }
+}

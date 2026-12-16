@@ -394,6 +394,10 @@
     var it = null, i;
     for (i = 0; i < state.all.length; i++) if (String(state.all[i].id) === String(id)) it = state.all[i];
     if (!it) return;
+    if (it.dev && it.url) {
+      location.href = 'player.html?title=' + encodeURIComponent(it.name || '') + '&src=' + encodeURIComponent(it.url);
+      return;
+    }
     /* the tap is the play button: the player opens and loads the work */
     window.AYShell.openWork({
       id: it.id,
@@ -403,6 +407,13 @@
     });
   }
 
+  /* تغيير القسم بسرعة مايدخلش الشاشة في إعادة رسم متراكمة:
+     آخر اختيار بس هو اللي بيترسم، بعد ١٢٠ms */
+  var renderSoon = (function () {
+    var t = 0;
+    return function () { clearTimeout(t); t = setTimeout(render, 120); };
+  })();
+
   /* ---------- wiring ---------- */
   on($('#cat-chips'), 'click', function (e) {
     var t = e.target;
@@ -410,7 +421,7 @@
     if (!t || t === this) return;
     state.cat = t.getAttribute('data-cat');
     $$('.cat-chip').forEach(function (c) { c.classList.toggle('is-on', c === t); });
-    render();
+    renderSoon();
   });
 
   on($('#cat-sort'), 'click', function (e) {
@@ -432,7 +443,7 @@
     if (cid) {
       state.cat = cid;
       $$('.cat-chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-cat') === cid); });
-      render();
+      renderSoon();
       return;
     }
     var id = t.getAttribute('data-id');
@@ -440,9 +451,9 @@
   });
 
   /* a hold on a card asks for the work's own page; the tap still plays */
-  on($('#cat-grid'), 'pointerdown', function (e) {
+  on(document, 'pointerdown', function (e) {
     var t = e.target;
-    while (t && t !== this && !(t.getAttribute && t.getAttribute('data-id'))) t = t.parentNode;
+    while (t && t !== document.body && !(t.getAttribute && t.getAttribute('data-id'))) t = t.parentNode;
     if (!t || t === this || !window.AYShell.holdToDetails) return;
     var id = t.getAttribute('data-id'), it = null, i;
     for (i = 0; i < state.all.length; i++) if (String(state.all[i].id) === String(id)) it = state.all[i];
@@ -453,10 +464,13 @@
     });
   });
 
-  on($('#cat-grid'), 'click', function (e) {
+  /* على document مش على #cat-grid: السكربت بيتحمّل قبل ما العنصر يتولد،
+     فالمراسي كانت بتتربط على null والكارت مايفتحش من أول دوسة */
+  on(document, 'click', function (e) {
     var t = e.target;
-    while (t && t !== this) {
+    while (t && t !== document) {
       if (t.getAttribute && t.getAttribute('data-id')) { open(t.getAttribute('data-id')); return; }
+      if (t === document.body) return;
       t = t.parentNode;
     }
   });
@@ -761,5 +775,19 @@
     if (age > 600000) { silentBuf = []; fetchOnce(1); }
   } else {
     fetchOnce(1);
+  }
+
+  /* حقل تجربة للمشغّل بملف محلي h264+aac، بيتفتح بـ?devmedia=1 بس.
+     مش بيشتغل في الاستخدام العادي ولا بيأثر على أي حاجة. */
+  if (/[?&]devmedia=1/.test(location.search)) {
+    setTimeout(function () {
+      state.all.unshift({
+        id: 'devmedia1', dev: true, name: 'فيلم تجريبي (ملف محلي)',
+        url: 'media/film.mp4', cover: '', rating: '8.0', year: '2026',
+        cat: (state.all[0] && state.all[0].cat) || '0'
+      });
+      render();
+      document.body.setAttribute('data-devmedia', '1');
+    }, 1500);
   }
 })();

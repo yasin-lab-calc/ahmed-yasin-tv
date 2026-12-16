@@ -87,7 +87,9 @@
     if (!t || t === this) return;
     var id = t.getAttribute('data-id'), ch = null, i;
     for (i = 0; i < state.all.length; i++) if (String(state.all[i].stream_id) === String(id)) ch = state.all[i];
-    if (ch) play(ch);
+    if (!ch) { if (window.AYShell && window.AYShell.toast) window.AYShell.toast('المحطة دي مش موجودة في القايمة'); return; }
+    if (!(ch.cmd || ch.url || ch.stream_icon)) { if (window.AYShell && window.AYShell.toast) window.AYShell.toast('المحطة دي ملهاش رابط بث'); return; }
+    play(ch);
   });
 
   on($('#btn-shuffle'), 'click', function () {

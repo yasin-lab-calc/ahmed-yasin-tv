@@ -133,7 +133,7 @@
         var k = NAMES[i][0], v = pack.t[k];
         if (!v) continue;
         strip += '<div class="pr' + (k === nx ? ' is-next' : '') + '">' +
-          '<b>' + NAMES[i][1] + '</b><span>' + ar(v.text) + ' ' + v.ampm + '</span></div>';
+          '<b>' + NAMES[i][1] + '</b><span class="pr-t"><i>' + ar(v.text) + '</i><i>' + v.ampm + '</i></span></div>';
       }
     }
 

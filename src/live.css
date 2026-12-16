@@ -91,8 +91,7 @@
   aspect-ratio: 16 / 10;
   border-radius: 12px;
   overflow: hidden;
-  /* مش أبيض: المربع كان أبيض، ولما اللوجو مايوصلش كان بيبان مستطيل أبيض فاضي */
-  background: var(--card-2);
+  background: var(--fg);                 /* the light tile the map asks for */
   border: 1px solid rgba(255, 255, 255, 0.07);
   display: grid; place-items: center;
 }
@@ -166,7 +165,8 @@
 
 /* the channel number, when the setting asks for it: small, above the name,
    in the same meta colour so it never competes with the name */
-.ch-num{display:block;font-size:10.5px;line-height:1.4;color:var(--meta);letter-spacing:.4px}
+.ch-num{display:block;align-self:flex-start;font-size:12px;line-height:18px;margin-top:5px;padding:0 7px;border-radius:7px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:var(--meta);letter-spacing:.2px}
 
 /* ---------- the schedule inside the channels screen ---------- */
 .lv-mode { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 999px;
@@ -372,3 +372,37 @@ body[data-chview="rows"] .ch-fav { position: static; grid-column: 3; grid-row: 1
   .lv-sub { gap: 8px; row-gap: 8px; }
   .lv-size { margin-inline-start: auto; }
 }
+
+
+/* على الشاشات الكبيرة البريميو كان بياخد كل العرض وارتفاعه ١٦:٩ من ١٩٢٠px
+   (أكتر من ١٠٠٠px) فقائمة القنوات كانت بتقع تحت الشاشة والشاشة تبان فاضية.
+   سقف للارتفاع بيخلّى القايمة ظاهرة تحت الصورة. */
+@media (min-width: 1100px) {
+  /* جولة ١: ٤٦vh (٣٣١px على ٧٢٠) كانت بتاكل نص الشاشة فصفوف القنوات كانت
+     بتقع تحت الشاشة. ٣٠vh (٢١٦px) بتخلّي صفين تلاتة باينين تحت الصورة. */
+  .lp-frame { max-height: 24vh; }
+  .lp-frame video { object-fit: contain; }
+  .lv-prev { padding-top: 4px; }
+}
+
+/* صف التصنيفات: كان بيتقطع نص شيب عند الطرفين. الشيب الناقص مش بيتشال،
+   بيتلاشى بحواف ناعمة فالصف يبان مقصود مش مقطوع. */
+.lv-cats {
+  scroll-padding-inline: var(--pad);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 26px), transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 26px), transparent 100%);
+}
+
+/* اللوجو وهو بيتحمّل: بلاطة غامقة هادية بدل المربّع الأبيض الفاضى.
+   أول ما الصورة توصل، البلاطة ترجع فاتحة زي الخريطة. */
+.ch-tile.sk { background: var(--surface-1); border-color: var(--line); }
+.ch-tile.sk img { opacity: 0; }
+.ch-tile.sk .ch-letter { display: flex; opacity: .34; }   /* وهو بيتحمّل: الحرف باهت، مش بلاطة فاضية */
+
+/* شريحة آخر قناة */
+.lc-chip { display: flex; align-items: center; gap: 8px; margin: 8px 16px 4px; padding: 9px 12px;
+  border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-2); color: var(--fg);
+  font-size: 13px; text-align: start; }
+.lc-chip .lc-t { font-size: 11.5px; color: var(--meta); }
+.lc-chip .lc-n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-chip .lc-go { font-size: 11.5px; color: var(--accent-2, var(--accent)); }

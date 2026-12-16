@@ -9,6 +9,7 @@
     home: 'home.html', live: 'live.html', films: 'films.html', series: 'series.html',
     guide: 'guide.html', fav: 'favs.html', search: 'search.html', radio: 'radio.html', settings: 'settings.html',
     account: 'account.html',
+    multi: 'multi.html',
     people: 'people.html', pair: 'pair/index.html', install: 'about.html',
     'st-catalog': 'st-catalog.html',
     player: 'player.html'
@@ -122,6 +123,26 @@
   /* every number he reads is Arabic-Indic: a Latin digit in the interface
      reads as a machine talking, and he has said so more than once */
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_DIG.charAt(Number(d)); }); }
+
+  /* الساعة ١٢ ساعة بـ ص/م فى كل الشاشات. الأرقام تتبع لغة الواجهة:
+     عربى هندى فى العربية ولاتينى فى الإنجليزية (قرار أحمد ٥ ديسمبر) */
+  function uiAr() {
+    try {
+      if (document.documentElement && document.documentElement.lang === 'en') return false;
+      if (document.body && document.body.classList && document.body.classList.contains('is-en')) return false;
+    } catch (e) {}
+    return true;
+  }
+  function clock12(d, withSec) {
+    d = d || new Date();
+    var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'ص' : 'م';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    var mm = (m < 10 ? '0' : '') + m;
+    var s = h12 + ':' + mm;
+    if (withSec) { var ss = d.getSeconds(); s += ':' + (ss < 10 ? '0' : '') + ss; }
+    if (uiAr()) return arNum(s) + ' ' + ap;
+    return s + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
   var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
   /* «أضيف حديثًا»: the add date in whatever shape the panel sends it — unix
@@ -459,6 +480,7 @@
     { key: 'guide',  label: 'الجدول' },
     { key: 'fav',    label: 'المفضلة' },
     { key: 'radio',  label: 'الراديو' },
+    { key: 'multi',  label: 'متعدد الشاشات' },
     { key: 'account', label: 'الملف الشخصي' },
     { key: 'search', label: 'قائمتي والبحث' }
   ];
@@ -554,6 +576,7 @@
     if (key === 'people') return '<circle cx="12" cy="9" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/>';
     if (key === 'pair') return '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>';
     if (key === 'install') return '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>';
+    if (key === 'multi') return '<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/>';
     return '';
   }
 
@@ -672,7 +695,7 @@
         /* the facts he needs to know which list this is before switching:
            the kind, the user it signs in with, and when it runs out */
         '<span class="sh-meta">' + (it.type === 'm3u' ? 'M3U' : 'Xtream') +
-          (it.user ? ' · المستخدم <bdi dir="ltr">' + String(it.user) + '</bdi>' : '') +
+          (it.user ? ' · المستخدم <bdi dir="ltr">' + String(it.user).slice(0, 2) + '•••</bdi>' : '') +
           (expDate(it) ? ' · ينتهي ' + expDate(it) : '') + '</span>' +
         (daysLeft(it) ? '<span class="sh-days">' + daysLeft(it) + '</span>' : '') + '</span>' +
         '<button class="sh-edit" type="button" data-editpl="' + it.id + '" aria-label="تعديل">' +
@@ -707,6 +730,14 @@
   var FILM = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 12h18"/></svg>';
   var CHEV = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>';
   var SWAP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>';
+
+  /* زرار القائمة لازم يشتغل في كل صفحة: بعض الشاشات (القرآن/الراديو) ماكانش
+     فيها الربط المباشر فكان الزرار ميت. التفويض ده بيمسك أي صفحة مالهاش ربط */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#btn-drawer') : null;
+    if (!b || b.getAttribute('data-ay-nav') === '1') return;
+    try { toggleDrawer(); } catch (err) {}
+  }, true);
 
   function splitPill() {
     var ham = document.getElementById('btn-drawer');
@@ -1016,8 +1047,49 @@
     document.getElementById('scrim').classList.toggle('is-on', on_);
   }
 
+  /* «مباشر» بيفتح آخر قناة على طول: المستخدم كان بيدوس مباشر فيقابله شاشة
+     قنوات كاملة ويدوس تاني. لو مفيش قناة أخيرة (أو بقالها أكتر من أسبوع)
+     بيروح للقائمة زي الأول. */
+  function lastChannel() {
+    var it = null;
+    try { it = JSON.parse(localStorage.getItem('aytv.lastch.v1') || 'null'); } catch (e) { it = null; }
+    if (!it || !it.id) return null;
+    if (Date.now() - Number(it.ts || 0) > 7 * 24 * 3600 * 1000) return null;
+    return it;
+  }
+  function playerUrlFor(it) {
+    var url = 'player.html?live=1&id=' + encodeURIComponent(it.id) +
+      (it.title ? '&title=' + encodeURIComponent(it.title) : '') +
+      (it.poster ? '&poster=' + encodeURIComponent(it.poster) : '');
+    try {
+      if (window.AYData && window.AYStore && window.AYStore.active()) {
+        var src = window.AYData.liveUrl(window.AYStore.active(), { stream_id: it.id });
+        if (src) url += '&src=' + encodeURIComponent(src);
+      }
+    } catch (e) {}
+    return url;
+  }
+
+  /* «مباشر»: آخر قناة لو موجودة، وإلا أول قناة في القائمة — وفي الحالتين
+     على المشغّل على طول، من غير شاشة قنوات في النص */
+  function liveDirect() {
+    var it = lastChannel();
+    if (it) { location.href = playerUrlFor(it); return true; }
+    if (!window.AYData || !window.AYStore || !window.AYStore.active()) return false;
+    if (window.AYShell && window.AYShell.toast) window.AYShell.toast('بنجيب أول قناة…');
+    try {
+      window.AYData.live(window.AYStore.active(), function (err, list) {
+        if (err || !list || !list.length) { location.href = 'live.html'; return; }
+        var first = list[0];
+        location.href = playerUrlFor({ id: first.stream_id, title: first.name, poster: first.stream_icon });
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
   function go(key) {
     if (!key || key === active) { toggleDrawer(false); toggleSheet(false); return; }
+    if (key === 'live' && liveDirect()) { toggleDrawer(false); toggleSheet(false); return; }
     var path = ROUTES[key];
     if (path) { location.href = path; return; }
     toast('قريبًا');
@@ -1054,9 +1126,8 @@
            there, and nowhere else on any screen */
         var feet = document.querySelectorAll('.st-foot');
         for (var fi = 0; fi < feet.length; fi++) {
-          /* رقم البناء مايبانش للمستخدم: مكانه في لوحة التشخيص والتقرير بس */
-          feet[fi].innerHTML = 'Yasin Play';
-          feet[fi].setAttribute('data-build', String(window.AY_BUILD || '').replace(/[<>&"]/g, ''));
+          feet[fi].innerHTML = 'Yasin Play · نسخة البناء <bdi dir="ltr">' +
+            String(window.AY_BUILD).replace(/[<>&]/g, '') + '</bdi>';
         }
       }
       buildChrome();
@@ -1089,7 +1160,11 @@
       } catch (e) {}
 
       /* one panel at every width: the gradient side panel he picked */
-      on(document.getElementById('btn-drawer'), 'click', function () { toggleDrawer(); });
+      var ham0 = document.getElementById('btn-drawer');
+      if (ham0) {
+        on(ham0, 'click', function () { toggleDrawer(); });
+        ham0.setAttribute('data-ay-nav', '1');
+      }
       on(document.getElementById('scrim'), 'click', function () { toggleDrawer(false); toggleSheet(false); });
       on(window, 'resize', function () {
         var c = document.getElementById('content');
@@ -1194,10 +1269,22 @@
     posterSrc: posterSrc,
     applyPosters: applyPosters,
     holdToDetails: holdToDetails,
-    openWork: openWork,
+    /* المسلسل بيفتح صفحته الأول: القصة والمواسم وقايمة الحلقات، وبعد اختيار
+       حلقة المشغّل. الراوت ده برّه openWork عشان دالة اللايف تفضل زي q31. */
+    openWork: function (it) {
+      if (it && it.kind === 'series' && it.id) {
+        location.href = 'detail.html?id=' + encodeURIComponent(it.id) +
+          '&title=' + encodeURIComponent(it.name || '') +
+          '&poster=' + encodeURIComponent(it.poster || '');
+        return;
+      }
+      return openWork(it);
+    },
     linkBox: linkBox,
     saveCounts: saveCounts,
     arNum: arNum,
+    clock12: clock12,
+    uiAr: uiAr,
     device: DEV,
     /* the settings a screen actually honours read through one place, so a
        switch that saves and a screen that shows are never two different

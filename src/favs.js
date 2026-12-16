@@ -163,7 +163,27 @@
   });
 
   on($('#fv-go'), 'click', function () { location.href = TAB === 'ch' ? 'live.html' : 'films.html'; });
-  on($('#btn-shuffle'), 'click', function () { window.AYShell.toast('الخلط شغال في الشبكات'); });
+  /* الخلط: ترتيب عشوائي حقيقي للشبكة، وضغطة تانية ترجّع الترتيب الأصلي */
+  var shuffled = null;
+  on($('#btn-shuffle'), 'click', function () {
+    var grid = $('#fv-grid');
+    if (!grid) return;
+    var kids = Array.prototype.slice.call(grid.children);
+    if (!kids.length) { window.AYShell.toast('مفيش حاجة تتخلط'); return; }
+    if (shuffled) {
+      kids = shuffled; shuffled = null;
+      window.AYShell.toast('رجّع الترتيب');
+    } else {
+      shuffled = kids.slice();
+      for (var i = kids.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = kids[i]; kids[i] = kids[j]; kids[j] = t;
+      }
+      window.AYShell.toast('اتخلط');
+    }
+    grid.innerHTML = '';
+    for (var k = 0; k < kids.length; k++) grid.appendChild(kids[k]);
+  });
 
   window.__probe = function () {
     var R = function (el) {

@@ -23,6 +23,9 @@
       macAddr: 'عنوان الماك',
       macHint: 'بيتحاول على البوابة، ولو البوابة ما قبلتش التفعيل بالماك بنقولك بصراحة.',
       macName: 'اسم القائمة (اختياري)',
+      macGen: 'كود جهازي',
+      macGenOk: 'ده كود جهازك الثابت. ابعته للمزوّد يفعّله، وبعدها ادخل بيه.',
+      macGenCopy: 'الكود اتنسخ',
       eMacPortal: 'اكتب رابط البوابة زي ما الموزّع باعتها لك.',
       eMacAddr: 'عنوان الماك لازم ١٢ رقم/حرف، زي 00:1A:79:00:00:00.',
       eMacNo: 'البوابة ما قبلتش التفعيل بالماك. التفعيل بالماك بيتطلب إن السيرفر يدعمه — استخدم تاب Xtream ببيانات الدخول.',
@@ -162,6 +165,7 @@
       $('#l-mac-addr').textContent = s.macAddr;
       $('#h-mac-addr').textContent = s.macHint;
       $('#l-mac-name').textContent = s.macName;
+      if ($('#mac-gen')) $('#mac-gen').textContent = s.macGen;
     }
     $('#btn-go').textContent = labels[tab];
     $$('.steps li').forEach(function (li, i) { li.textContent = s.steps[i]; });
@@ -512,6 +516,36 @@
     r.readAsText(f);
   }
 
+  /* كود الجهاز: عنوان MAC ثابت بيتولّد مرة واحدة ويفضل محفوظ.
+     الهدف إن المزوّد يفعّل نفس الجهاز كل مرة من غير ما المستخدم يخترع أرقام. */
+  var DEVKEY = 'aytv.mac.v1';
+  function deviceMac() {
+    var m = '';
+    try { m = localStorage.getItem(DEVKEY) || ''; } catch (e) { m = ''; }
+    if (window.AYMac && window.AYMac.macNorm(m)) return window.AYMac.macNorm(m);
+    var b = [], i, r;
+    b.push('00', '1A', '79');
+    for (i = 0; i < 3; i++) {
+      r = Math.floor(Math.random() * 256).toString(16).toUpperCase();
+      b.push(r.length < 2 ? '0' + r : r);
+    }
+    m = b.join(':');
+    try { localStorage.setItem(DEVKEY, m); } catch (e) {}
+    return m;
+  }
+  function onDeviceCode() {
+    var m = deviceMac();
+    $('#mac-addr').value = m;
+    var copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(m);
+        copied = true;
+      }
+    } catch (e) { copied = false; }
+    setMacStatus('ok', t(copied ? 'macGenCopy' : 'macGenOk'));
+  }
+
   function setMacStatus(kind, text) {
     var el = $('#st-mac');
     if (!el) return;
@@ -598,6 +632,7 @@
 
   on($('#lang'), 'click', function () { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); });
   on($('#btn-go'), 'click', submit);
+  if ($('#mac-gen')) on($('#mac-gen'), 'click', onDeviceCode);
   on($('#f-pick'), 'click', function () { var fi = $('#f-input'); if (fi) fi.click(); });
   on($('#f-input'), 'change', function () { handleFile(this.files && this.files[0]); });
   on($('#btn-cancel'), 'click', cancel);

@@ -106,7 +106,9 @@
         opts: [{ v: 'fit', l: 'ملء' }, { v: 'stretch', l: 'تمديد' }, { v: 'orig', l: 'الأصلي' }] },
       { t: 'كمّل من مكانك', s: 'يفتكر مكان التوقف في الأفلام', ic: IC.clock, type: 'switch', k: 'resume', v: true },
       { t: 'واجهة التشغيل', s: 'طريقة جلب المشغّل للبث', ic: IC.cast, type: 'seg', k: 'streamIface', v: 'm3u8',
-        opts: [{ v: 'm3u8', l: 'HLS' }, { v: 'ts', l: 'MPEGTS' }] }
+        opts: [{ v: 'm3u8', l: 'HLS' }, { v: 'ts', l: 'MPEGTS' }] },
+      { t: 'المشغّل الافتراضي', s: 'الأصلي أولًا ويرجع للمتصفح لو رفض، أو المتصفح على طول', ic: IC.play, type: 'seg', k: 'player', v: 'native',
+        opts: [{ v: 'native', l: 'تلقائي' }, { v: 'browser', l: 'المتصفح' }] }
     ] },
 
     subs: { title: 'الترجمة', sub: 'الترجمة وحجمها ومكانها', rows: [
@@ -126,7 +128,7 @@
       { t: 'قفل بكلمة سر', s: 'بيحمي المحتوى بكود من ٤ أرقام', ic: IC.lock, type: 'action', act: 'pinlock' },
       { t: 'قفل الأطفال', s: 'يخفي الحساب والإعدادات، والخروج بالكود', ic: IC.lock, type: 'action', act: 'kids' },
       { t: 'تغيير كلمة السر', ic: IC.lock, type: 'action', act: 'pin' },
-      { t: 'الأقسام المقفولة', s: 'أقسام تطلب الكود قبل الفتح', ic: IC.grid, type: 'info', mark: 'مش شغال بعد' },
+      { t: 'قفل القنوات', s: 'قنوات تطلب الكود قبل ما تفتح', ic: IC.lock, type: 'action', act: 'chanlock' },
     ] },
 
     backup: { title: 'النسخ الاحتياطي', sub: 'مكان التوقف والمفضلة بيتنقلوا بالملف', rows: [
@@ -136,7 +138,8 @@
     ] },
 
     about: { title: 'حول التطبيق', sub: 'الإصدار والتواصل', rows: [
-      { t: 'Yasin Play', s: 'نسخة البناء 1.0', ic: IC.info, type: 'info' },
+      { t: 'Yasin Play', s: 'بنقرا الإصدار…', ic: IC.info, type: 'info', ver: 1 },
+      { t: 'نسخ معلومات النسخة', s: 'الإصدار والبناء — جاهزة للّصق في رسالة', ic: IC.save, type: 'action', act: 'copyver' },
       { t: 'المالك والمطوّر', s: 'أحمد ياسين', ic: IC.users, type: 'info' },
       { t: 'تواصل واتساب', s: 'يفتح محادثة على نفس الرقم', ic: IC.users, type: 'action', act: 'wa' },
       { t: 'اتصال', s: 'يفتح دايلر التليفون', ic: IC.info, type: 'action', act: 'tel' }
@@ -149,6 +152,7 @@
       { t: 'سجل الأخطاء', ic: IC.list, type: 'go', go: 'logs' },
       { t: 'تصدير تقرير مشكلة', ic: IC.save, type: 'action', act: 'report' },
       { t: 'مسح الكاش', s: 'بيمسح الملفات المؤقتة بس', ic: IC.refresh, type: 'action', act: 'cache' },
+      { t: 'مسح نقط المشاهدة', s: 'بيرجّع «استكمال المشاهدة» فاضي من غير ما يمسح المفضلة', ic: IC.refresh, type: 'action', act: 'clearpos' },
       { t: 'معلومات الشبكة', ic: IC.globe, type: 'go', go: 'net' },
       { t: 'تسجيل الخروج', s: 'تبقى القوائم والمفضلة محفوظة', ic: IC.lock, type: 'action', act: 'logout', danger: true }
     ] },
@@ -190,7 +194,7 @@
     showNums: 1, numFmt: 1, hideOff: 1, streamIface: 1, aspect: 1, epgHours: 1,
     qFont: 1, qBg: 1, qNight: 1, qAyahNums: 1,
     startAt: 1, showHome: 1, bigNames: 1, liveBadge: 1, nameSize: 1 };
-  var WIRED_ACT = { wa: 1, tel: 1, reload: 1, logout: 1, cache: 1, pinlock: 1, pin: 1, kids: 1,
+  var WIRED_ACT = { wa: 1, tel: 1, reload: 1, logout: 1, cache: 1, clearpos: 1, copyver: 1, pinlock: 1, pin: 1, kids: 1, chanlock: 1,
     export: 1, import: 1, report: 1, speed: 1, checklive: 1, epg: 1 };
   function actLive(act) {
     if (!act) return false;
@@ -229,7 +233,7 @@
       '<span class="st-row-ic">' + svg(r.ic || IC.info) + '</span>' +
       '<span class="st-row-txt"><span class="st-row-t">' + r.t +
       (r.mark ? '<span class="st-soon">' + r.mark + '</span>' : (live ? '' : '<span class="st-soon">غير جاهز بعد</span>')) + '</span>' +
-      (r.s ? '<span class="st-row-s">' + r.s + '</span>' : '') + '</span>';
+      (r.s ? '<span class="st-row-s"' + (r.ver ? ' data-ver="1"' : '') + '>' + r.s + '</span>' : '') + '</span>';
 
     if (isSwitch) {
       /* a switch that does nothing is drawn off, never armed */
@@ -254,6 +258,7 @@
   for (var i = 0; i < def0.rows.length; i++) body += rowHTML(def0.rows[i]);
   /* inset card, the same shape the settings index uses */
   $('#st-body').innerHTML = '<div class="st-rows-card">' + body + '</div>';
+  fillVer();
 
   /* the account line stays on every settings page, small, under the title */
   if (pl.user) $('#st-sub').textContent = def0.sub;
@@ -310,6 +315,69 @@
     }
     return out;
   }
+  /* الإصدار الحقيقي: من build.json اللي بيتولد مع الـdist، مش رقم مكتوب بالإيد */
+  var verInfo = null;
+  function loadVer(cb) {
+    if (verInfo) { cb(verInfo); return; }
+    try {
+      fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
+        .then(function (j) {
+          verInfo = { v: String(j && j.version || ''), b: (j && j.build != null ? String(j.build) : ''), batch: String(j && j.batch || ''), stamp: String(j && j.stamp || '') };
+          cb(verInfo);
+        }).catch(function () { cb(null); });
+    } catch (e) { cb(null); }
+  }
+  function verLine(v) {
+    if (!v) return 'مش عارفين نجيب رقم الإصدار';
+    var parts = [];
+    if (v.v) parts.push('إصدار ' + v.v);
+    if (v.b) parts.push('بناء ' + v.b);
+    return parts.join(' · ') || 'مش عارفين نجيب رقم الإصدار';
+  }
+  function fillVer() {
+    var el = $('#st-body [data-ver]');
+    if (!el) return;
+    loadVer(function (v) {
+      var el2 = $('#st-body [data-ver]');
+      if (el2) el2.textContent = verLine(v);
+    });
+  }
+  function doCopyVer() {
+    loadVer(function (v) {
+      var line = 'Yasin Play — ' + verLine(v) + (v && v.batch ? ' · ' + v.batch : '') +
+        ' · ' + (navigator.userAgent || '') + ' · ' + new Date().toISOString();
+      /* السطر بيظهر في الصف نفسه، يبقى حتى لو النسخ اتمنع المستخدم يقدر
+         يحدده وياخده بالإيد */
+      var sub = $('#st-body [data-act="copyver"] .st-row-s');
+      if (sub) sub.textContent = line;
+      var done = function (ok) { if (window.AYShell && window.AYShell.toast) window.AYShell.toast(ok ? 'اتنسخت معلومات النسخة' : 'السطر ظاهر تحت — حدده وانسخه'); };
+      /* الأول الحافظة الحديثة، ولو المنع من الصفحة نستخدم الطريقة القديمة
+         (مربع مخفي + execCommand) عشان النسخ يشتغل على http كمان */
+      var legacy = function () {
+        var ok = false;
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = line;
+          ta.setAttribute('readonly', 'readonly');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) { ok = false; }
+        done(!!ok);
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(line).then(function () { done(true); }, legacy);
+          return;
+        }
+      } catch (e) {}
+      legacy();
+    });
+  }
+
   function doExport() {
     var data = { app: 'Yasin Play', kind: 'backup', ts: new Date().toISOString(), keys: savedKeys() };
     window.AYShell.toast(dl('yasin-play-backup-' + Date.now() + '.json', JSON.stringify(data, null, 1))
@@ -379,12 +447,24 @@
       app: 'Yasin Play', kind: 'report', ts: new Date().toISOString(),
       build: (window.AY_BUILD || ''), ua: navigator.userAgent,
       screen: { w: screen.width, h: screen.height, dpr: window.devicePixelRatio || 1 },
-      host: pl ? pl.host : '', user: pl ? pl.user : '', type: pl ? pl.type : '',
+      host: pl ? pl.host : '', user: pl && pl.user ? (String(pl.user).slice(0, 2) + '•••') : '', type: pl ? pl.type : '',
       settings: (function () { try { return JSON.parse(localStorage.getItem('aytv.settings.v1') || '{}'); } catch (e) { return {}; } })(),
       lock: (function () { try { var l = JSON.parse(localStorage.getItem('aytv.lock.v1') || 'null'); return l ? { on: !!l.on } : null; } catch (e) { return null; } })(),
       exit: (function () { try { return (window.AYExit && window.AYExit.log) ? window.AYExit.log() : null; } catch (e) { return null; } })()
     };
-    window.AYShell.toast(dl('yasin-play-report-' + Date.now() + '.json', JSON.stringify(rep, null, 1))
+    /* التنقيح: أي ظهور حرفي لليوزر أو الباسورد بيتشال من التقرير */
+    var _txt = JSON.stringify(rep, null, 1);
+    try {
+      var _items = (window.AYStore && window.AYStore.list) ? (window.AYStore.list() || []) : [];
+      for (var _i = 0; _i < _items.length; _i++) {
+        var _pl = _items[_i] || {};
+        var _u = String(_pl.user || ''), _p = '';
+        try { _p = String(window.AYStore.password(_pl.id) || ''); } catch (e) { _p = ''; }
+        if (_u) _txt = _txt.split(_u).join(_u.slice(0, 2) + '•••');
+        if (_p) _txt = _txt.split(_p).join('•••');
+      }
+    } catch (e) {}
+    window.AYShell.toast(dl('yasin-play-report-' + Date.now() + '.json', _txt)
       ? 'تم تصدير التقرير' : 'التصدير مش متاح على الجهاز ده');
   }
   function doSpeed() {
@@ -472,6 +552,14 @@
       } else cleaned();
       return;
     }
+    if (act === 'clearpos') {
+      /* نقط التوقف بس: المفضلة والقوائم والإعدادات ماتتلمسش */
+      try { localStorage.removeItem('aytv.pos.v1'); } catch (e) {}
+      try { localStorage.removeItem('aytv.now.v1'); } catch (e) {}
+      if (window.AYShell && window.AYShell.toast) window.AYShell.toast('اتمسحت نقط المشاهدة');
+      return;
+    }
+    if (act === 'copyver') { doCopyVer(); return; }
     if (act === 'export') { doExport(); return; }
     if (act === 'import') { doImport(); return; }
     if (act === 'report') { doReport(); return; }
@@ -485,6 +573,7 @@
       return;
     }
     if (act === 'pin') { location.href = 'lock.html?set=1&change=1'; return; }
+    if (act === 'chanlock') { location.href = 'chanlock.html'; return; }
     if (act === 'kids') {
       var kk = window.AYKids;
       if (kk && kk.on()) { location.href = 'lock.html?kids=off&next=settings.html'; return; }
