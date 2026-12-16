@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T19:56:46Z",
+  "updated": "2026-12-16T21:28:09Z",
   "platforms": {
     "android": {
       "versionCode": 1800,
@@ -10,9 +10,9 @@
       "notes": "1800"
     },
     "web": {
-      "version": "3.9.66",
-      "code": 1695,
-      "notes": "q88 — تصميم صفحة التفاصيل والمواسم",
+      "version": "3.9.67",
+      "code": 1696,
+      "notes": "build 599 — إصلاح أيقونات شريط المشغل وتنظيم صفحة البث الحي",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
       "sha256": "",
       "size": 0
