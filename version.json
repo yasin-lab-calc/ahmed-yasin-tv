@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T18:11:53Z",
+  "updated": "2026-12-16T19:50:36Z",
   "platforms": {
     "android": {
       "versionCode": 1799,
@@ -10,9 +10,9 @@
       "notes": "1799"
     },
     "web": {
-      "version": "3.9.65",
-      "code": 1694,
-      "notes": "5b17024 2104",
+      "version": "3.9.66",
+      "code": 1695,
+      "notes": "q88 — تصميم صفحة التفاصيل والمواسم",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
       "sha256": "",
       "size": 0
