@@ -433,7 +433,7 @@
             n++;
           } catch (e) {}
         }
-        window.AYShell.toast(n ? 'تم الاسترجاع — ' + String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }) + ' حاجة' : 'الملف فاضي');
+        window.AYShell.toast(n ? 'تم الاسترجاع — ' + String(n).replace(/[0-9]/g, function (d) { return String(d); }) + ' حاجة' : 'الملف فاضي');
         if (n) setTimeout(function () { location.reload(); }, 900);
       };
       rd.readAsText(f);

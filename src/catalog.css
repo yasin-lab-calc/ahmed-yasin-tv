@@ -189,3 +189,22 @@
 }
 .cs-track::-webkit-scrollbar { display: none; }
 .cs-track .pc { flex: 0 0 auto; width: 104px; }
+
+/* ---------- صفحة الأفلام/المسلسلات على الشاشات الكبيرة ----------
+   نفس مقياس الرئيسية: عنوان القسم 18px، اسم الكارت 14px، الكارت 172px
+   بدل 104، والشرائح 38px زي صفحة اللايف. الأرقام والخط زي باقي الصفحات. */
+@media (min-width: 900px) {
+  .cat-title { font-size: 32px; height: 40px; line-height: 40px; }
+  .cat-count { font-size: 14px; height: 20px; line-height: 20px; }
+  .cat-sort-lbl { font-size: 13px; }
+  .cat-sort-btn { height: 36px; padding: 0 14px; font-size: 13.5px; }
+  .cat-chip { height: 38px; padding: 0 18px; font-size: 14px; }
+  .cat-sections { gap: 24px; }
+  .cs-head { margin-bottom: 10px; }
+  .cs-name { font-size: 18px; }
+  .cs-count { font-size: 13px; }
+  .cs-more { height: 28px; padding: 0 12px; font-size: 13px; }
+  .cs-track { gap: 16px; padding-top: 4px; padding-bottom: 6px; }
+  .cs-track .pc { width: 172px; }
+  .pc-rate { height: 22px; padding: 0 8px; font-size: 12px; line-height: 22px; top: 8px; left: 8px; }
+}

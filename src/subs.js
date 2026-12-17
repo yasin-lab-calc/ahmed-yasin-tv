@@ -202,7 +202,7 @@
     if (!subsOn(s)) noteEl.textContent = 'الترجمة مقفولة من الإعدادات — افتحها من الإعدادات ← الترجمة.';
     else if (!trackUrl(lang || 'ar')) noteEl.textContent = 'لا توجد ترجمة لهذا البث.';
     else if (!cues.length) noteEl.textContent = 'جارٍ تحميل الترجمة…';
-    else noteEl.textContent = 'الترجمة: ' + (lang === 'en' ? 'English' : 'العربية') + ' · ' + String(cues.length).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }) + ' سطور';
+    else noteEl.textContent = 'الترجمة: ' + (lang === 'en' ? 'English' : 'العربية') + ' · ' + String(cues.length).replace(/[0-9]/g, function (d) { return String(d); }) + ' سطور';
   }
 
   function watchSheet() {

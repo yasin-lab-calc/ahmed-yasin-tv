@@ -529,9 +529,6 @@ body .pinfo-title { display: none; }
 body[data-orient="portrait"] .stage-cap { bottom: 96px; font-size: 15px; }
 body[data-orient="portrait"] .p-dot { width: 18px; height: 18px; margin: 0 0 0 -9px; }
 
-/* ---------- استغلال الشاشة: خيارات الحواف السودة ---------- */
-body[data-fit="zoom"] .video video { transform: scale(1.12); transform-origin: center center; }
-body[data-fit="cover"] .video video { object-fit: cover; }
 
 /* سطر اسم العمل: شريط رفيع فوق شريط التقدم بخلفية متدرجة، مش نص سايب فوق الصورة */
 .stage-cap {

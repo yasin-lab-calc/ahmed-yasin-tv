@@ -120,14 +120,20 @@
     return t ? t.charAt(0) : '•';
   }
 
+  /* 3..10 in words: the Arabic-Indic five and zero are the same shape on a
+     TV at three metres, so the season count is never a bare digit */
+  var WORDS = ['', 'موسم واحد', 'موسمان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
+
   function seasonsText(n) {
     n = Number(n) || 0;
     if (n === 0) return 'موسم واحد';
     if (n === 1) return 'موسم واحد';
     if (n === 2) return 'موسمان';
     /* the count and its noun stay on one line: the pair wraps as a unit, so a
-       card never ends up with a lone «حلقة» on its own line */
-    if (n <= 10) return arNum(n) + '\u00A0مواسم';
+       card never ends up with a lone «حلقة» on its own line.
+       Three to ten are written as words: «٥ مواسم» reads as «٠ مواسم» on the
+       screen, because the Arabic-Indic five looks like a zero. */
+    if (n <= 10) return WORDS[n] + '\u00A0مواسم';
     return arNum(n) + '\u00A0موسم';
   }
 
@@ -367,7 +373,9 @@
   function render() {
     var list = visible();
     var box = sectionsEl();
-    if (state.cat === 'all' && state.all.length) {
+    /* sections need the panel's categories: with none (a failed category
+       call) the grid is the screen, never a hidden grid and an empty box */
+    if (state.cat === 'all' && state.all.length && (state.cats || []).length) {
       if (box) box.hidden = false;
       paintSections();
       var g0 = $('#cat-grid');
@@ -767,7 +775,10 @@
       render();
       document.body.setAttribute('data-cache', 'full');
     });
-    loadCats();
+    /* A warm start paints the shelves only once the category list is in:
+       without it paintSections() has nothing to group by, the grid is hidden
+       and the screen stays empty on every reload. This was the reload bug. */
+    loadCats(function () { render(); });
     /* the screen is already filled from the device: the network is only a
        background refresh, and a slow one changes nothing on screen */
     var age = 0;

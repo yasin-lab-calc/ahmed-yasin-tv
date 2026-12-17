@@ -61,7 +61,7 @@
   }
 
   function arNum(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
+    return String(n).replace(/[0-9]/g, function (d) { return String(d); });
   }
 
   var STAR = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg>';
@@ -273,7 +273,8 @@
     if (m) {
       var bits = [mid.genre || (mid.kind === 'series' ? 'مسلسل' : 'فيلم')];
       if (mid.year) bits.push(String(mid.year));
-      bits.push('★ ' + arNum(mid.rating || '—'));
+      /* التقييم بيتكتب بس لو البانل بعته فعلاً، مش «★ —» */
+      if (mid.rating && String(mid.rating) !== '0') bits.push('★ ' + arNum(mid.rating));
       m.textContent = bits.join(' • ');
     }
     var dots = $$('#hero-dots i');
@@ -834,11 +835,11 @@
           var cb = document.getElementById('continue');
           /* الرسم بيحصل أكتر من مرة (نسخة محفوظة بعدين نسخة جديدة)، فالسطر
              بيتضاف مرة واحدة بس */
-          if (cb && !cb.querySelector('.cont-empty')) {
-            var ce = document.createElement('div');
-            ce.className = 'cont-empty';
-            ce.innerHTML = '<b>لسه مابدأتش حاجة</b><span>أي حاجة تفتحها هتكمّل من مكانها هنا</span>';
-            cb.appendChild(ce);
+          /* الصف الفاضي بيتخفي خالص: مفيش صندوق «لسه مابدأتش حاجة» على
+             الصفحة الرئيسية — حالة فراغ مش محتاجة تبان */
+          if (cb) {
+            var old = cb.querySelector('.cont-empty');
+            if (old && old.parentNode) old.parentNode.removeChild(old);
           }
           secs[used].style.display = 'none';
         }
