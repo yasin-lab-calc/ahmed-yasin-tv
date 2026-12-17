@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T15:46:00Z",
+  "updated": "2026-12-17T15:48:10Z",
   "platforms": {
     "android": {
       "versionCode": 1805,
@@ -10,9 +10,9 @@
       "notes": "1805"
     },
     "web": {
-      "version": "3.9.70",
-      "code": 1699,
-      "notes": "build 635 — q113: إصلاح كيبورد البحث على ١٢٨٠",
+      "version": "3.9.71",
+      "code": 1700,
+      "notes": "build 661 — q121: تصميم السينما وإيماءات اللمس",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
       "sha256": "",
       "size": 0
