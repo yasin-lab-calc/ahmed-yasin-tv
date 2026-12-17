@@ -199,7 +199,6 @@
       /* نص الشاشة كان فاضي أسود تحت الكيبورد. بدل الفراغ: اقتراحات من نفس
          القوائم المحمّلة — بيانات حقيقية بس، مفيش حاجة مخترعة */
       box.innerHTML = sugHTML();
-      document.body.classList.remove('has-results');
       $('#sr-hint').textContent = 'اكتب حرفين على الأقل.';
       $('#sr-hint').style.display = '';
       paintRecent();
@@ -229,28 +228,9 @@
     }
     box.innerHTML = h;
     document.body.setAttribute('data-results', String(total));
-    /* النتائج ظهرت: الكيبورد على الشاشة بيتشال على الشاشات الكبيرة عشان
-       النتائج تاخد الشاشة كلها بدل نصها */
-    document.body.classList.toggle('has-results', total > 0);
   }
 
   var t = 0;
-  /* الكيبورد على الشاشة بيتخفي لما النتائج تظهر، لكن لو المستخدم رجع للخانة
-     عشان يعدّل الكلمة لازم يرجع تاني: التركيز بيفتحه، والخروج بيقفله */
-  function kbOpen(on) { document.body.classList.toggle('kb-open', !!on); }
-  on($('#sr-input'), 'focus', function () { kbOpen(true); });
-  on($('#sr-input'), 'blur', function () { kbOpen(false); });
-  /* الخانة بتاخد الفوكس لوحدها أول ما الصفحة تفتح، فحدث focus مش بيوصل:
-     أي دوسة على الخانة أو على الكيبورد نفسه بترجّعه ظاهر */
-  on(document, 'pointerdown', function (e) {
-    var t = e.target;
-    while (t && t !== document) {
-      if (t.id === 'sr-input' || t.id === 'sr-field' || (t.className && String(t.className).indexOf('sr-keys') === 0)) { kbOpen(true); return; }
-      t = t.parentNode;
-    }
-  });
-  if (document.activeElement && document.activeElement.id === 'sr-input') kbOpen(true);
-
   on($('#sr-input'), 'input', function () {
     state.q = this.value;
     $('#sr-field') ;

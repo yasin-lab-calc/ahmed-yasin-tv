@@ -9,7 +9,7 @@
 
   function $(id) { return document.getElementById(id); }
   function num(x) { var n = parseInt(String(x == null ? '' : x).replace(/[^0-9]/g, ''), 10); return isNaN(n) ? 0 : n; }
-  function ar(x) { return String(x).replace(/[0-9]/g, function (d) { return String(d); }); }
+  function ar(x) { return String(x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }); }
   function skip() { try { return num(localStorage.getItem(SKIP)); } catch (e) { return 0; } }
   function setSkip(v) { try { localStorage.setItem(SKIP, String(v)); } catch (e) {} }
 

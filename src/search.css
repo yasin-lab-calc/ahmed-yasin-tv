@@ -149,32 +149,3 @@
 #sr-results:empty { display: none; }
 .sr-group:first-child { margin-top: 6px; }
 .sr-rec { margin: 0 0 6px; }
-
-/* ---------- صفحة البحث على الشاشات الكبيرة ----------
-   الكيبورد على الشاشة بياخد نص الشاشة على 1280 وفيه كيبورد حقيقي قدام
-   المستخدم: بيتخفي لما المؤشر دقيق (كمبيوتر/لاب)، ويفضل ظاهر على التلفزيون
-   والتابلت (لمس) لأن الريموت مفيهوش حروف. */
-@media (min-width: 900px) and (pointer: fine) {
-  .sr-keys { display: none; }
-}
-@media (min-width: 900px) {
-  .sr-group-title { font-size: 18px; }
-  .sr-group-count { font-size: 13px; }
-  .sr-card-n { font-size: 14px; }
-  .sr-card-m { font-size: 12px; }
-  .sr-hint { font-size: 12.5px; }
-  .sr-row { gap: 18px 14px; }
-}
-@media (min-width: 1100px) {
-  .sr-chans { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 14px; }
-}
-
-/* أول ما النتائج تنزل، الكيبورد بيتشال على الشاشات الكبيرة: النتائج أهم */
-@media (min-width: 900px) {
-  body.has-results .sr-keys { display: none; }
-}
-
-/* رجوع الكيبورد لما المستخدم يدوس على خانة البحث تاني بعد ما النتائج ظهرت */
-@media (min-width: 900px) {
-  body.has-results.kb-open .sr-keys { display: flex; }
-}

@@ -8,7 +8,7 @@
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
   }
   function clear() { try { localStorage.removeItem(KEY); } catch (e) {} }
-  function ar(t) { return String(t == null ? '' : t).replace(/[0-9]/g, function (d) { return String(d); }); }
+  function ar(t) { return String(t == null ? '' : t).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }); }
   function clock(s) {
     s = Math.max(0, Math.floor(Number(s) || 0));
     var m = Math.floor(s / 60), ss = s % 60;

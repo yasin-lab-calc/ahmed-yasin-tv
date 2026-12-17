@@ -119,7 +119,7 @@
   /* His rule: every number in the app is written in Latin digits, including
      inside Arabic text. The helper stays so every screen goes through one
      place, and that place returns the digits unchanged. */
-  var AR_DIG = '0123456789';
+  var AR_DIG = '٠١٢٣٤٥٦٧٨٩';
   /* every number he reads is Arabic-Indic: a Latin digit in the interface
      reads as a machine talking, and he has said so more than once */
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_DIG.charAt(Number(d)); }); }

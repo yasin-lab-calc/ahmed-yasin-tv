@@ -273,7 +273,7 @@
 /* شاشة تلفزيون: الصفوف بتاخد العرض كله. العرض محسوب من عرض الصف نفسه،
    فآخر كارت بيقف عند آخر مسافة ومافيش فراغ على الشمال. */
 @media (min-width: 1100px) {
-  :root { --card-w: calc((100% - 5 * 22px) / 6); }
+  :root { --card-w: calc((100% - 4 * 22px) / 5); }
   /* الكارت اللي لسه ماترسمش بياخد عرضه المقدّر (132px) بدل العرض المحسوب،
      فالصف بيطلع ناقص وبيبان فراغ. على شاشة تلفزيون بنلغي الاختصار ده عشان
      كل الكروت تاخد نفس العرض وتوزّع الصف كله. */
@@ -361,36 +361,3 @@
 }
 @media (min-width: 1100px) { .row-head .row-arrow { width: 34px; height: 34px; } }
 .row-head .row-arrows { margin-inline-start: auto; margin-inline-end: 10px; }
-
-/* ---------- توحيد الرئيسية مع صفحة البث: عناوين وكروت مقروءة من بعيد ---------- */
-@media (min-width: 900px) {
-  .row { margin-top: 24px; }
-  .row-head { height: 32px; }
-  .row-title { font-size: 18px; }
-  .row-more { height: 32px; padding: 0 12px; font-size: 12.5px; }
-  .row-head .row-arrow { width: 32px; height: 32px; }
-  .card-name { font-size: 14px; line-height: 19px; height: 38px; }
-  .hero-slot { max-height: min(36dvh, 360px); }
-}
-
-
-/* ---------- تصحيح: مفيش توسيط للصفوف ----------
-   في RTL الصف لازم يبدأ من اليمين ويمتد للشمال، والفراغ يبقى في الآخر بس.
-   التوسيط اللي كان في جولة ٢ اتشال، ومقاس الكارت بقى واحد في كل الصفوف. */
-.row-track.is-short { justify-content: flex-start; }
-.row-track.is-short .card { flex: 0 0 var(--card-w); max-width: none; }
-@media (min-width: 1100px) {
-  .row-track.is-short .card { max-width: none; }
-}
-
-/* ٥ كروت في الصف على الشاشات الكبيرة: أكبر من ٦ وأوضح للتلفزيون */
-@media (min-width: 1100px) {
-  :root { --card-w: calc((100% - 4 * 22px) / 5); }
-}
-
-/* ---------- وضوح ص/م ----------
-   الحرف لوحده على 12px بيتقري «م» من بعيد (حصل فعلاً في مراجعة الصور)،
-   فالساعة بقت علامة 14px bold، وأوقات الصلاة بقت بالكلمة الكاملة. */
-.greet-clock .clk-ap { font-size: 14px; font-weight: 800; letter-spacing: .3px; }
-.pr .pr-t .pr-ap { font-weight: 600; }
-@media (min-width: 900px) { .pr .pr-t { font-size: 13px; } }

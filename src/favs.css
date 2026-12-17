@@ -95,19 +95,3 @@
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 .fv-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-/* ---------- المفضلة على الشاشات الكبيرة ----------
-   نفس مقياس باقي الصفحات: العنوان 32px، العداد 14px، اسم القناة/العمل 14px،
-   التابات أوضح، والكارت 6 في الصف بدل 7 عشان يبقى بحجم الأفلام. */
-@media (min-width: 900px) {
-  .fv-title { font-size: 32px; height: 40px; line-height: 40px; }
-  .fv-count { font-size: 14px; height: 20px; line-height: 20px; }
-  .fv-name { font-size: 14px; }
-  .fv-tab { font-size: 14.5px; }
-  .fv-tab b { font-size: 13px; }
-  .fv-empty-t { font-size: 18px; }
-  .fv-empty-s { font-size: 14px; }
-}
-@media (min-width: 1100px) {
-  .fv-grid, .fv-works { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 16px; }
-}

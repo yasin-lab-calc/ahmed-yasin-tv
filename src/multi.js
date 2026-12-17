@@ -22,7 +22,7 @@
   var active = 0;
   var big = -1;
 
-  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return String(d); }); }
+  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }); }
   function esc(t) {
     return String(t).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
