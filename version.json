@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T00:30:49Z",
+  "updated": "2026-12-17T00:38:13Z",
   "platforms": {
     "android": {
       "versionCode": 1803,
@@ -10,9 +10,9 @@
       "notes": "1803"
     },
     "web": {
-      "version": "3.9.68",
-      "code": 1697,
-      "notes": "build 606 — تصميم شريط المشغل (زراير ٤٤، شريط تقدم أتخن، اسم العمل فوق الشريط)",
+      "version": "3.9.69",
+      "code": 1698,
+      "notes": "build 633 — q112: تحسين كروت الصفحات والتايتلات وأرقام لاتينية",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
       "sha256": "",
       "size": 0
