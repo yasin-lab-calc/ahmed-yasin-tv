@@ -245,7 +245,7 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   <div class="sub2" style="margin-top:16px;color:#2ee6c5">الطريقة الأولى: من الموبايل (الأسهل)</div>
   <ol class="steps">
     <li>نزّل تطبيق <b>webOS Dev Manager</b> من جوجل بلاي (الزرار تحت)، وخلي الموبايل على نفس الواي فاي بتاع الشاشة.</li>
-    <li>على الشاشة: LG Content Store ← <b>Developer Mode</b> ← سجّل دخول بحساب LG Developer (مجاني) ← فعّل <b>Dev Mode Status</b> ← شغّل <b>Key Server</b>. هيظهرلك IP و Passphrase.</li>
+    <li>على الشاشة: LG Content Store ← <b>Developer Mode</b> ← سجّل دخول بحساب LG Developer (مجاني) ← فعّل <b>Dev Mode Status</b> ← شغّل <b>Key Server</b>. هيظهر لك IP و Passphrase.</li>
     <li>في التطبيق: <b>Add Device</b> ← اكتب الـ IP ← اكتب الـ Passphrase ← افتح <b>Apps</b> ← <b>Install</b> ← اختار ملف الـ IPK اللي نزّلته.</li>
     <li>لو وضع المطوّر قرب يقفل، دوس <b>Extend</b> من التطبيق نفسه.</li>
   </ol>
@@ -318,7 +318,7 @@ function bindCopy(btnId,srcId){var b=document.getElementById(btnId),s=document.g
 bindCopy('copy1','appurl');bindCopy('copy2','apkurl');bindCopy('copy3','a2surl');bindCopy('copy4','ipkurl');
 </script>
 <script>(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var w=j&&j.platforms&&j.platforms.web;if(!w||!w.version)return;var vn=String(w.version||''),vc=(w.code!=null?String(w.code):'');function setT(id,txt){var e=document.getElementById(id);if(e)e.textContent=txt;}setT('vertag',vc?vn+' \u00B7 \u0628\u0646\u0627\u0621 '+vc:vn);setT('verlatest',vn);setT('veropen',vn);setT('reltag',vc?vn+' \u00B7 '+vc:vn);}).catch(function(){});}catch(e){}})();</script>
-  <script src="src/update-bar.js?v=45ff670"></script>
-  <script src="src/tv-focus.js?v=45ff670"></script>
+  <script src="src/update-bar.js?v=aa54f16"></script>
+  <script src="src/tv-focus.js?v=aa54f16"></script>
 </body>
 </html>
