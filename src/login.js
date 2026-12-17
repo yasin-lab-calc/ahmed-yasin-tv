@@ -345,7 +345,7 @@
       }
       var exp = Number(j.user_info.exp_date || 0);
       out.className = 'x-test is-ok';
-      out.textContent = 'الاتصال ناجح' + (exp ? ' — ينتهي ' + (function(d){return String(d.getDate()).replace(/[0-9]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(x))})+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][d.getMonth()]+' '+String(d.getFullYear()).replace(/[0-9]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(x))})})(new Date(exp * 1000)) : '');
+      out.textContent = 'الاتصال ناجح' + (exp ? ' — ينتهي ' + (function(d){return String(d.getDate()).replace(/[0-9]/g,function(x){return String(x)})+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][d.getMonth()]+' '+String(d.getFullYear()).replace(/[0-9]/g,function(x){return String(x)})})(new Date(exp * 1000)) : '');
     });
   }
   on($('#x-test-btn'), 'click', testXtream);

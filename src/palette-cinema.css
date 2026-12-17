@@ -1,0 +1,89 @@
+/* palette سينما: أسود فحمي + ذهبي */
+:root {
+  --bg: #0A0A0D;
+  --bg-2: #101014;
+  --surface-1: #16161C;
+  --surface-2: #1D1D25;
+  --surface-3: #262631;
+  --line: #2B2B36;
+  --line-2: #3A3A47;
+  --line-3: #4E4E5E;
+  --tint-1: #1A1408;
+  --accent: #E7B44C;
+  --accent-2: #F3D488;
+  --accent-3: #B98A2F;
+  --accent-soft: rgba(231,180,76,0.16);
+  --accent-a0: rgba(231,180,76,0.0);
+  --accent-a3: rgba(231,180,76,0.03);
+  --accent-a5: rgba(231,180,76,0.05);
+  --accent-a7: rgba(231,180,76,0.07);
+  --accent-a10: rgba(231,180,76,0.1);
+  --accent-a12: rgba(231,180,76,0.12);
+  --accent-a13: rgba(231,180,76,0.13);
+  --accent-a14: rgba(231,180,76,0.14);
+  --accent-a15: rgba(231,180,76,0.15);
+  --accent-a16: rgba(231,180,76,0.16);
+  --accent-a18: rgba(231,180,76,0.18);
+  --accent-a20: rgba(231,180,76,0.2);
+  --accent-a22: rgba(231,180,76,0.22);
+  --accent-a30: rgba(231,180,76,0.3);
+  --accent-a32: rgba(231,180,76,0.32);
+  --accent-a35: rgba(231,180,76,0.35);
+  --accent-a38: rgba(231,180,76,0.38);
+  --accent-a40: rgba(231,180,76,0.4);
+  --accent-a42: rgba(231,180,76,0.42);
+  --accent-a45: rgba(231,180,76,0.45);
+  --accent-a50: rgba(231,180,76,0.5);
+  --accent-a55: rgba(231,180,76,0.55);
+  --accent-a60: rgba(231,180,76,0.6);
+  --bg-a0: rgba(10,10,13,0.0);
+  --bg-a15: rgba(10,10,13,0.15);
+  --bg-a45: rgba(10,10,13,0.45);
+  --bg-a55: rgba(10,10,13,0.55);
+  --bg-a60: rgba(10,10,13,0.6);
+  --bg-a66: rgba(10,10,13,0.66);
+  --bg-a72: rgba(10,10,13,0.72);
+  --bg-a78: rgba(10,10,13,0.78);
+  --bg-a80: rgba(10,10,13,0.8);
+  --surface-a55: rgba(22,22,28,0.55);
+  --surface-a62: rgba(22,22,28,0.62);
+  --surface-a72: rgba(22,22,28,0.72);
+  --surface-a78: rgba(22,22,28,0.78);
+  --surface-a92: rgba(22,22,28,0.92);
+  --surface-a94: rgba(22,22,28,0.94);
+  --surface-a96: rgba(22,22,28,0.96);
+  --fg: #FFFFFF;
+  --fg-2: #EDE6DA;
+  --fg-3: #CFC6B6;
+  --meta: #9C948A;
+  --dim: #7A736A;
+  --err: #E8736B;
+  --ok: #6FBF9A;
+
+  /* One family, three notes: blue is the app, violet is films, a light red is
+     live and the marks that have to be seen first. Every gradient below is
+     built from these three, so nothing on a screen is a colour nobody chose. */
+  --violet: #C9913F;
+  --violet-2: #E8BE7A;
+  --rose: #D9534A;
+  --rose-2: #F08A80;
+  --violet-a10: rgba(201,145,63,0.10);
+  --violet-a16: rgba(201,145,63,0.16);
+  --violet-a24: rgba(201,145,63,0.24);
+  --rose-a10: rgba(217,83,74,0.10);
+  --rose-a16: rgba(217,83,74,0.16);
+  --rose-a24: rgba(217,83,74,0.24);
+
+  /* the page itself: navy at the top, violet in the middle, night at the foot */
+  --grad-app: radial-gradient(130% 78% at 50% 0%, #221A10 0%, #16130F 36%, #0E0D0C 68%, #070708 100%);
+  /* the hero: blue into violet, a breath of rose at the corner */
+  --grad-hero: linear-gradient(160deg, rgba(231,180,76,0.22) 0%, rgba(201,145,63,0.10) 46%, rgba(0,0,0,0.42) 100%);
+  --grad-film: linear-gradient(270deg, rgba(201,145,63,0.18) 0%, rgba(201,145,63,0.06) 48%, rgba(201,145,63,0) 100%);
+  --grad-series: linear-gradient(270deg, rgba(231,180,76,0.16) 0%, rgba(231,180,76,0.05) 48%, rgba(231,180,76,0) 100%);
+  --grad-live: linear-gradient(270deg, rgba(217,83,74,0.20) 0%, rgba(217,83,74,0.06) 48%, rgba(217,83,74,0) 100%);
+  --grad-mix: linear-gradient(270deg, rgba(201,145,63,0.18) 0%, rgba(231,180,76,0.07) 46%, rgba(217,83,74,0) 100%);
+  /* the card face: a soft wash so a poster sits on something, not on black */
+  --grad-card: linear-gradient(160deg, rgba(231,180,76,0.16) 0%, rgba(20,19,17,0.0) 50%, rgba(0,0,0,0.30) 100%);
+}
+
+html body { background-image: var(--grad-app); background-repeat: no-repeat; background-attachment: fixed; }

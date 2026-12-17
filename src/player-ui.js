@@ -18,7 +18,7 @@
   var SER = q.ser || '';
 
   function ar(text) {
-    return String(text == null ? '' : text).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
+    return String(text == null ? '' : text).replace(/[0-9]/g, function (d) { return String(d); });
   }
   function vid() { return document.querySelector('#video video') || document.querySelector('video'); }
 
@@ -77,7 +77,7 @@
   sbtn.innerHTML = '<b>' + arDigits(SPEEDS[si]) + '×</b>';
   /* الأرقام عربية في الواجهة العربية: «×١٫٢٥» مش «×1.25» */
   function arDigits(v) {
-    return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); })
+    return String(v).replace(/[0-9]/g, function (d) { return String(d); })
       .replace(/\./g, '٫');
   }
 

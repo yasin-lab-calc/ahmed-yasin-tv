@@ -10,7 +10,7 @@
 
   /* Latin digits, by his rule: the clock, the date and the prayer times all
      read in the same digits as the rest of the app */
-  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return String(d); }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
   function settings() {
@@ -113,11 +113,18 @@
     return 'مساء الخير';
   }
 
+  /* ص/م على 12px بتتقري «م» من بعيد، فالساعة في الهيدر بقت علامة أعرض وأكبر
+     (14px bold) بدل حرف رفيع */
   function clockText(now) {
     var h = now.getHours(), m = now.getMinutes();
     var h12 = h % 12; if (h12 === 0) h12 = 12;
-    return ar(h12) + ':' + ar(pad(m)) + ' ' + (h < 12 ? 'ص' : 'م');
+    return ar(h12) + ':' + ar(pad(m)) + ' <span class="clk-ap">' + (h < 12 ? 'ص' : 'م') + '</span>';
   }
+
+  /* أوقات الصلاة بالكلمة الكاملة: «5:10 صباحًا» بدل «5:10 ص»، عشان تتقرا من
+     آخر أوضة. الظهر «ظهرًا» والعصر «عصرًا» والمغرب والعشاء «مساءً». */
+  var AMPM_WORD = { fajr: 'صباحًا', sunrise: 'صباحًا', dhuhr: 'ظهرًا', asr: 'عصرًا',
+    maghrib: 'مساءً', isha: 'مساءً' };
 
   function paint() {
     var now = new Date();
@@ -133,7 +140,7 @@
         var k = NAMES[i][0], v = pack.t[k];
         if (!v) continue;
         strip += '<div class="pr' + (k === nx ? ' is-next' : '') + '">' +
-          '<b>' + NAMES[i][1] + '</b><span class="pr-t"><i>' + ar(v.text) + '</i><i>' + v.ampm + '</i></span></div>';
+          '<b>' + NAMES[i][1] + '</b><span class="pr-t"><i>' + ar(v.text) + '</i><i class="pr-ap">' + (AMPM_WORD[k] || v.ampm) + '</i></span></div>';
       }
     }
 

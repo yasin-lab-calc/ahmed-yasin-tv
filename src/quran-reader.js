@@ -29,7 +29,7 @@
   function num(n) {
     var t = String(n);
     if (LATIN) return t;
-    return t.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
+    return t.replace(/[0-9]/g, function (d) { return String(d); });
   }
 
   function param(k) {

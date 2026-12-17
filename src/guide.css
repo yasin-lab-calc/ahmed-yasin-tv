@@ -230,9 +230,9 @@ body.tv .g-prog.has-bell b { padding-left: 22px; }
 
 /* زرار «الآن» في شريط الشرائح */
 .g-now-btn { flex: 0 0 auto; height: 28px; padding: 0 12px; border-radius: 999px;
-  border: 1px solid var(--accent); background: rgba(56,160,255,.14); color: var(--fg);
+  border: 1px solid var(--accent); background: rgba(231,180,76,.14); color: var(--fg);
   font-size: 12px; font-weight: 600; }
-.g-now-btn.is-on { background: var(--accent); color: #08111f; }
+.g-now-btn.is-on { background: var(--accent); color: #0A0A0D; }
 
 /* على ١٢٨٠: البريفو على جنب والجدول جنبه، بدل فراغ في نص الشاشة */
 @media (min-width: 1100px) {
