@@ -306,6 +306,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p);background:#fff;bo
           <input id="f-load" type="file" accept=".json,application/json">
         </label>
       </div>
+      <div class="lockednote">المشروع بيطلع وفيه GitHub Actions جاهز: كل push بيبني الـAPK ويوقّعه وينزّله في Releases تلقائيًا — من غير أي بناء يدوي.</div>
       <div class="lockednote">سطر حقوق المولد (Yasin Apps — المهندس أحمد ياسين) بيتحط تلقائيًا في كل تطبيق، في شاشة «عن التطبيق» وفي فوتر القائمة، ومش جزء من بيانات العميل — يعني مش بيتشال ولا بيتعدّل من الإعدادات.</div>
       <div id="exportOut" class="export-out"></div>
     </section>
@@ -942,7 +943,12 @@ name.replace(/&/g, '&amp;').replace(/'/g, "\\'") + '</string>\n</resources>\n' }
 
   files.push({ path: 'app/src/main/assets/app/index.html', data: buildAppHtml(cfg) });
 
+  files.push({ path: 'signing/key.properties', data:
+'# كلمة سر مفتاح التوقيع الخاص بهذا التطبيق (مفتاح ذاتي التوقيع للتثبيت المباشر).\n' +
+'# غيّرها لو حبيت، بس لازم تفضل ثابتة: لو اتغيّرت، مفيش تحديث فوق نسخة متثبتة.\n' +
+'storePassword=' + (cfg.keyPass || 'yasin-' + Math.random().toString(36).slice(2, 10)) + '\n' });
   files.push({ path: 'build.sh', data: buildScript(pkg) });
+  files.push({ path: '.github/workflows/build-apk.yml', data: workflowFile(cfg, pkg) });
   files.push({ path: 'README.md', data: readme(cfg, pkg, name) });
   return files;
 }
@@ -973,14 +979,17 @@ function buildScript(PKG) { return '#!/usr/bin/env bash\n' +
 '"$BT/d8" --lib "$JAR" --min-api 21 --output "$OUT/dex" $(find "$OUT/classes" -name "*.class")\n' +
 '( cd "$OUT/dex" && zip -q ../base.apk classes.dex )\n' +
 '"$BT/zipalign" -f 4 "$OUT/base.apk" "$OUT/aligned.apk"\n' +
-'KS="${KEYSTORE:-keystore.jks}"\n' +
+'KS="${KEYSTORE:-signing/keystore.jks}"\n' +
+'mkdir -p "$(dirname "$KS")"\n' +
+'[ -f signing/key.properties ] && . ./signing/key.properties\n' +
+'KS_PASS="${KS_PASS:-${storePassword:-yasin12345}}"\n' +
 'if [ ! -f "$KS" ]; then\n' +
 '  echo "توليد مفتاح توقيع جديد: $KS"\n' +
 '  keytool -genkeypair -keystore "$KS" -alias app -keyalg RSA -keysize 2048 -validity 10000 \\\n' +
-'    -storepass "${KS_PASS:-yasin12345}" -keypass "${KS_PASS:-yasin12345}" \\\n' +
+'    -storepass "$KS_PASS" -keypass "$KS_PASS" \\\n' +
 '    -dname "CN=Yasin Apps, OU=Apps, O=Yasin, L=Cairo, C=EG"\n' +
 'fi\n' +
-'"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:${KS_PASS:-yasin12345}" \\\n' +
+'"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$KS_PASS" \\\n' +
 '  --out "$OUT/app-release.apk" "$OUT/aligned.apk"\n' +
 '"$BT/apksigner" verify "$OUT/app-release.apk"\n' +
 'echo "تم: $OUT/app-release.apk ($(du -h "$OUT/app-release.apk" | cut -f1))"\n'; }
@@ -994,6 +1003,12 @@ function readme(cfg, pkg, name) {
 '```bash\nANDROID_SDK=$HOME/android-sdk ./build.sh\n# الناتج: build/app-release.apk\n```\n\n' +
 '**الطريقة ٢ — Android Studio:** افتح المجلد، ثم Build > Build APK(s).\n\n' +
 '**الطريقة ٣ — Gradle:** `gradle assembleRelease` (يحتاج Gradle 8+ و JDK 17).\n\n' +
+'## بناء تلقائي على GitHub (بدون أي بناء يدوي)\n\n' +
+'المشروع فيه `.github/workflows/build-apk.yml`: أول ما تعمل push على main، GitHub بيبني الـAPK، ' +
+'بيوقّعه بنفس المفتاح، وبيحطه في Releases كملف جاهز للتحميل. أول مرة بيعمل مفتاح التوقيع ويحفظه في ' +
+'`signing/keystore.jks` جوه المستودع، وبعد كده بيستخدمه كل مرة.\n\n' +
+'لو عايز المفتاح يفضل بره الكود: حطّه base64 في سر اسمه `KEYSTORE_BASE64` في إعدادات المستودع.\n\n' +
+'**نصيحة:** خلي المستودع Private لو المفتاح محفوظ جواه.\n\n' +
 '## المفتاح\n\n' +
 '`build.sh` بيولّد مفتاح توقيع `keystore.jks` أول مرة. **احتفظ بيه**: لو ضاع، مفيش تحديث فوق نسخة متثبتة.\n' +
 'خزنه في مكانين (Drive + نسخة محلية).\n\n' +
@@ -1072,6 +1087,87 @@ function configJson(cfg) {
     packageId: packageId(cfg),
     sections: cfg.sections
   }, null, 2);
+}
+
+/* ===== GitHub Actions: بناء وإصدار APK تلقائي ===== */
+function workflowFile(cfg, pkg) {
+  var name = safeJavaString(cfg.appName || 'App').replace(/"/g, '');
+  var owner = safeJavaString(cfg.owner || 'Yasin Apps').replace(/"/g, '');
+  return [
+    'name: بناء APK وإصداره',
+    '',
+    '# كل مرة تتعدّل فيها بيانات التطبيق وتعمل push، الـAPK بيتبني ويتوقّع ويتنزل في Releases تلقائيًا.',
+    '# مفيش أي حاجة تتعمل بإيدك بعد كده.',
+    '',
+    'on:',
+    '  push:',
+    '    branches: [ main, master ]',
+    '  workflow_dispatch:',
+    '',
+    'permissions:',
+    '  contents: write',
+    '',
+    'jobs:',
+    '  build:',
+    '    runs-on: ubuntu-latest',
+    '    steps:',
+    '      - name: سحب الكود',
+    '        uses: actions/checkout@v4',
+    '',
+    '      - name: جافا 17',
+    '        uses: actions/setup-java@v4',
+    '        with:',
+    '          distribution: temurin',
+    '          java-version: "17"',
+    '',
+    '      - name: أدوات أندرويد',
+    '        run: |',
+    '          set -e',
+    '          # الـrunner بييجي فيه أندرويد SDK جاهز؛ بننزّل بس المنصة وأدوات البناء اللي محتاجينها',
+    '          SDKMANAGER="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)"',
+    '          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true',
+    '          "$SDKMANAGER" "platforms;android-34" "build-tools;35.0.0"',
+    '',
+    '      - name: مفتاح التوقيع',
+    '        run: |',
+    '          set -e',
+    '          mkdir -p signing',
+    '          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then',
+    '            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > signing/keystore.jks',
+    '            echo "استخدمت المفتاح المحفوظ في الأسرار"',
+    '          elif [ ! -f signing/keystore.jks ]; then',
+    '            . ./signing/key.properties',
+    '            keytool -genkeypair -keystore signing/keystore.jks -alias app \\',
+    '              -keyalg RSA -keysize 2048 -validity 10000 \\',
+    '              -storepass "$storePassword" -keypass "$storePassword" \\',
+    '              -dname "CN=' + name + ', O=' + owner + ', C=EG"',
+    '            git config user.name "github-actions[bot]"',
+    '            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
+    '            git add signing/keystore.jks',
+    '            git commit -m "مفتاح توقيع التطبيق (تلقائي) [skip ci]" || true',
+    '            git push || true',
+    '            echo "اتعمل مفتاح جديد واتحفظ في المستودع"',
+    '          else',
+    '            echo "المفتاح موجود في المستودع — هنوقّع بيه زي كل مرة"',
+    '          fi',
+    '',
+    '      - name: بناء APK',
+    '        env:',
+    '          VERSION_CODE: ${{ github.run_number }}',
+    '          VERSION_NAME: 1.0.${{ github.run_number }}',
+    '        run: ANDROID_SDK="$ANDROID_HOME" bash build.sh',
+    '',
+    '      - name: نشر الإصدار',
+    '        uses: softprops/action-gh-release@v2',
+    '        with:',
+    '          tag_name: v${{ github.run_number }}',
+    '          name: "' + name + ' — إصدار v${{ github.run_number }}"',
+    '          files: build/app-release.apk',
+    '          body: |',
+    '            نسخة مبنية تلقائيًا من بيانات التطبيق.',
+    '            اسم الحزمة: ' + pkg,
+    ''
+  ].join('\n');
 }
 
 
