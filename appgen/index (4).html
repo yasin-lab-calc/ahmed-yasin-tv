@@ -1,0 +1,1625 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yasin Apps — مولّد التطبيقات</title>
+<style>
+:root{
+  --p:#1E5AA8; --p2:#164780; --soft:#eaf1fb; --line:#dde5f1;
+  --ink:#15213a; --muted:#64748b; --bg:#f3f6fb; --card:#fff; --gold:#c8891a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic',Arial,sans-serif;font-size:14px;line-height:1.5}
+h1,h2,h3,p{margin:0}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+
+.top{background:linear-gradient(140deg,var(--p),var(--p2));color:#fff;padding:14px 18px}
+.top-in{max-width:1500px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mark{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.brand h1{font-size:18px}
+.brand p{font-size:12px;opacity:.85;margin-top:2px}
+.badges{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:4px 10px;border-radius:999px}
+.badge.ok{background:rgba(255,255,255,.95);color:var(--p);font-weight:700;border-color:transparent}
+
+.wrap{max-width:1500px;margin:0 auto;padding:16px;display:grid;grid-template-columns:212px minmax(0,1fr) 432px;gap:16px;align-items:start}
+
+.menu{position:sticky;top:16px}
+.menu nav{background:var(--card);border-radius:16px;padding:8px;box-shadow:0 3px 12px rgba(20,40,80,.06);border:1px solid var(--line)}
+.menu nav a{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:11px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;margin-bottom:2px}
+.menu nav a span{width:22px;height:22px;border-radius:7px;background:var(--soft);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:0 0 auto}
+.menu nav a.on{background:var(--soft);color:var(--p)}
+.menu nav a:active{transform:scale(.98)}
+.menu-foot{margin-top:12px;background:var(--card);border-radius:16px;padding:12px;border:1px solid var(--line)}
+.menu-foot p{font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+
+.form{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line);box-shadow:0 3px 12px rgba(20,40,80,.05);scroll-margin-top:16px}
+.card h2{font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card h2 b{width:24px;height:24px;border-radius:8px;background:var(--p);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.hint{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6}
+label{display:block;font-size:12.5px;font-weight:600;color:#334155;margin-bottom:10px}
+input[type=text],input[type=tel],input[type=url],select,textarea{
+  display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--p);background:#fff;box-shadow:0 0 0 3px rgba(30,90,168,.1)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.presets span{font-size:12px;color:var(--muted)}
+.chipbtn{border:1px solid var(--line);background:#fbfcfe;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--p)}
+.chipbtn:active{transform:scale(.96)}
+
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sw{width:34px;height:34px;border-radius:11px;border:2px solid transparent;box-shadow:0 1px 4px rgba(20,40,80,.15)}
+.sw.on{border-color:var(--ink)}
+.colorline{display:flex;align-items:center;gap:10px}
+.colorline input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:2px;margin-top:5px}
+#colorCode{font-size:12px;color:var(--muted);margin-top:5px}
+.logoprev{display:flex;align-items:center;gap:12px;margin-top:4px}
+.logo-box{width:56px;height:56px;border-radius:16px;background:var(--soft);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;overflow:hidden;border:1px solid var(--line)}
+.logo-box img{width:100%;height:100%;object-fit:cover}
+
+.sec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fbfcfe}
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sec-head input[type=text]{margin-top:0}
+.sec-head .ic{width:44px;flex:0 0 auto}
+.sec-head .tools{display:flex;gap:4px;flex:0 0 auto}
+.iconbtn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:13px;color:#475569;display:flex;align-items:center;justify-content:center}
+.iconbtn:active{transform:scale(.94)}
+.item{display:grid;grid-template-columns:1fr 92px 34px 34px;gap:8px;margin-bottom:7px;align-items:center}
+.item .nm,.item .pr{margin-top:0}
+.item .rm{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#b42318;font-size:15px}
+.itemdesc{grid-column:1/-1}
+.itemdesc input{margin-top:0}
+.addrow{display:grid;grid-template-columns:1fr 64px auto;gap:8px;margin-top:6px}
+.addrow input{margin-top:0}
+.paste{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:10px}
+.paste summary{font-size:12.5px;font-weight:600;color:var(--p);cursor:pointer}
+.paste textarea{margin-top:8px}
+.paste .btn{margin-top:8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--p);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-size:13.5px;font-weight:700;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--soft);color:var(--p)}
+.btn.sm{padding:7px 12px;font-size:12px}
+.btn.big{padding:14px 18px;font-size:15px}
+.btn.wide{width:100%}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+.compare-out{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.cmp{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfcfe}
+.cmp-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cmp-head b{font-size:14px}
+.cmp-head .score{margin-inline-start:auto;background:var(--soft);color:var(--p);font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px}
+.bars{display:grid;gap:5px;margin:8px 0}
+.bar{display:grid;grid-template-columns:64px 1fr 30px;gap:8px;align-items:center;font-size:11.5px;color:var(--muted)}
+.bar i{height:7px;border-radius:999px;background:#e6ecf6;display:block;overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--p);border-radius:999px}
+.cmp p{font-size:12px;color:var(--muted);line-height:1.6}
+.cmp .price{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.spec{display:flex;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.spec:last-child{border-bottom:0}
+.spec .n{color:var(--p);font-weight:800}
+.spec .why{color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.5}
+.notes{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--p);line-height:1.7}
+
+.export-btns{display:flex;gap:10px;flex-wrap:wrap}
+.export-out{margin-top:12px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.export-out b{color:var(--ink)}
+.pagefoot{font-size:11.5px;color:var(--muted);padding:4px 2px 30px}
+
+.phone{position:sticky;top:16px}
+.phone-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12.5px;font-weight:700;color:#334155}
+.sizes{margin-inline-start:auto;display:flex;gap:4px;background:#e9eef7;border-radius:10px;padding:3px}
+.sizebtn{border:0;background:none;border-radius:8px;padding:4px 9px;font-size:11.5px;color:var(--muted);font-weight:700}
+.sizebtn.on{background:#fff;color:var(--p);box-shadow:0 1px 3px rgba(20,40,80,.12)}
+.device{background:#0f172a;border-radius:26px;padding:10px;box-shadow:0 16px 40px rgba(20,40,80,.18);width:100%;max-width:430px;box-sizing:border-box}
+.device iframe{display:block;width:100%;height:720px;border:0;border-radius:18px;background:#fff}
+.phone-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+
+@media (max-width:1200px){
+  .wrap{grid-template-columns:1fr;gap:14px}
+  .menu{position:static}
+  .menu nav{display:flex;gap:6px;overflow-x:auto;padding:6px}
+  .menu nav a{white-space:nowrap;margin:0}
+  .menu-foot{display:none}
+  .phone{position:static;order:-1}
+  .device{max-width:100%}
+  .device iframe{height:600px}
+}
+@media (max-width:640px){
+  .wrap{padding:10px}
+  .card{padding:13px;border-radius:15px}
+  .row2{grid-template-columns:1fr}
+  .item{grid-template-columns:1fr 74px 32px 32px}
+  .device iframe{height:540px}
+}
+
+/* منتقي رمز القسم */
+.iconpick{display:flex;flex-wrap:wrap;gap:6px;padding:8px;margin:0 0 10px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.iconpick[hidden]{display:none}
+.iconpick .ip{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fbfcfe;display:flex;align-items:center;justify-content:center;color:#334155}
+.iconpick .ip:active{transform:scale(.94);background:var(--soft);color:var(--p)}
+.pickbtn{color:var(--p)}
+.pickbtn svg,.iconpick .ip svg{width:18px;height:18px}
+
+.lockednote{font-size:11.5px;color:#7a5b12;background:#fdf3dc;border:1px solid #f2dfae;border-radius:12px;padding:10px 12px;line-height:1.7;margin-top:10px}
+
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="mark">ي</div>
+      <div>
+        <h1>Yasin Apps</h1>
+        <p>مولّد التطبيقات · من فكرة إلى APK جاهز، بدون كود</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge ok">يعمل بدون إنترنت</span>
+      <span class="badge">بلا حدود بناء</span>
+      <span class="badge">بلا حساب أو اشتراك</span>
+      <span class="badge">v1 · كتالوج</span>
+      <span class="badge" id="catalogDate">قاعدة المنافسين</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <aside class="menu">
+    <nav id="menu">
+      <a href="#s-basic" class="on"><span>١</span> البيانات الأساسية</a>
+      <a href="#s-look"><span>٢</span> الشعار واللون</a>
+      <a href="#s-items"><span>٣</span> الأقسام والعناصر</a>
+      <a href="#s-contact"><span>٤</span> التواصل والعنوان</a>
+      <a href="#s-compare"><span>٥</span> المقارنة والمواصفات</a>
+      <a href="#s-export"><span>٦</span> التوليد والتحميل</a>
+    </nav>
+    <div class="menu-foot">
+      <p>كل حاجة بتتحسب على الجهاز نفسه. مفيش سيرفر، مفيش حساب، مفيش مفتاح.</p>
+      <button class="btn ghost sm" id="btnReset">ابدأ من جديد</button>
+    </div>
+  </aside>
+
+  <main class="form">
+
+    <section id="s-basic" class="card">
+      <h2><b>١</b> البيانات الأساسية</h2>
+      <p class="hint">اسم التطبيق هو اللي هيظهر على الشاشة وتحت الأيقونة.</p>
+      <label>اسم التطبيق
+        <input id="f-name" type="text" placeholder="مثال: مطعم أبو خليل" maxlength="40">
+      </label>
+      <label>جملة تعريفية قصيرة
+        <input id="f-tagline" type="text" placeholder="مثال: مشويات على الفحم · توصيل لكل المنصورة" maxlength="70">
+      </label>
+      <div class="row2">
+        <label>نوع التطبيق
+          <select id="f-type">
+            <option value="catalog">كتالوج / قائمة (منتجات أو خدمات أو أسعار)</option>
+            <option value="calc" disabled>حاسبة (قريبًا)</option>
+            <option value="note" disabled>مذكرة (قريبًا)</option>
+            <option value="quiz" disabled>كويز (قريبًا)</option>
+            <option value="gallery" disabled>معرض صور (قريبًا)</option>
+            <option value="guide" disabled>دليل / بطاقة نشاط (قريبًا)</option>
+          </select>
+        </label>
+        <label>الأرقام داخل التطبيق
+          <select id="f-digits">
+            <option value="latin">إنجليزي (1 2 3)</option>
+            <option value="arabic">عربي (١ ٢ ٣)</option>
+          </select>
+        </label>
+      </div>
+      <div class="presets">
+        <span>جرّب نموذج جاهز:</span>
+        <button class="chipbtn" data-preset="restaurant">مطعم</button>
+        <button class="chipbtn" data-preset="lab">معمل تحاليل</button>
+        <button class="chipbtn" data-preset="shop">متجر موبايلات</button>
+        <button class="chipbtn" data-preset="pharmacy">صيدلية</button>
+        <button class="chipbtn" data-preset="realestate">عقارات</button>
+        <button class="chipbtn" data-preset="services">خدمات وصيانة</button>
+      </div>
+    </section>
+
+    <section id="s-look" class="card">
+      <h2><b>٢</b> الشعار واللون</h2>
+      <p class="hint">اللون الأساسي بيمشي على الهيدر والأزرار والشرائط. الألوان المقترحة متناسقة مع بعضها.</p>
+      <div class="swatches" id="swatches"></div>
+      <label class="colorline">لون مخصص
+        <input id="f-color" type="color" value="#1E5AA8">
+        <span id="colorCode" dir="ltr">#1E5AA8</span>
+      </label>
+      <div class="row2">
+        <label>شعار (صورة PNG/JPG)
+          <input id="f-logo" type="file" accept="image/*">
+        </label>
+        <label>أو حرف واحد للشعار
+          <input id="f-letter" type="text" maxlength="2" placeholder="ي">
+        </label>
+      </div>
+      <div class="logoprev">
+        <div class="logo-box" id="logoPreview">ي</div>
+        <button class="btn ghost sm" id="btnClearLogo">مسح الصورة واستخدام الحرف</button>
+      </div>
+    </section>
+
+    <section id="s-items" class="card">
+      <h2><b>٣</b> الأقسام والعناصر</h2>
+      <p class="hint">كل قسم بيظهر كشريط، وكل عنصر بيظهر كارت بصورة واسم وسعر. الصور اختيارية.</p>
+      <div id="sections"></div>
+      <div class="addrow">
+        <input id="newSectionName" type="text" placeholder="اسم قسم جديد… مثال: المشويات">
+        <input id="newSectionIcon" type="text" placeholder="رمز" maxlength="2" value="🍽">
+        <button class="btn" id="btnAddSection">أضف قسم</button>
+      </div>
+      <details class="paste">
+        <summary>لصق سريع لعناصر كثيرة (كل سطر: اسم | سعر | وصف)</summary>
+        <textarea id="pasteArea" rows="5" placeholder="كباب | 180 | لحمة بلدي على الفحم&#10;فراخ مشوية | 140 | نص فرخة"></textarea>
+        <button class="btn ghost sm" id="btnPaste">أضف للقسم المحدد</button>
+      </details>
+    </section>
+
+    <section id="s-contact" class="card">
+      <h2><b>٤</b> التواصل والعنوان</h2>
+      <p class="hint">رقم الواتساب هو اللي هيشتغل من زر الواتساب العائم ومن كل عنصر.</p>
+      <div class="row2">
+        <label>رقم واتساب (بكود الدولة)
+          <input id="f-wa" type="tel" inputmode="numeric" placeholder="201067345171" dir="ltr">
+        </label>
+        <label>رقم تليفون (اختياري)
+          <input id="f-phone" type="tel" inputmode="numeric" placeholder="01067345171" dir="ltr">
+        </label>
+      </div>
+      <label>اسم صاحب التطبيق
+        <input id="f-owner" type="text" placeholder="أحمد ياسين" maxlength="40">
+      </label>
+      <label>العنوان
+        <input id="f-address" type="text" placeholder="المنصورة · شارع الجيش" maxlength="80">
+      </label>
+      <label>رابط الخريطة (اختياري — لو فاضي هيتبني من العنوان)
+        <input id="f-map" type="url" placeholder="https://maps.app.goo.gl/…" dir="ltr">
+      </label>
+    </section>
+
+    <section id="s-compare" class="card">
+      <h2><b>٥</b> المقارنة والمواصفات</h2>
+      <p class="hint">المحرك بياخد نوع تطبيقك ويطلع أقرب ٣ منافسين ودرجة لكل واحد في التصميم والمميزات والتنظيم، ويحوّلها لمواصفات. القاعدة مدمجة وتشتغل أوفلاين.</p>
+      <button class="btn" id="btnCompare">حلّل وقارن</button>
+      <div id="compareOut" class="compare-out"></div>
+    </section>
+
+    <section id="s-export" class="card">
+      <h2><b>٦</b> التوليد والتحميل</h2>
+      <p class="hint">ملف الإعدادات بيتحفظ وتقدر ترجع تحمّله تاني. مشروع الأندرويد كامل وجاهز للبناء.</p>
+      <div class="export-btns">
+        <button class="btn big" id="btnZip">تحميل مشروع أندرويد (ZIP)</button>
+        <button class="btn ghost" id="btnCfg">تحميل ملف الإعدادات (JSON)</button>
+        <label class="btn ghost filebtn">تحميل إعدادات محفوظة
+          <input id="f-load" type="file" accept=".json,application/json">
+        </label>
+      </div>
+      <div class="lockednote">سطر حقوق المولد (Yasin Apps — المهندس أحمد ياسين) بيتحط تلقائيًا في كل تطبيق، في شاشة «عن التطبيق» وفي فوتر القائمة، ومش جزء من بيانات العميل — يعني مش بيتشال ولا بيتعدّل من الإعدادات.</div>
+      <div id="exportOut" class="export-out"></div>
+    </section>
+
+    <footer class="pagefoot">
+      <p>مولّد تطبيقات ياسين — النسخة الأولى. النوع الوحيد الشغال دلوقتي: كتالوج/قائمة. باقي الأنواع في المسار.</p>
+    </footer>
+  </main>
+
+  <aside class="phone">
+    <div class="phone-head">
+      <span>معاينة حقيقية</span>
+      <div class="sizes">
+        <button class="sizebtn on" data-size="390">390</button>
+        <button class="sizebtn" data-size="360">360</button>
+        <button class="sizebtn" data-size="412">412</button>
+      </div>
+    </div>
+    <div class="device" id="device">
+      <iframe id="preview" title="معاينة التطبيق" sandbox="allow-scripts allow-popups allow-forms"></iframe>
+    </div>
+    <p class="phone-note" id="previewNote">المعاينة هي نفس الملف اللي جوه الـAPK بالحرف.</p>
+  </aside>
+
+</div>
+
+<script>
+
+/* ===== catalog.js ===== */
+/* كتالوج المنافسين المدمج — يعمل بدون إنترنت.
+   الأسعار وحالة APK من صفحات رسمية اتقريت ١٩/١٢/٢٠٢٦.
+   درجات التصميم/المميزات/التنظيم تقدير تحليلي من ٥، مش رقم رسمي من الشركة. */
+var CATALOG = {
+  updated: '2026-12-19',
+  builders: [
+    { id:'lovable', name:'Lovable', price:'مجاني بكريدت محدود · Pro 25$ · Business 50$', apk:'لا', offline:'لا', design:5, features:5, org:4, types:['catalog','calc','note','quiz','gallery','guide'],
+      note:'بيبني Expo/React Native وينشر على المتاجر، مفيش تحميل APK مباشر. محتاج حساب آبل ٩٩$ أو جوجل ٢٥$.', src:'lovable.dev/pricing' },
+    { id:'bolt', name:'Bolt.new', price:'مجاني ١ مليون توكن/شهر · Pro 25$', apk:'لا', offline:'لا', design:4, features:4, org:3, types:['catalog','calc','note','quiz','gallery','guide'],
+      note:'ويب سريع ووضع Expo، مفيش زرار APK خالص.', src:'bolt.new/pricing' },
+    { id:'flutterflow', name:'FlutterFlow', price:'مجاني (مشروعين) · Basic 29–39$ · Pro 60–80$', apk:'بعد الدفع', offline:'لا', design:5, features:5, org:4, types:['catalog','calc','note','quiz','gallery','guide'],
+      note:'تحميل الـAPK والكود مدفوع، مكتوب صريح في جدول الباقات.', src:'flutterflow.io/pricing' },
+    { id:'thunkable', name:'Thunkable', price:'مجاني · Accelerator 18–19$ · Builder 37–59$', apk:'نعم في المجاني', offline:'جزئي', design:3, features:3, org:3, types:['catalog','calc','note','quiz','gallery','guide'],
+      note:'بيدي APK مجاني بس لينك التحميل بيخلص بعد ٧٢ ساعة. النشر على المتاجر مدفوع.', src:'thunkable.com/pricing' },
+    { id:'kodular', name:'Kodular', price:'مجاني · Premium 3.99 يورو', apk:'نعم مجاني', offline:'نعم', design:2, features:3, org:2, types:['catalog','calc','note','quiz','gallery','guide'],
+      note:'APK مجاني بلا حدود بناء، بس بلوكات وتصميم قديم، والعربي ضعيف.', src:'kodular.io/pricing' },
+    { id:'appinventor', name:'MIT App Inventor', price:'مجاني تمامًا', apk:'نعم', offline:'نعم', design:2, features:2, org:2, types:['catalog','calc','note','quiz','gallery','guide'],
+      note:'بلا حدود وبلا فلوس، تصميم بدائي.', src:'appinventor.mit.edu' },
+    { id:'glide', name:'Glide', price:'مجاني · Basic 25$ · Plus 50$', apk:'لا', offline:'لا', design:4, features:4, org:5, types:['catalog','guide'],
+      note:'PWA بس، مفيش APK ولا متاجر، ومحتاج جداول أونلاين.', src:'glideapps.com/pricing' },
+    { id:'adalo', name:'Adalo', price:'مجاني (بناء وتجربة) · Builder 30–65$', apk:'بعد الدفع', offline:'لا', design:4, features:3, org:3, types:['catalog','note','guide'],
+      note:'النشر على المتاجر مدفوع، والتطبيق بيقرأ من قاعدة بيانات أونلاين.', src:'adalo.com/pricing' },
+    { id:'bubble', name:'Bubble', price:'مجاني (اختبار على الجهاز فقط) · Starter 32$', apk:'لا في المجاني', offline:'لا', design:4, features:5, org:3, types:['catalog','guide'],
+      note:'قوي للمعقّد، بناء الموبايل مدفوع، مفيش APK أوفلاين.', src:'bubble.io/pricing' },
+    { id:'rork', name:'Rork', price:'تصميم مجاني · Starter 17–20$', apk:'غير موثّق', offline:'لا', design:4, features:4, org:3, types:['catalog','calc','note','quiz','gallery','guide'],
+      note:'بينشر على المتاجر؛ مفيش تحميل APK موثّق.', src:'rork.com/pricing' },
+    { id:'pwabuilder', name:'PWABuilder', price:'مجاني (مايكروسوفت)', apk:'نعم موقّع', offline:'نعم', design:1, features:1, org:1, types:['catalog','guide'],
+      note:'بيلف موقع PWA في APK موقّع بلا حدود، بس محتاج التطبيق مستضاف أونلاين وشريط العنوان بيفضل.', src:'pwabuilder.com' },
+    { id:'appsgeyser', name:'AppsGeyser', price:'مجاني', apk:'نعم فورًا', offline:'جزئي', design:2, features:1, org:1, types:['catalog','guide'],
+      note:'APK فورًا من رابط، تصميم بسيط وقيود وإعلانات.', src:'appsgeyser.com' },
+    { id:'appypie', name:'Appy Pie (عربي)', price:'معاينة مجانية · Basic 16$ · Platinum 60$', apk:'بعد الدفع', offline:'لا', design:3, features:4, org:3, types:['catalog','calc','note','quiz','gallery','guide'],
+      note:'قوالب عربية RTL، بس APK بعد الدفع و٥٠ تحميل تطبيق في الشهر كحد أقصى.', src:'appypie.com/pricing' },
+    { id:'andromo', name:'Andromo', price:'24–42$ شهريًا', apk:'نعم', offline:'جزئي', design:3, features:2, org:2, types:['catalog','guide'],
+      note:'مفيش مجاني حقيقي، قوالب محتوى وإعلانات.', src:'andromo.com/pricing' },
+    { id:'median', name:'Median.co', price:'مجاني بعلامة مائية · Starter 229$ + 179$/سنة', apk:'نعم', offline:'لا', design:2, features:2, org:2, types:['catalog','guide'],
+      note:'بيلف موقع في تطبيق، غالي، وعلامة مائية في المجاني.', src:'median.co/pricing' },
+    { id:'tatbeek', name:'تطبيق Tatbeek (مصري)', price:'1,500 / 2,000 / 3,500 / 6,900 ج.م دفعة واحدة', apk:'نعم', offline:'لا', design:4, features:4, org:4, types:['catalog','calc','note','quiz','gallery','guide'],
+      note:'أقوى منافس محلي: ٢٢٤ قالب، دفع فودافون كاش، حجم ٢٢ ميجا، والتطبيق بيقرأ من لوحتهم أونلاين، وإعادة البناء ٥ مرات في باقة 1,500.', src:'tatbeek.app/pricing' },
+    { id:'waai', name:'واعي نت', price:'خدمة تنفيذ (تسليم ٧ أيام)', apk:'نعم', offline:'لا', design:3, features:3, org:3, types:['catalog','guide'],
+      note:'وكالة تنفيذ مش مولّد — بتدفع وتستنى.', src:'waai.net' }
+  ],
+  references: [
+    { id:'talabat', name:'طلبات (Talabat)', type:'catalog', design:5, features:5, org:5,
+      note:'بحث فوري، أقسام أفقية، كارت صنف بصورة وسعر، سلة، واتساب/دعم. أحسن تنظيم قائمة في السوق المصري.', src:'تطبيق حقيقي' },
+    { id:'elmenus', name:'إلمينوس (Elmenus)', type:'catalog', design:4, features:4, org:5,
+      note:'قوائم مطاعم بأقسام وسعر واضح، صور كبيرة، وتنظيم قوي للفئات.', src:'تطبيق حقيقي' },
+    { id:'carrefour', name:'كارفور مصر', type:'catalog', design:3, features:5, org:4,
+      note:'كتالوج ضخم بالبحث والفلاتر؛ التنظيم جيد بس الشاشة زحمة.', src:'تطبيق حقيقي' },
+    { id:'yasin-lab-calc', name:'حاسبة ياسين لاب', type:'calc', design:4, features:5, org:4,
+      note:'قائمة يمين بأسماء، أقسام ملونة، ونتيجة فوق الزرار — قواعده هو مطبقة.', src:'تطبيق من تصميمه' },
+    { id:'google-keep', name:'Google Keep', type:'note', design:4, features:4, org:4,
+      note:'مذكرة سريعة بألوان وتثبيت وبحث؛ مفيش تصدير مستقل.', src:'تطبيق حقيقي' },
+    { id:'kahoot', name:'Kahoot', type:'quiz', design:4, features:4, org:3,
+      note:'كويز بأزرار كبيرة وتغذية لمس واضحة؛ محتاج نت.', src:'تطبيق حقيقي' },
+    { id:'google-photos', name:'Google Photos', type:'gallery', design:4, features:5, org:4,
+      note:'معرض بشبكة صور وتكبير سلس؛ مرتبط بحساب.', src:'تطبيق حقيقي' }
+  ]
+};
+
+/* محرك المقارنة: فكرة → أقرب ٣ منافسين + درجة + مواصفات مقترحة */
+function compareIdea(cfg) {
+  var type = cfg.type || 'catalog';
+  var pool = CATALOG.builders.filter(function (b) { return b.types.indexOf(type) >= 0; });
+  var refs = CATALOG.references.filter(function (r) { return r.type === type; });
+  function total(o) { return o.design * 0.4 + o.features * 0.4 + o.org * 0.2; }
+  var top = pool.slice().sort(function (a, b) { return total(b) - total(a); }).slice(0, 3);
+  var topRefs = refs.slice().sort(function (a, b) { return total(b) - total(a); }).slice(0, 3);
+  var best = top[0];
+  var gaps = [];
+  top.forEach(function (b) {
+    var g = [];
+    if (b.apk === 'لا') g.push('مفيش APK');
+    if (b.offline === 'لا') g.push('محتاج إنترنت');
+    if (g.length) gaps.push(b.name + ': ' + g.join(' و'));
+  });
+  var specs = [
+    { title: 'بحث فوري داخل كل الأقسام', why: 'موجود في ' + topRefs.map(function (r) { return r.name; }).join(' و') + ' — وأول حاجة بتفرق في القوائم الكبيرة.' },
+    { title: 'أقسام كشرائط أفقية فوق القائمة', why: 'تنظيم ' + (topRefs[0] ? topRefs[0].name : 'المنافس') + ' هو الأعلى تقييمًا في التنظيم.' },
+    { title: 'كارت لكل عنصر: صورة + اسم + سعر', why: 'أساس أي كتالوج محترم؛ السعر لازم يبان من غير ما يفتح العنصر.' },
+    { title: 'زر واتساب جوه العنصر نفسه', why: 'دي حاجة مفيش ولا مولّد أجنبي بيعملها، وهي أهم قناة بيع في مصر.' },
+    { title: 'يعمل بدون إنترنت بالكامل', why: 'كل المنصات المقارنة (وTatbeek كمان) تطبيقها بيقرأ من لوحة أونلاين؛ إحنا البيانات جوه الملف.' }
+  ];
+  var notes = [];
+  if (best) {
+    notes.push('أقوى منافس في الفئة: ' + best.name + ' بدرجة ' + total(best).toFixed(1) + '/5 — ' + best.price + '.');
+    notes.push('الفرق اللي نكسب بيه: ' + (gaps.length ? gaps.join(' · ') + ' — ' : '') + 'وإحنا أوفلاين ومفيش اشتراك ولا حساب ولا لوحة.');
+  }
+  return { builders: top, references: topRefs, specs: specs, notes: notes, updated: CATALOG.updated };
+}
+
+
+/* ===== build-app.js ===== */
+/* يبني تطبيق الأندرويد النهائي كملف HTML واحد: التصميم + البيانات + المنطق.
+   نفس الدالة بتغذي المعاينة جوه المولّد، فالمعاينة = المخرَج بالحرف. */
+
+function hex2rgb(h) {
+  h = (h || '#1E5AA8').replace('#', '');
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+}
+function mix(a, b, t) {
+  var x = hex2rgb(a), y = hex2rgb(b);
+  var r = Math.round(x[0] + (y[0] - x[0]) * t), g = Math.round(x[1] + (y[1] - x[1]) * t), bl = Math.round(x[2] + (y[2] - x[2]) * t);
+  return '#' + [r, g, bl].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+}
+function palette(p) {
+  return { p: p, p2: mix(p, '#000000', 0.22), p3: mix(p, '#ffffff', 0.16), soft: mix(p, '#ffffff', 0.9), line: mix(p, '#ffffff', 0.78) };
+}
+
+var APP_ICONS = {
+  home: 'M3 11l9-8 9 8v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22v-7h6v7',
+  list: 'M4 6h16 M4 12h16 M4 18h16',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v6 M12 7.6v.6',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M16.5 16.5L21 21',
+  chat: 'M4 5h16v11H9l-5 4z M8 9h8 M8 12h5',
+  food: 'M8 3v18 M5 3v6a3 3 0 0 0 6 0V3 M17 3l-2 9 2 1v8',
+  drink: 'M6 4h12l-1.5 16h-9z M6.6 10h10.8',
+  leaf: 'M20 4C10 4 4 10 4 20c10 0 16-6 16-16z M8 16c2-4 6-7 10-8',
+  box: 'M12 3l8 4v10l-8 4-8-4V7z M4 7l8 4 8-4 M12 11v10',
+  phone: 'M7 2h10v20H7z M10.5 18.5h3',
+  lab: 'M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3',
+  heart: 'M12 20s-7-4.5-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.5-7 9-7 9z',
+  car: 'M3 15h18 M5 15l1.5-5h11L19 15 M7 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M17 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  cart: 'M4 5h2l2.5 10h9L20 8H7 M9 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3 M17 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3',
+  book: 'M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M17 4h2v16h-2',
+  tool: 'M14.5 3a5 5 0 0 0-4.6 7L4 15.9a2 2 0 0 0 2.8 2.8l5.9-5.9A5 5 0 0 0 20 8.4l-2.8 2.8-2.4-2.4L17.6 6A5 5 0 0 0 14.5 3z'
+};
+
+function iconSvg(key, size, stroke) {
+  var d = APP_ICONS[key];
+  if (!d) return '';
+  var paths = d.split(' ').filter(function (p) { return p && p !== ' '; });
+  // كل مسار يبدأ بحرف كبير ويتبعه أرقام/نقاط؛ نفصل بمجموعات M
+  var segs = d.match(/M[^M]+/g) || [d];
+  var body = segs.map(function (s) { return '<path d="' + s.trim() + '"/>'; }).join('');
+  return '<svg viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" '
+    + 'stroke-width="' + (stroke || 1.8) + '" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+}
+
+var CREDIT = {
+  product: 'Yasin Apps',
+  name: 'المهندس أحمد ياسين',
+  role: 'مالك ومصمم ومطور المولد',
+  phone: '01067345171',
+  intl: '201067345171',
+  line: 'جميع الحقوق محفوظة للمهندس أحمد ياسين — مالك ومصمم ومطور المولد'
+};
+
+function buildAppHtml(cfg) {
+  var P = palette(cfg.primary || '#1E5AA8');
+  var data = {
+    name: cfg.appName || 'تطبيقي',
+    tagline: cfg.tagline || '',
+    owner: cfg.owner || '',
+    phone: cfg.phone || '',
+    whatsapp: (cfg.whatsapp || '').replace(/[^0-9]/g, ''),
+    address: cfg.address || '',
+    mapUrl: cfg.mapUrl || '',
+    digits: cfg.digits === 'arabic' ? 'arabic' : 'latin',
+    logo: cfg.logo || '',
+    letter: (cfg.logoLetter || (cfg.appName || 'ي').trim().charAt(0)),
+    version: cfg.version || '1.0',
+    buildDate: cfg.buildDate || new Date().toISOString().slice(0, 10),
+    sections: (cfg.sections || []).map(function (s) {
+      return { name: s.name || '', icon: s.icon || '📁', items: (s.items || []).filter(function (i) { return (i.name || '').trim(); }).map(function (i) {
+        return { name: i.name || '', price: i.price || '', desc: i.desc || '', img: i.img || '' };
+      }) };
+    })
+  };
+  var json = JSON.stringify(data).replace(/</g, '\\u003c');
+
+  return '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+    + '<meta name="theme-color" content="' + P.p + '">\n'
+    + '<meta name="generator" content="Yasin Apps v1">\n'
+    + '<!-- Yasin Apps · generated ' + (cfg.buildDate || '') + ' · fingerprint ' + fingerprint(cfg) + ' -->\n'
+    + '<title>' + escHtml(data.name) + '</title>\n<style>\n'
+    + ':root{--p:' + P.p + ';--p2:' + P.p2 + ';--p3:' + P.p3 + ';--soft:' + P.soft + ';--line:' + P.line + ';'
+    + '--bg:#f4f6fb;--card:#fff;--ink:#16223a;--muted:#64748b;--gold:#c8891a;--goldsoft:#fdf3dc;--wa:#1fa855;}\n'
+    + '*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n'
+    + 'html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);'
+    + "font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic','Droid Arabic Naskh',Arial,sans-serif;}\n"
+    + 'body{padding-bottom:76px}\n'
+    + 'button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}\n'
+    + '.hdr{background:linear-gradient(140deg,var(--p),var(--p2));color:#fff;padding:16px 16px 34px;'
+    + 'border-radius:0 0 26px 26px;position:relative;overflow:hidden}\n'
+    + '.hdr:after{content:"";position:absolute;inset:auto -40px -70px auto;width:190px;height:190px;'
+    + 'border-radius:50%;background:rgba(255,255,255,.10)}\n'
+    + '.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}\n'
+    + '.logo{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;'
+    + 'align-items:center;justify-content:center;font-size:26px;font-weight:800;overflow:hidden;flex:0 0 auto;'
+    + 'box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}\n'
+    + '.logo img{width:100%;height:100%;object-fit:cover}\n'
+    + '.brand h1{margin:0;font-size:19px;line-height:1.25}\n'
+    + '.tag{margin:2px 0 0;font-size:12px;opacity:.85;line-height:1.35}\n'
+    + '.meta{display:flex;gap:10px;margin-top:12px;font-size:11px;opacity:.9;position:relative;z-index:1}\n'
+    + '.searchwrap{margin:-22px 14px 0;position:relative;z-index:2}\n'
+    + '.search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:11px 14px;'
+    + 'box-shadow:0 8px 22px rgba(20,40,80,.12)}\n'
+    + '.search input{border:0;outline:0;flex:1;font-size:14px;background:none;color:var(--ink);text-align:right}\n'
+    + '.search span{font-size:16px;opacity:.5}\n'
+    + '.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;scrollbar-width:none}\n'
+    + '.chips::-webkit-scrollbar{display:none}\n'
+    + '.chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--ink);'
+    + 'font-size:13px;font-weight:600;box-shadow:0 2px 6px rgba(20,40,80,.06);border:1px solid var(--line);'
+    + 'transition:transform .08s ease,background .15s ease}\n'
+    + '.chip.on{background:var(--p);color:#fff;border-color:var(--p)}\n'
+    + '.chip:active{transform:scale(.95)}\n'
+    + 'main{padding:4px 14px 18px}\n'
+    + '.sechead{display:flex;align-items:center;gap:8px;margin:16px 2px 10px}\n'
+    + '.sechead h2{margin:0;font-size:16px}\n'
+    + '.sechead .sicon{font-size:16px}\n'
+    + '.sechead .scount{margin-inline-start:auto;font-size:11px;color:var(--muted);background:var(--card);'
+    + 'border:1px solid var(--line);border-radius:999px;padding:2px 9px}\n'
+    + '.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n'
+    + '.card{background:var(--card);border-radius:16px;padding:0;overflow:hidden;text-align:right;'
+    + 'box-shadow:0 3px 10px rgba(20,40,80,.07);display:flex;flex-direction:column;'
+    + 'transition:transform .08s ease,box-shadow .15s ease;border:1px solid rgba(20,40,80,.04)}\n'
+    + '.card:active{transform:scale(.97);box-shadow:0 1px 4px rgba(20,40,80,.10)}\n'
+    + '.thumb{height:96px;background:var(--soft);display:flex;align-items:center;justify-content:center;'
+    + 'font-size:30px;font-weight:800;color:var(--p);overflow:hidden}\n'
+    + '.thumb img{width:100%;height:100%;object-fit:cover}\n'
+    + '.cbody{padding:9px 10px 11px;display:flex;flex-direction:column;gap:4px;flex:1}\n'
+    + '.cname{font-size:13px;font-weight:700;line-height:1.35}\n'
+    + '.cdesc{font-size:11px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;'
+    + '-webkit-box-orient:vertical;overflow:hidden}\n'
+    + '.cprice{margin-top:auto;font-size:12px;font-weight:800;color:var(--gold);background:var(--goldsoft);'
+    + 'border-radius:8px;padding:3px 8px;align-self:flex-start}\n'
+    + '.empty{text-align:center;color:var(--muted);font-size:13px;padding:34px 10px}\n'
+    + '.tabbar{position:fixed;bottom:0;right:0;left:0;background:var(--card);display:flex;'
+    + 'border-top:1px solid var(--line);padding:6px 4px 10px;z-index:40;'
+    + 'box-shadow:0 -6px 18px rgba(20,40,80,.06)}\n'
+    + '.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;'
+    + 'font-size:11px;color:var(--muted);border-radius:12px;transition:background .15s,transform .08s}\n'
+    + '.tab .ico{font-size:19px;line-height:1}\n'
+    + '.tab.on{color:var(--p);background:var(--soft);font-weight:700}\n'
+    + '.tab:active{transform:scale(.94)}\n'
+    + '.fab{position:fixed;bottom:86px;left:14px;width:54px;height:54px;border-radius:50%;background:var(--wa);'
+    + 'color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:45;'
+    + 'box-shadow:0 8px 20px rgba(31,168,85,.38);transition:transform .08s}\n'
+    + '.fab:active{transform:scale(.92)}\n'
+    + '.sheetwrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end}\n'
+    + '.sheetwrap[hidden]{display:none}\n'
+    + '.ico{display:inline-flex;align-items:center;justify-content:center;line-height:0}\n'
+    + '.chip .ico svg,.sechead .sicon svg,.tab .ico svg,.row .ico svg{width:16px;height:16px}\n'
+    + '.tab .ico svg{width:21px;height:21px}\n'
+    + '.search .ico svg{width:18px;height:18px;opacity:.5}\n'
+    + '.sheetback{position:absolute;inset:0;background:rgba(12,20,36,.45)}\n'
+    + '.sheet{position:relative;width:100%;background:var(--card);border-radius:22px 22px 0 0;padding:16px 16px 22px;'
+    + 'max-height:86vh;overflow:auto;animation:up .2s ease}\n'
+    + '@keyframes up{from{transform:translateY(28px);opacity:.6}to{transform:none;opacity:1}}\n'
+    + '.shimg{height:150px;border-radius:16px;background:var(--soft);display:flex;align-items:center;'
+    + 'justify-content:center;font-size:44px;font-weight:800;color:var(--p);overflow:hidden;margin-bottom:12px}\n'
+    + '.shimg img{width:100%;height:100%;object-fit:cover}\n'
+    + '.sheet h3{margin:0 0 6px;font-size:18px}\n'
+    + '.shprice{display:inline-block;font-size:14px;font-weight:800;color:var(--gold);background:var(--goldsoft);'
+    + 'border-radius:9px;padding:4px 10px;margin-bottom:10px}\n'
+    + '.shdesc{margin:0 0 16px;font-size:13px;color:var(--muted);line-height:1.7}\n'
+    + '.btn{display:block;width:100%;text-align:center;border-radius:14px;padding:13px;font-size:15px;'
+    + 'font-weight:700;margin-top:8px;text-decoration:none}\n'
+    + '.btn.wa{background:var(--wa);color:#fff}\n'
+    + '.btn.ghost{background:var(--soft);color:var(--p)}\n'
+    + '.btn:active{transform:scale(.98)}\n'
+    + '.about{background:var(--card);border-radius:18px;padding:18px;margin:12px 0;text-align:center;'
+    + 'box-shadow:0 3px 10px rgba(20,40,80,.07)}\n'
+    + '.about .big{width:74px;height:74px;border-radius:20px;background:var(--soft);color:var(--p);'
+    + 'display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;margin:0 auto 10px;overflow:hidden}\n'
+    + '.about .big img{width:100%;height:100%;object-fit:cover}\n'
+    + '.about h2{margin:0 0 4px;font-size:18px}\n'
+    + '.about p{margin:0;font-size:12px;color:var(--muted);line-height:1.6}\n'
+    + '.rows{margin-top:14px;text-align:right}\n'
+    + '.row{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px}\n'
+    + '.row:last-child{border-bottom:0}\n'
+    + '.row b{font-weight:700}\n'
+    + '.row span{color:var(--muted);text-align:left;direction:ltr}\n'
+    + '.note{background:var(--soft);color:var(--p);border-radius:14px;padding:12px;font-size:12px;'
+    + 'line-height:1.6;margin:12px 0}\n'
+    + '.foot{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 4px}\n'
+    + '.credit{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0 0;text-align:center}\n'
+    + '.credit .cprod{font-size:11px;color:var(--muted);margin-bottom:4px}\n'
+    + '.credit .cline{font-size:12px;font-weight:700;color:var(--p);line-height:1.6}\n'
+    + '.credit .cphone{font-size:11px;color:var(--muted);margin-top:6px}\n'
+    + '.credit a{color:var(--p);text-decoration:none;font-weight:700}\n'
+    + '.creditline{text-align:center;font-size:10.5px;color:var(--muted);padding:10px 6px 4px;line-height:1.6}\n'
+    + '</style>\n</head>\n<body>\n'
+    + '<header class="hdr"><div class="brand"><div class="logo" id="hlogo"></div>'
+    + '<div><h1 id="hname"></h1><p class="tag" id="htag"></p></div></div>'
+    + '<div class="meta"><span id="hclock"></span><span id="hdate"></span></div></header>'
+    + '<div class="searchwrap"><div class="search"><span class="ico">' + iconSvg('search', 18) + '</span>'
+    + '<input id="q" type="search" placeholder="ابحث في كل الأقسام…" autocomplete="off"></div></div>'
+    + '<nav class="chips" id="chips"></nav>'
+    + '<main id="main"></main>'
+    + '<div class="fab" id="fab" role="button" aria-label="واتساب">' + iconSvg('chat', 26, 2) + '</div>'
+    + '<nav class="tabbar">'
+    + '<button class="tab on" data-view="home"><span class="ico">' + iconSvg('home', 21) + '</span><span>الرئيسية</span></button>'
+    + '<button class="tab" data-view="sections"><span class="ico">' + iconSvg('list', 21) + '</span><span>الأقسام</span></button>'
+    + '<button class="tab" data-view="about"><span class="ico">' + iconSvg('info', 21) + '</span><span>عن التطبيق</span></button>'
+    + '</nav>'
+    + '<div class="sheetwrap" id="sheetwrap" hidden><div class="sheetback" id="sheetback"></div>'
+    + '<div class="sheet"><div class="shimg" id="shimg"></div><h3 id="shname"></h3>'
+    + '<div class="shprice" id="shprice"></div><p class="shdesc" id="shdesc"></p>'
+    + '<a class="btn wa" id="shwa">اطلب على واتساب</a>'
+    + '<button class="btn ghost" id="shclose">إغلاق</button></div></div>'
+    + '<script>\nvar CFG=' + json + ';\nvar CREDIT=' + JSON.stringify(CREDIT) + ';\nvar ICONS=' + JSON.stringify(APP_ICONS) + ';\n' + appRuntime() + '\n<\/script>\n</body>\n</html>';
+}
+
+function fingerprint(cfg) {
+  var str = JSON.stringify(cfg) + '|yasin-apps-v1';
+  var h = 5381, i;
+  for (i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+  return h.toString(36).toUpperCase();
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* منطق التطبيق الناتج — جافاسكريبت عادي بدون أي مكتبة، يعمل أوفلاين */
+function appRuntime() {
+  return [
+    'var AR = CFG.digits === "arabic";',
+    'var Q = "", ACTIVE = -1, VIEW = "home", SHEET = null;',
+    'function dg(s){ s = String(s==null?"":s); return AR ? s.replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];}) : s; }',
+    'function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }',
+    'function $(id){ return document.getElementById(id); }',
+    'function ico(k,s){ var d=ICONS[k]; if(!d) return esc(k||""); var segs=d.match(/M[^M]+/g)||[d];',
+    '  return "<svg viewBox=\\"0 0 24 24\\" width=\\""+(s||18)+"\\" height=\\""+(s||18)+"\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"1.8\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\">" + segs.map(function(p){ return "<path d=\\""+p.trim()+"\\"/>"; }).join("") + "</svg>"; }',
+    'function waLink(msg){ return "https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(msg); }',
+    'function mapLink(){ return CFG.mapUrl || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CFG.address || CFG.name)); }',
+    'function clock(){ var d=new Date(),h=d.getHours(),m=d.getMinutes(),ap=h<12?"ص":"م"; h=h%12; if(h===0)h=12; return dg(h+":"+(m<10?"0":"")+m+" "+ap); }',
+    'function dates(){ var d=new Date(),g="",h="";',
+    '  var GL = AR ? "ar-EG" : "ar-EG-u-nu-latn";',
+    '  var HL = AR ? "ar-SA-u-ca-islamic-umalqura" : "ar-SA-u-ca-islamic-umalqura-nu-latn";',
+    '  try{ g=d.toLocaleDateString(GL,{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }catch(e){ g=d.toDateString(); }',
+    '  try{ h=d.toLocaleDateString(HL,{day:"numeric",month:"long",year:"numeric"}); }catch(e){ h=""; }',
+    '  return dg(g) + (h ? " · " + dg(h) + " هـ" : ""); }',
+    'function creditBlock(){',
+    '  return "<div class=\\"credit\\" data-credit=\\"1\\"><div class=\\"cprod\\">صُنع بمولّد "+esc(CREDIT.product)+"</div>"',
+    '    + "<div class=\\"cline\\">"+esc(CREDIT.line)+"</div>"',
+    '    + "<div class=\\"cphone\\">للتواصل: <a href=\\"tel:"+CREDIT.phone+"\\">"+CREDIT.phone+"</a> · <a href=\\"https://wa.me/"+CREDIT.intl+"\\">واتساب</a></div></div>"; }',
+    'function creditLine(){ return "<div class=\\"creditline\\" data-credit=\\"1\\">تطبيق مُنشأ بمولّد "+esc(CREDIT.product)+" · "+esc(CREDIT.line)+"</div>"; }',
+    'function ensureCredit(){ if(document.querySelector("[data-credit]")) return;',
+    '  var d=document.createElement("div"); d.innerHTML=creditLine(); document.body.appendChild(d.firstChild); }',
+    'function fmtDate(d){ var m=String(d||"").match(/^(\\d{4})-(\\d{2})-(\\d{2})$/); return m ? m[3]+"/"+m[2]+"/"+m[1] : (d||""); }',
+    'function letterOf(s){ s=(s||"").trim(); return s ? s.charAt(0) : "ي"; }',
+    'function thumb(it, cls){ var l=esc(letterOf(it.name)); return it.img ? "<img src=\\""+it.img+"\\" alt=\\""+esc(it.name)+"\\">" : l; }',
+    'function match(it){ if(!Q) return true; var q=Q.toLowerCase(); return (it.name||"").toLowerCase().indexOf(q)>=0 || (it.desc||"").toLowerCase().indexOf(q)>=0; }',
+    'function card(secIdx, itIdx, it){',
+    '  return "<button class=\\"card\\" data-s=\\""+secIdx+"\\" data-i=\\""+itIdx+"\\"><div class=\\"thumb\\">"+thumb(it)+"</div>"',
+    '   + "<div class=\\"cbody\\"><div class=\\"cname\\">"+esc(it.name)+"</div>"',
+    '   + (it.desc?"<div class=\\"cdesc\\">"+esc(it.desc)+"</div>":"")',
+    '   + (it.price?"<div class=\\"cprice\\">"+dg(it.price)+"</div>":"")+"</div></button>"; }',
+    'function sectionBlock(si, items){',
+    '  var sec=CFG.sections[si];',
+    '  var h="<div class=\\"sechead\\"><span class=\\"sicon ico\\">"+ico(sec.icon,18)+"</span><h2>"+esc(sec.name)+"</h2>"',
+    '   + "<span class=\\"scount\\">"+dg(items.length)+"</span></div><div class=\\"grid\\">";',
+    '  items.forEach(function(p){ h += card(si, p[0], p[1]); });',
+    '  return h + "</div>"; }',
+    'function renderChips(){',
+    '  var h="<button class=\\"chip "+(ACTIVE<0?"on":"")+"\\" data-c=\\"-1\\">الكل</button>";',
+    '  CFG.sections.forEach(function(s,i){ h += "<button class=\\"chip "+(ACTIVE===i?"on":"")+"\\" data-c=\\""+i+"\\">"+ico(s.icon,15)+" "+esc(s.name)+"</button>"; });',
+    '  $("chips").innerHTML=h; }',
+    'function renderHome(){',
+    '  var out="", total=0;',
+    '  CFG.sections.forEach(function(sec,si){',
+    '    if(ACTIVE>=0 && ACTIVE!==si) return;',
+    '    var items=[]; (sec.items||[]).forEach(function(it,ii){ if(match(it)) items.push([ii,it]); });',
+    '    if(!items.length) return; total+=items.length; out += sectionBlock(si, items); });',
+    '  $("main").innerHTML = (total ? out : "<div class=\\"empty\\">لا يوجد نتائج مطابقة.<br>جرّب كلمة تانية.</div>") + creditLine(); }',
+    'function renderSections(){',
+    '  var h="<div class=\\"sechead\\"><span class=\\"sicon\\">☰</span><h2>كل الأقسام</h2></div>";',
+    '  CFG.sections.forEach(function(s,i){ h += "<button class=\\"row\\" data-jump=\\""+i+"\\" style=\\"width:100%;background:#fff;border-radius:14px;border:1px solid var(--line);margin-bottom:8px;padding:14px;display:flex;align-items:center;gap:8px\\"><b>"+ico(s.icon,17)+" "+esc(s.name)+"</b><span style=\\"margin-inline-start:auto\\">"+dg((s.items||[]).length)+" عنصر ›</span></button>"; });',
+    '  $("main").innerHTML=h+creditLine(); }',
+    'function renderAbout(){',
+    '  var h="<div class=\\"about\\">";',
+    '  h += "<div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":esc(CFG.letter))+"</div>";',
+    '  h += "<h2>"+esc(CFG.name)+"</h2><p>"+esc(CFG.tagline||"")+"</p>";',
+    '  h += "<div class=\\"rows\\">";',
+    '  if(CFG.owner) h += "<div class=\\"row\\"><b>صاحب التطبيق</b><span>"+esc(CFG.owner)+"</span></div>";',
+    '  if(CFG.phone) h += "<div class=\\"row\\"><b>تليفون</b><span dir=\\"ltr\\">"+dg(esc(CFG.phone))+"</span></div>";',
+    '  if(CFG.whatsapp) h += "<div class=\\"row\\"><b>واتساب</b><span dir=\\"ltr\\">"+dg(esc(CFG.whatsapp))+"</span></div>";',
+    '  if(CFG.address) h += "<div class=\\"row\\"><b>العنوان</b><span>"+esc(CFG.address)+"</span></div>";',
+    '  h += "<div class=\\"row\\"><b>الإصدار</b><span>"+dg(CFG.version)+"</span></div>";',
+    '  h += "<div class=\\"row\\"><b>تاريخ البناء</b><span>"+dg(fmtDate(CFG.buildDate))+"</span></div>";',
+    '  h += "</div></div>";',
+    '  h += "<div class=\\"note\\">هذا التطبيق يعمل بدون إنترنت. كل البيانات محفوظة داخل التطبيق نفسه — مفيش حساب ولا لوحة تحكم ولا اشتراك، ومحدش يقدر يوقفه.</div>";',
+    '  if(CFG.address||CFG.mapUrl) h += "<a class=\\"btn ghost\\" href=\\""+mapLink()+"\\" target=\\"_blank\\" rel=\\"noopener\\">افتح الموقع على الخريطة</a>";',
+    '  h += "<div class=\\"foot\\">"+(CFG.owner ? "صاحب التطبيق: "+esc(CFG.owner) : "")+"</div>";',
+    '  h += creditBlock();',
+    '  $("main").innerHTML=h; }',
+    'function showView(v){ VIEW=v; $("main").innerHTML="";',
+    '  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("on", t.getAttribute("data-view")===v); });',
+    '  if(v==="home") renderHome(); else if(v==="sections") renderSections(); else renderAbout();',
+    '  window.scrollTo(0,0); }',
+    'function openSheet(si, ii){',
+    '  var it=CFG.sections[si].items[ii]; SHEET=[si,ii];',
+    '  $("shimg").innerHTML = it.img ? "<img src=\\""+it.img+"\\" alt=\\"\\">" : esc(letterOf(it.name));',
+    '  $("shname").textContent = it.name;',
+    '  $("shprice").textContent = it.price ? dg(it.price) : "";',
+    '  $("shprice").style.display = it.price ? "inline-block" : "none";',
+    '  $("shdesc").textContent = it.desc || "";',
+    '  $("shwa").href = waLink("مرحبًا، أنا مهتم بـ " + it.name + (it.price ? " (" + it.price + ")" : "") + " من " + CFG.name);',
+    '  $("sheetwrap").hidden = false; document.body.style.overflow="hidden";',
+    '  try{ history.pushState({sheet:1},""); }catch(e){} }',
+    'function closeSheet(fromPop){ SHEET=null; $("sheetwrap").hidden=true; document.body.style.overflow=""; }',
+    'document.addEventListener("click", function(e){',
+    '  var t=e.target.closest("[data-s]"); if(t){ openSheet(+t.getAttribute("data-s"), +t.getAttribute("data-i")); return; }',
+    '  var c=e.target.closest("[data-c]"); if(c){ ACTIVE=+c.getAttribute("data-c"); renderChips(); showView("home"); return; }',
+    '  var j=e.target.closest("[data-jump]"); if(j){ ACTIVE=+j.getAttribute("data-jump"); renderChips(); showView("home"); return; }',
+    '  var v=e.target.closest("[data-view]"); if(v){ showView(v.getAttribute("data-view")); return; }',
+    '  if(e.target.id==="sheetback"||e.target.id==="shclose"){ closeSheet(); } });',
+    '$("q").addEventListener("input", function(e){ Q=e.target.value.trim(); if(VIEW!=="home") showView("home"); else renderHome(); });',
+    '$("fab").addEventListener("click", function(){ location.href = waLink("مرحبًا، جاي من تطبيق " + CFG.name); });',
+    'window.addEventListener("popstate", function(){ if(SHEET){ closeSheet(true); } else if(VIEW!=="home"){ showView("home"); } });',
+    'function tick(){ $("hclock").textContent = clock(); }',
+    '$("hname").textContent = CFG.name; $("htag").textContent = CFG.tagline || "";',
+    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : esc(CFG.letter);',
+    '$("hdate").textContent = dates(); tick(); setInterval(tick, 20000);',
+    'renderChips(); renderHome();',
+    'try{ new MutationObserver(function(){ ensureCredit(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}'
+  ].join('\n');
+}
+
+
+/* ===== project.js ===== */
+/* مشروع الأندرويد الجاهز للبناء + ملف الإعدادات + مولّد ZIP بدون مكتبات */
+
+function slugify(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 14);
+}
+function shortHash(s) {
+  var h = 5381, i;
+  s = String(s || 'app');
+  for (i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return ('a' + h.toString(36)).slice(0, 6);
+}
+function packageId(cfg) {
+  var sl = slugify(cfg.appName);
+  if (sl.length < 3) sl = shortHash(cfg.appName);
+  return 'com.yasin.apps.' + sl;
+}
+function safeJavaString(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
+
+function androidFiles(cfg) {
+  var pkg = packageId(cfg);
+  var P = palette(cfg.primary || '#1E5AA8');
+  var name = (cfg.appName || 'تطبيقي').replace(/[<>&]/g, '');
+  var files = [];
+
+  files.push({ path: 'settings.gradle', data:
+'pluginManagement {\n    repositories { google(); mavenCentral(); gradlePluginPortal() }\n}\n' +
+'dependencyResolutionManagement {\n    repositories { google(); mavenCentral() }\n}\n' +
+'rootProject.name = "' + safeJavaString(name) + '"\ninclude \':app\'\n' });
+
+  files.push({ path: 'build.gradle', data:
+'// مشروع تطبيق ' + name + '\nplugins {\n    id \'com.android.application\' version \'8.5.2\' apply false\n}\n' });
+
+  files.push({ path: 'gradle.properties', data:
+'org.gradle.jvmargs=-Xmx1536m\nandroid.useAndroidX=true\nandroid.nonTransitiveRClass=true\n' });
+
+  files.push({ path: 'app/build.gradle', data:
+'plugins { id \'com.android.application\' }\n\n' +
+'android {\n' +
+'    namespace \'' + pkg + '\'\n' +
+'    compileSdk 34\n\n' +
+'    defaultConfig {\n' +
+'        applicationId "' + pkg + '"\n' +
+'        minSdk 21\n' +
+'        targetSdk 34\n' +
+'        versionCode ' + (cfg.versionCode || 1) + '\n' +
+'        versionName "' + safeJavaString(cfg.version || '1.0') + '"\n' +
+'    }\n\n' +
+'    buildTypes {\n' +
+'        release {\n' +
+'            minifyEnabled false\n' +
+'            proguardFiles getDefaultProguardFile(\'proguard-android-optimize.txt\'), \'proguard-rules.pro\'\n' +
+'        }\n' +
+'    }\n\n' +
+'    compileOptions {\n' +
+'        sourceCompatibility JavaVersion.VERSION_17\n' +
+'        targetCompatibility JavaVersion.VERSION_17\n' +
+'    }\n' +
+'}\n\n' +
+'// لا يوجد أي اعتماد خارجي: التطبيق ملف واحد محلي، بدون إنترنت وبدون مكتبات.\n' });
+
+  files.push({ path: 'app/proguard-rules.pro', data: '# لا شيء مطلوب\n' });
+
+  files.push({ path: 'app/src/main/AndroidManifest.xml', data:
+'<?xml version="1.0" encoding="utf-8"?>\n' +
+'<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n' +
+'    <!-- بدون أي صلاحية: لا إنترنت ولا موقع ولا تخزين -->\n' +
+'    <application\n' +
+'        android:allowBackup="false"\n' +
+'        android:hardwareAccelerated="true"\n' +
+'        android:icon="@mipmap/ic_launcher"\n' +
+'        android:label="@string/app_name"\n' +
+'        android:roundIcon="@mipmap/ic_launcher"\n' +
+'        android:supportsRtl="true"\n' +
+'        android:theme="@style/AppTheme">\n' +
+'        <activity\n' +
+'            android:name=".MainActivity"\n' +
+'            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"\n' +
+'            android:exported="true"\n' +
+'            android:screenOrientation="portrait"\n' +
+'            android:windowSoftInputMode="adjustResize">\n' +
+'            <intent-filter>\n' +
+'                <action android:name="android.intent.action.MAIN" />\n' +
+'                <category android:name="android.intent.category.LAUNCHER" />\n' +
+'            </intent-filter>\n' +
+'        </activity>\n' +
+'    </application>\n' +
+'</manifest>\n' });
+
+  files.push({ path: 'app/src/main/java/' + pkg.replace(/\./g, '/') + '/MainActivity.java', data:
+'package ' + pkg + ';\n\n' +
+'import android.annotation.SuppressLint;\n' +
+'import android.app.Activity;\n' +
+'import android.content.ActivityNotFoundException;\n' +
+'import android.content.Intent;\n' +
+'import android.graphics.Color;\n' +
+'import android.net.Uri;\n' +
+'import android.os.Build;\n' +
+'import android.os.Bundle;\n' +
+'import android.view.View;\n' +
+'import android.view.Window;\n' +
+'import android.webkit.WebResourceRequest;\n' +
+'import android.webkit.WebSettings;\n' +
+'import android.webkit.WebView;\n' +
+'import android.webkit.WebViewClient;\n\n' +
+'/** واجهة التطبيق: صفحة واحدة محلية داخل assets — بدون إنترنت وبدون أي خدمة خارجية. */\n' +
+'public class MainActivity extends Activity {\n\n' +
+'    private WebView web;\n\n' +
+'    @SuppressLint("SetJavaScriptEnabled")\n' +
+'    @Override\n' +
+'    protected void onCreate(Bundle b) {\n' +
+'        super.onCreate(b);\n' +
+'        if (Build.VERSION.SDK_INT >= 21) {\n' +
+'            Window w = getWindow();\n' +
+'            w.setStatusBarColor(Color.parseColor("' + P.p + '"));\n' +
+'            w.setNavigationBarColor(Color.parseColor("' + P.p2 + '"));\n' +
+'        }\n' +
+'        web = new WebView(this);\n' +
+'        WebSettings s = web.getSettings();\n' +
+'        s.setJavaScriptEnabled(true);\n' +
+'        s.setDomStorageEnabled(true);\n' +
+'        s.setSupportZoom(false);\n' +
+'        s.setBuiltInZoomControls(false);\n' +
+'        s.setAllowFileAccess(true);\n' +
+'        s.setTextZoom(100);\n' +
+'        web.setBackgroundColor(Color.parseColor("#F4F6FB"));\n' +
+'        web.setOverScrollMode(View.OVER_SCROLL_NEVER);\n' +
+'        web.setWebViewClient(new WebViewClient() {\n' +
+'            @Override\n' +
+'            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {\n' +
+'                return openOutside(r.getUrl());\n' +
+'            }\n' +
+'            @Override\n' +
+'            public boolean shouldOverrideUrlLoading(WebView v, String url) {\n' +
+'                return openOutside(Uri.parse(url));\n' +
+'            }\n' +
+'        });\n' +
+'        setContentView(web);\n' +
+'        web.loadUrl("file:///android_asset/app/index.html");\n' +
+'    }\n\n' +
+'    /** أي رابط خارجي (واتساب، خرائط، تليفون) يتفتح في تطبيقه الأصلي. */\n' +
+'    private boolean openOutside(Uri u) {\n' +
+'        String sc = u.getScheme() == null ? "" : u.getScheme();\n' +
+'        if (sc.equals("file") || sc.equals("about") || sc.equals("data")) return false;\n' +
+'        try {\n' +
+'            startActivity(new Intent(Intent.ACTION_VIEW, u));\n' +
+'        } catch (ActivityNotFoundException e) {\n' +
+'            return true;\n' +
+'        }\n' +
+'        return true;\n' +
+'    }\n\n' +
+'    @Override\n' +
+'    public void onBackPressed() {\n' +
+'        if (web != null && web.canGoBack()) web.goBack();\n' +
+'        else super.onBackPressed();\n' +
+'    }\n\n' +
+'    @Override\n' +
+'    protected void onDestroy() {\n' +
+'        if (web != null) { web.destroy(); web = null; }\n' +
+'        super.onDestroy();\n' +
+'    }\n' +
+'}\n' });
+
+  files.push({ path: 'app/src/main/res/values/strings.xml', data:
+'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">' +
+name.replace(/&/g, '&amp;').replace(/'/g, "\\'") + '</string>\n</resources>\n' });
+
+  files.push({ path: 'app/src/main/res/values/colors.xml', data:
+'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="primary">' + P.p + '</color>\n' +
+'    <color name="primary_dark">' + P.p2 + '</color>\n    <color name="bg">#F4F6FB</color>\n</resources>\n' });
+
+  files.push({ path: 'app/src/main/res/values/styles.xml', data:
+'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' +
+'    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">\n' +
+'        <item name="android:colorPrimary">@color/primary</item>\n' +
+'        <item name="android:colorPrimaryDark">@color/primary_dark</item>\n' +
+'        <item name="android:statusBarColor">@color/primary</item>\n' +
+'        <item name="android:windowBackground">@color/bg</item>\n' +
+'    </style>\n</resources>\n' });
+
+  files.push({ path: 'app/src/main/assets/app/index.html', data: buildAppHtml(cfg) });
+
+  files.push({ path: 'build.sh', data: buildScript(pkg) });
+  files.push({ path: 'README.md', data: readme(cfg, pkg, name) });
+  return files;
+}
+
+function buildScript(PKG) { return '#!/usr/bin/env bash\n' +
+'PKG="' + PKG + '"\n' +
+'# بناء APK بدون Gradle — يحتاج JDK 11+ وأدوات أندرويد (build-tools + platform)\n' +
+'# الاستخدام:  ANDROID_SDK=$HOME/android-sdk ./build.sh\n' +
+'set -e\n' +
+'SDK="${ANDROID_SDK:-$HOME/android-sdk}"\n' +
+'BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)"\n' +
+'PLAT="$(ls -d "$SDK"/platforms/android-* 2>/dev/null | sort -V | tail -1)"\n' +
+'[ -n "$BT" ] || { echo "مش لاقي build-tools في $SDK"; exit 1; }\n' +
+'[ -n "$PLAT" ] || { echo "مش لاقي platforms في $SDK"; exit 1; }\n' +
+'JAR="$PLAT/android.jar"\n' +
+'OUT=build\n' +
+'rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"\n' +
+'"$BT/aapt2" compile --dir app/src/main/res -o "$OUT/res.zip"\n' +
+'sed "s|<manifest |<manifest package=\\\"$PKG\\\" |" app/src/main/AndroidManifest.xml > "$OUT/AndroidManifest.xml"\n' +
+'"$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" \\\n' +
+'  --manifest "$OUT/AndroidManifest.xml" -R "$OUT/res.zip" \\\n' +
+'  -A app/src/main/assets --java "$OUT/gen" \\\n' +
+'  --min-sdk-version 21 --target-sdk-version 34 --auto-add-overlay \\\n' +
+'  --version-code ${VERSION_CODE:-1} --version-name ${VERSION_NAME:-1.0}\n' +
+'find "$OUT/gen" -name "*.java" > "$OUT/src.txt"\n' +
+'find app/src/main/java -name "*.java" >> "$OUT/src.txt"\n' +
+'javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -d "$OUT/classes" @"$OUT/src.txt"\n' +
+'"$BT/d8" --lib "$JAR" --min-api 21 --output "$OUT/dex" $(find "$OUT/classes" -name "*.class")\n' +
+'( cd "$OUT/dex" && zip -q ../base.apk classes.dex )\n' +
+'"$BT/zipalign" -f 4 "$OUT/base.apk" "$OUT/aligned.apk"\n' +
+'KS="${KEYSTORE:-keystore.jks}"\n' +
+'if [ ! -f "$KS" ]; then\n' +
+'  echo "توليد مفتاح توقيع جديد: $KS"\n' +
+'  keytool -genkeypair -keystore "$KS" -alias app -keyalg RSA -keysize 2048 -validity 10000 \\\n' +
+'    -storepass "${KS_PASS:-yasin12345}" -keypass "${KS_PASS:-yasin12345}" \\\n' +
+'    -dname "CN=Yasin Apps, OU=Apps, O=Yasin, L=Cairo, C=EG"\n' +
+'fi\n' +
+'"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:${KS_PASS:-yasin12345}" \\\n' +
+'  --out "$OUT/app-release.apk" "$OUT/aligned.apk"\n' +
+'"$BT/apksigner" verify "$OUT/app-release.apk"\n' +
+'echo "تم: $OUT/app-release.apk ($(du -h "$OUT/app-release.apk" | cut -f1))"\n'; }
+
+function readme(cfg, pkg, name) {
+  return '# ' + name + '\n\n' +
+'مشروع أندرويد كامل، جاهز للبناء. التطبيق يعمل بدون إنترنت: البيانات كلها داخل ' +
+'`app/src/main/assets/app/index.html`، ومفيش أي صلاحية في المانيفست (لا إنترنت ولا موقع ولا تخزين).\n\n' +
+'## البناء\n\n' +
+'**الطريقة ١ — بدون Gradle (الأسرع على أي ماكينة فيها JDK 11+):**\n\n' +
+'```bash\nANDROID_SDK=$HOME/android-sdk ./build.sh\n# الناتج: build/app-release.apk\n```\n\n' +
+'**الطريقة ٢ — Android Studio:** افتح المجلد، ثم Build > Build APK(s).\n\n' +
+'**الطريقة ٣ — Gradle:** `gradle assembleRelease` (يحتاج Gradle 8+ و JDK 17).\n\n' +
+'## المفتاح\n\n' +
+'`build.sh` بيولّد مفتاح توقيع `keystore.jks` أول مرة. **احتفظ بيه**: لو ضاع، مفيش تحديث فوق نسخة متثبتة.\n' +
+'خزنه في مكانين (Drive + نسخة محلية).\n\n' +
+'## البيانات\n\n' +
+'اسم الحزمة: `' + pkg + '`\nالنسخة: ' + (cfg.version || '1.0') + '\n' +
+'الحد الأدنى: أندرويد 5 (API 21)\n\n' +
+'لتعديل البيانات: افتح `app/src/main/assets/app/index.html` وغيّر `var CFG={...}` أو أعد التوليد من المولّد.\n';
+}
+
+/* ===== ZIP (تخزين بدون ضغط) ===== */
+var CRC_TABLE = (function () {
+  var t = new Int32Array(256);
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c;
+  }
+  return t;
+})();
+function crc32(buf) {
+  var c = -1;
+  for (var i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ -1) >>> 0;
+}
+function utf8(str) {
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+  var out = [], i, c;
+  for (i = 0; i < str.length; i++) {
+    c = str.charCodeAt(i);
+    if (c < 128) out.push(c);
+    else if (c < 2048) out.push(192 | (c >> 6), 128 | (c & 63));
+    else out.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63));
+  }
+  return new Uint8Array(out);
+}
+function zipStore(entries) {
+  var parts = [], central = [], offset = 0, i;
+  function u16(v) { return [v & 255, (v >> 8) & 255]; }
+  function u32(v) { return [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255]; }
+  for (i = 0; i < entries.length; i++) {
+    var nameBytes = utf8(entries[i].path);
+    var data = typeof entries[i].data === 'string' ? utf8(entries[i].data) : entries[i].data;
+    var crc = crc32(data);
+    var local = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0),
+      u32(crc), u32(data.length), u32(data.length), u16(nameBytes.length), u16(0));
+    var localHead = new Uint8Array(local);
+    parts.push(localHead, nameBytes, data);
+    central.push({ name: nameBytes, crc: crc, size: data.length, offset: offset });
+    offset += localHead.length + nameBytes.length + data.length;
+  }
+  var centralParts = [], centralSize = 0;
+  for (i = 0; i < central.length; i++) {
+    var c = central[i];
+    var head = [].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0),
+      u32(c.crc), u32(c.size), u32(c.size), u16(c.name.length), u16(0), u16(0), u16(0), u16(0),
+      u32(0), u32(c.offset));
+    var hb = new Uint8Array(head);
+    centralParts.push(hb, c.name);
+    centralSize += hb.length + c.name.length;
+  }
+  var end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(central.length), u16(central.length),
+    u32(centralSize), u32(offset), u16(0)));
+  var all = parts.concat(centralParts, [end]);
+  var total = 0;
+  all.forEach(function (p) { total += p.length; });
+  var out = new Uint8Array(total), pos = 0;
+  all.forEach(function (p) { out.set(p, pos); pos += p.length; });
+  return out;
+}
+
+function configJson(cfg) {
+  return JSON.stringify({
+    appName: cfg.appName, tagline: cfg.tagline, owner: cfg.owner, phone: cfg.phone,
+    whatsapp: cfg.whatsapp, address: cfg.address, mapUrl: cfg.mapUrl, primary: cfg.primary,
+    digits: cfg.digits, type: cfg.type, version: cfg.version || '1.0',
+    packageId: packageId(cfg),
+    sections: cfg.sections
+  }, null, 2);
+}
+
+
+/* ===== ui.js ===== */
+/* واجهة المولّد */
+
+var PRESETS = {
+  restaurant: {
+    appName: 'مطعم أبو خليل', tagline: 'مشويات على الفحم · توصيل لكل المنصورة',
+    owner: 'أبو خليل', phone: '01067345171', whatsapp: '201067345171',
+    address: 'المنصورة · شارع الجيش', primary: '#8C2F0B', logoLetter: 'أ',
+    sections: [
+      { name: 'المشويات', icon: 'food', items: [
+        { name: 'كباب بلدي', price: '180 ج.م', desc: 'لحمة بلدي مفرومة على الفحم مع بصل وطحينة' },
+        { name: 'فراخ مشوية', price: '140 ج.م', desc: 'نص فرخة متبلة ومشوية على الفحم' },
+        { name: 'ريش ضاني', price: '260 ج.م', desc: 'ريش ضاني طازة مع أرز خلطة' }
+      ]},
+      { name: 'الأرز والسلطات', icon: 'leaf', items: [
+        { name: 'أرز خلطة', price: '45 ج.م', desc: 'أرز بالمكسرات والبهارات' },
+        { name: 'طحينة', price: '20 ج.م', desc: 'طحينة بلدي بالليمون' }
+      ]},
+      { name: 'المشروبات', icon: 'drink', items: [
+        { name: 'عصير مانجو', price: '35 ج.م', desc: 'مانجو طبيعي' },
+        { name: 'شاي', price: '10 ج.م', desc: '' }
+      ]}
+    ]
+  },
+  lab: {
+    appName: 'معامل ياسين للتحاليل', tagline: 'تحاليل طبية دقيقة · نتائج في نفس اليوم',
+    owner: 'أحمد ياسين', phone: '01067345171', whatsapp: '201067345171',
+    address: 'المنصورة · أمام مستشفى المنصورة العام', primary: '#1E5AA8', logoLetter: 'ي',
+    sections: [
+      { name: 'تحاليل الدم', icon: 'lab', items: [
+        { name: 'صورة دم كاملة CBC', price: '80 ج.م', desc: 'بدون صيام · النتيجة في ٣ ساعات' },
+        { name: 'سكر صائم', price: '30 ج.م', desc: 'صيام ٨ ساعات' },
+        { name: 'وظائف كبد', price: '120 ج.م', desc: 'ALT · AST · بيليروبين' }
+      ]},
+      { name: 'الهرمونات', icon: 'heart', items: [
+        { name: 'TSH', price: '110 ج.م', desc: 'وظائف الغدة الدرقية' },
+        { name: 'فيتامين د', price: '250 ج.م', desc: 'Vitamin D3' }
+      ]},
+      { name: 'باقات', icon: 'box', items: [
+        { name: 'باقة الفحص الشامل', price: '450 ج.م', desc: 'صورة دم + سكر + كبد + كلى + دهون' }
+      ]}
+    ]
+  },
+  shop: {
+    appName: 'موبايلات النور', tagline: 'أحدث الموبايلات · ضمان سنة',
+    owner: 'النور', phone: '01067345171', whatsapp: '201067345171',
+    address: 'المنصورة · شارع الجمهورية', primary: '#1B4D3E', logoLetter: 'ن',
+    sections: [
+      { name: 'موبايلات جديدة', icon: 'phone', items: [
+        { name: 'سامسونج A55', price: '14,500 ج.م', desc: '8/256 · ضمان سنة' },
+        { name: 'ريلمي C67', price: '7,200 ج.م', desc: '6/128 · ضمان سنة' }
+      ]},
+      { name: 'إكسسوارات', icon: 'cart', items: [
+        { name: 'شاحن سريع 33 وات', price: '350 ج.م', desc: 'أصلي' },
+        { name: 'جراب سيليكون', price: '90 ج.م', desc: '' }
+      ]}
+    ]
+  }
+};
+
+var PRESETS_EXTRA = {  pharmacy: {
+    appName: 'صيدلية الشفاء', tagline: 'دواء ومستحضرات · توصيل خلال ساعة',
+    owner: 'صيدلية الشفاء', phone: '01067345171', whatsapp: '201067345171',
+    address: 'المنصورة · شارع الجيش', primary: '#0F766E', logoLetter: 'ش',
+    sections: [
+      { name: 'أدوية بدون وصفة', icon: 'heart', items: [
+        { name: 'بانادول', price: '35 ج.م', desc: 'مسكن وخافض حرارة' },
+        { name: 'فيتامين سي', price: '60 ج.م', desc: 'أقراص فوارة' }
+      ]},
+      { name: 'عناية شخصية', icon: 'leaf', items: [
+        { name: 'كريم مرطب', price: '120 ج.م', desc: 'لبشرة جافة' },
+        { name: 'شامبو طبي', price: '95 ج.م', desc: 'ضد القشرة' }
+      ]}
+    ]
+  },
+  realestate: {
+    appName: 'عقارات المنصورة', tagline: 'شقق ووحدات للبيع والإيجار',
+    owner: 'مكتب النور العقاري', phone: '01067345171', whatsapp: '201067345171',
+    address: 'المنصورة · شارع الجمهورية', primary: '#334155', logoLetter: 'ع',
+    sections: [
+      { name: 'شقق للبيع', icon: 'home', items: [
+        { name: 'شقة 120م — توريل', price: '1,850,000 ج.م', desc: '3 غرف · 2 حمام · دور ثالث' },
+        { name: 'شقة 95م — المشاية', price: '1,300,000 ج.م', desc: '2 غرفة · تشطيب سوبر لوكس' }
+      ]},
+      { name: 'إيجار', icon: 'car', items: [
+        { name: 'شقة مفروشة', price: '6,000 ج.م/شهر', desc: 'قريبة من الجامعة' }
+      ]}
+    ]
+  },
+  services: {
+    appName: 'صيانة النور', tagline: 'تكييفات وأجهزة منزلية · خدمة في نفس اليوم',
+    owner: 'النور للصيانة', phone: '01067345171', whatsapp: '201067345171',
+    address: 'المنصورة · شارع الجيش', primary: '#B45309', logoLetter: 'ن',
+    sections: [
+      { name: 'خدمات', icon: 'tool', items: [
+        { name: 'تنظيف تكييف', price: '250 ج.م', desc: 'شامل الفلتر والفريون' },
+        { name: 'تركيب سخان', price: '180 ج.م', desc: 'ضمان شهر على التركيب' }
+      ]},
+      { name: 'قطع غيار', icon: 'box', items: [
+        { name: 'ريموت تكييف', price: '120 ج.م', desc: 'متوافق مع كل الماركات' }
+      ]}
+    ]
+  }
+};
+Object.keys(PRESETS_EXTRA).forEach(function (k) { PRESETS[k] = PRESETS_EXTRA[k]; });
+
+var S = {
+  appName: '', tagline: '', owner: '', phone: '', whatsapp: '', address: '', mapUrl: '',
+  primary: '#1E5AA8', logo: '', logoLetter: '', digits: 'latin', type: 'catalog', version: '1.0',
+  sections: []
+};
+var activeSection = 0;
+var previewTimer = null;
+
+function $(id) { return document.getElementById(id); }
+function val(id) { var el = $(id); return el ? el.value : ''; }
+
+/* ===== التهيئة ===== */
+function init() {
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem('yasin-appgen-v1') || 'null'); } catch (e) { saved = null; }
+  if (saved && saved.appName) { S = saved; } else { applyPreset('restaurant'); }
+  fillForm();
+  buildSwatches();
+  renderSections();
+  updatePreview(true);
+  $('catalogDate').textContent = 'قاعدة المنافسين: ' + CATALOG.updated;
+  if (location.hash === '#compare') { renderCompare(); }
+  bind();
+}
+
+function applyPreset(key) {
+  var p = PRESETS[key];
+  S = {
+    appName: p.appName, tagline: p.tagline, owner: p.owner, phone: p.phone, whatsapp: p.whatsapp,
+    address: p.address, mapUrl: '', primary: p.primary, logo: '', logoLetter: p.logoLetter,
+    digits: 'latin', type: 'catalog', version: '1.0',
+    sections: JSON.parse(JSON.stringify(p.sections))
+  };
+}
+
+function fillForm() {
+  $('f-name').value = S.appName || '';
+  $('f-tagline').value = S.tagline || '';
+  $('f-owner').value = S.owner || '';
+  $('f-phone').value = S.phone || '';
+  $('f-wa').value = S.whatsapp || '';
+  $('f-address').value = S.address || '';
+  $('f-map').value = S.mapUrl || '';
+  $('f-color').value = S.primary || '#1E5AA8';
+  $('colorCode').textContent = S.primary || '#1E5AA8';
+  $('f-letter').value = S.logoLetter || '';
+  $('f-digits').value = S.digits || 'latin';
+  $('f-type').value = S.type || 'catalog';
+  drawLogoPreview();
+  markSwatch();
+}
+
+var SWATCHES = ['#1E5AA8', '#0F766E', '#8C2F0B', '#1B4D3E', '#5B21B6', '#9D174D', '#334155', '#B45309'];
+function buildSwatches() {
+  var h = '';
+  SWATCHES.forEach(function (c) { h += '<button class="sw" data-c="' + c + '" style="background:' + c + '"></button>'; });
+  $('swatches').innerHTML = h;
+  $('swatches').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-c]'); if (!b) return;
+    S.primary = b.getAttribute('data-c'); $('f-color').value = S.primary; $('colorCode').textContent = S.primary;
+    markSwatch(); drawLogoPreview(); updatePreview(); save();
+  });
+}
+function markSwatch() {
+  document.querySelectorAll('.sw').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-c').toLowerCase() === String(S.primary).toLowerCase());
+  });
+}
+
+function drawLogoPreview() {
+  var box = $('logoPreview');
+  if (S.logo) { box.innerHTML = '<img src="' + S.logo + '" alt="">'; }
+  else { box.textContent = (S.logoLetter || S.appName || 'ي').trim().charAt(0) || 'ي'; }
+  box.style.background = S.primary ? mix(S.primary, '#ffffff', 0.9) : '#eaf1fb';
+  box.style.color = S.primary || '#1E5AA8';
+}
+
+/* ===== الأقسام ===== */
+function renderSections() {
+  var h = '';
+  S.sections.forEach(function (sec, si) {
+    h += '<div class="sec" data-si="' + si + '">'
+      + '<div class="sec-head">'
+      + '<button class="iconbtn pickbtn" data-act="pick" title="اختيار رمز القسم">' + iconSvg(sec.icon, 18) + '</button>'
+      + '<input type="text" value="' + escHtml(sec.name) + '" data-k="name" placeholder="اسم القسم">'
+      + '<div class="tools">'
+      + '<button class="iconbtn" data-act="up" title="لأعلى">↑</button>'
+      + '<button class="iconbtn" data-act="down" title="لأسفل">↓</button>'
+      + '<button class="iconbtn" data-act="del" title="حذف القسم">✕</button>'
+      + '</div></div><div class="iconpick" hidden>'
+      + Object.keys(APP_ICONS).map(function (k) { return '<button class="ip" data-icon="' + k + '">' + iconSvg(k, 18) + '</button>'; }).join('')
+      + '</div><div class="items">';
+    (sec.items || []).forEach(function (it, ii) {
+      h += '<div class="item" data-ii="' + ii + '">'
+        + '<input class="nm" type="text" value="' + escHtml(it.name) + '" data-k="name" placeholder="اسم العنصر">'
+        + '<input class="pr" type="text" value="' + escHtml(it.price) + '" data-k="price" placeholder="السعر">'
+        + '<button class="iconbtn" data-act="pic" title="صورة" style="' + (it.img ? 'background:#eaf1fb;border-color:#1E5AA8;color:#1E5AA8' : '') + '">🖼</button>'
+        + '<button class="iconbtn rm" data-act="rmitem" title="حذف">✕</button>'
+        + '<div class="itemdesc"><input class="ds" type="text" value="' + escHtml(it.desc) + '" data-k="desc" placeholder="وصف قصير (اختياري)"></div>'
+        + '</div>';
+    });
+    h += '</div><button class="btn ghost sm" data-act="additem">+ عنصر</button></div>';
+  });
+  $('sections').innerHTML = h || '<p class="hint">مفيش أقسام. اكتب اسم قسم تحت وأضفه.</p>';
+}
+
+function bind() {
+  ['f-name|appName', 'f-tagline|tagline', 'f-owner|owner', 'f-phone|phone', 'f-wa|whatsapp',
+   'f-address|address', 'f-map|mapUrl', 'f-letter|logoLetter'].forEach(function (pair) {
+    var p = pair.split('|');
+    $(p[0]).addEventListener('input', function () { S[p[1]] = $(p[0]).value; drawLogoPreview(); updatePreview(); save(); });
+  });
+  $('f-color').addEventListener('input', function () {
+    S.primary = $('f-color').value; $('colorCode').textContent = S.primary; markSwatch(); drawLogoPreview(); updatePreview(); save();
+  });
+  $('f-digits').addEventListener('change', function () { S.digits = $('f-digits').value; updatePreview(); save(); });
+  $('f-type').addEventListener('change', function () { S.type = $('f-type').value; updatePreview(); save(); });
+
+  $('f-logo').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    if (f.size > 900000) { alert('الصورة كبيرة. اختار صورة أقل من ٩٠٠ كيلوبايت عشان حجم التطبيق يفضل صغير.'); return; }
+    var r = new FileReader();
+    r.onload = function () { S.logo = r.result; drawLogoPreview(); updatePreview(); save(); };
+    r.readAsDataURL(f);
+  });
+  $('btnClearLogo').addEventListener('click', function () { S.logo = ''; $('f-logo').value = ''; drawLogoPreview(); updatePreview(); save(); });
+
+  document.querySelectorAll('[data-preset]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      applyPreset(b.getAttribute('data-preset'));
+      fillForm(); renderSections(); updatePreview(); save();
+      $('compareOut').innerHTML = '';
+      $('exportOut').innerHTML = '';
+    });
+  });
+  $('btnReset').addEventListener('click', function () {
+    if (!confirm('نمسح كل البيانات ونبدأ من جديد؟')) return;
+    S = { appName: '', tagline: '', owner: '', phone: '', whatsapp: '', address: '', mapUrl: '',
+      primary: '#1E5AA8', logo: '', logoLetter: '', digits: 'latin', type: 'catalog', version: '1.0', sections: [] };
+    fillForm(); renderSections(); updatePreview(); save();
+  });
+
+  $('sections').addEventListener('click', function (e) {
+    var ip = e.target.closest('[data-icon]');
+    if (ip) {
+      var secEl2 = e.target.closest('.sec');
+      var si2 = +secEl2.getAttribute('data-si');
+      S.sections[si2].icon = ip.getAttribute('data-icon');
+      renderSections(); updatePreview(); save();
+      return;
+    }
+    var btn = e.target.closest('[data-act]'); if (!btn) return;
+    var secEl = e.target.closest('.sec'); if (!secEl) return;
+    var si = +secEl.getAttribute('data-si');
+    var act = btn.getAttribute('data-act');
+    activeSection = si;
+    if (act === 'up' && si > 0) { var t = S.sections[si - 1]; S.sections[si - 1] = S.sections[si]; S.sections[si] = t; }
+    if (act === 'down' && si < S.sections.length - 1) { var t2 = S.sections[si + 1]; S.sections[si + 1] = S.sections[si]; S.sections[si] = t2; }
+    if (act === 'del') { if (!confirm('نحذف قسم "' + S.sections[si].name + '" وكل عناصره؟')) return; S.sections.splice(si, 1); }
+    if (act === 'additem') { S.sections[si].items.push({ name: '', price: '', desc: '', img: '' }); }
+    if (act === 'rmitem') {
+      var ii = +e.target.closest('.item').getAttribute('data-ii');
+      S.sections[si].items.splice(ii, 1);
+    }
+    if (act === 'pick') {
+      var pk = secEl.querySelector('.iconpick');
+      if (pk) pk.hidden = !pk.hidden;
+      return;
+    }
+    if (act === 'pic') {
+      var ii2 = +e.target.closest('.item').getAttribute('data-ii');
+      pickImage(function (dataUrl) { S.sections[si].items[ii2].img = dataUrl; renderSections(); updatePreview(); save(); });
+      return;
+    }
+    if (act === 'up' || act === 'down') { /* ترتيب الأقسام بس */ }
+    renderSections(); updatePreview(); save();
+  });
+
+  $('sections').addEventListener('input', function (e) {
+    var inp = e.target.closest('[data-k]'); if (!inp) return;
+    var secEl = e.target.closest('.sec'); var si = +secEl.getAttribute('data-si');
+    var k = inp.getAttribute('data-k');
+    var itemEl = e.target.closest('.item');
+    if (itemEl) {
+      var ii = +itemEl.getAttribute('data-ii');
+      S.sections[si].items[ii][k] = inp.value;
+    } else {
+      S.sections[si][k] = inp.value;
+    }
+    updatePreview(); save();
+  });
+
+  $('btnAddSection').addEventListener('click', function () {
+    var nm = $('newSectionName').value.trim();
+    if (!nm) { $('newSectionName').focus(); return; }
+    S.sections.push({ name: nm, icon: $('newSectionIcon').value.trim() || '📁', items: [] });
+    $('newSectionName').value = '';
+    renderSections(); updatePreview(); save();
+  });
+
+  $('btnPaste').addEventListener('click', function () {
+    var lines = $('pasteArea').value.split('\n');
+    var added = 0;
+    lines.forEach(function (ln) {
+      ln = ln.trim(); if (!ln) return;
+      var p = ln.split('|');
+      var name = (p[0] || '').trim(); if (!name) return;
+      var price = (p[1] || '').trim();
+      var desc = (p[2] || '').trim();
+      if (!S.sections.length) S.sections.push({ name: 'القسم الأول', icon: '📁', items: [] });
+      var si = Math.min(activeSection, S.sections.length - 1);
+      S.sections[si].items.push({ name: name, price: price, desc: desc, img: '' });
+      added++;
+    });
+    if (added) { $('pasteArea').value = ''; renderSections(); updatePreview(); save(); }
+  });
+
+  $('btnCompare').addEventListener('click', renderCompare);
+
+  $('btnZip').addEventListener('click', downloadZip);
+  $('btnCfg').addEventListener('click', downloadConfig);
+  $('f-load').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        Object.keys(S).forEach(function (k) { if (d[k] !== undefined) S[k] = d[k]; });
+        fillForm(); renderSections(); updatePreview(); save();
+        $('exportOut').innerHTML = 'تم تحميل الإعدادات: <b>' + escHtml(d.appName || '') + '</b>';
+      } catch (err) { alert('الملف مش إعدادات صالحة.'); }
+    };
+    r.readAsText(f);
+  });
+
+  document.querySelectorAll('.sizebtn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.sizebtn').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      var w = +b.getAttribute('data-size');
+      var dev = $('device');
+      dev.style.maxWidth = (w + 40) + 'px';
+      $('preview').style.width = '100%';
+    });
+  });
+
+  document.querySelectorAll('#menu a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      document.querySelectorAll('#menu a').forEach(function (x) { x.classList.remove('on'); });
+      a.classList.add('on');
+    });
+  });
+
+  window.addEventListener('beforeunload', save);
+}
+
+function pickImage(cb) {
+  var inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    if (f.size > 700000) { alert('الصورة كبيرة. اختار صورة أقل من ٧٠٠ كيلوبايت.'); return; }
+    var r = new FileReader();
+    r.onload = function () { cb(r.result); };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+/* ===== المعاينة ===== */
+function updatePreview(now) {
+  clearTimeout(previewTimer);
+  if (now) { paint(); return; }
+  previewTimer = setTimeout(paint, 350);
+  function paint() {
+    var html = buildAppHtml(S);
+    var f = $('preview');
+    f.srcdoc = html;
+    $('previewNote').textContent = 'المعاينة هي نفس الملف اللي جوه الـAPK بالحرف · ' + Math.round(html.length / 1024) + ' كيلوبايت';
+  }
+}
+
+function save() {
+  try { localStorage.setItem('yasin-appgen-v1', JSON.stringify(S)); } catch (e) {}
+}
+
+/* ===== المقارنة ===== */
+function readiness(cfg) {
+  var items = 0, noDesc = 0, noImg = 0;
+  (cfg.sections || []).forEach(function (s) {
+    (s.items || []).forEach(function (i) { items++; if (!i.desc) noDesc++; if (!i.img) noImg++; });
+  });
+  var issues = [];
+  if (!cfg.appName) issues.push('اسم التطبيق فاضي');
+  if (!cfg.whatsapp) issues.push('رقم الواتساب مش مكتوب — زر الواتساب مش هيشتغل');
+  if (!cfg.sections.length) issues.push('مفيش أقسام');
+  if (items && items < 3) issues.push('أقل من ٣ عناصر — التطبيق هيبان فاضي');
+  if (noDesc) issues.push(noDesc + ' عنصر بدون وصف');
+  if (noImg) issues.push(noImg + ' عنصر بدون صورة');
+  if (!cfg.address) issues.push('مفيش عنوان — زر الخريطة مش هيشتغل');
+  return { items: items, issues: issues };
+}
+
+function renderCompare() {
+  var r = compareIdea(S);
+  var rd = readiness(S);
+  var h = '';
+  h += '<div class="cmp"><div class="cmp-head"><b>فحص فكرتك</b><span class="score">' + rd.items + ' عنصر</span></div>';
+  if (!rd.issues.length) h += '<p>كل حاجة مظبوطة: الاسم والرقم والأقسام والعناصر موجودين.</p>';
+  else {
+    h += '<p>';
+    rd.issues.forEach(function (x) { h += '• ' + escHtml(x) + '<br>'; });
+    h += '</p>';
+  }
+  h += '</div>';
+  h += '<div class="notes">' + r.notes.map(function (n) { return escHtml(n); }).join('<br>') + '</div>';
+  r.builders.forEach(function (b) {
+    var total = (b.design * 0.4 + b.features * 0.4 + b.org * 0.2);
+    h += '<div class="cmp"><div class="cmp-head"><b>' + escHtml(b.name) + '</b>'
+      + '<span class="score">' + total.toFixed(1) + '/5</span></div>'
+      + '<div class="price">' + escHtml(b.price) + '</div>'
+      + bars(b)
+      + '<p>APK: ' + escHtml(b.apk) + ' · أوفلاين: ' + escHtml(b.offline) + '<br>' + escHtml(b.note) + '</p></div>';
+  });
+  if (r.references.length) {
+    h += '<div class="cmp"><div class="cmp-head"><b>تطبيقات مرجعية في نفس النوع</b></div>';
+    r.references.forEach(function (x) {
+      h += '<p style="margin-bottom:6px"><b style="color:var(--ink)">' + escHtml(x.name) + '</b> — '
+        + escHtml(x.note) + '</p>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="cmp"><div class="cmp-head"><b>المواصفات اللي هتبنيها</b></div>';
+  r.specs.forEach(function (s, i) {
+    h += '<div class="spec"><span class="n">' + (i + 1) + '</span><div><b>' + escHtml(s.title) + '</b>'
+      + '<div class="why">' + escHtml(s.why) + '</div></div></div>';
+  });
+  h += '</div>';
+  h += '<p class="hint" style="margin:8px 0 0">القاعدة المدمجة بتاريخ ' + r.updated + ' — كل ده بيتحسب على الجهاز بدون أي اتصال.</p>';
+  $('compareOut').innerHTML = h;
+}
+
+function bars(b) {
+  function one(label, v) {
+    return '<div class="bar"><span>' + label + '</span><i><b style="width:' + (v * 20) + '%"></b></i><span>' + v + '/5</span></div>';
+  }
+  return '<div class="bars">' + one('التصميم', b.design) + one('المميزات', b.features) + one('التنظيم', b.org) + '</div>';
+}
+
+/* ===== الأيقونة ===== */
+function drawIcon(size) {
+  return new Promise(function (resolve) {
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    var x = c.getContext('2d');
+    var p1 = S.primary || '#1E5AA8', p2 = mix(p1, '#000000', 0.25);
+    var r = size * 0.22;
+    var g = x.createLinearGradient(0, 0, size, size);
+    g.addColorStop(0, p1); g.addColorStop(1, p2);
+    x.fillStyle = g;
+    x.beginPath();
+    x.moveTo(r, 0); x.lineTo(size - r, 0); x.quadraticCurveTo(size, 0, size, r);
+    x.lineTo(size, size - r); x.quadraticCurveTo(size, size, size - r, size);
+    x.lineTo(r, size); x.quadraticCurveTo(0, size, 0, size - r);
+    x.lineTo(0, r); x.quadraticCurveTo(0, 0, r, 0);
+    x.closePath(); x.fill();
+    function finish() { c.toBlob(function (blob) { resolve(blob); }, 'image/png'); }
+    if (S.logo) {
+      var img = new Image();
+      img.onload = function () {
+        var pad = size * 0.14;
+        x.save(); x.beginPath();
+        var rr = size * 0.16;
+        x.moveTo(pad + rr, pad); x.lineTo(size - pad - rr, pad); x.quadraticCurveTo(size - pad, pad, size - pad, pad + rr);
+        x.lineTo(size - pad, size - pad - rr); x.quadraticCurveTo(size - pad, size - pad, size - pad - rr, size - pad);
+        x.lineTo(pad + rr, size - pad); x.quadraticCurveTo(pad, size - pad, pad, size - pad - rr);
+        x.lineTo(pad, pad + rr); x.quadraticCurveTo(pad, pad, pad + rr, pad);
+        x.closePath(); x.clip();
+        x.drawImage(img, pad, pad, size - pad * 2, size - pad * 2);
+        x.restore(); finish();
+      };
+      img.onerror = function () { letter(); finish(); };
+      img.src = S.logo;
+      return;
+    }
+    letter(); finish();
+    function letter() {
+      var ch = (S.logoLetter || S.appName || 'ي').trim().charAt(0) || 'ي';
+      x.fillStyle = '#fff';
+      x.font = '700 ' + Math.round(size * 0.52) + 'px "Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(ch, size / 2, size * 0.54);
+    }
+  });
+}
+
+/* ===== التصدير ===== */
+function download(name, bytes, type) {
+  var blob = bytes instanceof Blob ? bytes : new Blob([bytes], { type: type || 'application/octet-stream' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+}
+
+function downloadConfig() {
+  if (!S.appName.trim()) { alert('اكتب اسم التطبيق الأول.'); return; }
+  download(slugify(S.appName) + '-config.json', configJson(S), 'application/json');
+  $('exportOut').innerHTML = 'تم تحميل ملف الإعدادات: <b>' + escHtml(slugify(S.appName) + '-config.json') + '</b>';
+}
+
+function downloadZip() {
+  if (!S.appName.trim()) { alert('اكتب اسم التطبيق الأول.'); $('f-name').focus(); return; }
+  var out = $('exportOut');
+  out.innerHTML = 'جاري تجهيز المشروع…';
+  var sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+  var jobs = Object.keys(sizes).map(function (k) { return drawIcon(sizes[k]).then(function (blob) { return { k: k, blob: blob }; }); });
+  Promise.all(jobs).then(function (icons) {
+    return Promise.all(icons.map(function (ic) {
+      return ic.blob.arrayBuffer().then(function (buf) { return { path: 'app/src/main/res/mipmap-' + ic.k + '/ic_launcher.png', data: new Uint8Array(buf) }; });
+    }));
+  }).then(function (iconEntries) {
+    var files = androidFiles(S).concat(iconEntries);
+    files.push({ path: 'app-config.json', data: configJson(S) });
+    var zip = zipStore(files);
+    var name = slugify(S.appName) + '-android.zip';
+    download(name, zip, 'application/zip');
+    var kb = Math.round(zip.length / 1024);
+    out.innerHTML = '<b>تم.</b> ' + files.length + ' ملف · ' + kb + ' كيلوبايت · اسم الحزمة <b dir="ltr">' + packageId(S) + '</b><br>'
+      + 'فك الضغط، وبعدين: <b dir="ltr">ANDROID_SDK=$HOME/android-sdk ./build.sh</b> أو افتحه في Android Studio.';
+  }).catch(function (e) {
+    out.textContent = 'حصل خطأ في التجهيز: ' + e.message;
+  });
+}
+
+init();
+
+
+</script>
+</body>
+</html>
