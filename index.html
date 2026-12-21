@@ -12,14 +12,14 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play</title>
-<link rel="stylesheet" href="src/tokens.css?v=e19386b"><link rel="stylesheet" href="src/palette-cinema.css?v=e19386b">
-<link rel="stylesheet" href="src/app.css?v=e19386b">
-<link rel="stylesheet" href="src/login.css?v=e19386b">
-<script src="src/remind.js?v=e19386b"></script>
-<script src="src/kids.js?v=e19386b"></script>
-<script src="src/profiles.js?v=e19386b"></script>
-<script src="src/exitlog.js?v=e19386b"></script>
-<script src="src/store.js?v=e19386b"></script>
+<link rel="stylesheet" href="src/tokens.css?v=c8cb867"><link rel="stylesheet" href="src/palette-cinema.css?v=c8cb867">
+<link rel="stylesheet" href="src/app.css?v=c8cb867">
+<link rel="stylesheet" href="src/login.css?v=c8cb867">
+<script src="src/remind.js?v=c8cb867"></script>
+<script src="src/kids.js?v=c8cb867"></script>
+<script src="src/profiles.js?v=c8cb867"></script>
+<script src="src/exitlog.js?v=c8cb867"></script>
+<script src="src/store.js?v=c8cb867"></script>
 <script>
   /* Cold start: a saved playlist goes straight to the home screen, before the
      login form is drawn. With no playlist this does nothing. */
@@ -35,7 +35,7 @@
     }
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="src/cinema.css?v=e19386b"><link rel="stylesheet" href="src/cinema2.css?v=e19386b"></head>
+<link rel="stylesheet" href="src/cinema.css?v=c8cb867"><link rel="stylesheet" href="src/cinema2.css?v=c8cb867"></head>
 <body>
 
 <div class="app" id="app">
@@ -205,10 +205,10 @@
   <p class="foot-line" id="foot-line">مشغّل IPTV ببيانات اشتراكك على جميع أجهزتك.</p>
 </div>
 
-<script src="src/mac.js?v=e19386b"></script>
-<script src="src/m3u.js?v=e19386b"></script>
-<script src="src/qr.js?v=e19386b"></script>
-<script src="src/login.js?v=e19386b"></script>
+<script src="src/mac.js?v=c8cb867"></script>
+<script src="src/m3u.js?v=c8cb867"></script>
+<script src="src/qr.js?v=c8cb867"></script>
+<script src="src/login.js?v=c8cb867"></script>
   <style>
     /* حقول الاشتراك: زرار اللصق والعين جوه الحقل، وشريط الاختبار بعرض الكارت */
     .inp-wrap { position: relative; display: block; }
@@ -226,6 +226,22 @@
     (function () {
       var $ = function (s) { return document.querySelector(s); };
       /* العين: بتشوف الباسورد وبترجّعه مخفي */
+      /* جاي من الإعدادات ← «ربط الشاشة والموبايل»: بيفتح تاب «هاتفك» على طول */
+      try {
+        if (String(location.hash || '').indexOf('pair') >= 0) {
+          /* التابات بتتربط بعد تحميل البيانات، فبنحاول كل ٢٠٠ مللي لحد ما
+             تاب «هاتفك» يبان فعلًا (١٢ محاولة = ٢.٤ ثانية) */
+          var tries = 0;
+          var openPair = function () {
+            var ph = document.getElementById('p-phone');
+            if (ph && !ph.hidden) return;
+            var tb = document.querySelector('[data-tab="phone"]');
+            if (tb) { try { tb.click(); } catch (e1) {} }
+            if (++tries < 40) setTimeout(openPair, 200);
+          };
+          setTimeout(openPair, 120);
+        }
+      } catch (eH) {}
       var eye = $('#x-pass-eye'), pass = $('#x-pass');
       if (eye && pass) eye.addEventListener('click', function () {
         var on = pass.type === 'password';
@@ -252,9 +268,9 @@
       });
     })();
   </script>
-  <script src="src/update-bar.js?v=e19386b"></script>
-  <script src="src/tv-focus.js?v=e19386b"></script>
-<script src="src/build-owner.js?v=e19386b"></script>
-<script src="src/trial.js?v=e19386b"></script>
+  <script src="src/update-bar.js?v=c8cb867"></script>
+  <script src="src/tv-focus.js?v=c8cb867"></script>
+<script src="src/build-owner.js?v=c8cb867"></script>
+<script src="src/trial.js?v=c8cb867"></script>
 </body>
 </html>
