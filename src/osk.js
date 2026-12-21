@@ -17,6 +17,16 @@
     ['ذ', 'ئ', 'ء', 'ؤ', 'ر', 'ى', 'ة', 'و', 'ز', 'ظ', 'أ', 'إ', 'آ'],
     ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', ' ']
   ];
+  /* الكيبورد اللاتيني: أسماء القنوات والأفلام كتير منها إنجليزي، واللي
+     بيكتب news من غير كيبورد الجهاز لازم يلاقي حروفه هنا */
+  var LAT = [
+    ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+    ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', ' ']
+  ];
+  var mode = (window.__ayLang === 'en') ? 'en' : 'ar';
+  function rows() { return mode === 'ar' ? ROWS : LAT; }
 
   function fire() {
     var ev;
@@ -38,21 +48,23 @@
   }
 
   function paint() {
-    var h = '', i, j, row;
-    for (i = 0; i < ROWS.length; i++) {
-      row = ROWS[i];
+    var R = rows(), h = '', i, j, row;
+    for (i = 0; i < R.length; i++) {
+      row = R[i];
       h += '<div class="ok-row">';
       for (j = 0; j < row.length; j++) {
         var k = row[j];
         h += '<button class="ok-key' + (k === ' ' ? ' ok-space' : '') + '" type="button" data-k="' + k + '">' +
-          (k === ' ' ? 'مسافة' : k) + '</button>';
+          (k === ' ' ? (mode === 'ar' ? 'مسافة' : 'Space') : k) + '</button>';
       }
-      if (i === ROWS.length - 1) {
+      if (i === R.length - 1) {
+        h += '<button class="ok-key ok-lang" type="button" data-k="__lang">' + (mode === 'ar' ? 'EN' : 'ع') + '</button>';
         h += '<button class="ok-key ok-del" type="button" data-k="__back">⌫</button>';
       }
       h += '</div>';
     }
     box.innerHTML = h;
+    box.setAttribute('data-mode', mode);
   }
 
   box.addEventListener('click', function (e) {
@@ -61,6 +73,7 @@
     var k = b.getAttribute('data-k');
     if (k === '__back') back();
     else if (k === '__clear') { input.value = ''; fire(); }
+    else if (k === '__lang') { mode = (mode === 'ar') ? 'en' : 'ar'; paint(); }
     else put(k);
   }, false);
 

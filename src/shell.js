@@ -464,6 +464,17 @@
     "بنجيب القنوات والأفلام والمسلسلات…": "Loading channels, movies and series…",
     "القنوات": "Channels",
     "الأعمال": "Titles",
+    "النسخة الويب هي الأحدث (": "The web version is the newest (",
+    ") وبتشتغل على طول من غير تنزيل وبتتحدّث لوحدها. ملفات التثبيت المتاحة: ويندوز ٢.٢.٦، وأندرويد والتلفزيون ٢.٠.٠ — وكل زرار مكتوب جنبه إصداره.": ") and it runs right away with no download and updates itself. Install files: Windows 2.2.6, and Android and TV 2.0.0 — each button shows its version next to it.",
+    "ساعات التلفزيون بيحفظ الـ IP معكوس (١٩٢.١٦٨.١.٢ يظهر ٢.١.١٦٨.١٩٢). لو Apps٢Samsung مش لاقي الشاشة، اكتب الـ IP بالشكل اللي التلفزيون بيعرضه. وفي مشاكل التثبيت شوف آخر الصفحة.": "the TV sometimes stores the IP reversed (192.168.1.2 shows as 2.168.192.1). If Apps2Samsung can't find the TV, type the IP the way the TV displays it. For install problems see the end of the page.",
+    "لو هتستخدم مشغّل خارجي، لازم تثبّت تطبيق": "if you use an external player, you need to install the",
+    "على الجهاز من متجر التطبيقات.": "app on the device from the app store.",
+    "LG مش بتسمح بتركيب تطبيق من برّه المتجر غير بوضع المطور (Developer Mode). مفيش طريقة تانية.": "LG doesn't allow installing an app from outside the store except in Developer Mode. There is no other way.",
+    "وضع المطوّر بيقفل لوحده بعد فترة (الجلسة بتنتهي)، ولما يقفل التطبيق بيتمسح من الشاشة. افتح تطبيق Developer Mode ودوس": "Developer Mode expires on its own (the session ends), and when it does the app is removed from the TV. Open the Developer Mode app and tap",
+    "من وقت للتاني، ولو اتمسح ثبّته تاني بنفس الخطوات.": "now and then; if it's removed, install it again with the same steps.",
+    "الملف ده لـ webOS من ٢٠١٦ وطالع. الشاشات الأقدم (NetCast أو webOS ١/٢) مش هتاخد الملف، استخدم النسخة الويب.": "This file is for webOS 2016 and later. Older TVs (NetCast or webOS 1/2) won't take it; use the web version.",
+    ". معناها إن الاتصال بين الجهاز والتلفزيون اتقطع في النص، وغالبًا السبب إن الـ IP اتغيّر.": ". It means the connection between your device and the TV dropped halfway, usually because the IP changed.",
+    "خانة الـ IP في التلفزيون ممكن تتعرض معكوسة، مثلاً ١٩٢.١٦٨.١.٧ تظهر ٧.١.١٦٨.١٩٢، خصوصًا لو لغة التلفزيون عربي.": "the TV's IP field may show the address reversed, for example 192.168.1.7 appears as 7.168.1.192, especially if the TV language is Arabic.",
   };
   function L(ar, en) { return (window.__ayLang === 'en') ? (en || EN_OF[String(ar || '').trim()] || ar) : ar; }
   /* ترجمة الواجهة: ماشية على كل نود نص في الصفحة، مش على سيلكتور محدود */
@@ -741,7 +752,15 @@
   var AR_DIG = '0123456789';
   /* every number he reads is Arabic-Indic: a Latin digit in the interface
      reads as a machine talking, and he has said so more than once */
-  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_DIG.charAt(Number(d)); }); }
+  /* شكل الرقم: افتراضي لاتيني (أوضح على التلفاز وأساب الأرقام متساوية)،
+     وإعداد «شكل الرقم» = ١ بيرجّعه عربي-هندي في كل الشاشات مرة واحدة */
+  function arNum(n) {
+    var s = String(n == null ? '' : n);
+    var fmt = '3';
+    try { fmt = String(stGet('numFmt', '3')); } catch (e) {}
+    if (fmt !== '1') return s;
+    return s.replace(/[0-9]/g, function (d) { return AR_DIG.charAt(Number(d)); });
+  }
 
   /* الساعة ١٢ ساعة بـ ص/م فى كل الشاشات. الأرقام تتبع لغة الواجهة:
      عربى هندى فى العربية ولاتينى فى الإنجليزية (قرار أحمد ٥ ديسمبر) */

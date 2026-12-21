@@ -101,7 +101,7 @@
   min-width: 0;
   width: 100%;
   overflow: auto;
-  direction: ltr;                       /* time runs left to right, like a clock */
+  direction: ltr;                       /* the grid's own layout runs ltr; the axis flips with the page below */
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
@@ -116,7 +116,7 @@
   border-bottom: 1px solid var(--line);
 }
 .g-ruler .g-corner {
-  position: sticky; left: 0; z-index: 5;
+  position: sticky; inset-inline-start: 0; z-index: 5;
   flex: 0 0 auto;
   width: 138px; height: 30px;
   display: grid; place-items: center;
@@ -252,3 +252,9 @@ body.tv .g-prog.has-bell b { padding-left: 22px; }
 .g-sk-row .g-ch-logo.sk { background: #16202f; }
 .g-sk-name { display: inline-block; width: 62px; height: 10px; border-radius: 5px; background: #16202f; }
 .g-sk-prog { background: #16202f; border-color: transparent; }
+
+/* في العربي الوقت بيمشي من اليمين للشمال: أول ساعة على اليمين والوقت بيزيد
+   ناحية الشمال، وخط «الآن» بيتحرك معاه */
+html[dir="rtl"] .g-epg { direction: rtl; }
+html[dir="rtl"] .g-inner { direction: rtl; }
+html[dir="rtl"] .g-ruler { direction: rtl; }

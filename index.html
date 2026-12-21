@@ -12,14 +12,14 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play</title>
-<link rel="stylesheet" href="src/tokens.css?v=d1a642b"><link rel="stylesheet" href="src/palette-cinema.css?v=d1a642b">
-<link rel="stylesheet" href="src/app.css?v=d1a642b">
-<link rel="stylesheet" href="src/login.css?v=d1a642b">
-<script src="src/remind.js?v=d1a642b"></script>
-<script src="src/kids.js?v=d1a642b"></script>
-<script src="src/profiles.js?v=d1a642b"></script>
-<script src="src/exitlog.js?v=d1a642b"></script>
-<script src="src/store.js?v=d1a642b"></script>
+<link rel="stylesheet" href="src/tokens.css?v=e19386b"><link rel="stylesheet" href="src/palette-cinema.css?v=e19386b">
+<link rel="stylesheet" href="src/app.css?v=e19386b">
+<link rel="stylesheet" href="src/login.css?v=e19386b">
+<script src="src/remind.js?v=e19386b"></script>
+<script src="src/kids.js?v=e19386b"></script>
+<script src="src/profiles.js?v=e19386b"></script>
+<script src="src/exitlog.js?v=e19386b"></script>
+<script src="src/store.js?v=e19386b"></script>
 <script>
   /* Cold start: a saved playlist goes straight to the home screen, before the
      login form is drawn. With no playlist this does nothing. */
@@ -35,7 +35,7 @@
     }
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="src/cinema.css?v=d1a642b"><link rel="stylesheet" href="src/cinema2.css?v=d1a642b"></head>
+<link rel="stylesheet" href="src/cinema.css?v=e19386b"><link rel="stylesheet" href="src/cinema2.css?v=e19386b"></head>
 <body>
 
 <div class="app" id="app">
@@ -72,16 +72,19 @@
           <div class="fields">
             <div class="field field-wide">
               <label for="x-host" id="l-x-host">رابط السيرفر</label>
-              <input class="input" id="x-host" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://example.com:8080">
+              <span class="inp-wrap"><input class="input" id="x-host" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://example.com:8080">
+                <button class="inp-btn" type="button" data-paste="x-host" aria-label="لصق">لصق</button></span>
               <p class="hint" id="h-x-host">مثال: <bdi dir="ltr">http://example.com:8080</bdi></p>
             </div>
             <div class="field field-half">
               <label for="x-user" id="l-x-user">اسم المستخدم</label>
-              <input class="input" id="x-user" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <span class="inp-wrap"><input class="input" id="x-user" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <button class="inp-btn" type="button" data-paste="x-user" aria-label="لصق">لصق</button></span>
             </div>
             <div class="field field-half">
               <label for="x-pass" id="l-x-pass">كلمة المرور</label>
-              <input class="input" id="x-pass" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <span class="inp-wrap"><input class="input" id="x-pass" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <button class="inp-btn" type="button" id="x-pass-eye" aria-label="إظهار كلمة المرور">إظهار</button></span>
             </div>
             <div class="field field-wide field-opt">
               <label for="x-name" id="l-x-name">اسم القائمة (اختياري)</label>
@@ -202,13 +205,56 @@
   <p class="foot-line" id="foot-line">مشغّل IPTV ببيانات اشتراكك على جميع أجهزتك.</p>
 </div>
 
-<script src="src/mac.js?v=d1a642b"></script>
-<script src="src/m3u.js?v=d1a642b"></script>
-<script src="src/qr.js?v=d1a642b"></script>
-<script src="src/login.js?v=d1a642b"></script>
-  <script src="src/update-bar.js?v=d1a642b"></script>
-  <script src="src/tv-focus.js?v=d1a642b"></script>
-<script src="src/build-owner.js?v=d1a642b"></script>
-<script src="src/trial.js?v=d1a642b"></script>
+<script src="src/mac.js?v=e19386b"></script>
+<script src="src/m3u.js?v=e19386b"></script>
+<script src="src/qr.js?v=e19386b"></script>
+<script src="src/login.js?v=e19386b"></script>
+  <style>
+    /* حقول الاشتراك: زرار اللصق والعين جوه الحقل، وشريط الاختبار بعرض الكارت */
+    .inp-wrap { position: relative; display: block; }
+    /* الحقول دي ltr، فالزرار على اليمين والمساحة على اليمين */
+    .inp-wrap .input { padding-right: 64px !important; padding-left: 10px !important; width: 100%; box-sizing: border-box; text-overflow: ellipsis; }
+    .inp-btn { position: absolute; right: 6px; left: auto; top: 50%; transform: translateY(-50%);
+      height: 28px; padding: 0 9px; border-radius: 9px; min-width: 46px; border: 1px solid var(--line-2);
+      background: rgba(255,255,255,.06); color: var(--fg); font: 600 11.5px/1 system-ui,Tahoma,sans-serif; cursor: pointer; }
+    .inp-btn:active { background: rgba(255,255,255,.14); }
+    .x-testbar { display: block; margin-top: 10px; }
+    .x-testbar .x-testbtn { width: 100%; min-height: 42px; }
+    .x-testbar .x-test { display: block; margin-top: 8px; text-align: center; }
+  </style>
+  <script>
+    (function () {
+      var $ = function (s) { return document.querySelector(s); };
+      /* العين: بتشوف الباسورد وبترجّعه مخفي */
+      var eye = $('#x-pass-eye'), pass = $('#x-pass');
+      if (eye && pass) eye.addEventListener('click', function () {
+        var on = pass.type === 'password';
+        pass.type = on ? 'text' : 'password';
+        eye.textContent = on ? 'إخفاء' : 'إظهار';
+        eye.setAttribute('aria-label', on ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+      });
+      /* اللصق: ضغطة واحدة، ولو المتصفح رفض إذن الحافظة بنقول للمستخدم */
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-paste]') : null;
+        if (!b) return;
+        var el = document.getElementById(b.getAttribute('data-paste'));
+        if (!el) return;
+        var done = function (t) {
+          if (!t) { b.textContent = 'مفيش نص'; return; }
+          el.value = String(t).trim();
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          b.textContent = 'تم';
+          setTimeout(function () { b.textContent = 'لصق'; }, 1200);
+        };
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(done, function () { b.textContent = 'الصق يدوي'; });
+        } else { b.textContent = 'الصق يدوي'; }
+      });
+    })();
+  </script>
+  <script src="src/update-bar.js?v=e19386b"></script>
+  <script src="src/tv-focus.js?v=e19386b"></script>
+<script src="src/build-owner.js?v=e19386b"></script>
+<script src="src/trial.js?v=e19386b"></script>
 </body>
 </html>

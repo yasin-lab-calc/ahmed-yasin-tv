@@ -1389,53 +1389,51 @@
     };
   };
 
-  load();
-
   /* ---------- صفوف فاضية ----------
      قائمة قنوات بس (M3U) ملهاش أفلام ولا مسلسلات، فصفوف الـVOD بتفضل موجودة
      من غير كروت وتاخد مساحة بيضا. الصف اللي ملهوش كارت بيتشال، وبدله صف
      واحد بيقول الحقيقة ويدّي مخرج. الصفوف اللي لسه بتحمّل (فيها سكيلتون)
      مش بتتشال. */
   var hintDone = false;
-  function pruneRows() {
+  function pruneRows(late) {
     var rows = document.querySelectorAll('#rows .row');
-    var visible = 0, i, r;
+    var withCards = 0, i, r;
     for (i = 0; i < rows.length; i++) {
       r = rows[i];
-      if (r.getAttribute('data-pruned') === '1') continue;
+      if (r.id === 'home-hint') continue;   /* صف التلميح مش صف محتوى */
       var track = r.querySelector('.row-track');
-      if (!track) { if (r.style.display !== 'none') visible++; continue; }
-      if (track.querySelector('.sk')) { visible++; continue; }
-      if (!track.querySelector('.card')) {
-        r.style.display = 'none';
-        r.setAttribute('data-pruned', '1');
-      } else visible++;
+      /* صف فيه كارت = صف حقيقي */
+      /* صف ظاهر وفيه كارت = صف حقيقي. الصف المخفي بمحرّك الصفحة نفسه
+         بيبقى فيه سكيلتون ومش بيتحسب */
+      if (track && r.style.display !== 'none' && track.querySelector('.card') && !track.querySelector('.sk')) { withCards++; continue; }
+      /* من غير كارت: بيتشال بعد ما نستنى كفاية (الصفوف اللي لسه بتحمّل
+         سكيلتونها بيفضل مكانه لوحده لو القائمة ملهاش VOD خالص) */
+      if (late && r.style.display !== 'none') { r.style.display = 'none'; }
     }
-    /* قائمة قنوات بس: صف واحد بيشرح وياخدك للإضافة */
-    if (visible <= 2 && !document.getElementById('home-hint')) {
-      var isM3U = false;
-      try { var apl2 = window.AYStore && window.AYStore.active && window.AYStore.active(); isM3U = !!(apl2 && String(apl2.type) === 'm3u'); } catch (eT) {}
-      var hintMsg = isM3U
-        ? 'القائمة دي فيها قنوات بس، فمفيش أفلام ولا مسلسلات تتعرض. ضيف قائمة فيها أفلام ومسلسلات وهتلاقيها هنا.'
-        : 'لسه مفيش محتوى كفاية في القائمة دي. جرّب تحديث القائمة من الإعدادات، أو ضيف قائمة تانية.';
-      var rowsEl = document.getElementById('rows');
-      if (rowsEl) {
-        var sec = document.createElement('section');
-        sec.className = 'row';
-        sec.id = 'home-hint';
-        sec.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name">قائمتك قنوات بس</span></h3></div>' +
-          '<div class="row-track" style="display:block;padding:14px;border-radius:16px;background:rgba(255,255,255,.05)">' +
-          '<p style="margin:0 0 10px;font:600 13px/1.7 system-ui,Tahoma,sans-serif">' + hintMsg + '</p>' +
-          '<button type="button" class="load-retry" id="home-hint-btn">إضافة قائمة</button></div></section>';
-        rowsEl.appendChild(sec);
-        var b = document.getElementById('home-hint-btn');
-        if (b) b.onclick = function () { location.href = 'index.html'; };
-        if (window.AYApplyText) { try { window.AYApplyText(); } catch (e) {} }
-      }
-      hintDone = true; /* الصف بيتعاد بناه لو الصفحة رسمت من جديد */
-    }
+    if (withCards > 2) return;
+    if (document.getElementById('home-hint')) return;
+    var isM3U = false;
+    try { var apl2 = window.AYStore && window.AYStore.active && window.AYStore.active(); isM3U = !!(apl2 && String(apl2.type) === 'm3u'); } catch (eT) {}
+    var hintMsg = isM3U
+      ? 'القائمة دي فيها قنوات بس، فمفيش أفلام ولا مسلسلات تتعرض. ضيف قائمة فيها أفلام ومسلسلات وهتلاقيها هنا.'
+      : 'لسه مفيش محتوى كفاية في القائمة دي. جرّب تحديث القائمة من الإعدادات، أو ضيف قائمة تانية.';
+    var rowsEl = document.getElementById('rows');
+    if (!rowsEl) return;
+    var sec = document.createElement('section');
+    sec.className = 'row';
+    sec.id = 'home-hint';
+    sec.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name">قائمتك قنوات بس</span></h3></div>' +
+      '<div class="row-track" style="display:block;padding:14px;border-radius:16px;background:rgba(255,255,255,.05)">' +
+      '<p style="margin:0 0 10px;font:600 13px/1.7 system-ui,Tahoma,sans-serif">' + hintMsg + '</p>' +
+      '<button type="button" class="load-retry" id="home-hint-btn">إضافة قائمة</button></div></section>';
+    rowsEl.appendChild(sec);
+    var b = document.getElementById('home-hint-btn');
+    if (b) b.onclick = function () { location.href = 'index.html'; };
+    if (window.AYApplyText) { try { window.AYApplyText(); } catch (e) {} }
   }
-  setTimeout(pruneRows, 5000);
-  setTimeout(pruneRows, 11000);
-  setInterval(pruneRows, 15000);
+  /* المؤقتات قبل load(): لو load() رمت أي حاجة، الصفوف الفاضية لسه بتتنضّف */
+  setTimeout(function () { pruneRows(false); }, 5000);
+  setTimeout(function () { pruneRows(true); }, 12000);
+  setInterval(function () { pruneRows(true); }, 15000);
+  load();
 })();

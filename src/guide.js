@@ -187,7 +187,7 @@
     var line = $('#g-now');
     if (!line) return;
     var offset = (Date.now() / 1000 - winStart) / 60 * PM;
-    line.style.left = (chWidth() + offset).toFixed(1) + 'px';
+    line.style.insetInlineStart = (chWidth() + offset).toFixed(1) + 'px';
   }
 
   /* the line is a clock: it moves with the hour, not only when the screen is
@@ -227,6 +227,18 @@
   /* ---------- preview ---------- */
   function preview(ch) {
     state.first = ch;
+    /* المربع مش بيبان غير لما الصورة تطلع فعلاً: مربع أسود ساكت أسوأ من
+       مفيش مربع */
+    var pv = $('#g-prev');
+    if (pv) {
+      pv.hidden = true;
+      var show = function () { pv.hidden = false; };
+      var v0 = $('#g-video');
+      if (v0) {
+        v0.addEventListener('playing', show, { once: true });
+        v0.addEventListener('loadeddata', show, { once: true });
+      }
+    }
     var lg = $('#g-logo-img');
     if (lg) { lg.style.display = ''; lg.src = ch.stream_icon; }
     var box = $('#g-prev .g-logo'); if (box) box.style.display = '';
@@ -340,9 +352,10 @@
   (function () {
     var lg = $('#g-logo-img'); if (lg) lg.style.display = 'none';
     var box = $('#g-prev .g-logo'); if (box) box.style.display = 'none';
+    var pv = $('#g-prev'); if (pv) pv.hidden = true;   /* مفيش قناة = مفيش مربع أسود */
   })();
 
-  $('#g-now').style.left = chWidth() + 'px';
+  $('#g-now').style.insetInlineStart = chWidth() + 'px';
 
   window.AYData.liveCats(pl, function (e1, cats) {
     if (cats && cats.length) {
