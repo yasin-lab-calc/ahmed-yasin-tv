@@ -555,8 +555,17 @@
         be.__arHtml = be.innerHTML;
       }
       var bt2 = tightLookup()[tightKey(bt)] || trOf(bt);
-      if (en) { if (bt2 && be.textContent.replace(/\s+/g, ' ').trim() !== bt2) be.textContent = bt2; }
-      else if (be.__arHtml !== undefined && be.innerHTML !== be.__arHtml) be.innerHTML = be.__arHtml;
+      if (en) {
+        if (bt2) {
+          be.__enHtml = bt2;
+          if (be.textContent.replace(/\s+/g, ' ').trim() !== bt2) be.textContent = bt2;
+        }
+      } else if (be.__arHtml !== undefined) {
+        /* نرجّع العربي بس لو اللي على الشاشة لسه الترجمة بتاعتنا. لو الصفحة
+           كتبت قيمة جديدة (عدّاد، رقم بناء، وقت) منلمسهاش ولا نرجّع القديم */
+        if (be.__enHtml !== undefined && be.textContent.replace(/\s+/g, ' ').trim() === be.__enHtml) be.innerHTML = be.__arHtml;
+        be.__arHtml = undefined; be.__enHtml = undefined;
+      }
     }
 
     /* 3) نودات النص */
@@ -577,9 +586,14 @@
       if (!key) continue;
       var tr = trOf(key);
       if (en) {
-        if (tr) { var nv = String(src).replace(key, tr); if (cur !== nv) node.nodeValue = nv; }
-      } else if (cur !== src) {
-        node.nodeValue = src;
+        if (tr) {
+          var nv = String(src).replace(key, tr);
+          node.__en = nv;
+          if (cur !== nv) node.nodeValue = nv;
+        }
+      } else if (node.__ar !== undefined) {
+        if (node.__en !== undefined && cur === node.__en) node.nodeValue = src;
+        node.__ar = undefined; node.__en = undefined;
       }
     }
   }

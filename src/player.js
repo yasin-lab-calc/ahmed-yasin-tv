@@ -1912,7 +1912,9 @@
           }
           /* one Arabic sentence, never the engine's own words — plus the
              reason the engine actually gave, in Arabic */
-          showPlayErr(failTitle(), hlsReason(data));
+          var _why = hlsReason(data);
+          if (_why) diagSet('why', _why);
+          showPlayErr(failTitle(), _why);
         });
         hlsEngine.attachMedia(vid);
         hlsEngine.on(window.Hls.Events.MEDIA_ATTACHED, function () {
@@ -2133,11 +2135,14 @@
         ? '<span class="pe-d">المشغّل رجع: <bdi dir="ltr">' + String(bridgeRaw).slice(0, 60) + '</bdi></span>' : '') +
       /* «المرحلة: ts» مش سبب فشل — دي معلومة عن المرحلة. السبب بيتكتب لوحده
          لما المشغّل يدّي سبب حقيقي، وإلا السطر بيفضل فاضي بدل ما يقول كدب */
+      /* «المرحلة: ts» معلومة مرحلة، مش سبب فشل — مكانهاش في خانة السبب.
+         السبب الحقيقي بيتسجل في diagBits.why من هاندلر hls.js */
       (function () {
+        var why = String(diagBits.why || '');
         var n = String(diagBits.note || '');
-        if (!n) return '';
-        if (n.indexOf('المرحلة:') === 0) return '<span class="pe-d">' + n + '</span>';
-        return '<span class="pe-d">سبب المشغّل الأصلي: ' + n.slice(0, 90) + '</span>';
+        if (why) return '<span class="pe-d">سبب المشغّل: ' + why.slice(0, 120) + '</span>';
+        if (n && n.indexOf('المرحلة:') !== 0 && n.indexOf('القناة:') !== 0) return '<span class="pe-d">سبب المشغّل: ' + n.slice(0, 90) + '</span>';
+        return '';
       })();
     /* the address and the status in one tap: a photo of the card, or the text
        of it, tells us which path was tried and what came back */
