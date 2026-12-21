@@ -297,6 +297,49 @@
     "القائمة": "Menu",
     "جارٍ قراءة حالة الاشتراك…": "Reading subscription status…",
     "السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.": "The server isn't responding right now. Try again in a bit.",
+
+    "الاثنين 21 ديسمبر · 12 رجب 1448 هـ": "Monday 21 December · 12 Rajab 1448 AH",
+    "عرض المزيد (892)": "Show more",
+    "مفضلة": "Favorites",
+    "قناة واحدة": "1 channel",
+    "قنوات تقدر تبدأ بيها": "Channels to start with",
+    "صف أضيف حديثًا": "“Recently added” row",
+    "7 عناصر": "7 items",
+    "20 عنصرًا": "20 items",
+    "30 عنصرًا": "30 items",
+    "تحديث القوايم": "Playlist refresh",
+    "كل قد إيه التطبيق يجيب القنوات والأفلام من السيرفر من جديد": "How often the app reloads channels and movies from your server",
+    "5 دقايق": "5 minutes",
+    "15 دقيقة": "15 minutes",
+    "30 دقيقة": "30 minutes",
+    "ساعة": "1 hour",
+    "يدوي": "Manual",
+    "لغة الواجهة": "Interface language",
+    "عربي أو إنجليزي": "Arabic or English",
+    "عربي": "Arabic",
+    "نسخة ٣.٩.١٥ · بناء ١٠٣١ · q170 · بلا إعلانات": "Version 3.9.71 · build 1031 · ad-free",
+    "آخر نسخة ٣.٩.١٥ · بناء ١٠٣١": "Latest version 3.9.71 · build 1031",
+    "الكود 4821": "Code 4821",
+    "الكود 7350": "Code 7350",
+    "اسم وكود من ٤ أرقام": "Name and a 4-digit code",
+    "٤ شاشات": "4 screens",
+    "القناة مش شغالة دلوقتي": "This channel isn’t working right now",
+    "اختار ٤ قنوات": "Choose 4 channels",
+    "3.9.71 · بناء 1700": "3.9.71 · build 1700",
+    "٢.٠.٠ ↓": "2.0.0 ↓",
+    "ويندوز ٧ / ٨ / ٨.١ — EXE": "Windows 7 / 8 / 8.1 — EXE",
+    "٢.٢.٦ ↓": "2.2.6 ↓",
+    "ويندوز ١٠ / ١١ — EXE": "Windows 10 / 11 — EXE",
+    "LG بنظام webOS (٢٠١٦ وطالع)": "LG webOS",
+    "الطريقة الأسهل: Apps٢Samsung (مصدر التطبيق)": "Easiest way: Apps2Samsung",
+    "تنزيل Apps٢Samsung": "Download Apps2Samsung",
+    "افتح Apps٢Samsung واختار التلفزيون من القايمة.": "Open Apps2Samsung and pick your TV from the list.",
+    "إصدار ٢.٠.٠": "Version 2.0.0",
+    "نزّل ملف التطبيق من الزرار اللي تحت (إصدار ٢.٠.٠).": "Download the app file from the button below (version 2.0.0).",
+    "ares-install --device tv com.yasinlab.aytv_٢.٠.٠_all.ipk": "ares-install --device tv com.yasinlab.aytv_2.0.0_all.ipk",
+    "ابحث باسم القناة": "Search by channel name",
+    "تكبير": "Maximize",
+    "إغلاق": "Close",
   };
   function L(ar, en) { return (window.__ayLang === 'en') ? (en || EN_OF[String(ar || '').trim()] || ar) : ar; }
   /* ترجمة الواجهة: ماشية على كل نود نص في الصفحة، مش على سيلكتور محدود */
@@ -313,7 +356,12 @@
     [/^(\d+)\s*مسلسل$/, '$1 series'],
     [/^(\d+)\s*شاشات$/, '$1 screens'],
     [/^(\d+)\s*شخص$/, '$1 people'],
-    [/^(\d+)\s*نتيجة$/, '$1 results']
+    [/^(\d+)\s*نتيجة$/, '$1 results'],
+    [/^(\d+)\s*عناصر$/, '$1 items'],
+    [/^(\d+)\s*عنصرًا$/, '$1 items'],
+    [/^(\d+)\s*عنصر$/, '$1 items'],
+    [/^(\d+)\s*دقيقة$/, '$1 minutes'],
+    [/^(\d+)\s*دقايق$/, '$1 minutes']
   ];
   var AR_D = '٠١٢٣٤٥٦٧٨٩';
   var MONTHS = { 'يناير':'Jan','فبراير':'Feb','مارس':'Mar','أبريل':'Apr','مايو':'May','يونيو':'Jun','يوليو':'Jul','أغسطس':'Aug','سبتمبر':'Sep','أكتوبر':'Oct','نوفمبر':'Nov','ديسمبر':'Dec' };
@@ -1819,4 +1867,10 @@
     toggleDrawer: toggleDrawer,
     toggleSheet: toggleSheet
   };
+  /* صفحة مستقلة مش بتتنادى عليها init (زي install.html): اللغة لازم تتطبق
+     عليها هي كمان، وإلا تفضل عربي في الوضع الإنجليزي */
+  try {
+    if (document.body) applyLang();
+    else document.addEventListener('DOMContentLoaded', function () { try { applyLang(); } catch (e) {} }, false);
+  } catch (e) {}
 })(window);

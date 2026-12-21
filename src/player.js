@@ -2131,7 +2131,14 @@
       '<span class="pe-d">الحالة: ' + statusLine() + '</span>' +
       (bridgeRaw && bridgeRaw !== '1' && bridgeRaw !== 'no-bridge'
         ? '<span class="pe-d">المشغّل رجع: <bdi dir="ltr">' + String(bridgeRaw).slice(0, 60) + '</bdi></span>' : '') +
-      (diagBits.note ? '<span class="pe-d">سبب المشغّل الأصلي: ' + String(diagBits.note).slice(0, 90) + '</span>' : '');
+      /* «المرحلة: ts» مش سبب فشل — دي معلومة عن المرحلة. السبب بيتكتب لوحده
+         لما المشغّل يدّي سبب حقيقي، وإلا السطر بيفضل فاضي بدل ما يقول كدب */
+      (function () {
+        var n = String(diagBits.note || '');
+        if (!n) return '';
+        if (n.indexOf('المرحلة:') === 0) return '<span class="pe-d">' + n + '</span>';
+        return '<span class="pe-d">سبب المشغّل الأصلي: ' + n.slice(0, 90) + '</span>';
+      })();
     /* the address and the status in one tap: a photo of the card, or the text
        of it, tells us which path was tried and what came back */
     var copy = document.createElement('button');
