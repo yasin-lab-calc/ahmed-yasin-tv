@@ -304,7 +304,7 @@
      browser refused is reported as a failure, not as done */
   on($('#fm-share'), 'click', function () {
     window.AYShell.copyLink(location.href, function (ok) {
-      if (ok) window.AYShell.toast('تم نسخ الرابط');
+      if (ok) window.AYShell.toast('اتنسخ الرابط');
       else window.AYShell.linkBox(location.href);
     });
   });

@@ -117,7 +117,7 @@
       var soon = cards[i].go === 'adhkar' || cards[i].go === 'dua' || cards[i].go === 'qibla';
       h += '<button class="w-card' + (soon ? ' is-soon' : '') + '" type="button" data-go="' + cards[i].go + '">' +
         '<span class="w-card-ic">' + ic(cards[i].ic, 20) + '</span>' +
-        '<span class="w-card-t">' + cards[i].t + (soon ? '<span class="w-soon">غير جاهز بعد</span>' : '') + '</span>' +
+        '<span class="w-card-t">' + cards[i].t + (soon ? '<span class="w-soon">لسه مش جاهز</span>' : '') + '</span>' +
         '<span class="w-card-s">' + cards[i].s + '</span></button>';
     }
     var extra = [
@@ -286,7 +286,7 @@
   }
 
   function renderRadio() {
-    var h = '<p class="w-notice">بث المحطات غير جاهز بعد: الأسماء معروضة، والتشغيل قيد الإعداد.</p>', i;
+    var h = '<p class="w-notice">بث المحطات لسه مش جاهز: الأسماء معروضة، والتشغيل قيد الإعداد.</p>', i;
     for (i = 0; i < RADIO.length; i++) {
       var r = RADIO[i];
       /* مش أزرار: البث لسه مش جاهز، فالصفوف معلومات مش زراير بتوعد بحاجة */
@@ -341,7 +341,7 @@
       if (d.type === 'sw') {
         h += '<div class="w-set"><button class="w-set-row' + (soon ? ' is-soon' : '') + '" type="button" data-sw="' + d.k + '"' + at + '>' +
           '<span class="w-set-txt"><span class="w-set-t">' + d.t + '</span>' +
-          (soon ? '<span class="st-soon">غير جاهز بعد</span>' : '') +
+          (soon ? '<span class="st-soon">لسه مش جاهز</span>' : '') +
           (d.s ? '<span class="w-set-s">' + d.s + '</span>' : '') + '</span>' +
           '<span class="st-sw' + (!soon && cur === 'on' ? ' is-on' : '') + '"></span></button></div>';
         continue;
@@ -355,12 +355,12 @@
       }
       if (d.type === 'info') {
         h += '<div class="w-set"><div class="w-set-row' + (soon ? ' is-soon' : '') + '"><span class="w-set-txt"><span class="w-set-t">' + d.t + '</span>' +
-          (soon ? '<span class="st-soon">غير جاهز بعد</span>' : '') +
+          (soon ? '<span class="st-soon">لسه مش جاهز</span>' : '') +
           '<span class="w-set-s">' + d.s + '</span></span><span class="w-opt-v">' + d.v + '</span></div></div>';
         continue;
       }
       h += '<div class="w-opt' + (soon ? ' is-soon' : '') + '"><div class="w-opt-h">' + d.t +
-        (soon ? '<span class="st-soon">غير جاهز بعد</span>' : '') + '</div><div class="w-opt-c">';
+        (soon ? '<span class="st-soon">لسه مش جاهز</span>' : '') + '</div><div class="w-opt-c">';
       for (j = 0; j < d.o.length; j++) {
         h += '<button class="w-chip' + (!soon && d.o[j].k === cur ? ' is-on' : '') + '" type="button" data-opt="' + d.k +
           '" data-val="' + d.o[j].k + '"' + at + '>' + d.o[j].t + '</button>';
@@ -407,7 +407,7 @@
     if (go) {
       if (go === 'w_quran' || go === 'w_radio' || go === 'w_times' ||
           go === 'w_display' || go === 'w_sound' || go === 'w_net') { location.href = go + '.html'; return; }
-      window.AYShell.toast('غير جاهز بعد');
+      window.AYShell.toast('لسه مش جاهز');
       return;
     }
     if (t.getAttribute('data-sura')) { location.href = 'quran.html?n=' + encodeURIComponent(t.getAttribute('data-sura')); return; }
@@ -417,7 +417,7 @@
       location.href = 'quran.html?n=' + encodeURIComponent(parts[0]) + '&a=' + encodeURIComponent(parts[1]) + '#a' + encodeURIComponent(parts[1]);
       return;
     }
-    if (t.getAttribute('data-st')) window.AYShell.toast('غير جاهز بعد');
+    if (t.getAttribute('data-st')) window.AYShell.toast('لسه مش جاهز');
   });
   var optBody = $('#w-main');
   if (optBody) on(optBody, 'click', function (e) {
@@ -425,10 +425,10 @@
     while (t && t !== optBody && !t.getAttribute('data-opt') && !t.getAttribute('data-sw') && !t.getAttribute('data-act')) t = t.parentNode;
     if (!t || t === optBody) return;
     var st = settings(), which = PAGE;
-    if (t.getAttribute('data-soon')) { window.AYShell.toast('غير جاهز بعد'); return; }
+    if (t.getAttribute('data-soon')) { window.AYShell.toast('لسه مش جاهز'); return; }
     var act = t.getAttribute('data-act');
     if (act) {
-      if (!window.AYAdhan) { window.AYShell.toast('الأذان غير متاح في هذه النسخة'); return; }
+      if (!window.AYAdhan) { window.AYShell.toast('الأذان مش متاح في النسخة دي'); return; }
       if (act === 'preview') { window.AYAdhan.preview(st.wMuezzin || 'm09'); return; }
       return;
     }
@@ -446,6 +446,6 @@
       window.AYShell.toast('المؤذن: ' + nm);
       return;
     }
-    window.AYShell.toast('تم الحفظ');
+    window.AYShell.toast('اتحفظ');
   });
 })();

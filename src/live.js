@@ -58,7 +58,12 @@
   }
   function arNum(s) {
     s = String(s);
-    return uiAr() ? s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }) : s;
+    /* numFmt يحكم أرقام شاشة البث زي باقي الشاشات: '1' عربي-هندي، أي حاجة
+       تانية (والافتراضي '3') لاتيني — نفس قاعدة arNum في shell.js */
+    var fmt = '3';
+    try { fmt = String(SET('numFmt', '3')); } catch (e) {}
+    if (fmt !== '1') return s;
+    return s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
   }
   document.addEventListener('load', function (e) {
     var t = e.target;

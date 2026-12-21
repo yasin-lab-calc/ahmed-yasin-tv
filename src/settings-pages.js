@@ -193,13 +193,13 @@
 
     /* صوت الأذان محتاج تسجيل مرخّص، ومفيش تسجيل في التطبيق. اختيار «المؤذن»
        (المصري/الحرم/الأقصى) اتشال لأنه كان وهمي: مفيش صوت بيتغيّر بيه،
-       وadhan.js ما بيقراش الإعداد ده أصلًا. الصفحة كلها «قريبًا» بجملة واحدة. */
-    wsound: { title: 'الأذان والتلاوة', sub: 'قريبًا — صوت الأذان محتاج تسجيل مرخّص، ولحد ما يبقى عندنا واحد الإعدادات دي مش شغالة', rows: [
-      { t: 'صوت الأذان', s: 'الأذان يشتغل في وقته', ic: IC.play, type: 'switch', k: 'adhanOn', v: true, mark: 'قريبًا' },
-      { t: 'تنبيه قبل الأذان', ic: IC.clock, type: 'seg', k: 'preAlert', v: '10', mark: 'قريبًا',
+       وadhan.js ما بيقراش الإعداد ده أصلًا. الصفحة كلها «قريب» بجملة واحدة. */
+    wsound: { title: 'الأذان والتلاوة', sub: 'قريب — صوت الأذان محتاج تسجيل مرخّص، ولحد ما يبقى عندنا واحد الإعدادات دي مش شغالة', rows: [
+      { t: 'صوت الأذان', s: 'الأذان يشتغل في وقته', ic: IC.play, type: 'switch', k: 'adhanOn', v: true, mark: 'قريب' },
+      { t: 'تنبيه قبل الأذان', ic: IC.clock, type: 'seg', k: 'preAlert', v: '10', mark: 'قريب',
         opts: [{ v: '5', l: '5 دقايق' }, { v: '10', l: '10 دقايق' }, { v: '15', l: '15 دقيقة' }, { v: '0', l: 'مقفول' }] },
-      { t: 'صوت التلاوة', s: 'يعمل داخل التطبيق حتى لو كان الجهاز صامتًا', ic: IC.play, type: 'switch', k: 'qAudio', v: true, mark: 'قريبًا' },
-      { t: 'اهتزاز مع التنبيه', ic: IC.gear, type: 'switch', k: 'vibrate', v: false, mark: 'قريبًا' }
+      { t: 'صوت التلاوة', s: 'يعمل داخل التطبيق حتى لو كان الجهاز صامتًا', ic: IC.play, type: 'switch', k: 'qAudio', v: true, mark: 'قريب' },
+      { t: 'اهتزاز مع التنبيه', ic: IC.gear, type: 'switch', k: 'vibrate', v: false, mark: 'قريب' }
     ] },
 
     wnet: { title: 'تحميل التلاوات', sub: 'الجودة والواي فاي والمساحة', rows: [
@@ -259,7 +259,7 @@
       (isSwitch ? ' data-k="' + key + '"' : '') + soon + '>' +
       '<span class="st-row-ic">' + svg(r.ic || IC.info) + '</span>' +
       '<span class="st-row-txt"><span class="st-row-t">' + r.t +
-      (r.mark ? '<span class="st-soon">' + r.mark + '</span>' : (live ? '' : '<span class="st-soon">غير جاهز بعد</span>')) + '</span>' +
+      (r.mark ? '<span class="st-soon">' + r.mark + '</span>' : (live ? '' : '<span class="st-soon">لسه مش جاهز</span>')) + '</span>' +
       (r.s ? '<span class="st-row-s"' + (r.ver ? ' data-ver="1"' : '') + '>' + r.s + '</span>' : '') + '</span>';
 
     if (isSwitch) {
@@ -338,13 +338,13 @@
      Nothing is written unless an answer actually arrived. */
   function reloadList() {
     var pl = window.AYStore ? window.AYStore.active() : null;
-    if (!pl || !window.AYData) { window.AYShell.toast('لا توجد قائمة مفتوحة'); return; }
-    window.AYShell.toast('جارٍ التحديث…');
+    if (!pl || !window.AYData) { window.AYShell.toast('مفيش قائمة مفتوحة'); return; }
+    window.AYShell.toast('بنحدّث…');
     var out = { live: null, vod: null, series: null }, left = 3, failed = 0;
     function done() {
       if (--left) return;
       if (out.live == null && out.vod == null && out.series == null) {
-        window.AYShell.toast('تعذّر التحديث من السيرفر');
+        window.AYShell.toast('مش قادر أتحدّث من السيرفر');
         return;
       }
       var c = {};
@@ -632,7 +632,7 @@
   }
   function doEpg() {
     try { localStorage.removeItem('aytv.epg.v1'); } catch (e) {}
-    window.AYShell.toast('تم تحديث الجدول');
+    window.AYShell.toast('اتحدّث الجدول');
     setTimeout(function () { location.reload(); }, 700);
   }
 
@@ -726,7 +726,7 @@
     /* an unfinished control says so and changes nothing */
     var so = t;
     while (so && so !== this && !(so.getAttribute && so.getAttribute('data-soon'))) so = so.parentNode;
-    if (so && so !== this) { window.AYShell.toast('غير جاهز بعد'); return; }
+    if (so && so !== this) { window.AYShell.toast('لسه مش جاهز'); return; }
     /* segmented control */
     var seg = t.closest ? t.closest('.st-seg') : null;
     if (seg) {
@@ -737,7 +737,7 @@
       save(k, state[k]);
       var kids = seg.querySelectorAll('.st-seg-b'), j;
       for (j = 0; j < kids.length; j++) kids[j].classList.toggle('is-on', kids[j] === b);
-      window.AYShell.toast('تم الحفظ');
+      window.AYShell.toast('اتحفظ');
       return;
     }
     /* switch row */
@@ -774,7 +774,7 @@
          playlists and favourites are never touched by this. */
       try { localStorage.removeItem('aytv.counts.v1'); } catch (e) {}
       try { localStorage.removeItem('aytv.perf.v1'); } catch (e) {}
-      var cleaned = function () { window.AYShell.toast('تم مسح الملفات المؤقتة'); };
+      var cleaned = function () { window.AYShell.toast('اتمسحت الملفات المؤقتة'); };
       if (window.caches && caches.keys) {
         caches.keys().then(function (ks) {
           return Promise.all(ks.map(function (k) { return caches.delete(k); }));
@@ -822,6 +822,6 @@
     }
     if (act === 'wa') { location.href = 'https://wa.me/201067345171'; return; }
     if (act === 'tel') { location.href = 'tel:+201067345171'; return; }
-    window.AYShell.toast('غير جاهز بعد');
+    window.AYShell.toast('لسه مش جاهز');
   });
 })();

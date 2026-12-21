@@ -21,7 +21,7 @@
   on(audio, 'pause', function () { state.playing = false; paint(); });
   on(audio, 'error', function () {
     state.playing = false; paint();
-    window.AYShell.toast('تعذّر تشغيل المحطة الآن');
+    window.AYShell.toast('مش قادر أشغّل المحطة دلوقتي');
   });
 
   var PLAY = '<path d="M8 5.5v13l11-6.5z"/>';

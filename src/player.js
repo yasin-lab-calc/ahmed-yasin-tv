@@ -2161,7 +2161,7 @@
     copy.onclick = function () {
       /* من غير أي رابط سيرفر: كود الخطأ والحالة بس */
       var txt = (attempt.status ? 'HTTP ' + attempt.status : 'NO_RESPONSE') + ' | ' + (diagBits.engine || '') + ' | ' + (window.AY_BUILD || '');
-      var done = function () { window.AYShell && window.AYShell.toast ? window.AYShell.toast('تم النسخ') : null; copy.textContent = 'تم النسخ'; };
+      var done = function () { window.AYShell && window.AYShell.toast ? window.AYShell.toast('اتنسخ') : null; copy.textContent = 'اتنسخ'; };
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, done); return; }
       } catch (e) {}
@@ -3002,7 +3002,7 @@
       return;
     }
     if (k === 'multi') {
-      if (window.AYShell && window.AYShell.toast) window.AYShell.toast('تعدد الشاشات يعمل في نسخة التلفاز');
+      if (window.AYShell && window.AYShell.toast) window.AYShell.toast('تعدد الشاشات بيشتغل في نسخة التلفاز');
       return;
     }
     if (k) { sheetTab = k; paintSheet(); if (k === 'cast') castScan(); return; }

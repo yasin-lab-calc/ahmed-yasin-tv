@@ -465,6 +465,70 @@
     "الكود ••••": "Code ••••",
     "كل شخص يفتح التطبيق بشفرة الدخول الخاصة به، وتبقى المفضلة والقوائم محفوظة على الجهاز.": "Each person opens the app with their own access code; favourites and lists stay saved on this device.",
     "أو": "or",
+    /* التوستات: ٦٣ رسالة بتظهر لوحدها على الشاشة، وكانت بتطلع عربي في وضع EN */
+    "أنت على آخر نسخة": "You're on the latest build",
+    "اتبدلت القائمة": "Playlist switched",
+    "اتحفظ الترتيب": "Order saved",
+    "اتحفظت علامة على آية": "Bookmark saved",
+    "اتخلط": "Shuffled",
+    "اتشال": "Removed",
+    "اتشال من استكمال المشاهدة": "Removed from Continue watching",
+    "اتشال من المفضلة": "Removed from favourites",
+    "اتشالت العلامة": "Bookmark removed",
+    "اتضاف بكود": "Added with code",
+    "اتفصل عن التلفزيون": "Disconnected from the TV",
+    "اتلغى مؤقت النوم": "Sleep timer cancelled",
+    "اتمسحت نقط المشاهدة": "Watch points cleared",
+    "اتوقف التشغيل — مؤقت النوم": "Playback stopped — sleep timer",
+    "اضبط كود التطبيق الأول من «قفل بكلمة سر»، وبعدين قفل الأطفال هيشتغل": "Set the app code in «Lock with a code» first, then the kids lock works",
+    "اقفل بروفايل الأطفال بكود الأول": "Lock the kids profile with a code first",
+    "الأذان مش متاح في النسخة دي": "Adhan isn't available in this build",
+    "التقرير اتنسخ": "Report copied",
+    "الجهاز ده مابيسمحش بتبديل الصوت": "This device doesn't allow audio switching",
+    "الخلط شغال في الشبكات": "Shuffle works on networks",
+    "الخلط شغال في الشبكة": "Shuffle works on the network",
+    "السرعة": "Speed",
+    "السيرفر مابيدّيش غير جودة واحدة": "The server offers one quality only",
+    "الشاشة اتقفلت": "Screen locked",
+    "المؤذن:": "Muezzin:",
+    "المحطة دي مش موجودة في القايمة": "This station isn't in the list",
+    "المحطة دي ملهاش رابط بث": "This station has no stream link",
+    "الملف مش ملف إعدادات": "That file isn't a settings file",
+    "النت مش مساعد، قلّلنا الجودة لوحدنا": "The network struggled, we lowered the quality",
+    "النص محدد — اضغط نسخ من لوحة المفاتيح": "Text selected — press copy on the keyboard",
+    "بجرب الاتصال...": "Testing the connection...",
+    "بروفايل الأطفال شغّال — الخروج محتاج الكود": "Kids profile is on — leaving needs the code",
+    "بفحص القنوات...": "Checking the channels...",
+    "بنجيب أول قناة…": "Getting the first channel…",
+    "بنجيب الحلقات…": "Getting the episodes…",
+    "تعدد الشاشات بيشتغل في نسخة التلفاز": "Multi-screen works in the TV build",
+    "تعديل القائمة جاي في الخطوة اللي بعدها": "Editing the playlist comes next",
+    "مش قادر أتحدّث من السيرفر": "Couldn't update from the server",
+    "مش قادر أنسخ": "Couldn't copy",
+    "مش قادر أشغّل المحطة دلوقتي": "Couldn't play the station now",
+    "تم التبديل إلى": "Switched to",
+    "تم التحديث:": "Updated:",
+    "اتحفظ": "Saved",
+    "اتنسخ": "Copied",
+    "اتحدّث الجدول": "Guide updated",
+    "اتمسح السجل": "Log cleared",
+    "اتمسحت الملفات المؤقتة": "Temporary files cleared",
+    "اتنسخ الرابط": "Link copied",
+    "اتنسخ السجل": "Log copied",
+    "بنحدّث…": "Updating…",
+    "رجّع الترتيب": "Order restored",
+    "شلت التنبيه": "Reminder removed",
+    "لسه مش جاهز": "Not ready yet",
+    "قريب": "Soon",
+    "مفيش قائمة مفتوحة": "No playlist open",
+    "مش ممكن تحذف المالك": "The owner can't be deleted",
+    "لسه مفيش شبكة": "No network yet",
+    "محتاج قائمة أول": "A playlist first",
+    "مش قادر أجيب الحلقات": "Couldn't get the episodes",
+    "مفيش حاجة تتخلط": "Nothing to shuffle",
+    "مفيش عنوان حلقة بيرد": "No episode title answers",
+    "هفكّرك قبله بدقيقتين": "I'll remind you two minutes before",
+    "هيتوقف بعد": "Stops in",
     "اسم وكود من ٤ أرقام": "A name and a 4-digit code",
     "أضف شخص": "Add a person",
     "بنجيب القنوات والأفلام والمسلسلات…": "Loading channels, movies and series…",
@@ -756,10 +820,11 @@
     } catch (e) {}
   }
 
-  /* His rule: every number in the app is written in Latin digits, including
-     inside Arabic text. The helper stays so every screen goes through one
-     place, and that place returns the digits unchanged. */
+  /* His rule: every number in the app is written in Latin digits by default,
+     including inside Arabic text. The helper stays so every screen goes
+     through one place; إعداد «شكل الرقم» = ١ بيحوّلها عربي-هندي مرة واحدة. */
   var AR_DIG = '0123456789';
+  var AR_DIG_INDIC = '٠١٢٣٤٥٦٧٨٩';
   /* every number he reads is Arabic-Indic: a Latin digit in the interface
      reads as a machine talking, and he has said so more than once */
   /* شكل الرقم: افتراضي لاتيني (أوضح على التلفاز وأساب الأرقام متساوية)،
@@ -769,7 +834,7 @@
     var fmt = '3';
     try { fmt = String(stGet('numFmt', '3')); } catch (e) {}
     if (fmt !== '1') return s;
-    return s.replace(/[0-9]/g, function (d) { return AR_DIG.charAt(Number(d)); });
+    return s.replace(/[0-9]/g, function (d) { return AR_DIG_INDIC.charAt(Number(d)); });
   }
 
   /* الساعة ١٢ ساعة بـ ص/م فى كل الشاشات. الأرقام تتبع لغة الواجهة:
@@ -1109,7 +1174,16 @@
       toastEl.className = 'toast';
       document.body.appendChild(toastEl);
     }
-    toastEl.textContent = msg;
+    /* في وضع الإنجليزي التوست بيتترجم من نفس جدول النصوص؛ اللي مش في
+       الجدول بيفضل زي ما هو */
+    var outMsg = msg;
+    try {
+      if (window.__ayLang === 'en') {
+        var tr = trOf(String(msg == null ? '' : msg).trim());
+        if (tr) outMsg = tr;
+      }
+    } catch (eT) {}
+    toastEl.textContent = outMsg;
     toastEl.classList.add('is-on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2200);
@@ -1778,7 +1852,7 @@
     if (key === 'live' && liveDirect()) { toggleDrawer(false); toggleSheet(false); return; }
     var path = ROUTES[key];
     if (path) { location.href = path; return; }
-    toast('قريبًا');
+    toast('قريب');
   }
 
   function on(el, ev, fn) { if (el) el.addEventListener(ev, fn, false); }
@@ -1988,7 +2062,7 @@
             return;
           }
           if (t.getAttribute && t.getAttribute('data-editpl')) {
-            toast('تعديل القائمة سيكون في الخطوة القادمة');
+            toast('تعديل القائمة جاي في الخطوة اللي بعدها');
             return;
           }
           if (t.getAttribute && t.getAttribute('data-addpl')) {
