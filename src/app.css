@@ -436,6 +436,14 @@ html body .ay-tabs-wrap{display:none!important}
   .foot-line { display: none; }
 }
 
+/* الشاشات الكبيرة: عمود الفورم 418px كان بيزنق بلوك الـQR والجملة تتقطع
+   على سطرين. من 1100 بكبر العرض شوية عشان البلوك والجملة يبقوا في سطر واحد */
+@media (min-width: 1100px) {
+  /* العمود كان 420px وبلوك الـQR جواه بيزنق الجملة */
+  .login-grid { grid-template-columns: max-content minmax(0, 540px); }
+  .qr-side .qr-note { white-space: nowrap; }
+}
+
 /* five tabs on the narrowest phone: the labels are one word each and the type
    steps down a little, so nothing is cut */
 @media (max-width: 400px) {
