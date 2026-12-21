@@ -1,0 +1,1491 @@
+    + '.wdl{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 16px;color:#7f8ca3;text-align:center;font-size:13px;font-weight:800}'
+    + '';
+
+  function injectCSS() {
+    if (document.getElementById("wstyle")) return;
+    var st = document.createElement("style");
+    st.id = "wstyle"; st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  /* ---- أيقونات ---- */
+  var IC = {
+    radio: '<path d="M4 9h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M7 9l10-5"/><circle cx="12" cy="14" r="2"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    bell: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20h4"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 0 2-2z"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 6-4 2 2-6z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    beads: '<circle cx="12" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="5" cy="10" r="2"/>',
+    hand: '<path d="M8 13V6a2 2 0 1 1 4 0v6V4a2 2 0 1 1 4 0v8"/><path d="M16 12v6a4 4 0 0 1-4 4h-1a5 5 0 0 1-5-5v-3"/>',
+    play: '<path d="M8 5v14l11-7z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    check: '<path d="M5 13l4 4L19 7"/>'
+  };
+  function ico(k, w) { w = w || 20; return '<svg width="' + w + '" height="' + w + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || "") + '</svg>'; }
+  function icoF(k, w) { w = w || 16; return '<svg width="' + w + '" height="' + w + '" viewBox="0 0 24 24" fill="currentColor" stroke="none">' + (IC[k] || "") + '</svg>'; }
+  function chev() { return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:.6"><path d="M15 5l-7 7 7 7"/></svg>'; }
+
+  /* ---- ستايلات inline زي باقي التطبيق ---- */
+  var ACC = "var(--accent,#4C8EFE)";
+  var S_TILE = "display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:18px;background:#131d33;border:1px solid #22304f;color:#eaf1ff;font-weight:900;font-size:max(15px,1.05vw);text-align:start;width:100%";
+  var S_GRID = "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px";
+  var S_ROW = "display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;background:#131d33;border:1px solid #22304f;color:#eaf1ff;font-weight:800;font-size:max(14px,.95vw);width:100%;margin-bottom:8px;text-align:start";
+  var S_ON = "display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;background:" + ACC + ";border:1px solid " + ACC + ";color:#04122B;font-weight:900;font-size:max(14px,.95vw);width:100%;margin-bottom:8px;text-align:start";
+  var S_MUT = "color:#8fa2c4;font-weight:700;font-size:max(11px,.78vw);margin-top:3px";
+  var S_MUT_ON = "color:#0b2b34;font-weight:800;font-size:max(11px,.78vw);margin-top:3px";
+  var S_MUT2 = "color:#8fa2c4;font-weight:800;font-size:max(11px,.78vw)";
+  var S_ICO = "width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:#0d1626;border:1px solid #22304f;display:flex;align-items:center;justify-content:center;color:" + ACC;
+  var S_PLAY = "width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#0d1626;border:1px solid #22304f;display:flex;align-items:center;justify-content:center;color:" + ACC;
+  var S_NOTE = "display:flex;gap:10px;background:#101a2b;border:1px solid #22304f;border-radius:16px;padding:14px 16px;font-size:max(12px,.82vw);line-height:1.75;color:#c6d2e2;margin-top:14px";
+  var S_SEC = "display:flex;align-items:center;gap:8px;margin:16px 2px 10px;font-size:max(13px,.92vw);font-weight:900;color:#eaf1ff";
+  var S_CARD = "background:#131d33;border:1px solid #22304f;border-radius:18px;padding:18px 20px;margin-bottom:10px";
+  function tileBtn(k, title, sub, ic) {
+    return '<button data-wa="go" data-wv="' + k + '" style="' + S_TILE + '"><span style="' + S_ICO + '">' + ico(ic, 18) + '</span><span style="flex:1;min-width:0">' + title + '<div style="' + S_MUT + '">' + sub + '</div></span></button>';
+  }
+  function rowBtn(act, val, title, sub, right, on) {
+    return '<button data-wa="' + act + '" data-wv="' + val + '" style="' + (on ? S_ON : S_ROW) + '"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + title + (sub ? '<div style="' + (on ? S_MUT_ON : S_MUT) + '">' + sub + '</div>' : '') + '</span>' + (right || '') + '</button>';
+  }
+  function playIcon() { return '<span style="' + S_PLAY + '">' + icoF("play", 13) + '</span>'; }
+  function secBar(count, title, unit) {
+    var u = unit || "";
+    if (u && window.AY_LANG === "en") {
+      var _m = { "دعاء": ["dua", "duas"], "ذكر": ["dhikr", "adhkar"], "قسم": ["section", "sections"] }[u];
+      if (_m) u = (Number(count) === 1 ? _m[0] : _m[1]);
+    }
+    var c = (count === "" || count == null) ? "" : (wa(count) + (u ? " " + u : ""));
+    return '<div style="' + S_SEC + '"><span style="' + S_MUT2 + '">' + c + '</span><span>' + title + '</span></div>';
+  }
+  function noteBox(txt) { return '<div class="aynote" style="' + S_NOTE + '">' + ico("bell", 18) + '<div>' + txt + '</div></div>'; }
+
+  /* ---- شاشات ---- */
+  function hub() {
+    var t = wTimes(new Date());
+    var nx = nextPrayer(t);
+    var h = '<div style="' + S_GRID + '">';
+    h += tileBtn("w_times", "المواقيت", nx.n + " " + fmt12(nx.v), "clock");
+    h += tileBtn("w_adhan", "الأذان", "٩ مؤذنين · تنبيهات", "bell");
+    h += tileBtn("w_adhkar", "الأذكار والأدعية", "١٣٢ قسم", "book");
+    h += tileBtn("w_tasbeeh", "المسبحة", "٣٣ / ٩٩ / مفتوح", "beads");
+    h += tileBtn("w_qibla", "القبلة", wa(Math.round(wQibla(W.city))) + "° · " + wa(wDist(W.city)) + " كم", "compass");
+    h += tileBtn("w_quran", "القرآن الكريم", "٤٤ قارئ · ٣٠ جزء", "book");
+    h += tileBtn("w_radio", "الراديو", "٢٤ محطة · قرآن ورياضة", "radio");
+    h += '</div>';
+    h += noteBox(window.AY_LANG === "en"
+      ? ("Prayer times and qibla are calculated <b>in the app</b> from the coordinates of " + esc(W.city.n) + " \u2014 no internet needed.")
+      : ("المواقيت والقبلة بيتحسبوا <b>جوه التطبيق</b> من إحداثيات " + esc(W.city.n) + " — بدون إنترنت."));
+    page("العبادات", h);
+  }
+  function nextPrayer(t) {
+    var now = new Date(); var cur = now.getHours() + now.getMinutes() / 60;
+    var list = [["الفجر", t.fajr], ["الظهر", t.dhuhr], ["العصر", t.asr], ["المغرب", t.maghrib], ["العشاء", t.isha]];
+    for (var i = 0; i < list.length; i++) if (list[i][1] > cur) return { n: list[i][0], v: list[i][1] };
+    return { n: "الفجر", v: t.fajr };
+  }
+
+  function timesScreen() {
+    var t = wTimes(new Date()), nx = nextPrayer(t);
+    var rows = [["الفجر", t.fajr], ["الشروق", t.sunrise], ["الضحى", t.duha], ["الظهر", t.dhuhr], ["العصر", t.asr], ["المغرب · الغروب", t.maghrib], ["العشاء", t.isha]];
+    var h = '<div style="' + S_GRID + '">';
+    for (var i = 0; i < rows.length; i++) {
+      h += '<div style="background:#131d33;border:1px solid #22304f;border-radius:16px;padding:14px 16px"><div style="' + S_MUT2 + '">' + rows[i][0] + '</div><div style="font-size:max(20px,1.6vw);font-weight:900;margin-top:4px;direction:ltr;text-align:end">' + fmt12(rows[i][1]) + '</div></div>';
+    }
+    h += '<div style="background:' + ACC + ';border:1px solid ' + ACC + ';border-radius:16px;padding:14px 16px;color:#04122B"><div style="font-weight:800;font-size:max(11px,.78vw);opacity:.75">القادمة · ' + nx.n + '</div><div style="font-size:max(20px,1.6vw);font-weight:900;margin-top:4px;direction:ltr;text-align:end">' + fmt12(nx.v) + '</div></div>';
+    h += '</div>';
+    h += secBar("", "الحساب");
+    h += rowBtn("go", "w_city", "المدينة", esc(W.city.n), chev());
+    h += rowBtn("go", "w_method", "طريقة الحساب", "", '<span style="' + S_MUT2 + '">' + esc(W.method.n) + '</span>' + chev());
+    h += rowBtn("go", "w_asr", "مذهب العصر", "", '<span style="' + S_MUT2 + '">' + (W.asr === "hanafi" ? "الحنفي" : "الجمهور") + '</span>' + chev());
+    h += rowBtn("go", "w_dst", "التوقيت الصيفي", "تلقائي · " + (dstOn(new Date()) ? "مطبّق دلوقتي" : "مش مطبّق"), chev());
+    h += rowBtn("go", "w_adj", "تعديل الوقت", W.adjust ? (W.adjust > 0 ? "زيادة " + wa(W.adjust) + " دقائق" : "ناقص " + wa(-W.adjust) + " دقائق") : "بدون تعديل", chev());
+    h += noteBox("الحساب فلكي جوه التطبيق (الهيئة المصرية العامة للمساحة، عصر الجمهور). لو ساعة الجهاز غلط، التطبيق بيصحّحها من آخر وقت معروف.");
+    page("المواقيت", h);
+  }
+  function radio() {
+    var q = (W.rq || "").trim();
+    var cat = W.rCat || "all";
+    var h = '<div class="ayrh"><div class="ayrh1">\u0627\u0644\u0631\u0627\u062F\u064A\u0648</div><div class="ayrh2">\u0627\u062E\u062A\u0631 \u0645\u062D\u0637\u0629</div></div>';
+    h += '<div style="display:flex;align-items:center;gap:10px;background:#131d33;border:1px solid #22304f;border-radius:14px;padding:0 14px;height:max(46px,3.4vw);margin-bottom:12px;direction:rtl">'
+      + ico("search", 16)
+      + '<input id="wrq" value="' + esc(q) + '" placeholder="\u0627\u0628\u062D\u062B \u0639\u0646 \u0645\u062D\u0637\u0629" style="flex:1;background:none;border:0;outline:none;color:#eaf1ff;font-size:13px;font-weight:700;text-align:right">'
+      + '</div>';
+    var cats = [{ id: "all", t: "\u0627\u0644\u0643\u0644" }].concat(window.RCATS || []);
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;direction:rtl">';
+    for (var ci = 0; ci < cats.length; ci++) {
+      var onC = cats[ci].id === cat;
+      h += '<button data-wa="rcat" data-wv="' + cats[ci].id + '" style="min-height:max(34px,2.4vw);padding:0 14px;border-radius:11px;font-family:inherit;font-weight:900;font-size:max(12.5px,.88vw);'
+        + (onC ? 'background:' + ACC + ';color:#04122B;border:1px solid ' + ACC : 'background:#0d1626;color:#cfe0ff;border:1px solid #2a3345') + '">' + esc(cats[ci].t) + '</button>';
+    }
+    h += '</div>';
+    h += '<div class="ayrgrid">';
+    var shown = 0;
+    for (var i = 0; i < STATIONS.length; i++) {
+      var st = STATIONS[i];
+      if (cat !== "all" && st.c !== cat) continue;
+      if (q && st.n.indexOf(q) < 0 && (st.s || "").indexOf(q) < 0) continue;
+      shown++;
+      var on = i === W.station;
+      h += '<button data-wa="st" data-wv="' + i + '" class="ayrc' + (on ? ' on' : '') + '">'
+        + '<span class="ayrc-ic">' + ico("radio", 22) + '</span>'
+        + '<span class="ayrc-tx"><span class="ayrc-n">' + esc(st.n) + '</span><span class="ayrc-s">\u0628\u062B \u0645\u0628\u0627\u0634\u0631</span></span>'
+        + '</button>';
+    }
+    h += '</div>';
+    if (!shown) h += '<div style="padding:16px;text-align:center;color:#8fa2c4;font-weight:800;font-size:13px">\u0645\u0641\u064A\u0634 \u0645\u062D\u0637\u0629 \u0628\u0627\u0644\u0628\u062D\u062B \u062F\u0647.</div>';
+    var cur = STATIONS[W.station] || STATIONS[0];
+    h += noteBox("\u0634\u063A\u0651\u0627\u0644 \u062F\u0644\u0648\u0642\u062A\u064A: <b>" + esc(cur.n) + "</b>. \u0627\u0644\u0628\u062B \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A\u060C \u0648\u0628\u0627\u0642\u064A \u0634\u0627\u0634\u0627\u062A \u0627\u0644\u0639\u0628\u0627\u062F\u0627\u062A \u0628\u062A\u0634\u062A\u063A\u0644 \u0628\u062F\u0648\u0646\u0647.");
+    h += '<div class="aypb"><span class="aypb-live">LIVE</span><div class="aypb-m"><div class="aypb-t">' + esc(cur.n) + '</div><div class="aypb-pr"><i></i></div></div><button class="aypb-p" data-wa="st" data-wv="' + (W.station || 0) + '">' + icoF("play", 15) + '</button></div>';
+    page("\u0627\u0644\u0631\u0627\u062F\u064A\u0648", h);
+    var _b = document.querySelector(".content .aypb"); if (_b) document.body.appendChild(_b);
+  }
+  function adhan() {
+    var h = whead("الأذان", "المؤذن والتنبيهات");
+    var all = !!wset('mzAll', false);
+    h += secBar("", "المؤذنون");
+    var lim = all ? MUEZZINS.length : Math.min(3, MUEZZINS.length);
+    for (var i = 0; i < lim; i++) {
+      var m = MUEZZINS[i];
+      var onm = i === W.muezzin;
+      h += '<button data-wa="mz" data-wv="' + i + '" style="direction:rtl;display:flex;align-items:center;gap:10px;padding:10px 15px;border-radius:14px;width:100%;margin-bottom:6px;font-family:inherit;text-align:start;border:1px solid ' + (onm ? ACC : '#22304f') + ';background:' + (onm ? ACC : '#131d33') + ';color:' + (onm ? '#04122B' : '#eaf1ff') + '">'
+        + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:900;font-size:max(14px,.98vw)">' + esc(m.n) + '</span>'
+        + '<span style="display:block;font-weight:' + (onm ? '800' : '700') + ';font-size:max(11px,.78vw);margin-top:3px;opacity:' + (onm ? '.8' : '1') + ';color:' + (onm ? '#04122B' : '#8fa2c4') + '">' + esc(m.t) + ' · ' + wordMin(m.d) + '</span></span>'
+        + playIcon() + '</button>';
+    }
+    h += '<button data-wa="mzall" style="min-height:max(34px,2.4vw);width:100%;margin:0 0 4px;border-radius:12px;border:1px solid #2a3345;background:#0d1626;color:#cfe0ff;font-family:inherit;font-weight:900;font-size:max(12.5px,.88vw)">'
+      + (all ? "عرض أقل" : "عرض كل المؤذنين") + '</button>';
+    var cm = MUEZZINS[W.muezzin] || MUEZZINS[0];
+    h += secBar("", "الكارت المختار");
+    h += '<div style="background:#131d33;border:1px solid #22304f;border-radius:16px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px">'
+      + '<button data-wa="listen" style="border:0;background:none;padding:0">' + playIcon() + '</button>'
+      + '<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:max(15px,1.05vw)">' + esc(cm.n) + '</div>'
+      + '<div style="' + S_MUT + '">' + esc(cm.t) + ' · أذان الفجر · ' + wordMin(cm.d) + '</div></div>'
+      + '<span style="font-size:max(11px,.78vw);font-weight:900;color:' + ACC + '">المختار</span></div>';
+    h += secBar("", "الصوت");
+    h += trowC("تشغيل الأذان", 'adhanOn', wset('adhanOn', true), "بيشتغل وقت كل صلاة لوحده");
+    h += crowC("مستوى الصوت", seg(["منخفض", "متوسط", "عالي"], wval('adhanVol', 'متوسط'), 'set:adhanVol'));
+    h += secBar("", "الصلوات الخمس");
+    var PR = [["الفجر", 1], ["الظهر", 1], ["العصر", 1], ["المغرب", 1], ["العشاء", 1]];
+    var pc = wset('prayerOn', null) || {};
+    var chips = '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start">';
+    for (var k = 0; k < PR.length; k++) {
+      var kk = PR[k][0], onp = pc[kk] === undefined ? true : !!pc[kk];
+      chips += '<button data-wa="pray" data-wv="' + kk + '" style="min-height:max(34px,2.4vw);padding:0 14px;border-radius:11px;font-family:inherit;font-weight:900;font-size:max(12.5px,.86vw);border:1px solid '
+        + (onp ? ACC : '#2a3345') + ';background:' + (onp ? ACC : '#131d33') + ';color:' + (onp ? '#04122B' : '#eaf1ff') + '">' + kk + '</button>';
+    }
+    h += chips + '</div>';
+    page("الأذان", h);
+    markS();
+  }
+  function wordMin(d) {
+    var lat = String(d).replace(/[٠-٩]/g, function (c) { return String(ARD.indexOf(c)); });
+    var m = parseInt(lat.split(":")[0], 10);
+    var w = ["", "دقيقة", "دقيقتان", "ثلاث دقائق", "أربع دقائق", "خمس دقائق", "ست دقائق"];
+    return w[m] || (wa(m) + " دقائق");
+  }
+  function tog(k, on, act) {
+    return '<button data-wa="tg" data-wv="' + act + '" style="' + S_ROW + '"><span style="flex:1;min-width:0">' + k + '</span>'
+      + '<span style="width:46px;height:26px;border-radius:13px;background:' + (on ? ACC : "#2a3345") + ';position:relative;flex:0 0 46px">'
+      + '<span style="position:absolute;top:3px;' + (on ? "left:3px" : "right:3px") + ';width:20px;height:20px;border-radius:50%;background:' + (on ? "#04122B" : "#8fa2c4") + '"></span></span></button>';
+  }
+
+  function adhkarN(n) {
+    n = +n || 0;
+    if (window.AY_LANG === "en") return n === 1 ? "1 dhikr" : (n + " adhkar");
+    if (n === 1) return "\u0630\u0643\u0631 \u0648\u0627\u062D\u062F";
+    if (n === 2) return "\u0630\u0643\u0631\u0627\u0646";
+    if (n >= 3 && n <= 10) return wa(n) + " \u0623\u0630\u0643\u0627\u0631";
+    return wa(n) + " \u0630\u0643\u0631\u064B\u0627";
+  }
+  function adhkar() {
+    var q = (W.dq || "").trim();
+    var A = ADHKAR;
+    if (q) { A = []; for (var z = 0; z < ADHKAR.length; z++) { var cc = ADHKAR[z], hit = String(cc.title || "").indexOf(q) >= 0; if (!hit) { for (var z2 = 0; z2 < (cc.items || []).length; z2++) { if (String(cc.items[z2].t || "").indexOf(q) >= 0) { hit = true; break; } } } if (hit) A.push(cc); } }
+    var h = whead("الأذكار والأدعية", "أذكار الصباح والمساء وأدعية من حصن المسلم");
+    h += '<div style="display:flex;align-items:center;gap:10px;background:#131d33;border:1px solid #22304f;border-radius:14px;padding:0 14px;height:max(44px,3.2vw);margin-bottom:12px;direction:rtl">' + ico("search", 16) + '<input id="wdq" placeholder="ابحث في الأذكار والأدعية" value="' + esc(q) + '" style="flex:1;background:none;border:0;color:#eaf1ff;font-family:inherit;font-size:max(14px,.95vw);outline:none"></div>';
+    h += secBar("", "الأقسام");
+    h += '<div style="' + S_GRID + '">';
+    for (var i = 0; i < A.length; i++) {
+      var c = A[i];
+      h += '<button data-wa="go" data-wv="w_dhk:' + c.id + '" style="direction:rtl;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:#131d33;border:1px solid #22304f;color:#eaf1ff;font-weight:900;font-size:max(13.5px,.92vw);width:100%;margin-bottom:6px;font-family:inherit;text-align:start">'
+        + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.title) + '</span>'
+        + '<span style="' + S_MUT2 + ';flex:0 0 auto">' + adhkarN((c.items || []).length) + '</span>'
+        + '</button>';
+    }
+    if (!A.length) h += '<div style="' + S_MUT2 + ';padding:14px">' + (window.AY_LANG === "en" ? "Nothing matches that search." : "مفيش حاجة بالبحث ده.") + '</div>';
+    h += '</div>';
+    h += noteBox("النصوص من <b>حصن المسلم</b> للشيخ سعيد بن علي بن وهف القحطاني، باللفظ كما ورد.");
+    page("الأذكار والأدعية", h);
+    markS();
+  }
+  function dhikr(id) {
+    var c = null;
+    for (var i = 0; i < ADHKAR.length; i++) if (String(ADHKAR[i].id) === String(id)) c = ADHKAR[i];
+    if (!c) c = ADHKAR[0];
+    var h = whead(esc(c.title), "ذكر كامل باللفظ");
+    for (var j = 0; j < c.items.length; j++) {
+      h += '<div style="' + S_CARD + '"><div style="font-size:max(16px,1.15vw);line-height:2;font-weight:600">' + esc(c.items[j].t) + '</div>'
+        + '<div style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;height:32px;padding:0 12px;border-radius:16px;background:#0d1626;border:1px solid #22304f;color:#cfe0ff;font-size:max(11px,.78vw);font-weight:800">' + (c.items[j].r > 1 ? wa(c.items[j].r) + " مرات" : "مرة واحدة") + '</div></div>';
+    }
+    page(c.title, h);
+    markS();
+  }
+  function duas() {
+    var q = (W.dq || "").trim();
+    var A = [];
+    for (var i = 0; i < ADHKAR.length; i++) {
+      var c = ADHKAR[i], t = String(c.title || "");
+      var isDua = t.indexOf("دعاء") === 0 || t.indexOf("أدعية") === 0 || t.indexOf("الاستفتاح") >= 0 || t.indexOf("القنوت") >= 0;
+      if (!isDua) continue;
+      if (q && t.indexOf(q) < 0) {
+        var hit = false;
+        for (var z = 0; z < (c.items || []).length; z++) { if (String(c.items[z].t || "").indexOf(q) >= 0) { hit = true; break; } }
+        if (!hit) continue;
+      }
+      A.push(c);
+    }
+    var h = whead("الأدعية", "أدعية من القرآن والسنة");
+    h += '<div style="display:flex;align-items:center;gap:10px;background:#131d33;border:1px solid #22304f;border-radius:14px;padding:0 14px;height:max(44px,3.2vw);margin-bottom:12px;direction:rtl">' + ico("search", 16) + '<input id="wdq" placeholder="ابحث في الأدعية" value="' + esc(W.dq || "") + '" style="flex:1;min-width:0;background:none;border:0;outline:0;color:#eaf1ff;font-family:inherit;font-weight:800;font-size:max(13.5px,.92vw);text-align:right"></div>';
+    h += secBar(A.length, "الأدعية", "دعاء");
+    h += '<div style="' + S_GRID + '">';
+    for (var k = 0; k < A.length; k++) {
+      h += '<button data-wa="go" data-wv="w_dhk:' + A[k].id + '" style="direction:rtl;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:#131d33;border:1px solid #22304f;color:#eaf1ff;font-weight:900;font-size:max(13.5px,.92vw);width:100%;margin-bottom:6px;font-family:inherit;text-align:start">'
+        + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(A[k].title) + '</span>'
+        + '<span style="' + S_MUT2 + ';flex:0 0 auto">' + adhkarN((A[k].items || []).length) + '</span></button>';
+    }
+    h += '</div>';
+    if (!A.length) h += '<div style="' + S_MUT2 + ';padding:14px">مفيش دعاء بالبحث ده.</div>';
+    h += noteBox("الأدعية باللفظ كما وردت في <b>حصن المسلم</b>، وكل دعاء بيفتح بقراءته كاملة.");
+    page("الأدعية", h);
+    markS();
+  }
+  function tasbeeh() {
+    var goal = W.tasbGoal || 0;
+    var n = W.tasb || 0;
+    var pct = goal ? Math.min(100, Math.round(n / goal * 100)) : 0;
+    var h = whead("المسبحة", "عدّ التسبيح والهدف");
+    h += '<div style="display:flex;justify-content:center;margin:4px 0 16px">'
+      + '<div style="width:max(230px,17vw);height:max(230px,17vw);border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#17263e,#0d1626 72%);border:10px solid #22304f">'
+      + '<span style="position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(' + ACC + ' ' + (pct * 3.6) + 'deg,#22304f 0deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px));mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px))"></span>'
+      + '<div style="text-align:center">'
+      + (n > 0 ? '<div style="font-size:max(52px,4.6vw);font-weight:900;line-height:1">' + wa(n) + '</div>' : '<div style="font-size:max(26px,2.1vw);font-weight:900;color:#8fa2c4">تسبيح</div>')
+      + '<div style="' + S_MUT2 + ';margin-top:6px">' + (n === 0 ? "اضغط عدّ للبدء" : (goal ? "من " + wa(goal) : "مفتوح")) + '</div>'
+      + '</div></div></div>';
+    h += crowC("الهدف", seg(["٣٣", "٩٩", "مفتوح"], goal === 33 ? "٣٣" : (goal === 99 ? "٩٩" : "مفتوح"), 'tasbgoal'));
+    h += crowC("العدّ الحالي", '<span style="font-weight:900;color:' + ACC + '">' + wa(n) + ' تسبيحة</span>');
+    h += trowC("اهتزاز عند اكتمال الهدف", 'tasbVib', wset('tasbVib', true), "بينبّهك بهزة خفيفة لما توصل للهدف");
+    h += '<button data-wa="count" style="width:100%;min-height:max(54px,4.2vw);border-radius:16px;border:0;font-family:inherit;font-weight:900;font-size:max(17px,1.25vw);background:' + ACC + ';color:#04122B;margin:4px 0 8px">عدّ</button>';
+    h += '<button data-wa="tasbreset" style="width:100%;min-height:max(40px,3vw);border-radius:14px;border:1px solid #2a3345;background:#0d1626;color:#cfe0ff;font-family:inherit;font-weight:900;font-size:max(13px,.9vw);margin-bottom:10px">تصفير العدّاد</button>';
+    h += noteBox("العدّ بيتحفظ لو التطبيق اتقفل، وبيرجع زي ما هو لما تفتحه تاني.");
+    page("المسبحة", h);
+    markS();
+  }
+  function qibla() {
+    var d = wQibla(W.city);
+    var h = whead("القبلة", "اتجاه القبلة من موقعك");
+    h += '<div style="display:flex;justify-content:center;margin:6px 0 18px">'
+      + '<div style="width:max(250px,19vw);height:max(250px,19vw);border-radius:50%;border:10px solid #22304f;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#16233a,#0d1626 70%)">'
+      + '<span style="position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:max(12px,.85vw);color:#8fa2c4;font-weight:900">ش</span>'
+      + '<span style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:max(12px,.85vw);color:#8fa2c4;font-weight:900">ج</span>'
+      + '<span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:max(12px,.85vw);color:#8fa2c4;font-weight:900">ق</span>'
+      + '<span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:max(12px,.85vw);color:#8fa2c4;font-weight:900">غ</span>'
+      + '<span style="position:absolute;left:50%;top:50%;width:4px;height:44%;background:' + ACC + ';transform-origin:50% 100%;border-radius:2px;transform:translate(-50%,-100%) rotate(' + d + 'deg)"></span>'
+      + '<span style="width:max(44px,3.4vw);height:max(44px,3.4vw);border-radius:10px;border:2px solid ' + ACC + ';background:#0d1626"></span>'
+      + '<span style="position:absolute;bottom:-6px;left:50%;transform:translate(-50%,0);background:#131d33;border:1px solid #22304f;border-radius:12px;padding:4px 14px;font-size:max(13px,.9vw);font-weight:900;color:#eaf1ff">' + wa(Math.round(d)) + '°</span>'
+      + '</div></div>';
+    h += crow("اتجاه القبلة من " + esc(W.city.n), '<span style="font-weight:900;color:' + ACC + '">' + wa(Math.round(d)) + '°</span>');
+    h += crow("المسافة للحرم", '<span style="' + S_MUT2 + '">' + wa(wDist(W.city)) + ' كم</span>');
+    h += rowBtn("go", "w_city", "الموقع", "", '<span style="' + S_MUT2 + '">' + esc(W.city.n) + '</span>' + chev());
+    h += trow("بوصلة حية", 'qiblaLive', wset('qiblaLive', true), "بتلف مع حركة الجهاز لو فيه حساس");
+    h += noteBox("<b>الاتجاه محسوب من موقعك</b> — من إحداثيات " + esc(W.city.n) + "، والشمال فوق الشاشة. البوصلة الحية بتشتغل لو الجهاز فيه حساس اتجاه، ولو مفيش بتفضل ثابتة على الشمال.");
+    page("القبلة", h);
+    markS();
+  }
+  /* ---- القرآن ---- */
+  function quran() {
+    var q = (W.q || "").trim();
+    var h = '<div class="ayrh"><div class="ayrh1">القرآن الكريم</div><div class="ayrh2">اختر المقرئ</div></div>';
+    h += '<div style="display:flex;align-items:center;gap:10px;background:#131d33;border:1px solid #22304f;border-radius:14px;padding:0 14px;height:max(46px,3.4vw);margin-bottom:12px;direction:rtl">'
+      + ico("search", 16)
+      + '<input id="wqq" value="' + esc(q) + '" placeholder="ابحث عن قارئ" style="flex:1;background:none;border:0;outline:none;color:#eaf1ff;font-size:13px;font-weight:700;text-align:right">'
+      + '</div>';
+    var _any = 0;
+    for (var g = 0; g < RGROUPS.length; g++) {
+      var grp = RGROUPS[g], list = [];
+      for (var i = 0; i < RECITERS.length; i++) { if (RECITERS[i].g !== grp.id) continue; if (q && RECITERS[i].n.indexOf(q) < 0) continue; list.push(RECITERS[i]); }
+      if (!list.length) continue;
+      _any += list.length;
+
+      h += '<div class="ayqgrid">';
+      for (var j = 0; j < list.length; j++) {
+        var on = (W.reciter || (RECITERS[0] && RECITERS[0].f)) === list[j].f;
+        h += '<button data-wa="rec" data-wv="' + esc(list[j].f) + '" class="ayqc' + (on ? ' on' : '') + '">'
+          + '<span class="ayqc-ic">' + ico("book", 26) + '</span>'
+          + '<span class="ayqc-n">' + esc(list[j].n) + '</span></button>';
+      }
+      h += '</div>';
+    }
+    if (!_any) h += '<div style="padding:16px;text-align:center;color:#8fa2c4;font-weight:800;font-size:13px">مفيش قارئ بالبحث ده.</div>';
+    page("القرآن الكريم", h);
+  }
+  function juzScreen() {
+    var r = reciter();
+    var h = '<div class="ayrh" style="margin:0 0 16px"><div class="ayrh1">القرآن الكريم</div>'
+      + '<div class="ayjrec">' + ico("book", 13) + '<span>المقرئ: ' + esc(r.n) + '</span></div></div>';
+    h += '<div class="ayjgrid">';
+    var sel = W.juz || 1;
+    for (var i = 1; i <= 30; i++) {
+      h += '<button data-wa="juz" data-wv="' + i + '" class="ayjz' + (i === sel ? ' on' : '') + '">'
+        + '<span class="ayjz-n">' + i + '</span><span class="ayjz-l">الجزء ' + i + '</span></button>';
+    }
+    h += '</div>';
+    page("القرآن الكريم", h);
+  }
+  function reciter() { for (var i = 0; i < RECITERS.length; i++) if (RECITERS[i].f === W.reciter) return RECITERS[i]; return RECITERS[0]; }
+  function pageUrl(p) { return "https://quran.ksu.edu.sa/png_big/" + p + ".png"; }
+  function pageScreen(p) {
+    var r = reciter(), jz = 1;
+    for (var i = 0; i < JUZ.length; i++) if (JUZ[i] <= p) jz = i + 1;
+    var got = (W.pages || {})[p];
+    var h = '<div id="wpg" style="' + (got
+      ? 'display:flex;justify-content:center;background:transparent'
+      : 'background:#101826;border:1px dashed #26313f;border-radius:14px;min-height:250px;display:flex;align-items:center;justify-content:center')
+      + '">' + (got ? '<img src="' + pageUrl(p) + '" style="display:block;width:auto;max-width:100%;max-height:calc(100vh - 190px);border-radius:10px;box-shadow:0 14px 50px rgba(0,0,0,.55)">' : promptHtml(p, jz)) + '</div>';
+    h += '<div style="' + S_GRID + ';margin-top:12px">';
+    h += '<div style="background:#131d33;border:1px solid #22304f;border-radius:16px;padding:14px 16px"><div style="' + S_MUT2 + '">القارئ</div><div style="font-size:max(15px,1.05vw);font-weight:900;margin-top:4px">' + esc(r.n) + '</div></div>';
+    h += '<div style="background:#131d33;border:1px solid #22304f;border-radius:16px;padding:14px 16px"><div style="' + S_MUT2 + '">الموضع</div><div style="font-size:max(15px,1.05vw);font-weight:900;margin-top:4px">ص ' + wa(p) + ' · الجزء ' + wa(jz) + '</div></div>';
+    h += '</div>';
+    h += noteBox(got
+      ? "الصفحة ظاهرة من كاش المتصفح. لو النت قطع هتظهر رسالة وزر «جرّب تاني». الصفحات نفسها بتتحمّل من النت."
+      : "الصفحات مش متضمّنة في التطبيق عشان حجمها. الصفحة بتتحمّل من النت أول مرة تفتحها، وبعد كده المتصفح بيحفظها على الجهاز.");
+    page("القرآن الكريم", h, { right: '<span style="' + S_MUT2 + '">' + esc(r.n) + '</span>' });
+  }
+  function juzPages(j) {
+    var a = JUZ[j - 1], b = (j < JUZ.length ? JUZ[j] : 605), out = [];
+    for (var i = a; i < b; i++) out.push(i);
+    return out;
+  }
+  function promptHtml(p, jz) {
+    return '<div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 16px;color:#dfe7f2;text-align:center;font-size:max(13px,.86vw);font-weight:800">'
+      + '<span style="color:#8b98ab;display:block">' + ico("book", 30) + '</span>'
+      + '<div>صفحة ' + wa(p) + ' لسه مش متحمّلة'
+      + '<div style="color:#8b98ab;font-weight:700;font-size:max(12px,.78vw);margin-top:6px">حجم الصفحة حوالي ١٣٠ كيلو · الجزء ' + wa(jz) + ' فيه ' + wa(juzPages(jz).length) + ' صفحة</div></div>'
+      + '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:2px">'
+      + '<button data-wa="dl" data-wv="' + p + '" style="min-height:46px;padding:0 22px;border-radius:14px;border:0;font-family:inherit;font-weight:900;font-size:max(13px,.9vw);background:' + ACC + ';color:#04122B;cursor:pointer">نزّل الصفحة</button>'
+      + '<button data-wa="dlj" data-wv="' + jz + '" style="min-height:46px;padding:0 20px;border-radius:14px;border:1px solid #2a313d;background:#12161e;color:#eaf1ff;font-family:inherit;font-weight:800;font-size:max(12px,.85vw);cursor:pointer">نزّل الجزء كله</button>'
+      + '</div></div>';
+  }
+  function loadPage(p, cb) {
+    var im = new Image();
+    im.onload = function () { cb(true); };
+    im.onerror = function () { cb(false); };
+    im.src = pageUrl(p);
+  }
+  /* ---- النافذة ---- */
+  function popup(fajr) {
+    var t = wTimes(new Date());
+    var B1 = 'min-height:60px;padding:0 32px;border-radius:16px;border:0;font-family:inherit;font-weight:900;font-size:max(17px,1.15vw);background:' + ACC + ';color:#04122B;cursor:pointer';
+    var B2 = 'min-height:60px;padding:0 28px;border-radius:16px;border:1px solid #2A313D;background:#12161E;color:#EAF1FF;font-family:inherit;font-weight:900;font-size:max(17px,1.15vw);cursor:pointer';
+    return '<div class="wpop" style="position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(4,8,14,.55)">'
+      + '<div style="width:min(800px,84vw);background:#0E151F;border:1px solid #22304F;border-radius:22px;padding:34px 30px 26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.65)">'
+      + '<div style="font-size:max(14px,.95vw);color:#8B98AB;font-weight:800">' + (fajr ? "الفجر" : "العصر") + '</div>'
+      + '<div style="font-size:max(30px,2.3vw);color:#FFFFFF;font-weight:900;margin:10px 0 12px">' + (fajr ? "صلاة الفجر الآن" : "صلاة العصر الآن") + '</div>'
+      + '<div style="font-size:max(19px,1.5vw);color:#CFE0FF;font-weight:800;margin-bottom:8px">' + (fajr ? "الصلاة خير من النوم" : "حي على الصلاة · حي على الفلاح") + '</div>'
+      + '<div style="font-size:max(17px,1.3vw);color:#8B98AB;font-weight:800;margin-bottom:22px">' + fmt12(fajr ? t.fajr : t.asr) + '</div>'
+      + '<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">'
+      + '<button data-wa="listen" style="' + B1 + '">اسمع الأذان</button>'
+      + '<button data-wa="close" style="' + B2 + '">تم</button>'
+      + '</div>'
+      + '<div style="font-size:max(12px,.78vw);color:#7F8CA3;font-weight:700;margin-top:16px">القناة شغالة في الخلفية · الصوت بينخفض وقت الأذان · بتختفي لوحدها بعد ٢٠ ثانية</div>'
+      + '</div></div>';
+  }
+  function popupScreen(fajr) {
+    var h = '<div style="position:relative;height:62vh;border-radius:18px;overflow:hidden;background:radial-gradient(70% 80% at 65% 25%,#2f6f8f,#1b3b52 45%,#0d1620);border:1px solid #22304F">'
+      + '<div style="position:absolute;top:16px;inset-inline-start:18px;font-size:max(13px,.9vw);font-weight:800;color:#dbe7f5">القناة الأولى · بث مباشر</div>'
+      + '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9fb4c9;font-size:max(15px,1.1vw);font-weight:800">الفيديو شغال</div></div>';
+    page(fajr ? "الفجر" : "العصر", h, { tabs: true });
+    var d = document.createElement("div"); d.innerHTML = popup(fajr);
+    document.body.appendChild(d.firstChild);
+  }
+
+
+  /* ================= الشاشات الزيادة: الشبكة · الصوت · الصورة والعرض · الترجمة · إعدادات العبادات ================= */
+  function wset(k, d) { if (!W.set) W.set = {}; var v = W.set[k]; return v === undefined || v === null ? d : v; }
+  window.ayWSet = function (k, v) { if (!W.set) W.set = {}; W.set[k] = v; try { save(); } catch (e) {} };
+  window.ayWToggle = function (k, dflt) { if (!W.set) W.set = {}; var cur = W.set[k] === undefined ? dflt : W.set[k]; W.set[k] = !cur; try { save(); } catch (e) {} return W.set[k]; };
+  window.ayWGet = function (k, d) { try { return wset(k, d); } catch (e) { return d; } };
+  function crow(name, ctrl, sub) {
+    return '<div style="direction:rtl;' + S_ROW + '"><span style="flex:1;min-width:0">' + name
+      + (sub ? '<div style="' + S_MUT + '">' + sub + '</div>' : '') + '</span>' + ctrl + '</div>';
+  }
+  function seg(opts, cur, act) {
+    var h = '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start">';
+    for (var i = 0; i < opts.length; i++) {
+      var on = String(opts[i]) === String(cur);
+      h += '<button data-wa="' + act + '" data-wv="' + i + '" style="min-height:max(34px,2.4vw);padding:0 14px;border-radius:11px;font-family:inherit;font-weight:900;font-size:max(12.5px,.86vw);border:1px solid '
+        + (on ? ACC : '#2a3345') + ';background:' + (on ? ACC : '#131d33') + ';color:' + (on ? '#04122B' : '#eaf1ff') + '">' + esc(opts[i]) + '</button>';
+    }
+    return h + '</div>';
+  }
+  function segRow(name, opts, cur, key, sub) {
+    return crow(name, seg(opts, cur, 'set:' + key), sub);
+  }
+  function wtg(key, on) {
+    return '<span style="width:46px;height:26px;border-radius:13px;background:' + (on ? ACC : "#2a3345") + ';position:relative;flex:0 0 46px;display:block">'
+      + '<span style="position:absolute;top:3px;' + (on ? "left:3px" : "right:3px") + ';width:20px;height:20px;border-radius:50%;background:' + (on ? "#04122B" : "#8fa2c4") + ';display:block"></span></span>';
+  }
+  function trow(name, key, on, sub) {
+    return '<button data-wa="tgs" data-wv="tgs:' + key + '" style="direction:rtl;' + S_ROW + '"><span style="flex:1;min-width:0;text-align:start">' + name
+      + (sub ? '<div style="' + S_MUT + '">' + sub + '</div>' : '') + '</span>' + wtg(key, on) + '</button>';
+  }
+  /* عنوان الشاشة في شاشات الأفلام والمسلسلات (نسخة اللمس بس) */
+  function ayCatTitle() {
+    try {
+      if (document.documentElement.classList.contains("tv")) return;
+      var rn = (typeof R !== "undefined" && R && R.name) ? R.name : "";
+      var b = null, ttl = "";
+      if (rn === "films" || rn === "series") { b = document.getElementById("cat-body"); ttl = rn === "films" ? "أفلام" : "مسلسلات"; }
+      else if (rn === "guide") { b = document.getElementById("gdb"); ttl = "الجدول"; }
+      else if (rn === "people") { b = document.querySelector(".content"); ttl = "الأشخاص المسموح لهم"; }
+      if (!b || b.querySelector(".ay-ctitle")) return;
+      var d = document.createElement("div");
+      d.className = "ay-ctitle";
+      d.textContent = ttl;
+      b.insertBefore(d, b.firstChild);
+    } catch (e) {}
+  }
+  function ayCatSplit() {
+    try {
+      if (document.documentElement.classList.contains("tv")) return;
+      var rn = (typeof R !== "undefined" && R && R.name) ? R.name : "";
+      if (rn !== "films" && rn !== "series") return;
+      var bd = document.getElementById("cat-body");
+      if (!bd) return;
+      var list = bd.querySelector(".catlist");
+      if (!list) return;
+      var all = list.querySelector('.catrow[data-v="all"]');
+      if (!all) return;
+      var head = null, kids = bd.children;
+      for (var i = 0; i < kids.length; i++) {
+        if (kids[i].classList && kids[i].classList.contains("sechead") && !kids[i].classList.contains("tap")) { head = kids[i]; break; }
+      }
+      if (!head) return;
+      var w = document.createElement("div");
+      w.className = "catlist ay-allrow";
+      w.appendChild(all);
+      bd.insertBefore(w, head);
+    } catch (e) {}
+  }
+  try { setInterval(ayCatTitle, 500); } catch (e) {}
+  function markS() { setTimeout(function () { try { Array.prototype.forEach.call(document.querySelectorAll('.ni[data-k]'), function (x) { x.classList.toggle('on', x.getAttribute('data-k') === 'settings'); }); } catch (e) { } }, 60); }
+  function whead(t, s2) { return '<div class="ayrh"><div class="ayrh1">' + t + '</div><div class="ayrh2">' + (s2 || '') + '</div></div>'; }
+  function wval(k, d) { return wset(k, d); }
+  function wnum(k, d) { var v = parseInt(wset(k, d), 10); return isNaN(v) ? d : v; }
+
+  function netScreen() {
+    var on = (navigator.onLine !== false);
+    var c = navigator.connection || {};
+    var type = c.effectiveType || "";
+    var h = whead("الشبكة", "الاتصال والسرعة والاستقرار");
+    h += secBar("", "الاتصال");
+    h += crow("الاتصال", '<span style="font-weight:900;color:' + (on ? ACC : '#e06a6a') + '">' + (on ? "متصل" : "غير متصل") + '</span>');
+    h += crow("اسم الشبكة", '<span style="' + S_MUT2 + '">' + esc(wset('netName', type === 'wifi' ? 'Wi-Fi' : (type ? 'شبكة الجوال' : 'Wi-Fi'))) + '</span>');
+    h += crow("عنوان IP", '<span style="' + S_MUT2 + '">' + esc(wset('netIp', 'تلقائي من الراوتر')) + '</span>');
+    h += crow("DNS", '<span style="' + S_MUT2 + '">' + esc(wset('netDns', 'تلقائي')) + '</span>');
+    h += secBar("", "السرعة والاستقرار");
+    h += crow("اختبار السرعة", '<button data-wa="spd" style="min-height:34px;padding:0 14px;border-radius:11px;border:1px solid #2a3345;background:#0d1626;color:#eaf1ff;font-family:inherit;font-weight:900;font-size:max(12.5px,.86vw)">'
+      + (W.spd ? esc(W.spd) : "ابدأ") + '</button>');
+    h += trow("إعادة الاتصال تلقائيًا", 'netRetry', wset('netRetry', true), "بيرجع يتصل لوحده لو النت قطع");
+    h += noteBox("التطبيق بيقرا بيانات الشبكة من الجهاز نفسه ومش بيبعتها لأي حد. لو الاتصال ضعف، المشغّل بينزّل جودة أقل لوحده عشان الصورة متقطّعش.");
+    page("الشبكة", h); markS();
+  }
+
+  function soundScreen() {
+    var h = whead("الصوت", "لغة الصوت والمسار والمستوى");
+    h += secBar("", "الصوت");
+    h += segRow("لغة الصوت المفضلة", ["تلقائي", "عربي", "إنجليزي"], wval('sndLang', 'تلقائي'), 'sndLang');
+    h += segRow("مسار الصوت", ["تلقائي", "ستيريو", "محيطي"], wval('sndPath', 'تلقائي'), 'sndPath');
+    var vol = wnum('sndVol', 70);
+    h += crow("مستوى الصوت الافتراضي",
+      '<div style="display:flex;align-items:center;gap:10px"><span id="wrv" style="' + S_MUT2 + ';min-width:38px;text-align:end">' + wa(vol) + '٪</span>'
+      + '<input data-wr="sndVol" type="range" min="0" max="100" value="' + vol + '" style="width:min(190px,26vw);accent-color:' + ACC + '"></div>');
+    h += trow("تطبيع مستوى الصوت", 'sndNorm', wset('sndNorm', true), "يوحّد الصوت بين القنوات والأفلام");
+    h += segRow("مراوغة الصوت", ["مطفية", "خفيفة", "متوسطة"], wval('sndGap', 'خفيفة'), 'sndGap');
+    h += trow("تمرير الصوت الرقمي (AC3)", 'sndAc3', wset('sndAc3', false), "مطلوب لبعض القنوات اللي بتبث بيه");
+    h += noteBox("المستوى الافتراضي بيتطبّق أول ما تفتح أي قناة، وبعدها تقدر تظبّط الصوت من أزرار الجهاز.");
+    page("الصوت", h); markS();
+  }
+
+  function displayScreen() {
+    var h = whead("الصورة والعرض", "النسبة والخط وما يظهر على الشاشة");
+    h += secBar("", "الصورة والعرض");
+    h += segRow("نسبة العرض", ["ملء الشاشة", "16:9", "4:3"], wval('dispAspect', 'ملء الشاشة'), 'dispAspect');
+    h += segRow("حجم الخط", ["كبير", "متوسط", "صغير"], wval('dispFont', 'متوسط'), 'dispFont');
+    h += trow("شعارات القنوات", 'dispLogo', wset('dispLogo', true), "تظهر جنب اسم القناة في القوائم");
+    h += trow("رقم القناة على الشاشة", 'dispNum', wset('dispNum', true), "يظهر فوق الفيديو وأنت بتقلّب");
+    h += trow("ملء الشاشة عند التشغيل", 'dispFull', wset('dispFull', false), "يفتح المشغّل على طول بعرض الشاشة كله");
+    h += noteBox("نسبة العرض بتتطبّق على القنوات اللي بتبث 4:3 كمان، عشان الصورة متتمدّش وتتقص.");
+    page("الصورة والعرض", h); markS();
+  }
+
+  function crowC(name, ctrl, sub) {
+    return '<div style="direction:rtl;display:flex;align-items:center;gap:10px;padding:10px 15px;border-radius:14px;background:#131d33;border:1px solid #22304f;color:#eaf1ff;font-weight:800;font-size:max(13.5px,.92vw);width:100%;margin-bottom:6px">'
+      + '<span style="flex:1;min-width:0">' + name + (sub ? '<div style="' + S_MUT + '">' + sub + '</div>' : '') + '</span>' + ctrl + '</div>';
+  }
+  function trowC(name, key, on, sub) {
+    return '<button data-wa="tgs" data-wv="tgs:' + key + '" style="direction:rtl;display:flex;align-items:center;gap:10px;padding:10px 15px;border-radius:14px;background:#131d33;border:1px solid #22304f;color:#eaf1ff;font-weight:800;font-size:max(13.5px,.92vw);width:100%;margin-bottom:6px;font-family:inherit"><span style="flex:1;min-width:0;text-align:start">' + name + (sub ? '<div style="' + S_MUT + '">' + sub + '</div>' : '') + '</span>' + wtg(key, on) + '</button>';
+  }
+  function subsScreen() {
+    var src = wval('subSrc', 'من البث');
+    var h = whead("الترجمة", "المصدر والخيارات والشكل على الشاشة");
+    h += secBar("", "المصدر");
+    var srcs = ["من البث", "ملف من الجهاز", "أونلاين OpenSubtitles"];
+    for (var i = 0; i < srcs.length; i++) {
+      var on = srcs[i] === src;
+      h += '<button data-wa="set:subSrc" data-wv="' + i + '" style="direction:rtl;display:flex;align-items:center;gap:10px;padding:9px 15px;border-radius:14px;width:100%;margin-bottom:6px;font-family:inherit;font-size:max(13.5px,.92vw);text-align:start;border:1px solid ' + (on ? ACC : '#22304f') + ';background:' + (on ? ACC : '#131d33') + ';color:' + (on ? '#04122B' : '#eaf1ff') + ';font-weight:900"><span style="flex:1;min-width:0;text-align:start">' + srcs[i]
+        + (i === 2 ? '<div style="' + (on ? S_MUT_ON : S_MUT) + '">ملفات عربية وإنجليزية · محتاج تسجيل دخول</div>' : '') + '</span>'
+        + '<span style="width:22px;height:22px;border-radius:50%;border:2px solid ' + (on ? '#04122B' : '#3a4a66') + ';display:flex;align-items:center;justify-content:center">'
+        + (on ? '<span style="width:10px;height:10px;border-radius:50%;background:#04122B"></span>' : '') + '</span></button>';
+    }
+    if (src === 'أونلاين OpenSubtitles') h += crowC("تسجيل الدخول", '<span style="' + S_MUT2 + '">مش مسجّل</span>', "الحساب بيخلّيك تنزّل ترجمة عربي لأي فيلم");
+    h += secBar("", "الخيارات");
+    h += crowC("اللغة المفضلة", '<span style="' + S_MUT2 + '">العربية</span>');
+    h += trowC("تشغيل الترجمة تلقائيًا", 'subAuto', wset('subAuto', true));
+    h += crowC("الحجم", seg(["صغير", "متوسط", "كبير"], wval('subSize', 'متوسط'), 'set:subSize'));
+    var col = wval('subColor', 'أبيض');
+    var cols = [["أبيض", "#ffffff"], ["سماوي", "#7fd3ff"], ["أخضر", "#8ff0a4"], ["رمادي", "#c9d3e3"]];
+    var cbtn = '<div style="display:flex;gap:8px">';
+    for (var j = 0; j < cols.length; j++) {
+      cbtn += '<button data-wa="set:subColor" data-wv="' + j + '" aria-label="' + cols[j][0] + '" style="width:26px;height:26px;border-radius:50%;border:2px solid '
+        + (cols[j][0] === col ? ACC : '#2a3345') + ';background:' + cols[j][1] + '"></button>';
+    }
+    cbtn += '</div>';
+    h += crowC("اللون", cbtn);
+    h += crowC("الخلفية", seg(["بدون", "شبه شفافة", "معتمة"], wval('subBg', 'شبه شفافة'), 'set:subBg'));
+    h += crowC("الموقع", seg(["أسفل", "أعلى"], wval('subPos', 'أسفل'), 'set:subPos'));
+    var fs = wval('subSize', 'متوسط') === 'كبير' ? '1.55vw' : (wval('subSize', 'متوسط') === 'صغير' ? '.95vw' : '1.2vw');
+    var cc = (cols.filter(function (x) { return x[0] === wval('subColor', 'أبيض'); })[0] || cols[0])[1];
+    var bg = wval('subBg', 'شبه شفافة') === 'بدون' ? 'transparent' : (wval('subBg', 'شبه شفافة') === 'معتمة' ? 'rgba(0,0,0,.92)' : 'rgba(0,0,0,.55)');
+    var top = wval('subPos', 'أسفل') === 'أعلى';
+    h += '<div style="position:relative;height:max(118px,9.4vw);border-radius:16px;overflow:hidden;border:1px solid #22304f;background:linear-gradient(120deg,#16304a,#0d1a2a 55%,#1b2a3d);display:flex;align-items:' + (top ? 'flex-start' : 'flex-end') + ';justify-content:center;padding:18px">'
+      + '<span style="background:' + bg + ';color:' + cc + ';font-size:max(14px,' + fs + ');font-weight:800;padding:6px 14px;border-radius:8px;line-height:1.7">هكذا تظهر الترجمة على الشاشة</span></div>';
+
+    page("الترجمة", h); markS();
+  }
+
+  function worshipCfg() {
+    var h = whead("إعدادات العبادات", "المواقيت والتنبيهات");
+    h += secBar("", "المواقيت");
+    h += rowBtn("go", "w_city", "الموقع", "", '<span style="' + S_MUT2 + '">' + esc(W.city.n) + '</span>' + chev());
+    h += rowBtn("go", "w_method", "طريقة الحساب", "", '<span style="' + S_MUT2 + '">' + esc(W.method.n) + '</span>' + chev());
+    h += rowBtn("go", "w_asr", "مذهب العصر", "", '<span style="' + S_MUT2 + '">' + (W.asr === "hanafi" ? "الحنفي" : "الجمهور") + '</span>' + chev());
+    h += secBar("", "التنبيهات");
+    h += trow("تنبيه الصلاة أثناء المشاهدة", 'wshAlert', wset('wshAlert', true), "بينبّهك وقت الأذان وأنت بتتفرج");
+    h += rowBtn("go", "w_pre", "التنبيه قبل الأذان", "", '<span style="' + S_MUT2 + '">عشر دقائق</span>' + chev());
+    h += trow("صوت الأذان مع التنبيه", 'wshSnd', wset('wshSnd', true));
+    h += rowBtn("go", "w_adhan", "المؤذن", "", '<span style="' + S_MUT2 + '">' + esc(MUEZZINS[W.muezzin].n) + '</span>' + chev());
+    h += noteBox("المواقيت بتتحسب جوه التطبيق من إحداثيات " + esc(W.city.n) + " — بدون إنترنت.");
+    page("إعدادات العبادات", h); markS();
+  }
+  /* ---- راوتر ---- */
+  function route(name, params) {
+    injectCSS();
+    var arg = params && params.v;
+    if (name === "w_hub") return hub();
+    if (name === "w_times") return timesScreen();
+    if (name === "w_radio") return radio();
+    if (name === "w_adhan") return adhan();
+    if (name === "w_net") return netScreen();
+    if (name === "w_sound") return soundScreen();
+    if (name === "w_display") return displayScreen();
+    if (name === "w_subs") return subsScreen();
+    if (name === "w_worshipcfg") return worshipCfg();
+    if (name === "w_duas") return duas();
+    if (name === "w_adhkar") return adhkar();
+    if (name === "w_dhk") return dhikr(arg);
+    if (name === "w_tasbeeh") return tasbeeh();
+    if (name === "w_qibla") return qibla();
+    if (name === "w_quran") return quran();
+    if (name === "w_juz") return juzScreen();
+    if (name === "w_page") return pageScreen(arg);
+    if (name === "w_popup") return popupScreen(false);
+    if (name === "w_popupf") return popupScreen(true);
+    return hub();
+  }
+  window.wRoute = route;
+  /* worship search boxes: #wrq (radio) #wqq (quran) #wdq (adhkar) */
+  document.addEventListener("input", function (e) {
+    var _r = e.target;
+    if (_r && _r.getAttribute && _r.getAttribute("data-wr")) {
+      W.set = W.set || {}; W.set[_r.getAttribute("data-wr")] = _r.value;
+      var _lb = document.getElementById("wrv"); if (_lb) _lb.textContent = wa(_r.value) + (window.AY_LANG === "en" ? "%" : "٪");
+      save(); return;
+    }
+  }, true);
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    var map = { wrq: "rq", wqq: "q", wdq: "dq" };
+    var k = map[t.id];
+    if (!k) return;
+    W[k] = t.value;
+    clearTimeout(window.__wqT);
+    window.__wqT = setTimeout(function () {
+      try {
+        var el = document.getElementById(t.id);
+        var pos = el ? el.selectionStart : null;
+        rerender();
+        var again = document.getElementById(t.id);
+        if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (er) { } }
+      } catch (er) { }
+    }, 260);
+  }, true);
+  window.wTimes = wTimes;
+  window.wPop = popup;
+
+  /* ---- أحداث ---- */
+  function save() { try { localStorage.setItem("ayt_w", JSON.stringify({ city: W.city.n, method: W.method.n, asr: W.asr, dst: W.dst, adjust: W.adjust, muezzin: W.muezzin, alertOn: W.alertOn, tasb: W.tasb, tasbGoal: W.tasbGoal, reciter: W.reciter })); } catch (e) { } }
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem("ayt_w") || "{}");
+      for (var i = 0; i < CITIES.length; i++) if (CITIES[i].n === o.city) W.city = CITIES[i];
+      for (var j = 0; j < METHODS.length; j++) if (METHODS[j].n === o.method) W.method = METHODS[j];
+      if (o.asr) W.asr = o.asr; if (o.dst) W.dst = o.dst;
+      if (typeof o.adjust === "number") W.adjust = o.adjust;
+      if (typeof o.muezzin === "number") W.muezzin = o.muezzin;
+      if (typeof o.alertOn === "boolean") W.alertOn = o.alertOn;
+      if (typeof o.tasb === "number") W.tasb = o.tasb;
+      if (typeof o.tasbGoal === "number") W.tasbGoal = o.tasbGoal;
+      if (o.reciter) W.reciter = o.reciter;
+    } catch (e) { }
+  }
+  load();
+
+  function go(k, p) { if (window.go) window.go(k, p || {}); }
+  function rerender() { if (window.render) window.render(); }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target;
+    while (el && el !== document.body && !(el.getAttribute && el.getAttribute("data-wa"))) el = el.parentNode;
+    if (!el || !el.getAttribute || !el.getAttribute("data-wa")) return;
+    var a = el.getAttribute("data-wa"), v = el.getAttribute("data-wv");
+    e.preventDefault(); e.stopPropagation();
+    if (a === "go") { go(v); return; }
+    if (a === "close") { var p = document.querySelector(".wpop"); if (p) p.parentNode.removeChild(p); return; }
+    if (a === "rcat") { W.rCat = v; save(); rerender(); return; }
+    if (a === "st") {
+      W.station = +v; W.playing = true;
+      playSrc(STATIONS[W.station].u); save(); rerender(); return;
+    }
+    if (a === "mz") {
+      W.muezzin = +v; playSrc(MUEZZINS[+v].a); save(); rerender(); return;
+    }
+    if (a === "tg") {
+      if (v === "alert") W.alertOn = !W.alertOn; if (v === "snd") W.adhanWithAlert = !W.adhanWithAlert;
+      save(); rerender(); return;
+    }
+    if (a === "goal") { W.tasbGoal = +v; W.tasb = 0; save(); rerender(); return; }
+    if (a === "count") { W.tasb++; if (W.tasbGoal && W.tasb >= W.tasbGoal) { if (wset('tasbVib', true)) { try { navigator.vibrate && navigator.vibrate(40); } catch (x) { } } } save(); rerender(); return; }
+    if (a === "rec") { W.reciter = v; save(); go("w_juz"); return; }
+    if (a === "juz") { W.juz = +v; go("w_page", { v: JUZ[+v - 1] }); return; }
+    if (a === "dl" || a === "dlj") {
+      var box = document.getElementById("wpg");
+      if (!box) return;
+      var busy = '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 16px;color:#dfe7f2;font-weight:800;font-size:max(13px,.86vw)">'
+        + '<span style="color:#8b98ab;display:block">' + ico("book", 30) + '</span><div>%S</div></div>';
+      if (a === "dl") {
+        var p1 = +v;
+        box.innerHTML = busy.replace("%S", "بنزّل صفحة " + wa(p1) + "…");
+        loadPage(p1, function (ok) {
+          if (ok) { W.pages = W.pages || {}; W.pages[p1] = 1; save(); rerender(); }
+          else { box.innerHTML = busy.replace("%S", "الصفحة مش راضية تتنزّل — جرّب تاني لما النت يرجع"); }
+        });
+        return;
+      }
+      var jj = +v, ps = juzPages(jj), idx = 0, okn = 0;
+      (function next() {
+        if (idx >= ps.length) { save(); rerender(); return; }
+        var cur = ps[idx++];
+        box.innerHTML = busy.replace("%S", "بنزّل الجزء " + wa(jj) + " · " + wa(okn) + " من " + wa(ps.length));
+        loadPage(cur, function (ok) {
+          if (ok) { W.pages = W.pages || {}; W.pages[cur] = 1; okn++; }
+          next();
+        });
+      })();
+      return;
+    }
+    if (a === "listen") { playSrc(MUEZZINS[W.muezzin].a); return; }
+    if (a === "tasbreset") { W.tasb = 0; save(); rerender(); return; }
+    if (a === "tasbgoal") { W.tasbGoal = [33, 99, 0][+v] || 0; W.tasb = 0; save(); rerender(); return; }
+    if (a === "mzall") { W.set = W.set || {}; W.set.mzAll = !wset('mzAll', false); save(); rerender(); return; }
+    if (a === "pray") { W.set = W.set || {}; var pc0 = W.set.prayerOn || {}; var cur0 = pc0[v] === undefined ? true : !!pc0[v]; pc0[v] = !cur0; W.set.prayerOn = pc0; save(); rerender(); return; }
+    if (a.indexOf("set:") === 0) {
+      var mk = a.slice(4), mi = +v;
+      var KEYS = { subLang: ["العربية", "الإنجليزية", "تلقائي"], subSize: ["صغير", "متوسط", "كبير"], subBg: ["بدون", "شبه شفافة", "معتمة"], subDelay: ["-2", "-1", "0", "+1", "+2"], tasbGoal: ["٣٣", "٩٩", "مفتوح"], sndLang: ["تلقائي", "عربي", "إنجليزي"], sndPath: ["تلقائي", "ستيريو", "محيطي"], sndGap: ["مطفية", "خفيفة", "متوسطة"], dispAspect: ["ملء الشاشة", "16:9", "4:3"], dispFont: ["كبير", "متوسط", "صغير"], subSrc: ["من البث", "ملف من الجهاز", "أونلاين OpenSubtitles"], subSize: ["صغير", "متوسط", "كبير"], subColor: ["أبيض", "سماوي", "أخضر", "رمادي"], subBg: ["بدون", "شبه شفافة", "معتمة"], subPos: ["أسفل", "أعلى"], netSpeed: ["تلقائي", "منخفضة", "متوسطة", "عالية"] };
+      W.set = W.set || {}; W.set[mk] = (KEYS[mk] || [])[mi] || v; save(); rerender();
+      try { if (document.querySelector(".setpane") && window.aySetMount) window.aySetMount(); } catch (e9) {}
+      return;
+    }
+    if (a === "tgs") { var tk = String(v).indexOf("tgs:") === 0 ? String(v).slice(4) : String(v); W.set = W.set || {}; W.set[tk] = !(W.set[tk] === undefined ? true : W.set[tk]); save(); rerender(); return; }
+    if (a === "spd") {
+      W.spd = "بنقيس…"; rerender();
+      var t0 = Date.now(), u = location.href.split("#")[0] + (location.href.indexOf("?") >= 0 ? "&" : "?") + "spd=" + t0;
+      fetch(u, { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+        var dt = Math.max(1, Date.now() - t0), kbps = Math.round((b.size * 8 / 1000) / (dt / 1000));
+        W.spd = wa(kbps) + " ك.ب/ث"; rerender();
+      }).catch(function () { W.spd = "مش قادر أقيس"; rerender(); });
+      return;
+    }
+  }, true);
+
+  /* ---- منبّه الصلاة ---- */
+  var lastFired = "";
+  setInterval(function () {
+    if (!W.alertOn) return;
+    var t = wTimes(new Date()), now = new Date();
+    var cur = now.getHours() + now.getMinutes() / 60;
+    var list = [["الفجر", t.fajr, true], ["الظهر", t.dhuhr, false], ["العصر", t.asr, false], ["المغرب", t.maghrib, false], ["العشاء", t.isha, false]];
+    for (var i = 0; i < list.length; i++) {
+      var key = now.toDateString() + list[i][0];
+      if (cur >= list[i][1] && cur < list[i][1] + 1 / 60 && lastFired !== key) {
+        lastFired = key;
+        showPopup(list[i][0], list[i][2]);
+      }
+    }
+  }, 20000);
+
+  function showPopup(name, fajr) {
+    var old = document.querySelector(".wpop"); if (old) old.parentNode.removeChild(old);
+    var d = document.createElement("div"); d.innerHTML = popup(fajr);
+    document.body.appendChild(d.firstChild);
+    if (W.adhanWithAlert) playSrc(MUEZZINS[W.muezzin].a);
+    setTimeout(function () { var p = document.querySelector(".wpop"); if (p) p.parentNode.removeChild(p); }, 20000);
+  }
+  window.wShowPopup = showPopup;
+
+  /* ---- دعم ?wdl= لتنزيل صفحة عند الفتح (نفس مسار الزرار) ---- */
+  try {
+    var mm = /[?&]wdl=(\d+)/.exec(location.search);
+    if (mm) setTimeout(function () { var b = document.querySelector('[data-wa="dl"]'); if (b) b.click(); }, 400);
+  } catch (e) { }
+
+  /* ---- روابط مباشرة: #w_hub / #w_page:582 ---- */
+  function deepLink() {
+    try {
+      var hh = String(location.hash || "").replace(/^#/, "");
+      if (hh.indexOf("w_") !== 0) return;
+      var parts = hh.split(":");
+      R = { name: parts[0], params: parts[1] ? { v: parts[1] } : {} };
+      if (window.render) window.render();
+    } catch (e) { }
+  }
+  setTimeout(deepLink, 0);
+  setTimeout(deepLink, 250);
+  window.addEventListener("hashchange", deepLink);
+})();
+
+</script>
+
+
+
+
+
+<script>
+/* ===== nine settings groups (touch) ===== */
+(function () {
+  var G = [
+    ["الحساب والاشتراك", "بياناتك وقائمتك", ["الملف الشخصي", "معلومات الاشتراك", "@logout"]],
+    ["قوائم التشغيل", "المصادر اللي بتشتغل عليها", ["@playlists", "إعادة تحميل"]],
+    ["المحتوى والتصنيفات", "إيه اللي يظهر وإزاي", ["إخفاء المجموعات الفاضية", "مفتاح TMDB", "@tmdb-open"]],
+    ["الحماية والأطفال", "قفل الأطفال والصلاحيات", ["@acc-open", "@acc-lock", "@kids-new", "@people", "@toggle-savepass"]],
+    ["البيانات والنسخ", "نسخة احتياطية واسترجاع ومسح", ["@backup-export", "@backup-import", "@clear"]],
+    ["الجهاز والأداء", "الأداء والفحص", ["@perf-cycle", "@dev-info", "فحص توافق الجهاز"]],
+    ["الشبكة والبث", "فحص القنوات المباشرة", ["@livediag"]],
+    ["المساعدة", "الدليل والشرح", ["@help-open"]],
+    ["عن التطبيق", "الإصدار والمطوّر", ["@dgo"]]
+  ];
+  var INFO = { 0: ["د. أحمد", "Ahmed", "Dr."], 3: ["القفل ده"], 6: ["الصفحة:", "Page:"], 8: ["A.Yasin TV", "الإصدار", "Version"] };
+  function txt(e) { return (e.innerText || e.textContent || "").replace(/\s+/g, " ").trim(); }
+  function run() {
+    var c = document.querySelector(".screen .content");
+    if (!c) return;
+    var onTab = document.querySelector(".tabs .tab.on");
+    if (!onTab || onTab.getAttribute("data-k") !== "settings") return;
+    if (!c.querySelector('[data-a="tmdb-open"]') && !c.querySelector('[data-a="backup-export"]') && !c.querySelector('[data-a="acc-open"]')) return;
+    if (c.getAttribute("data-gr") === "3") return;
+    var kids = Array.prototype.slice.call(c.children);
+    var btns = Array.prototype.slice.call(c.querySelectorAll("button"));
+    if (btns.length < 15) return;
+    var used = [], infoPool = kids.slice();
+    var take = function (spec) {
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (used.indexOf(b) >= 0) continue;
+        var _ok = false;
+        if (spec.charAt(0) === "@") { _ok = b.getAttribute("data-a") === spec.slice(1); }
+        else {
+          var _cs = [spec];
+          try { var _tv = window.ayTr ? window.ayTr(spec) : ""; if (_tv && _tv !== spec) _cs.push(_tv); } catch (e0) {}
+          var _bt = txt(b);
+          for (var _j = 0; _j < _cs.length; _j++) { if (_cs[_j] && _bt.indexOf(_cs[_j]) === 0) { _ok = true; break; } }
+        }
+        if (_ok) { used.push(b); return b; }
+      }
+      return null;
+    };
+    var infoFor = function (gi) {
+      var out = [];
+      var pref = INFO[gi] || [];
+      kids.forEach(function (k) {
+        if (infoPool.indexOf(k) < 0 || k.querySelector("button") || k.tagName === "BUTTON") return;
+        var t = txt(k);
+        if (!t) return;
+        for (var i = 0; i < pref.length; i++) {
+          var _cs2 = [pref[i]];
+          try { var _tv2 = window.ayTr ? window.ayTr(pref[i]) : ""; if (_tv2 && _tv2 !== pref[i]) _cs2.push(_tv2); } catch (e1) {}
+          var _hit = false;
+          for (var _q = 0; _q < _cs2.length; _q++) { if (_cs2[_q] && t.indexOf(_cs2[_q]) === 0) { _hit = true; break; } }
+          if (_hit) { out.push(k); infoPool = infoPool.filter(function (x) { return x !== k; }); break; }
+        }
+      });
+      return out;
+    };
+    var card = function () {
+      var d = document.createElement("div");
+      d.style.cssText = "background:#111a2e;border:1px solid #22304f;border-radius:16px;padding:2px 13px;margin-bottom:12px";
+      return d;
+    };
+    var out = [];
+    G.forEach(function (g, gi) {
+      var picked = [];
+      g[2].forEach(function (spec) { var b = take(spec); if (b) picked.push(b); });
+      if (gi === 2) { var tr = c.querySelector('[data-a="tmdb-open"]'); if (tr && tr.parentNode && tr.parentNode !== c) picked.push(tr.parentNode); }
+      var inf = infoFor(gi);
+      if (!picked.length && !inf.length) return;
+      var h = document.createElement("div");
+      h.className = "h2";
+      h.style.cssText = "margin:14px 2px 2px;font-size:15.5px";
+      h.textContent = g[0];
+      var sb = document.createElement("div");
+      sb.className = "sub";
+      sb.style.cssText = "margin:0 2px 8px;font-size:10.5px";
+      sb.textContent = g[1];
+      out.push(h, sb);
+      var cd = card();
+      cd.setAttribute("data-gcard", String(gi));
+      inf.forEach(function (k) { cd.appendChild(k); });
+      picked.forEach(function (b) { cd.appendChild(b); });
+      out.push(cd);
+    });
+    c.setAttribute("data-gr", "3");
+    c.innerHTML = "";
+    out.forEach(function (e) { c.appendChild(e); });
+    try { if (window.AY_LANG === "en" && window.ayLangPass) window.ayLangPass(); } catch (e9) {}
+    try { tidy(c); } catch (e) {}
+    try {
+      var tm2 = c.querySelector('[data-a="tmdb-open"]');
+      if (tm2 && !tm2.closest('[data-gcard]')) {
+        var hs = Array.prototype.slice.call(c.querySelectorAll('.h2'));
+        for (var z = 0; z < hs.length; z++) {
+          if ((hs[z].textContent || '').indexOf('المحتوى والتصنيفات') !== 0) continue;
+          var cd2 = hs[z].nextElementSibling && hs[z].nextElementSibling.nextElementSibling;
+          if (cd2 && cd2.getAttribute('data-gcard') === '2') { cd2.appendChild(tm2); }
+          break;
+        }
+      }
+    } catch (e2) {}
+  }
+
+  function tidy(c) {
+    /* 1. device line: keep model + OS only */
+    var all = Array.prototype.slice.call(c.querySelectorAll("div,span"));
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i];
+      if (e.children.length) continue;
+      var t = (e.textContent || "");
+      if (t.indexOf("Mozilla/") < 0) continue;
+      var m = t.match(/Android\s+([0-9.]+)\s*;\s*([^)]+)\)/);
+      var model = m ? m[2].replace(/\s+Build.*/, "").trim() : "";
+      var ver = m ? m[1] : "";
+      e.textContent = model ? (model + (ver ? " · Android " + ver : "")) : "الهاتف";
+      e.setAttribute("title", t);
+      break;
+    }
+    /* 2. one help entry only */
+    var helps = Array.prototype.slice.call(c.querySelectorAll("button")).filter(function (b) {
+      return (b.innerText || "").replace(/\s+/g, " ").trim().indexOf("شرح التطبيق") === 0;
+    });
+    for (var k = 1; k < helps.length; k++) { if (helps[k].parentNode) helps[k].parentNode.removeChild(helps[k]); }
+    var rows = Array.prototype.slice.call(c.querySelectorAll('[data-gcard] > *'));
+    var seen = 0;
+    rows.forEach(function (r) {
+      if ((r.innerText || '').replace(/\s+/g, ' ').trim().indexOf('شرح التطبيق') !== 0) return;
+      seen++;
+      if (seen > 1 && r.parentNode) r.parentNode.removeChild(r);
+    });
+    /* 3. TMDB row belongs with content */
+    var tm = c.querySelector('[data-a="tmdb-open"]');
+    if (tm) {
+      var cards = c.querySelectorAll('[data-gcard]');
+      var dest = null;
+      for (var q = 0; q < cards.length; q++) if (cards[q].getAttribute("data-gcard") === "2") dest = cards[q];
+      if (dest) {
+        var row = tm.closest("button") === tm ? tm : tm;
+        var wrap = row.parentNode;
+        if (wrap && wrap !== dest && wrap.children.length === 1) { dest.appendChild(wrap); }
+        else { dest.appendChild(row); }
+      }
+    }
+    /* 5. savepass subtitle */
+    var sp = c.querySelector('[data-a="toggle-savepass"]');
+    if (sp) {
+      var subs = sp.querySelectorAll("div,span");
+      for (var z = 0; z < subs.length; z++) {
+        var st = (subs[z].textContent || "");
+        if (st.indexOf("—") > -1 || st.indexOf("محفوظة") > -1) { subs[z].textContent = "متصل"; break; }
+      }
+    }
+  }
+  window.ayGroupSettings = run;
+  (function hook() {
+    if (!window.render) return setTimeout(hook, 200);
+    var r = window.render;
+    window.render = function () { var o = r.apply(this, arguments); try { run(); } catch (e) {} return o; };
+  })();
+  function moveTm() {
+    var c = document.querySelector(".screen .content");
+    if (!c) return;
+    var tm = c.querySelector('[data-a="tmdb-open"]');
+    if (!tm || tm.closest('[data-gcard]')) return;
+    var cards = Array.prototype.slice.call(c.querySelectorAll('[data-gcard]'));
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].getAttribute('data-gcard') !== '2') continue;
+      cards[i].appendChild(tm);
+      return;
+    }
+  }
+  function tidy2() {
+    var c = document.querySelector(".screen .content");
+    if (!c) return;
+    /* access segmented control: both look like choices */
+    var a1 = c.querySelector('[data-a="acc-open"]'), a2 = c.querySelector('[data-a="acc-lock"]');
+    if (a1 && a2 && !a1.parentNode.getAttribute('data-seg')) {
+      var wrap = document.createElement('div');
+      wrap.setAttribute('data-seg', '1');
+      wrap.style.cssText = 'display:flex;gap:8px;width:100%;margin:4px 0 6px';
+      a1.parentNode.insertBefore(wrap, a1);
+      wrap.appendChild(a1); wrap.appendChild(a2);
+    }
+    if (a1 && a2) {
+      var pair = [a1, a2];
+      var on = null;
+      for (var i = 0; i < pair.length; i++) {
+        var bg = getComputedStyle(pair[i]).backgroundColor || "";
+        if (bg.indexOf("76, 142, 254") > -1 || pair[i].className.indexOf("on") > -1) on = pair[i];
+      }
+      if (!on) on = a1;
+      pair.forEach(function (b) {
+        var sel = b === on;
+        b.style.cssText = "flex:1;min-height:38px;border-radius:12px;font-weight:900;font-size:12.5px;"
+          + (sel ? "background:#4C8EFE;border:1px solid #4C8EFE;color:#04122B;"
+                 : "background:#0f1a2b;border:1px solid #2a3a58;color:#cfe0ff;");
+      });
+    }
+  }
+  setInterval(function () { try { run(); } catch (e) {} try { moveTm(); } catch (e) {} try { tidy2(); } catch (e) {} }, 700);
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+/* ===== right sidebar (approved design) ===== */
+(function () {
+  var ITEMS = [
+    ["live", "\u0645\u0628\u0627\u0634\u0631", "live"],
+    ["films", "\u0623\u0641\u0644\u0627\u0645", "films"],
+    ["series", "\u0645\u0633\u0644\u0633\u0644\u0627\u062A", "series"],
+    ["guide", "\u0627\u0644\u062C\u062F\u0648\u0644", "guide"],
+    ["favs", "\u0627\u0644\u0645\u0641\u0636\u0644\u0629", "fav"],
+    ["w_radio", "\u0627\u0644\u0631\u0627\u062F\u064A\u0648", "radio"],
+    ["w_quran", "\u0627\u0644\u0642\u0631\u0622\u0646", "quran"],
+    ["w_hub", "\u0627\u0644\u0639\u0628\u0627\u062F\u0627\u062A", "worship"],
+    ["settings", "\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A", "settings"]
+  ];
+
+  function ico(k, s) {
+    var p = {
+      live: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+      films: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>',
+      series: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 6 12 2l4 4"/>',
+      quran: '<path d="M4 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2z"/><path d="M9 3v18"/>',
+      radio: '<path d="M4 18V9l14-4v13"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',
+      fav: '<path d="M12 20s-7-4.6-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.4-7 9-7 9z"/>',
+      groups: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+      settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1z"/>',
+      home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+      guide: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14M15 5v14"/>',
+      worship: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'
+    }[k] || '';
+    return '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  }
+  function build() {
+    if (document.getElementById("ay-side")) return;
+    document.documentElement.classList.add("ay-wide");
+    var d = document.createElement("div");
+    d.id = "ay-side";
+    var html = '<div class="ay-brand"><div><b>A.Yasin TV</b><i>PLAY</i></div><div class="ay-logo">' + ico("live", 18) + '</div></div>';
+    ITEMS.forEach(function (it) {
+      html += '<button class="ay-item" data-ay-item="' + it[0] + '">' + ico(it[2], 18) + '<span>' + it[1] + '</span></button>';
+    });
+    d.innerHTML = html;
+    document.body.appendChild(d);
+    try{ var br=d.querySelector(".ay-brand"); if(br){ br.style.cursor="pointer"; br.addEventListener("click",function(ev){ ev.preventDefault(); try{ window.go("home",{}); }catch(e){} openSide(false); }); } }catch(e){}
+    var sc = document.createElement("div");
+    sc.id = "ay-scrim";
+    document.body.appendChild(sc);
+    sc.addEventListener("click", function () { d.classList.remove("on"); sc.classList.remove("on"); });
+  }
+  function mark() {
+    var n = "";
+    try { n = (typeof R !== "undefined" && R && R.name) || ""; } catch (e) {}
+    var els = document.querySelectorAll("#ay-side .ay-item");
+    for (var i = 0; i < els.length; i++) {
+      var k = els[i].getAttribute("data-ay-item");
+      var SUB = { w_net: 1, w_sound: 1, w_display: 1, w_subs: 1, w_worshipcfg: 1, w_adhan: 1, w_city: 1, w_method: 1, w_asr: 1, w_pre: 1 };
+      var WSUB = { w_qibla: 1, w_adhkar: 1, w_tasbeeh: 1, w_dhk: 1, w_hub: 1, w_times: 1, w_duas: 1 };
+      var on = (k === n) || (n === "w_quran" && k === "w_quran") || (n === "w_radio" && k === "w_radio") || (SUB[n] && k === "settings") || (WSUB[n] && k === "w_hub");
+      els[i].classList.toggle("on", !!on);
+    }
+  }
+  function openSide(on) {
+    var d = document.getElementById("ay-side"), sc = document.getElementById("ay-scrim");
+    if (!d) return;
+    d.classList.toggle("on", !!on);
+    if (sc) sc.classList.toggle("on", !!on);
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    var it = t.closest && t.closest("[data-ay-item]");
+    if (it) {
+      ev.preventDefault();
+      var k = it.getAttribute("data-ay-item");
+      if (k === "groups") {
+        window.go("settings", {});
+        setTimeout(function () { var b = document.querySelector('[data-a="playlists"]'); if (b) b.click(); }, 500);
+      } else {
+        window.go(k, {});
+      }
+      openSide(false);
+      setTimeout(mark, 120);
+      return;
+    }
+    var nav = t.closest && t.closest("[data-ay-nav]");
+    if (nav) {
+      ev.preventDefault();
+      window.go(nav.getAttribute("data-ay-nav"), {});
+      setTimeout(mark, 120);
+      return;
+    }
+    var sb = t.closest && t.closest("[data-ay-search]");
+    if (sb) {
+      ev.preventDefault();
+      window.go("home", {});
+      setTimeout(function () { var b = document.querySelector('[data-a="search"]'); if (b) b.click(); }, 350);
+      return;
+    }
+    var menu = t.closest && t.closest('[data-a="menu"]');
+    if (menu) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openSide(!(document.getElementById("ay-side") || {}).classList.contains("on"));
+      return;
+    }
+  }, true);
+  build();
+  mark();
+  setInterval(mark, 500);
+  window.addEventListener("resize", function () { if (window.innerWidth >= 900) openSide(false); });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="ay-rtl-fix">
+html:not(.ay-en) #fav-body,html:not(.ay-en) #fav-list{direction:rtl}
+html:not(.ay-en) #sq{direction:rtl;text-align:right}
+html:not(.tv):not(.ay-en) .hs{direction:rtl}
+html:not(.ay-en) .aynote{direction:rtl}
+html:not(.ay-en) .aynote>div{direction:rtl;text-align:right}
+html:not(.ay-en) #ppl-q{direction:rtl;text-align:right}
+html:not(.ay-en) .pplrow{direction:rtl}
+html.ay-en .pplrow{direction:ltr}
+html:not(.ay-en) #ppl-q::placeholder{text-align:right}
+html:not(.ay-en) #fav-list .poster .cap .t,html:not(.ay-en) #fav-list .poster .cap .d{text-align:right!important;direction:ltr!important;unicode-bidi:plaintext!important}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+<!--AYLANG-->
+<script>
+window.AY_LANG=(function(){try{var v=localStorage.getItem("ayt_lang");if(v==="en"||v==="ar")return v;}catch(e){}return "ar";})();try{if(window.AY_LANG==="en"){document.documentElement.classList.add("ay-en");document.documentElement.setAttribute("lang","en");document.documentElement.setAttribute("dir","ltr");}}catch(e){}
+window.AY_EN_DICT={"دليل البرامج — الآن والتالي": "Programme guide - now and next", "مساء الخير": "Good evening", "صباح الخير": "Good morning", "القاهرة · الصلاة الجاية": "Cairo · Next prayer", "الفجر": "Fajr", "الظهر": "Dhuhr", "العصر": "Asr", "المغرب": "Maghrib", "العشاء": "Isha", "+ قائمتي": "+ My list", "الكل": "All", "أحدث اللي اتضاف على السيرفر — أفلام ومسلسلات، الأحدث الأول": "Newest on the server - movies and series, newest first", "اقتراح لليلة من مكتبتك — دوس على أي واحدة تشوفها": "A pick for tonight from your library - tap any to watch", "اقتراح الليلة": "Tonight's pick", "فيلم": "Movie", "مسلسل": "Series", "مباشر": "Live", "أفلام": "Movies", "مسلسلات": "Series", "الرئيسية": "Home", "المفضلة": "Favorites", "العبادات": "Worship", "المجموعات": "Groups", "الإعدادات": "Settings", "شرح A.Yasin TV": "About A.Yasin TV", "كل اللي محتاجه في مكان واحد: تبدأ إزاي، وتحمّل التطبيق على أي جهاز، وتحل أي مشكلة.": "Everything you need in one place: how to start, install the app on any device, and fix any problem.", "إيه هو التطبيق؟": "What is the app?", "إزاي تضيف اشتراكك": "How to add your subscription", "افتح التطبيق أول مرة.": "Open the app for the first time.", "اسم المستخدم": "Username", "كلمة السر": "Password", "دوس دخول وانتظر لحد ما القنوات تظهر.": "Tap Sign in and wait for the channels to appear.", "على شاشات التلفزيون تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بالريموت.": "On TVs you can sign in by scanning a QR code from your phone instead of typing with the remote.", "حمّل التطبيق على جهازك": "Install the app on your device", "نزّل الملف من الزرار اللي تحت.": "Download the file from the button below.", "افتحه، ولو ظهر «التثبيت محظور» اختار «السماح بالتثبيت من هذا المصدر».": "Open it; if \"Install blocked\" appears, choose \"Allow install from this source\".", "دوس تثبيت، وبعدها افتح التطبيق.": "Tap Install, then open the app.", "تحميل APK للموبايل والتابلت": "Download APK for phone and tablet", "لو عندك التطبيق قبل كده، هيتحدّث فوق القديم من غير ما تمسحه.": "If you already have the app, it updates over the old one without uninstalling.", "لو ظهر «التثبيت محظور»: الإعدادات ← «السماح من هذا المصدر» ← ارجع وثبّت.": "If \"Install blocked\" appears: Settings → \"Allow from this source\" → go back and install.", "تحميل APK لأندرويد TV": "Download APK for Android TV", "متصفح": "Browser", "مفيش حاجة تتنزّل. بتفتح التطبيق من متصفح سفاري وبس.": "Nothing to download. The app opens in Safari only.", "اختياري: دوس زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».": "Optional: tap Share → \"Add to Home Screen\" → \"Add\".", "افتح التطبيق على آيفون / آيباد": "Open the app on iPhone / iPad", "برنامج": "Program", "تحميل ويندوز 7 / 8 / 8.1": "Download Windows 7 / 8 / 8.1", "لو ظهرت شاشة تحذير من ويندوز، شوف «مشاكل شائعة» تحت.": "If Windows shows a warning, see \"Common problems\" below.", "نفس فكرة ويندوز القديم: ملف واحد بتثبّته وتفتحه من قائمة ابدأ.": "Same as older Windows: one file to install, then open from the Start menu.", "تحميل ويندوز ١٠ / ١١": "Download Windows 10 / 11", "تجريبي": "Beta", "صفحة التثبيت الكاملة": "Full install page", "تحميل ملف LG (IPK)": "Download LG file (IPK)", "صفحة التثبيت": "Install page", "تحميل ملف سامسونج (WGT)": "Download Samsung file (WGT)", "أزرار المشغّل": "Player buttons", "الصوت": "Audio", "الجودة": "Quality", "الترجمة": "Subtitles", "الحلقة التالية": "Next episode", "الحلقات": "Episodes", "الوقت": "Time", "الإيقاف": "Pause", "استكمال": "Resume", "مشاكل شائعة": "Common problems", "القناة مش بتفتح": "The channel won't open", "اتأكد إن بيانات الاشتراك صح (Host واسم المستخدم وكلمة السر).": "Check your subscription details (Host, username and password).", "جرّب قناة تانية.": "Try another channel.", "اتأكد إن النت شغّال على الجهاز.": "Check the device's internet connection.", "مفيش صوت": "No sound", "اتأكد إن صوت الجهاز مش مكتوم.": "Check the device isn't muted.", "الترجمة مش ظاهرة": "Subtitles don't show", "التطبيق بيطلب تحديث": "The app asks for an update", "ويندوز بيظهر شاشة تحذير وقت التثبيت": "Windows shows a warning during install", "ده طبيعي مع أي برنامج مش موقّع من شركة معروفة. لو إنت نزّلته من الرابط اللي هنا:": "That's normal for any app not signed by a well-known company. If you downloaded it from the link here:", "مزيد من المعلومات": "More info", "تشغيل على أي حال": "Run anyway", "مشكلة في تثبيت سامسونج": "Samsung install problem", "شوف IP الموبايل دلوقتي (إعدادات الواي فاي ← اسم الشبكة ← عنوان IP).": "Find your phone's IP (Wi-Fi settings → network name → IP address).", "على التلفزيون اكتب نفس الرقم في Host PC IP، وافصل الكهربا 30 ثانية.": "On the TV enter the same number in Host PC IP, then power-cycle for 30 seconds.", "ارجع لـApps2Samsung وجرّب تاني، والموبايل على نفس الواي فاي.": "Go back to Apps2Samsung and try again with the phone on the same Wi-Fi.", "المالك والمطوّر والمصمم: أحمد ياسين": "Owner, developer and designer: Ahmed Yasin", "الأقسام": "Sections", "تعديل القائمة": "Edit list", "إضافة قائمة أو تبديلها": "Add or switch list", "بحث": "Search", "أضيف مؤخراً": "Recently added", "أفلام مختارة": "Featured movies", "المفضلة والبحث": "Favorites and search", "آخر ما بحثت": "Recent searches", "قنوات": "Channels", "مفيش حاجة في المفضلة لسه. اضغط «ضيفه للمفضلة» في أي فيلم أو مسلسل.": "Nothing in favorites yet. Tap \"Add to favorites\" on any movie or series.", "ترتيب المفضلة": "Favorites order", "ابحث في القنوات والأفلام والمسلسلات": "Search channels, movies and series", "القرآن الكريم": "The Holy Quran", "رجوع": "Back", "الأشخاص المسموح لهم": "Allowed people", "+ ضيف شخص": "+ Add person", "آخر مزامنة دلوقتي": "Last sync just now", "مفيش حد في القائمة. اضغط «ضيف شخص».": "Nobody in the list. Tap \"Add person\".", "مفتاح GitHub مطلوب": "GitHub key required", "لازم مفتاح من حسابك عشان التعديل يتحفظ": "You need a key from your account so changes are saved", "مزامنة الآن": "Sync now", "حفظ المفتاح في الذاكرة": "Save the key in memory", "☐ احفظه على الجهاز كمان": "☐ Also save it on the device", "قفل القسم بكلمة سر المالك": "Lock the section with the owner password", "ابحث باسم الشخص": "Search by person's name", "إظهار": "Show", "حول التطبيق": "About", "الاسم": "Name", "الإصدار": "Version", "النوع": "Type", "مشغّل IPTV للقنوات والأفلام والمسلسلات": "IPTV player for channels, movies and series", "التلفزيون": "TV", "طريقة التثبيت على الأجهزة": "How to install", "فتح ›": "Tap for details", "بيانات الأفلام والمسلسلات": "Movie and series data", "الحساب والاشتراك": "Account and subscription", "بياناتك وقائمتك": "Your details and list", "نشط": "Active", "معلومات الاشتراك": "Subscription details", "تسجيل الخروج": "Sign out", "الملف الشخصي": "Profile", "الملف الأساسي": "Main profile", "تغيير": "Change", "قوائم التشغيل": "Playlists", "المصادر اللي بتشتغل عليها": "The sources you play", "· قائمة واحدة": "· One list", "إعادة تحميل القايمة": "Reload the list", "المحتوى والتصنيفات": "Content and categories", "إيه اللي يظهر وإزاي": "What shows and how", "شغّال": "On", "مفتاح TMDB": "TMDB key", "مش مفعّل — التطبيق بيستخدم بيانات المزوّد": "Not set - the app uses the provider's data", "الحماية والأطفال": "Safety and kids", "قفل الأطفال والصلاحيات": "Kids lock and permissions", "محدد": "Selected", "اضبط كود قفل للأطفال": "Set a kids lock code", "كود من ٤ أرقام يخبّي الأقسام اللي تختارها": "A 4-digit code that hides the sections you choose", "ضيف اللي يدخل التطبيق بكلمة سر": "Add who can open the app with a password", "متصل": "Connected", "البيانات والنسخ": "Data and backups", "نسخة احتياطية واسترجاع ومسح": "Backup, restore and clear", "نسخة احتياطية من القوائم والمفضلة": "Backup of lists and favorites", "استيراد نسخة احتياطية": "Import a backup", "مسح البيانات من الجهاز": "Clear data from the device", "الجهاز والأداء": "Device and performance", "الأداء والفحص": "Performance and checks", "وضع الأداء للأجهزة الضعيفة": "Performance mode for weak devices", "معلومات الجهاز والأداء": "Device and performance info", "الموديل والرام والـ WebView وأوقات الفتح والتعليق": "Model, RAM, WebView, launch and stall times", "فحص توافق الجهاز": "Device compatibility check", "الشبكة والبث": "Network and streaming", "فحص القنوات المباشرة": "Live channel check", "السيرفر المستخدم:": "Server in use:", "التخزين على الجهاز: شغال": "On-device storage: working", "المساعدة": "Help", "الدليل والشرح": "Guide and walkthrough", "شرح التطبيق": "App walkthrough", "عن التطبيق": "About the app", "الإصدار والمطوّر": "Version and developer", "٩ مؤذنين · تنبيهات": "9 muezzins · alerts", "جوه التطبيق": "In the app", "إغلاق": "Close", "إلغاء": "Cancel", "حفظ": "Save", "تم": "Done", "إعادة المحاولة": "Retry", "لاحقًا": "Later", "موافق": "OK", "تحديث": "Update", "إضافة": "Add", "حذف": "Delete", "تعديل": "Edit", "التالي": "Next", "السابق": "Previous", "اليوم": "Today", "الآن": "Now", "المزيد": "More", "خروج": "Exit", "دخول": "Sign in", "الهوست": "Host", "المنفذ": "Port", "الخادم": "Server", "غير متصل": "Offline", "نسخ": "Copy", "مشاركة": "Share", "جاري التحميل…": "Loading…", "بنحمّل…": "Loading…", "مفيش نتايج": "No results", "بحث…": "Search…", "ضيفه للمفضلة": "Add to favorites", "شيله من المفضلة": "Remove from favorites", "تشغيل": "Play", "قفل": "Lock", "فتح": "Unlock", "باقي": "left", "القصة والتقييم والصور لبعض الأفلام والمسلسلات مصدرها TMDB. لو مفتاح TMDB مش متظبط في الإعدادات، التطبيق بيعرض بيانات المزوّد بس.": "Storylines, ratings and artwork for some movies and series come from TMDB. If no TMDB key is set in settings, the app shows the provider's data only.", "القائمة محفوظة في مستودعك على GitHub، وبتوصل لجهاز كل شخص أول ما يتصل بالنت. الأسماء هنا بس — المستودع مفيهوش أسماء ولا كلمات سر.": "The list is saved in your GitHub repository and reaches each person's device as soon as they are online. Names only - the repository holds no names or passwords.", "الخادم: متصل · المنفذ ٨٠٠٠ المنفذ ٨٠٠٩": "Server: connected · ports 8000 / 8009", "مفتوح": "open", "قرآن ورياضة": "Quran and sport", "د. أحمد ياسين": "Ahmed Yasin", "التصنيفات": "Categories", "الشروق": "Sunrise", "المواقيت": "Prayer times", "الضحى": "Duha", "الغروب": "Sunset", "القادمة": "Next", "الحساب": "Calculation", "المدينة": "City", "طريقة الحساب": "Calculation method", "الهيئة المصرية العامة للمساحة": "Egyptian General Authority of Survey", "مذهب Asr": "Asr madhab", "الجمهور": "Standard", "التوقيت الصيفي": "Daylight saving", "تعديل الوقت": "Time adjustment", "بدون تعديل": "No adjustment", "المسبحة": "Tasbeeh", "القبلة": "Qibla", "الراديو": "Radio", "ابحث في الأذكار والأدعية": "Search adhkar and duas", "قائمة واحدة · شغّال": "One list · on", "ابحث في القرآن": "Search the Quran", "ابحث في القنوات": "Search channels", "إخفاء المجموعات الفاضية": "Hide empty groups", "مفتوح للكل": "Open to all", "كود من 4 أرقام يخبّي الأقسام اللي تختارها": "A 4-digit code that hides the sections you choose", "تمت إضافته مؤخراً": "Recently added", "الأذان": "Adhan", "الأذكار": "Adhkar", "القرآن": "Quran", "الأحدث أولاً ›": "Newest first ›", "القراء": "Readers", "عام":"General", "المظهر":"Appearance", "القنوات":"Channels", "الدليل":"Guide", "أفلام ومسلسلات":"Movies & series", "التشغيل":"Playback", "الترجمة":"Subtitles", "جهاز التحكم":"Remote control", "الرقابة الأبوية":"Parental control", "النسخ الاحتياطي والاستعادة":"Backup & restore", "متقدم":"Advanced", "حول التطبيق والمساعدة":"About & help", "قوائم التشغيل":"Playlists", "القوائم والحساب":"Lists & account", "المصادر اللي بتشتغل عليها التطبيق":"Sources the app runs on", "إضافة قائمة":"Add list", "شغّل":"Play", "شغالة الآن":"Active now", "قائمة جديدة":"New list", "اسم القائمة":"List name", "الهوست":"Host", "اسم المستخدم":"Username", "كلمة السر":"Password", "حفظ":"Save", "تجربة الاتصال":"Test connection", "تعديل":"Edit", "مسح":"Delete", "إلغاء":"Cancel", "بحث":"Search", "المظهر والتشغيل":"Appearance & playback", "التشغيل والتحكم":"Playback & control", "النسخ الاحتياطي":"Backup", "حول التطبيق":"About","التشغيل والشكل والملف":"Playback, look and file","تشغيل الترجمة تلقائيًا":"Turn subtitles on automatically","بتشتغل لوحدها مع أول تشغيل":"They start with playback","شغّالة":"On","مقفولة":"Off","لغة الترجمة":"Subtitle language","اللغة اللي بتتختار أول":"The language picked first","حجم الخط":"Font size","حجم نص الترجمة على الشاشة":"Subtitle text size on screen","لون النص":"Text colour","لون الترجمة":"Subtitle colour","خلفية النص":"Text background","عشان يبان على أي صورة":"So it stays readable","إزاحة التوقيت":"Timing offset","تقديم أو تأخير الترجمة":"Shift subtitles earlier or later","تحميل ملف ترجمة":"Load a subtitle file","من الجهاز (srt / vtt)":"From this device (srt / vtt)","أبيض":"White","سماوي":"Sky blue","أخضر":"Green","أصفر":"Yellow","رمادي":"Grey","متوسط":"Medium","شبه شفافة":"Semi-transparent","العربية":"Arabic","قفل التطبيق برمز":"Lock the app with a PIN","شيل القفل":"Remove the lock","اكتب رمز من 4 أرقام على الأقل، وبعدها أكّده.":"Enter at least 4 digits, then confirm.","الرمز الجديد":"New PIN","الرمز الحالي":"Current PIN","تأكيد الرمز":"Confirm PIN","حفظ الرمز":"Save PIN","الرمز لازم يكون 4 أرقام على الأقل.":"The PIN must be at least 4 digits.","الرمز غلط، جرّب تاني.":"Wrong PIN, try again.","الرمزين مش زي بعض.":"The two PINs do not match.","اتشال القفل":"Lock removed","التطبيق بقى مقفول بالرمز":"The app is now locked with a PIN","رمز جديد بدل القديم":"A new PIN instead of the old one","تغيير رمز القفل":"Change the app PIN"," عنصر":" items"," في القائمة":" in the list"," مخصص":" custom"," مخفي":" hidden"," يوم":" days","أحمر":"Red","أزرق":"Blue","برتقالي":"Orange","بنفسجي":"Purple","أرقام القنوات":"Channel numbers","أزرار الريموت":"Remote buttons","أوصاف البرامج":"Programme descriptions","أيام المشاهدة السابقة":"Previous watching days","إعادة تحميل قائمة التشغيل":"Reload the playlist","إعدادات العرض والصوت والاتصال":"Picture, sound and connection","احتواء":"Contain","اختبار سريع لكل الأجزاء":"A quick test of every part","افتراضي":"Default","الآن والتالي لكل قناة":"Now and next for every channel","الإصدار والشرح":"Version and help","الاتصال والمنافذ":"Connection and ports","البدء بـ":"Start with","البيانات والمفضلة":"Data and favourites","التثبيت والمشاكل الشائعة":"Install and common issues","الترتيب والإظهار والأرقام":"Order, visibility and numbers","الترجمة والملفات":"Subtitles and files","الجهاز والشبكة والفحص":"Device, network and tests","السرعة والمشغل":"Speed and player","الشبكة":"Network","الصورة والصوت":"Picture and sound","الصورة والصوت والشبكة":"Picture, sound and network","الصورة والعرض":"Picture & display","القسم اللي التطبيق يفتح عليه":"The section the app opens on","القصة والتقييم والصور":"Story, rating and images","القفل والأشخاص":"Lock and people","القنوات والمجموعات":"Channels and groups","القوائم واللغة والأشخاص":"Lists, language and people","الكل ظاهر":"All visible","اللون الأساسي للأزرار والتمييز":"The main colour for buttons and highlights","اللي شغّال واللي جاي على كل قناة":"What is on and next on every channel","اللي يدخلوا التطبيق":"Who can open the app","اللي يدخلوا التطبيق بكلمة سر":"Who opens the app with a PIN","المجموعات اللي مفيهاش قنوات":"Groups with no channels","المجموعات والأرقام":"Groups and numbers","المسارات ومستوى الصوت":"Tracks and volume","المشغل الخارجي":"External player","المصادر اللي بتشتغل عليها ولغة التطبيق":"Sources you play and the app language","الموديل والرام وأوقات الفتح":"Model, RAM and launch times","بتتغير مع كل ضغطة":"Changes with every tap","بتنزّل القنوات والأفلام من جديد":"Downloads channels and movies again","بيانات الأفلام والمفضلة":"Movie data and favourites","بيجرّب القنوات وبيقول الشغّال":"Tests the channels and reports what works","بيرجّع التطبيق زي أول مرة":"Puts the app back to first run","ترتيب وإظهار وإخفاء المجموعات":"Order, show and hide groups","ترجيع الأرقام للترتيب الافتراضي":"Put numbers back to default order","تقديم أو تأخير الترجمة بالثواني":"Shift subtitles by seconds","تلقائي":"Auto","تمديد":"Stretch","حجم الوصف":"Description size","حجم خط وصف البرنامج":"Programme description size","حفظ كلمة السر على الجهاز":"Save the password on this device","خروج من الاشتراك على الجهاز ده":"Sign out of the subscription on this device","دقة البث":"Stream resolution","دليل البرامج":"Programme guide","زمن استجابة آخر طلب للقائمة":"Response time of the last list request","سرعة الاتصال":"Connection speed","سرعة التشغيل":"Playback speed","سرعة التشغيل والمشغل":"Playback speed and player","شرح التطبيق والمساعدة":"App help","شغّال دايماً":"Always on","شكل الصورة جوه البلاير":"How the picture fills the player","شكل صفوف القنوات تحت البلاير":"Channel rows under the player","شيل القفل من على الجهاز ده":"Remove the lock from this device","صغير":"Small","صفوف الدليل تحت الصورة":"Guide rows under the picture","طريقة عرض الصورة":"Picture mode","طول الدليل اللي بيتحمّل":"How much guide loads","ظاهر":"Visible","عادي":"Normal","عشان مفيش كتابة كل مرة":"So you do not type it every time","غير محدد":"Not set","فاضية":"Empty","فتح التطبيق للكل":"Open the app for everyone","فتح دليل البرامج":"Open the programme guide","فحص التطبيق":"App self-test","قفل الأطفال":"Kids lock","قفل التطبيق بكلمة سر":"Lock the app with a PIN","كبير":"Large","كل اللي ضفته من أفلام ومسلسلات":"Everything you added, movies and series","كل زرار ووظيفته على التلفاز":"Every button and what it does on TV","كلمة سر عند فتح التطبيق":"A PIN when the app opens","كود بيخبّي الأقسام اللي تختارها":"A code that hides the sections you pick","للأجهزة الضعيفة":"For weaker devices","لون التطبيق":"App colour","محفوظة":"Saved","مخفي":"Hidden","مش محدد":"Not set","مش محفوظة":"Not saved","مش مفعّل":"Not enabled","مضغوط":"Compressed","مفعّل":"Enabled","مفيش":"None","مقفول":"Off","ملء الشاشة":"Fill screen","من الفيديو اللي شغّال دلوقتي":"From the video playing now","من القوائم والمفضلة":"Lists and favourites","من ملف على الجهاز":"From a file on this device","نسبة العرض ومقاس الشاشة":"Aspect ratio and screen size","نسخة احتياطية":"Backup","نسخة واسترجاع ومسح":"Backup, restore and erase","واضح":"Sharp","وصف البرنامج تحت اسمه في الجدول":"Programme description under its name in the guide","وضع الأداء":"Performance mode","يشغّل القناة في مشغل الجهاز":"Plays the channel in the device player"};
+</script>
+<script>
+/* ===== AR/EN language layer + on-screen Arabic keyboard (touch build) ===== */
+(function () {
+  var D = window.AY_EN_DICT || {};
+  var AY_EXTRA = {
+    "حدّث الآن": "Sync now", "آخر تحديث دلوقتي": "Last updated just now",
+    "آخر تحديث من دقيقة": "Last updated a minute ago", "آخر تحديث من دقيقتين": "Last updated 2 minutes ago",
+    "آخر تحديث من ساعة": "Last updated an hour ago",
+    "قناه": "Channel", "قناه 1": "Channel 1", "قناه 2": "Channel 2", "قناه 3": "Channel 3",
+    "نتائج البحث": "Search results",
+    "الكاست": "Cast", "الدليل": "Guide", "القنوات": "Channels", "قناة": "Channel",
+    "الدليل غير متاح": "Guide not available", "الدليل غير متاح.": "Guide not available.",
+    "الشبكة": "Network", "الصوت": "Audio", "الصورة والعرض": "Picture & display", "الترجمة": "Subtitles",
+    "إعدادات العبادات": "Worship settings", "الشبكة والصوت والصورة": "Network, audio and picture",
+    "الإعدادات اللي بتخص الصورة والصوت والشبكة": "Picture, audio and network options",
+    "الاتصال": "Connection", "متصل": "Connected", "غير متصل": "Offline", "اسم الشبكة": "Network name",
+    "شبكة الجوال": "Mobile network", "عنوان IP": "IP address", "تلقائي من الراوتر": "Automatic from router",
+    "DNS": "DNS", "تلقائي": "Automatic", "السرعة والاستقرار": "Speed and stability",
+    "اختبار السرعة": "Speed test", "ابدأ": "Start", "إعادة الاتصال تلقائيًا": "Reconnect automatically",
+    "بيرجع يتصل لوحده لو النت قطع": "Reconnects by itself when the network drops",
+    "الاتصال والسرعة والاستقرار": "Connection, speed and stability",
+    "التطبيق بيقرا بيانات الشبكة من الجهاز نفسه ومش بيبعتها لأي حد. لو الاتصال ضعف، المشغّل بينزّل جودة أقل لوحده عشان الصورة متقطّعش.": "The app reads network data from the device only and never sends it anywhere. When the connection drops, the player lowers quality by itself so playback does not stutter.",
+    "لغة الصوت والمسار والمستوى": "Audio language, track and level",
+    "لغة الصوت المفضلة": "Preferred audio language", "عربي": "Arabic", "إنجليزي": "English",
+    "مسار الصوت": "Audio track", "ستيريو": "Stereo", "محيطي": "Surround",
+    "مستوى الصوت الافتراضي": "Default volume", "تطبيع مستوى الصوت": "Volume normalisation",
+    "يوحّد الصوت بين القنوات والأفلام": "Keeps loudness even across channels and movies",
+    "مراوغة الصوت": "Audio offset", "مطفية": "Off", "خفيفة": "Light", "متوسطة": "Medium",
+    "تمرير الصوت الرقمي (AC3)": "Digital audio passthrough (AC3)",
+    "مطلوب لبعض القنوات اللي بتبث بيه": "Needed by some channels that broadcast with it",
+    "المستوى الافتراضي بيتطبّق أول ما تفتح أي قناة، وبعدها تقدر تظبّط الصوت من أزرار الجهاز.": "The default level applies as soon as you open a channel; after that you can adjust sound with the device buttons.",
+    "النسبة والخط وما يظهر على الشاشة": "Aspect, text size and what shows on screen",
+    "نسبة العرض": "Aspect ratio", "ملء الشاشة": "Fill screen", "حجم الخط": "Text size",
+    "كبير": "Large", "صغير": "Small", "شعارات القنوات": "Channel logos",
+    "تظهر جنب اسم القناة في القوائم": "Shown next to the channel name in lists",
+    "رقم القناة على الشاشة": "Channel number on screen",
+    "يظهر فوق الفيديو وأنت بتقلّب": "Appears over the video while zapping",
+    "ملء الشاشة عند التشغيل": "Fullscreen on play",
+    "يفتح المشغّل على طول بعرض الشاشة كله": "Opens the player straight into full width",
+    "نسبة العرض بتتطبّق على القنوات اللي بتبث 4:3 كمان، عشان الصورة متتمدّش وتتقص.": "Aspect ratio also applies to channels broadcasting in 4:3 so the picture is not stretched or cropped.",
+    "المصدر والخيارات والشكل على الشاشة": "Source, options and on-screen look",
+    "المصدر": "Source", "من البث": "From the stream", "ملف من الجهاز": "File from device",
+    "أونلاين OpenSubtitles": "Online OpenSubtitles",
+    "ملفات عربية وإنجليزية · محتاج تسجيل دخول": "Arabic and English files · sign-in needed",
+    "تسجيل الدخول": "Sign in", "مش مسجّل": "Not signed in",
+    "الحساب بيخلّيك تنزّل ترجمة عربي لأي فيلم": "An account lets you download Arabic subtitles for any movie",
+    "الخيارات": "Options", "اللغة المفضلة": "Preferred language", "العربية": "Arabic",
+    "تشغيل الترجمة تلقائيًا": "Turn subtitles on automatically", "الحجم": "Size", "اللون": "Colour",
+    "أبيض": "White", "سماوي": "Cyan", "أخضر": "Green", "رمادي": "Grey", "الخلفية": "Background",
+    "بدون": "None", "شبه شفافة": "Semi-transparent", "معتمة": "Opaque", "الموقع": "Position",
+    "أسفل": "Bottom", "أعلى": "Top", "هكذا تظهر الترجمة على الشاشة": "This is how subtitles look on screen",
+    "المواقيت والتنبيهات": "Prayer times and alerts", "المواقيت": "Prayer times",
+    "طريقة الحساب": "Calculation method", "مذهب العصر": "Asr madhab", "الجمهور": "Standard",
+    "الحنفي": "Hanafi", "التنبيهات": "Alerts", "تنبيه الصلاة أثناء المشاهدة": "Prayer alert while watching",
+    "بينبّهك وقت الأذان وأنت بتتفرج": "Alerts you at prayer time while you watch",
+    "التنبيه قبل الأذان": "Alert before adhan", "عشر دقائق": "Ten minutes",
+    "صوت الأذان مع التنبيه": "Adhan sound with the alert", "المؤذن": "Muezzin",
+    "المؤذن والتنبيهات": "Muezzin and alerts", "المؤذنون": "Muezzins",
+    "عرض كل المؤذنين": "Show all muezzins", "عرض أقل": "Show less",
+    "الكارت المختار": "Selected card", "المختار": "Selected", "أذان الفجر": "Fajr adhan",
+    "تشغيل الأذان": "Play adhan", "بيشتغل وقت كل صلاة لوحده": "Plays by itself at every prayer",
+    "مستوى الصوت": "Volume", "منخفض": "Low", "عالي": "High", "الصلوات الخمس": "The five prayers",
+    "الفجر": "Fajr", "الظهر": "Dhuhr", "العصر": "Asr", "المغرب": "Maghrib", "العشاء": "Isha",
+    "اتجاه القبلة من موقعك": "Qibla direction from your location",
+    "المسافة للحرم": "Distance to Makkah", "كم": "km", "بوصلة حية": "Live compass",
+    "بتلف مع حركة الجهاز لو فيه حساس": "Turns with the device when it has a sensor",
+    "أذكار الصباح والمساء وأدعية من حصن المسلم": "Morning and evening adhkar and duas from Hisn al-Muslim",
+    "الأقسام": "Sections", "ذكر واحد": "1 dhikr", "ذكران": "2 adhkar",
+    "ابحث في الأدعية": "Search duas", "الأدعية": "Duas",
+    "أكمل المشاهدة": "Continue watching", "آخر ما بحثت": "Recent searches",
+    "أدعية من القرآن والسنة": "Duas from the Quran and Sunnah",
+    "عدّ التسبيح والهدف": "Tasbih count and target", "الهدف": "Target", "مفتوح": "Open",
+    "العدّ الحالي": "Current count", "تسبيحة": "tasbih",
+    "اهتزاز عند اكتمال الهدف": "Vibrate when the target is reached",
+    "بينبّهك بهزة خفيفة لما توصل للهدف": "Gives a light buzz when you reach the target",
+    "عدّ": "Count", "تصفير العدّاد": "Reset counter", "تسبيح": "Tasbih",
+    "اضغط عدّ للبدء": "Tap Count to start",
+    "العدّ بيتحفظ لو التطبيق اتقفل، وبيرجع زي ما هو لما تفتحه تاني.": "The count is saved if the app closes and comes back as it was.",
+    "الأدعية باللفظ كما وردت في": "Duas word for word as they appear in",
+    "وكل دعاء بيفتح بقراءته كاملة.": "and every dua opens to read in full.",
+    "مفيش دعاء بالبحث ده.": "No dua matches that search.",
+    "مفيش حاجة بالبحث ده.": "Nothing matches that search.",
+    "ذكر كامل باللفظ": "Full text, word for word",
+
+    "ابحث في القنوات والأفلام والمسلسلات": "Search channels, movies and series",
+    "ابحث في الأذكار والأدعية": "Search adhkar and duas",
+    "ابحث عن قارئ": "Search reciters",
+    "الأذكار والأدعية": "Adhkar and duas",
+    "كل المشاهدة": "All watching",
+    "المباشر": "Live",
+    "بث مباشر": "Live TV",
+    "المعاينة مش شغالة. دوس OK للمشاهدة بملء الشاشة": "Preview is off. Press OK to watch full screen",
+    "مشاهدة": "Watch",
+    "خيارات القناة": "Channel options",
+    "القائمة": "Menu",
+    "تنقّل": "Navigate",
+    "يمين": "Right",
+    "شمال": "Left",
+    "يمين/شمال": "Left/Right",
+    "تفاصيل": "Details",
+    "أضيف مؤخرًا": "Recently added",
+    "الأحدث": "Newest",
+    "أبجدي": "A-Z",
+    "الأعلى تقييم": "Top rated",
+    "الإعدادات": "Settings",
+    "قوائم التشغيل": "Playlists",
+    "الأشخاص المسموح لهم": "Allowed people",
+    "غير محدد": "Not set",
+    "المحتوى والتشغيل": "Content & playback",
+    "تلقائي": "Auto",
+    "حول التطبيق": "About",
+    "الشبكة والصوت والصورة": "Network, audio & picture",
+    "الإعدادات اللي بتخص الصورة والصوت والشبكة": "Picture, sound and network settings",
+    "الشبكة": "Network",
+    "متصل": "Connected",
+    "الصوت": "Audio",
+    "الصورة والعرض": "Picture & display",
+    "الترجمة": "Subtitles",
+    "إعدادات العبادات": "Worship settings",
+    "القاهرة": "Cairo",
+    "الهاتف": "Phone",
+    "الصفحة:": "Page:",
+    "الناشر": "Publisher",
+    "أحمد ياسين": "Ahmed Yasin",
+    "اختر محطة": "Choose a station",
+    "اختر المقرئ": "Choose a reciter",
+    "إذاعات مصرية": "Egyptian stations",
+    "أخرى": "Other",
+    "اختر قارئ": "Choose a reciter",
+    "الراديو": "Radio",
+    "القرآن": "Quran",
+    "العبادات": "Worship",
+    "الجدول": "Guide",
+    "المفضلة": "Favorites",
+    "إخفاء المجموعات الفاضية": "Hide empty groups"
+  };
+  for (var _k in AY_EXTRA) if (!Object.prototype.hasOwnProperty.call(D, _k)) D[_k] = AY_EXTRA[_k];
+  var ARD = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
+  var MON = { "\u064a\u0646\u0627\u064a\u0631": "Jan", "\u0641\u0628\u0631\u0627\u064a\u0631": "Feb", "\u0645\u0627\u0631\u0633": "Mar", "\u0623\u0628\u0631\u064a\u0644": "Apr", "\u0645\u0627\u064a\u0648": "May", "\u064a\u0648\u0646\u064a\u0648": "Jun", "\u064a\u0648\u0644\u064a\u0648": "Jul", "\u0623\u063a\u0633\u0637\u0633": "Aug", "\u0633\u0628\u062a\u0645\u0628\u0631": "Sep", "\u0623\u0643\u062a\u0648\u0628\u0631": "Oct", "\u0646\u0648\u0641\u0645\u0628\u0631": "Nov", "\u062f\u064a\u0633\u0645\u0628\u0631": "Dec" };
+  var LEV = { "\u062d\u0632\u064a\u0631\u0627\u0646": "Jun", "\u062a\u0645\u0648\u0632": "Jul", "\u0622\u0628": "Aug", "\u0623\u064a\u0644\u0648\u0644": "Sep", "\u062a\u0634\u0631\u064a\u0646 \u0627\u0644\u0623\u0648\u0644": "Oct", "\u062a\u0634\u0631\u064a\u0646 \u0627\u0644\u062b\u0627\u0646\u064a": "Nov", "\u0643\u0627\u0646\u0648\u0646 \u0627\u0644\u0623\u0648\u0644": "Dec", "\u0643\u0627\u0646\u0648\u0646 \u0627\u0644\u062b\u0627\u0646\u064a": "Jan", "\u0634\u0628\u0627\u0637": "Feb", "\u0622\u0630\u0627\u0631": "Mar", "\u0623\u0630\u0627\u0631": "Mar", "\u0646\u064a\u0633\u0627\u0646": "Apr", "\u0623\u064a\u0627\u0631": "May" };
+  var HIJ = [["\u0630\u0648 \u0627\u0644\u062d\u062c\u0629", "Dhu al-Hijjah"], ["\u0630\u0648 \u0627\u0644\u0642\u0639\u062f\u0629", "Dhu al-Qidah"], ["\u062c\u0645\u0627\u062f\u0649 \u0627\u0644\u0622\u062e\u0631\u0629", "Jumada II"], ["\u062c\u0645\u0627\u062f\u0649 \u0627\u0644\u0623\u0648\u0644\u0649", "Jumada I"], ["\u0631\u0628\u064a\u0639 \u0627\u0644\u0622\u062e\u0631", "Rabi II"], ["\u0631\u0628\u064a\u0639 \u0627\u0644\u0623\u0648\u0644", "Rabi I"], ["\u0645\u062d\u0631\u0645", "Muharram"], ["\u0635\u0641\u0631", "Safar"], ["\u0631\u062c\u0628", "Rajab"], ["\u0634\u0639\u0628\u0627\u0646", "Shaaban"], ["\u0631\u0645\u0636\u0627\u0646", "Ramadan"], ["\u0634\u0648\u0627\u0644", "Shawwal"]];
+  function d2w(s) { return String(s).replace(/[\u0660-\u0669]/g, function (c) { return String(ARD.indexOf(c)); }); }
+  function norm(s) { return String(s).replace(/\s+/g, " ").trim(); }
+  var RULES = [
+    [/^([0-9]+) \u0642\u0646\u0627\u0629$/, "$1 channels"],
+    [/^([0-9]+) \u0641\u064a\u0644\u0645$/, "$1 movies"],
+    [/^([0-9]+) \u0645\u0633\u0644\u0633\u0644$/, "$1 series"],
+    [/^([0-9]+) \u0642\u0633\u0645$/, "$1 sections"],
+    [/^([0-9]+) \u0628\u0627\u0628$/, "$1 chapters"],
+    [/^([0-9]+) \u0642\u0627\u0631\u0626$/, "$1 reciters"],
+    [/^([0-9]+) \u0623\u0630\u0643\u0627\u0631$/, "$1 adhkar"],
+    [/^([0-9]+) \/ ([0-9]+) \/ \u0645\u0641\u062a\u0648\u062d$/, "$1 / $2 / open"],
+    [/^([0-9]+) \u0645\u0624\u0630\u0646\u064a\u0646 · \u062a\u0646\u0628\u064a\u0647\u0627\u062a$/, "$1 muezzins · alerts"],
+    [/^([0-9]+) \u0642\u0646\u0627\u0629 · ([0-9]+) \u0645\u062c\u0645\u0648\u0639\u0627\u062a$/, "$1 channels · $2 groups"],
+    [/^([0-9]+) \u0642\u0627\u0631\u0626 · ([0-9]+) \u062c\u0632\u0621$/, "$1 reciters · $2 juz"],
+    [/^\u0628\u0627\u0642\u064a ([0-9]+) \u0633 ([0-9]+) \u062f$/, "in $1h $2m"],
+    [/^([0-9]+) \u0633 ([0-9]+) \u062f$/, "$1h $2m"],
+    [/^\u0628\u0627\u0642\u064a ([0-9]+) \u064a\u0648\u0645$/, "$1 days left"],
+    [/^\u064a\u0646\u062a\u0647\u064a (.+?) · \u0628\u0627\u0642\u064a ([0-9]+) \u064a\u0648\u0645$/, "Ends $1 · $2 days left"],
+    [/^\u0627\u0644\u0625\u0635\u062f\u0627\u0631 (.+?) · \u0628\u0646\u0627\u0621 (.+)$/, "Version $1 · build $2"],
+    [/^\u0627\u0644\u0625\u0635\u062f\u0627\u0631 (.+?)$/, "Version $1"],
+    [/^· \u0627\u0644\u0625\u0635\u062f\u0627\u0631 (.+?) · \u062a\u0637\u0628\u064a\u0642\u0627\u062a \u064a\u0627\u0633\u064a\u0646$/, "· Version $1 · Yasin Apps"],
+    [/^\u0627\u0644\u0634\u063a\u0651\u0627\u0644\u0629 \u0627\u0644\u0622\u0646: (.+)$/, "Active now: $1"],
+    [/^\u0627\u0644\u0645\u0641\u0636\u0644\u0629 \(([0-9]+)\)$/, "Favorites ($1)"],
+    [/^([0-9]+) \u0645\u062d\u0637\u0629 · (.+)$/, "$1 stations · $2"],
+    [/^\u062a\u0644\u0642\u0627\u0626\u064a \(.+?\) · \u0627\u0636\u063a\u0637 \u0644\u0644\u062a\u063a\u064a\u064a\u0631$/, "Auto · tap to change"]
+  ];
+  var D2 = {};
+  (function () { for (var k in D) { D2[d2w(k)] = D[k]; } })();
+  /* extra UI strings (added round 3) */
+  var EXTRA = {
+    "\u0627\u0644\u0623\u0642\u0633\u0627\u0645": "Sections",
+    "\u0627\u0644\u0642\u0631\u0627\u0621": "Reciters",
+    "\u0627\u0644\u0623\u062d\u062f\u062b \u0623\u0648\u0644\u0627\u064b \u203a": "Newest first \u203a",
+    "\u0627\u0644\u0623\u062d\u062f\u062b \u0623\u0648\u0644\u0627\u064b": "Newest first",
+    "\u0627\u0644\u0623\u0642\u062f\u0645 \u0623\u0648\u0644\u0627\u064b": "Oldest first",
+    "\u062a\u0645\u062a \u0625\u0636\u0627\u0641\u062a\u0647 \u0645\u0624\u062e\u0631\u0627\u064b": "Recently added",
+    "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0628\u0627\u062d \u0648\u0627\u0644\u0645\u0633\u0627\u0621": "Morning & evening adhkar",
+    "\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0623\u0630\u0643\u0627\u0631": "Search adhkar",
+    "\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0642\u0631\u0622\u0646": "Search Quran",
+    "\u0627\u062e\u062a\u0631 \u0627\u0644\u0642\u0627\u0631\u0626": "Choose reciter",
+    "\u0627\u062e\u062a\u0631 \u0627\u0644\u0633\u0648\u0631\u0629": "Choose surah"
+  };
+  for (var _ek in EXTRA) { D[_ek] = EXTRA[_ek]; D2[d2w(_ek)] = EXTRA[_ek]; }
+  var ER = [
+    [new RegExp("^([0-9]+) \u0623\u0630\u0643\u0627\u0631$"), "$1 adhkar"],
+    [new RegExp("^([0-9]+) \u0628\u0627\u0628$"), "$1 sections"],
+    [new RegExp("^([0-9]+) \u0642\u0627\u0631\u0626$"), "$1 reciters"],
+    [new RegExp("^([0-9]+) \u0633\u0648\u0631\u0629$"), "$1 surahs"],
+    [new RegExp("^([0-9]+) \u0645\u062d\u0637\u0629$"), "$1 stations"],
+    [new RegExp("^([0-9]+) \u0642\u0646\u0627\u0629$"), "$1 channels"],
+    [new RegExp("^([0-9]+) \u0641\u064a\u0644\u0645$"), "$1 films"],
+    [new RegExp("^([0-9]+) \u0645\u0633\u0644\u0633\u0644$"), "$1 series"],
+    [new RegExp("^([0-9]+) \u0623\u0642\u0633\u0627\u0645$"), "$1 sections"]
+  ];
+  for (var _ei = 0; _ei < ER.length; _ei++) RULES.push(ER[_ei]);
+  RULES.push([new RegExp("^([0-9]+) \u0633$"), "$1h"]);
+  RULES.push([new RegExp("^([0-9]+) \u062f$"), "$1m"]);

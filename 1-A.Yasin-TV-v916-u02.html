@@ -1,0 +1,321 @@
+   field is focused when the dialog appears. */
+(function () {
+  'use strict';
+  if (window.__ay202) return; window.__ay202 = 1;
+  function vis(e) {
+    try { var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && e.offsetParent !== null; }
+    catch (x) { return false; }
+  }
+  function dialog() {
+    try {
+      var n = document.getElementById('p-name');
+      if (!n || !vis(n)) return null;
+      var e = n;
+      while (e && e !== document.body) {
+        var cs = getComputedStyle(e);
+        if ((cs.position === 'fixed' || cs.position === 'absolute') && e.querySelector('button')) return e;
+        e = e.parentElement;
+      }
+    } catch (x) { }
+    return null;
+  }
+  function items() {
+    var d = dialog();
+    if (!d) return [];
+    return [].slice.call(d.querySelectorAll('input,select,textarea,button,[tabindex]')).filter(vis);
+  }
+  function firstField() {
+    var it = items();
+    for (var i = 0; i < it.length; i++) if (/^(INPUT|SELECT|TEXTAREA)$/.test(it[i].tagName)) return it[i];
+    return it[0] || null;
+  }
+  function step(dir) {
+    var it = items();
+    if (!it.length) return false;
+    var i = it.indexOf(document.activeElement);
+    if (i < 0) { var f = firstField(); if (f) { f.focus(); return true; } return false; }
+    var n = it[(i + dir + it.length) % it.length];
+    if (!n) return false;
+    n.focus();
+    try { n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { }
+    return true;
+  }
+  try {
+    /* window capture runs before the app's own document-level handlers, so the ring has the last word. */
+    window.addEventListener('keydown', function (ev) {
+      var k = ev.key;
+      if (k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+      if (!dialog()) return;
+      var t = document.activeElement;
+      if (!t || t === document.body) {
+        if (k === 'ArrowDown' && step(1)) { ev.preventDefault(); ev.stopPropagation(); }
+        return;
+      }
+      /* v892 (main, reviewer 5): the explicit neighbours on «×» plus the button-only Left/Right made the dialog
+         read as a two-item toggle (× <-> first field). All four arrows now walk the same ring of every focusable
+         inside the dialog, in DOM order, with wrap - and nothing outside the dialog is ever in the ring. */
+      var dir = (k === 'ArrowDown' || k === 'ArrowRight') ? 1 : -1;
+      if (step(dir)) { ev.preventDefault(); ev.stopPropagation(); }
+    }, true);
+  } catch (e) { }
+  /* The dialog opens with focus on «تجربة الاتصال»; put it on the first field instead. */
+  var lastOpen = 0;
+  function ensureFocus() {
+    try {
+      var d = dialog();
+      if (!d) { lastOpen = 0; return; }
+      var a = document.activeElement;
+      var inside = !!(a && d.contains(a) && a !== d);
+      if (!lastOpen) {
+        lastOpen = 1;
+        /* The app focuses «تجربة الاتصال» itself right after rendering, so the first field is claimed again a
+           moment later - but only while focus has not already landed on a text field. */
+        var claim = function () {
+          try {
+            var a2 = document.activeElement;
+            if (a2 && /^(INPUT|SELECT|TEXTAREA)$/.test(a2.tagName)) return;
+            var f2 = firstField();
+            if (f2) f2.focus();
+          } catch (e2) { }
+        };
+        claim();
+        setTimeout(claim, 150);
+        setTimeout(claim, 450);
+      }
+    } catch (e) { }
+  }
+  try {
+    new MutationObserver(function () { ensureFocus(); })
+      .observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  } catch (e) { }
+  ensureFocus();
+  try { setInterval(ensureFocus, 700); } catch (e) { }
+})();
+
+</script>
+<script>
+/* ay203_1_errfocus.js — v889/v890: after a failed login the focus went back to the «هاتفك» tab, so a keyboard or
+   remote user had to walk back to the error card to retry. This module keeps focus on the live error card:
+   when a visible .err card appears (login error, player error), the «حاول تاني» button inside it takes focus,
+   re-applied at 150/450/900ms because the app focuses its own control after a render. One focus pass per card
+   instance; a card that disappears resets the tracker so the next error focuses again. Nothing is written to
+   the DOM. */
+(function () {
+  if (window.__ay203) return; window.__ay203 = 1;
+  var doc = document, last = null, passes = 0;
+  /* v890: on the web layout the login error card is a full-width strip [8,100,1424,86] and its «حاول تاني»
+     button sat at x 21 - under the 220px sidebar, so the user saw the message with no button at all (measured
+     v889 @1440). Keep the card inside the content column whenever the sidebar is on screen. */
+  function css() {
+    try {
+      if (doc.getElementById('ay203-css')) return;
+      var st = doc.createElement('style');
+      st.id = 'ay203-css';
+      st.textContent = '@media (min-width:700px){#l-msg .err{max-width:min(760px,calc(100vw - 300px))!important;'
+        + 'margin-inline:auto!important;box-sizing:border-box}}'
+        /* v894 (main, on the v893 shot): an empty rounded box sat under «إلغاء» - that is #l-msg holding its
+           space with nothing in it. Hide it while it is empty; it comes back the moment an error is written. */
+        + '#l-msg:empty{display:none!important}';
+      (doc.head || doc.documentElement).appendChild(st);
+    } catch (e) { }
+  }
+  css();
+
+  function visible(c) {
+    try { var r = c.getBoundingClientRect(); return r.width > 10 && r.height > 10; } catch (e) { return false; }
+  }
+  function pick() {
+    var l = doc.querySelector('#l-msg .err');
+    if (l && visible(l)) return l;
+    var all = doc.querySelectorAll('.err');
+    for (var i = 0; i < all.length; i++) if (visible(all[i])) return all[i];
+    return null;
+  }
+  function focusTarget(c) {
+    var b = c.querySelector('[data-ay40btn]');
+    var t = b || c;
+    try { if (!t.hasAttribute('tabindex') && t === c) t.setAttribute('tabindex', '-1'); } catch (e) { }
+    try { if (doc.body.contains(t)) t.focus({ preventScroll: true }); } catch (e) { }
+  }
+  function tick() {
+    var c = pick();
+    if (!c) { if (last) { last = null; passes = 0; } return; }
+    if (c === last) return;
+    last = c; passes = 0;
+    focusTarget(c);
+    [150, 450, 900].forEach(function (ms) {
+      setTimeout(function () { if (last === c && doc.body.contains(c)) focusTarget(c); }, ms);
+    });
+  }
+  setInterval(tick, 250);
+  tick();
+  window.__ay203 = { tick: tick };
+})();
+
+</script>
+<script>
+/* ay204_1_mobplayer.js — v902: mobile player is fullscreen. v897-v901 tried to dock the panel at the bottom and grow
+   the stage into the 444px gap; main's design decision (02:51) replaces that: when a movie/channel plays on a phone
+   the player fills the screen (100dvh), the progress bar + button row are an overlay at the bottom, they hide after
+   3s and come back on touch, and a back button top-left closes the player. Nothing here runs on desktop or TV. */
+(function () {
+  if (window.__ay204) return; window.__ay204 = 1;
+  var doc = document, FS = 'ay204-fs', HIDE = 'ay204-hide', DOCK = 'ay204-dock';
+  var timer = null, back = null;
+  function phone() { try { return window.matchMedia('(max-width:699px)').matches; } catch (e) { return false; } }
+  function ar() { try { return window.AY_LANG === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
+  function css() {
+    try {
+      if (doc.getElementById('ay204-css')) return;
+      var s = doc.createElement('style'); s.id = 'ay204-css';
+      s.textContent = '@media (max-width:699px){'
+        /* the panel itself becomes the fullscreen surface */
+        + 'html.' + FS + ' #aypl.' + DOCK + '{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100dvh!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:0!important;background:#04070f!important;z-index:99998!important;display:block!important;overflow:hidden!important}'
+        /* the video layer under it */
+        + 'html.' + FS + ' .plwrap{position:fixed!important;inset:0!important;top:0!important;left:0!important;width:100%!important;height:100dvh!important;margin:0!important;padding:0!important;z-index:99997!important;overflow:hidden!important;background:#000!important}'
+        + 'html.' + FS + ' .plwrap .stage{position:absolute!important;inset:0!important;top:0!important;left:0!important;right:0!important;width:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}'
+        + 'html.' + FS + ' .plwrap video{width:100%!important;height:100%!important;object-fit:contain!important;background:#000!important}'
+        /* the controls overlay */
+        + 'html.' + FS + ' #aypl .aypl-card{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;margin:0!important;padding:8px 10px 12px!important;border-radius:0!important;background:linear-gradient(180deg,rgba(4,7,15,0) 0%,rgba(4,7,15,.82) 38%,rgba(4,7,15,.96) 100%)!important;z-index:3!important;transition:opacity .22s ease,transform .22s ease!important}'
+        + 'html.' + FS + ' #aypl .aypl-r1{display:none!important}'          /* the mini bar (logo / «قيد التشغيل» / ×) is mini-only */
+        + 'html.' + FS + ' #aypl #ay64live{display:none!important}'
+        + 'html.' + FS + ' #aypl .aypl-bar{display:block!important;position:static!important;height:18px!important;min-height:18px!important;margin:2px 6px 8px!important;opacity:1!important;visibility:visible!important}'
+        + 'html.' + FS + ' #aypl .aypl-tm{display:flex!important;justify-content:space-between!important;margin:0 8px 6px!important;font-size:12px!important;opacity:.9!important}'
+        + 'html.' + FS + ' #aypl #aypl-btns{position:static!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important;justify-content:center!important;margin:0!important}'
+        /* the app's own hide sets opacity/visibility on the panel; in fullscreen the overlay stays visible unless WE hid it */
+        + 'html.' + FS + ' #aypl{opacity:1!important;visibility:visible!important}'
+        + 'html.' + FS + ':not(.' + HIDE + ') #aypl .aypl-card{opacity:1!important;visibility:visible!important;transform:none!important}'
+        + 'html.' + FS + ':not(.' + HIDE + ') #aypl #aypl-btns,html.' + FS + ':not(.' + HIDE + ') #aypl .aypl-b{opacity:1!important;visibility:visible!important;pointer-events:auto!important}'
+        + 'html.' + FS + ' #aypl #aypl-fill{background:linear-gradient(90deg,#2C6BFF,#7FB0FF)!important;min-width:2px!important}'
+        /* hidden controls */
+        + 'html.' + FS + '.' + HIDE + ' #aypl .aypl-card{opacity:0!important;transform:translateY(14px)!important;pointer-events:none!important}'
+        + 'html.' + FS + ' #ay204-back{position:fixed!important;top:12px!important;left:12px!important;width:40px!important;height:40px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:0!important;border-radius:50%!important;background:rgba(8,14,28,.72)!important;color:#fff!important;z-index:100000!important;padding:0!important;box-shadow:0 2px 10px rgba(0,0,0,.45)!important}'
+        + '}';
+      (doc.head || doc.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+  function arm() {
+    setTimeout(function () { try { apply(); } catch (e) { } }, 30);
+    try { clearTimeout(timer); } catch (e) { }
+    timer = setTimeout(function () {
+      if (doc.documentElement.classList.contains(FS)) doc.documentElement.classList.add(HIDE);
+    }, 3000);
+  }
+  function showControls() { doc.documentElement.classList.remove(HIDE); apply(); arm(); }
+  function makeBack() {
+    if (back && back.parentNode) return;
+    back = doc.createElement('button');
+    back.id = 'ay204-back'; back.type = 'button';
+    back.setAttribute('aria-label', ar() === 'en' ? 'Back' : 'رجوع');
+    back.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>';
+    back.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      try { if (window.closePlayer) window.closePlayer(true); } catch (err) { }
+      doc.documentElement.classList.remove(FS);
+      setTimeout(apply, 250);
+    }, true);
+    (doc.body || doc.documentElement).appendChild(back);
+  }
+  function clear() {
+    doc.documentElement.classList.remove(FS); doc.documentElement.classList.remove(HIDE);
+    var pl = doc.getElementById('aypl');
+    if (pl) {
+      pl.classList.remove(DOCK);
+      /* drop the inline fullscreen belt so the panel returns to whatever the app wants next */
+      ['position', 'top', 'left', 'right', 'bottom', 'height', 'max-height'].forEach(function (k) { try { pl.style.removeProperty(k); } catch (e) { } });
+    }
+    var wp = doc.querySelector('.plwrap');
+    if (wp) ['height', 'top', 'left'].forEach(function (k) { try { wp.style.removeProperty(k); } catch (e) { } });
+    if (back && back.parentNode) { try { back.parentNode.removeChild(back); } catch (e) { } }
+    back = null;
+    try { clearTimeout(timer); } catch (e) { }
+  }
+  function apply() {
+    try {
+      if (!phone()) { clear(); return; }
+      var pl = doc.getElementById('aypl'), wrap = doc.querySelector('.plwrap');
+      if (!pl || !wrap) { clear(); return; }
+      if (wrap.classList.contains('mini')) { clear(); return; }   /* the mini bar is its own state, not fullscreen */
+      var on = doc.documentElement.classList.contains(FS);
+      var r = pl.getBoundingClientRect();
+      /* only the docked (movie -> sheet -> play) layout goes fullscreen; the live screen keeps its pinned card */
+      var docked = r.height > 20 && (on || r.top > window.innerHeight * 0.5);
+      if (!docked) { clear(); return; }
+      pl.classList.add(DOCK);
+      if (!on) { doc.documentElement.classList.add(FS); makeBack(); showControls(); }
+      /* inline belt: the app rewrites these inline with !important */
+      pl.style.setProperty('position', 'fixed', 'important');
+      pl.style.setProperty('top', '0', 'important');
+      pl.style.setProperty('left', '0', 'important');
+      pl.style.setProperty('right', '0', 'important');
+      pl.style.setProperty('bottom', '0', 'important');
+      pl.style.setProperty('height', '100dvh', 'important');
+      pl.style.setProperty('max-height', 'none', 'important');
+      wrap.style.setProperty('height', '100dvh', 'important');
+      var st = wrap.querySelector('.stage');
+      if (st) {
+        st.style.setProperty('top', '0', 'important');
+        st.style.setProperty('left', '0', 'important');
+        st.style.setProperty('right', '0', 'important');
+        st.style.setProperty('height', '100dvh', 'important');
+      }
+      if (st) st.style.setProperty('width', '100%', 'important');
+      var v = wrap.querySelector('video');
+      if (v) { v.style.setProperty('height', '100%', 'important'); v.style.setProperty('width', '100%', 'important'); v.style.setProperty('object-fit', 'contain', 'important'); }
+      /* the app writes visibility:hidden inline !important on the controls; force them visible unless we hid them */
+      var hid = doc.documentElement.classList.contains(HIDE);
+      /* the app's own 4s hide writes opacity/visibility inline !important on the panel itself */
+      pl.style.setProperty('opacity', hid ? '0' : '1', 'important');
+      pl.style.setProperty('visibility', hid ? 'hidden' : 'visible', 'important');
+      var bt = doc.getElementById('aypl-btns');
+      if (bt) {
+        bt.style.setProperty('display', 'flex', 'important');
+        bt.style.setProperty('visibility', hid ? 'hidden' : 'visible', 'important');
+        bt.style.setProperty('opacity', hid ? '0' : '1', 'important');
+        var kids = bt.querySelectorAll('.aypl-b');
+        for (var i = 0; i < kids.length; i++) {
+          var on2 = getComputedStyle(kids[i]).display !== 'none' && kids[i].offsetWidth > 0;
+          if (on2) {
+            kids[i].style.setProperty('visibility', hid ? 'hidden' : 'visible', 'important');
+            kids[i].style.setProperty('opacity', hid ? '0' : '1', 'important');
+            /* the app hides the inner svg too; the button box paints but the glyph does not */
+            var ics = kids[i].querySelectorAll('svg,i');
+            for (var j = 0; j < ics.length; j++) { ics[j].style.setProperty('visibility', hid ? 'hidden' : 'visible', 'important'); ics[j].style.setProperty('opacity', hid ? '0' : '1', 'important'); }
+          }
+        }
+      }
+      var barEl = doc.querySelector('#aypl .aypl-bar');
+      if (barEl) { barEl.style.setProperty('visibility', hid ? 'hidden' : 'visible', 'important'); barEl.style.setProperty('display', 'block', 'important'); }
+      /* the play-fail card must not cover the controls overlay at the bottom */
+      var pf = doc.getElementById('ay-playfail');
+      if (pf && getComputedStyle(pf).display !== 'none') {
+        pf.style.setProperty('bottom', '132px', 'important');
+        pf.style.setProperty('top', 'auto', 'important');
+      }
+    } catch (e) { }
+  }
+  css();
+  apply();
+  try { setInterval(apply, 400); } catch (e) { }
+  try { window.addEventListener('resize', function () { setTimeout(apply, 60); }); } catch (e) { }
+  try {
+    new MutationObserver(function () { apply(); }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+  } catch (e) { }
+  /* any touch brings the controls back, and re-arms the 3s timer */
+  try {
+    doc.addEventListener('pointerdown', function () {
+      if (!doc.documentElement.classList.contains(FS)) return;
+      showControls();
+    }, true);
+  } catch (e) { }
+  window.__ay204 = { apply: apply, show: showControls, clear: clear };
+})();
+
+</script>
+<script>/* ay-css-audit: an unclosed @media block silently swallows every rule after it. */
+(function(){try{var bad=[],n=0;var sh=document.styleSheets;for(var i=0;i<sh.length;i++){var rs;try{rs=sh[i].cssRules}catch(e){continue}if(!rs)continue;
+for(var j=0;j<rs.length;j++){var r=rs[j];if(r.type===4&&r.cssRules&&r.cssRules.length>28){bad.push([i,j,(r.conditionText||'').slice(0,60),r.cssRules.length]);}}}
+window.__AY_CSS_AUDIT=bad;if(bad.length){console.warn('AY-CSS suspicious media block',JSON.stringify(bad));}}catch(e){}})();
+</script>
+</body>
+         </html>

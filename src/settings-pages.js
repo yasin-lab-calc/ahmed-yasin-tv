@@ -396,10 +396,10 @@
   }
   function verLine(v) {
     if (!v) return 'مش عارفين نجيب رقم الإصدار';
-    /* رقم واحد للعميل: رقم البناء. النسخة (3.9.x) والاستامب التقني بيقعدوا
-       في build.json للتقارير، مش على الشاشة */
-    if (v.b) return 'بناء ' + v.b;
-    return 'مش عارفين نجيب رقم الإصدار';
+    var parts = [];
+    if (v.v) parts.push('إصدار ' + v.v);
+    if (v.b) parts.push('بناء ' + v.b);
+    return parts.join(' · ') || 'مش عارفين نجيب رقم الإصدار';
   }
   function fillVer() {
     var el = $('#st-body [data-ver]');

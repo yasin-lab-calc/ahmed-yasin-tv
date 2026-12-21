@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A.Yasin TV — إضافة قائمة</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#070d18;color:#eaf1ff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-weight:700;padding:22px 18px 34px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(160deg,#4C8EFE,#1f4fb8);display:grid;place-items:center;font-weight:900;font-size:20px;color:#04122B}
+.brand{font-size:19px;font-weight:900}
+.brand small{display:block;font-size:11.5px;font-weight:700;color:#7f93b3;margin-top:2px}
+h1{font-size:17px;margin:18px 0 12px}
+.card{background:#0d1524;border:1px solid #1d2a3f;border-radius:18px;padding:16px}
+label{display:block;margin-bottom:14px}
+label span{display:block;font-size:12.5px;color:#9fb3d1;margin-bottom:7px}
+input{width:100%;height:52px;border-radius:13px;border:1px solid #2a3a55;background:#0a1220;color:#eaf1ff;font-size:16px;font-weight:700;padding:0 14px;outline:none;font-family:inherit}
+input:focus{border-color:#4C8EFE}
+input[readonly]{background:#0a1424;color:#9fb3d1}
+.ltr{direction:ltr;text-align:left}
+.code{direction:ltr;text-align:center;letter-spacing:5px;font-size:19px}
+button{width:100%;height:54px;margin-top:6px;border:0;border-radius:14px;background:#4C8EFE;color:#04122B;font-size:16.5px;font-weight:900;font-family:inherit}
+button:disabled{opacity:.6}
+.msg{margin-top:14px;border-radius:13px;padding:13px 14px;font-size:13.5px;line-height:1.75;display:none}
+.msg.err{display:block;background:#2a1116;border:1px solid #5d2230;color:#ffc9d2}
+.msg.ok{display:block;background:#0d2318;border:1px solid #1f5d3a;color:#bdf0cf}
+.note{margin-top:16px;font-size:11.5px;color:#6f83a3;line-height:1.8;text-align:center}
+</style>
+</head>
+<body>
+<div class="head"><div class="logo">AY</div><div class="brand">A.Yasin TV<small id="sub">إضافة قائمة تشغيل من الموبايل</small></div></div>
+<h1 id="h1-x">بيانات الاشتراك</h1>
+<div class="card" id="form">
+  <label><span>كود التلفاز (9 حروف ظاهرة على الشاشة)</span><input id="c" class="code" maxlength="9" autocapitalize="characters" spellcheck="false" placeholder="ABCD23456" autocomplete="off"></label>
+  <label><span>اسم القائمة (اختياري)</span><input id="n" placeholder="القائمة" autocomplete="off"></label>
+  <label><span>رابط السيرفر</span><input id="h" class="ltr" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server:8080" autocomplete="off"></label>
+  <label><span>اسم المستخدم</span><input id="u" class="ltr" autocapitalize="off" spellcheck="false" placeholder="username" autocomplete="off"></label>
+  <label><span>كلمة المرور</span><input id="p" class="ltr" type="password" autocapitalize="off" spellcheck="false" placeholder="password" autocomplete="off"></label>
+  <button id="go">إرسال إلى الشاشة</button>
+  <div class="msg" id="msg"></div>
+</div>
+
+<h1 id="h1-mv" style="display:none">نقل قائمة من تلفاز آخر</h1>
+<div class="card" id="move" style="display:none">
+  <label><span>رمز هذا التلفاز (المستقبِل)</span><input id="mv-rc" class="code" readonly></label>
+  <label><span>رمز التلفاز اللي عليه القائمة</span><input id="mv-src" class="code" maxlength="9" autocapitalize="characters" spellcheck="false" placeholder="ABCD23456" autocomplete="off"></label>
+  <button id="mv-go">انقل القائمة للتلفاز ده</button>
+  <div class="msg" id="mv-msg"></div>
+</div>
+
+<div class="note" id="note-x">البيانات بتروح لشاشتك مرة واحدة بس وبعدين تتمسح من الوسيط.<br>لو مفيش كود في الرابط، امسح كود QR من جديد على الشاشة.</div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var RELAY = q.get("r") || "https://script.google.com/macros/s/AKfycbzOJ1VtoKkZhfeXf6OtyvuYJBYTlgD8g5b6luNvsP534AUTqmy0BTApYm3YjzucV57X/exec";
+  var CODE = q.get("c") || "";
+  var MODE = q.get("m") || "";
+  function norm(h){
+    h = (h || "").trim();
+    if (!h) return "";
+    if (!/^https?:\/\//i.test(h)) h = "http://" + h.replace(/^\/+/, "");
+    return h.replace(/\/+$/, "");
+  }
+  function clean(v){ return String(v || "").toUpperCase().replace(/[^0-9A-Z]/g, ""); }
+
+  // ===== وضع نقل القائمة من تلفاز آخر =====
+  if (MODE === "move") {
+    document.getElementById("form").style.display = "none";
+    document.getElementById("h1-x").style.display = "none";
+    document.getElementById("h1-mv").style.display = "";
+    document.getElementById("move").style.display = "";
+    document.getElementById("sub").textContent = "نقل قائمة من تلفاز آخر";
+    document.getElementById("note-x").textContent = "التلفاز اللي قدامك مستني القائمة. الرمز اللي فوق بتاعه.";
+    var rc = document.getElementById("mv-rc");
+    var msg = document.getElementById("mv-msg");
+    var btn = document.getElementById("mv-go");
+    function show(cls, t){ msg.className = "msg " + cls; msg.textContent = t; }
+    if (!RELAY) { show("err", "الوسيط مش متظبط. افتح الصفحة من كود QR اللي على الشاشة."); btn.disabled = true; return; }
+    rc.value = CODE;
+    if (!CODE) { rc.removeAttribute("readonly"); rc.placeholder = "كود التلفاز المستقبِل"; }
+    btn.addEventListener("click", async function(){
+      var rcv = clean(rc.value);
+      var src = clean(document.getElementById("mv-src").value);
+      if (rcv.length !== 9) { show("err", "اكتب كود التلفاز المستقبِل (9 حروف)."); return; }
+      if (src.length !== 9) { show("err", "رمز التلفاز التاني 9 حروف. اقراه من شاشته بالظبط."); return; }
+      if (src === rcv) { show("err", "ده نفس رمز التلفاز ده. اكتب رمز التلفاز اللي عليه القائمة."); return; }
+      btn.disabled = true;
+      var old = btn.textContent;
+      btn.textContent = "بننقل…";
+      try {
+        var r1 = await fetch(RELAY + "?id=" + encodeURIComponent(src), { cache: "no-store" });
+        var j1 = await r1.json();
+        if (!j1 || !j1.ok) throw new Error("relay-get");
+        var payload = j1.data;
+        if (!payload) throw new Error("empty");
+        JSON.parse(payload);
+        var r2 = await fetch(RELAY, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ id: rcv, data: payload })
+        });
+        var j2 = await r2.json();
+        if (!j2 || !j2.ok) throw new Error("relay-post");
+        show("ok", "تم النقل ✔ التلفاز هيدخل القائمة لوحده في ثانية أو اتنين.");
+        btn.textContent = "تم النقل";
+      } catch (e) {
+        var m = String(e && e.message || "");
+        if (m === "empty") show("err", "التلفاز التاني مش لاقي عنده قائمة للنقل. اتأكد إنه فاتح تاب «من تلفاز آخر» وضغط «أرسل قائمتي» وظهر عنده رمز.");
+        else show("err", "مقدرتش أوصل للوسيط. اتأكد من النت وجرب تاني.");
+        btn.disabled = false;
+        btn.textContent = old;
+      }
+    });
+    return;
+  }
+
+  // ===== الوضع العادي: إدخال بيانات الاشتراك =====
+  var msg = document.getElementById("msg");
+  var go = document.getElementById("go");
+  var cIn = document.getElementById("c");
+  function show(cls, t){ msg.className = "msg " + cls; msg.textContent = t; }
+  if (cIn && CODE) { cIn.value = CODE; }
+  if (!RELAY) { show("err", "الوسيط مش متظبط. افتح الصفحة من كود QR اللي على الشاشة."); go.disabled = true; return; }
+  go.addEventListener("click", async function(){
+    var code = clean((cIn && cIn.value) || CODE);
+    if (code.length !== 9) { show("err", "اكتب كود التلفاز اللي ظاهر على الشاشة (9 حروف)."); return; }
+    var n = document.getElementById("n").value.trim();
+    var h = norm(document.getElementById("h").value);
+    var u = document.getElementById("u").value.trim();
+    var p = document.getElementById("p").value;
+    if (!/^https?:\/\/[^\s.]+/i.test(h)) { show("err", "رابط السيرفر مش صح. لازم يبدأ بـ http:// أو https://"); return; }
+    if (!u || !p) { show("err", "لازم اسم المستخدم وكلمة المرور."); return; }
+    go.disabled = true;
+    var old = go.textContent;
+    go.textContent = "بنرسل…";
+    try {
+      var r = await fetch(RELAY, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ id: code, data: JSON.stringify({ n: n, h: h, u: u, p: p }) })
+      });
+      var j = await r.json();
+      if (!j || !j.ok) throw new Error("relay");
+      show("ok", "تم الإرسال ✔ الشاشة هتدخل لوحدها في ثانية أو اتنين. سيب الصفحة دي مفتوحة لحد ما تشوف القنوات.");
+      go.textContent = "تم الإرسال";
+    } catch (e) {
+      show("err", "مقدرتش أوصل للوسيط. اتأكد من النت وجرب تاني.");
+      go.disabled = false;
+      go.textContent = old;
+    }
+  });
+})();
+</script>
+</body>
+</html>

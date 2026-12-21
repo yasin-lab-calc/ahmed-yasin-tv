@@ -318,9 +318,6 @@
   /* the channel is off air: no stream, no clock, just the state */
   if (q.off) {
     document.body.classList.add('is-off');
-    /* لو فيه كارت فشل قديم على الشاشة بيتشال، تبقى رسالة واحدة */
-    var oldErr = document.querySelector('.play-err');
-    if (oldErr && oldErr.parentNode) oldErr.parentNode.removeChild(oldErr);
     $('#offstate').hidden = false;
     $('#poster').src = q.poster || '';
     $('#poster').style.display = '';
@@ -2112,13 +2109,6 @@
   function showPlayErr(reason, detail, techHtml) {
     if (LEAVING) return;
     hideWaiting();
-    /* رسالتين على نفس الشاشة ممنوع: كارت الفشل بيشيل حالة «القناة متوقفة»
-       لو كانت ظاهرة، وبرضه العكس تحت */
-    try {
-      var offBox = document.getElementById('offstate');
-      if (offBox && !offBox.hidden) offBox.hidden = true;
-      document.body.classList.remove('is-off');
-    } catch (eOff) {}
     var old = document.querySelector('.play-err');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var d = document.createElement('div');

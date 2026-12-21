@@ -13,8 +13,8 @@
         { t: 'الملف الشخصي', s: 'الاسم والاشتراك', href: 'account.html', ic: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>' },
         { t: 'قوائم التشغيل', s: 'إضافة قائمة وتبديلها', href: 'index.html?add=1', ic: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/>' },
         { t: 'الأشخاص المسموح لهم', s: 'من يستطيع المشاهدة', href: 'people.html', ic: '<circle cx="9" cy="9" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 7a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>' },
-        { t: 'ربط الشاشة والموبايل', s: 'رمز QR وكود الاقتران من الموبايل', href: 'index.html#pair', ic: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>' },
-        { t: 'التركيب على الأجهزة', s: 'خطوات التثبيت على كل شاشة', href: 'install.html', ic: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>' }
+        { t: 'ربط الشاشة والموبايل', s: 'الاقتران برمز', href: 'install.html', ic: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>' },
+        { t: 'التركيب على الأجهزة', s: 'الهاتف والتلفاز', href: 'install.html', ic: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>' }
       ]
     },
     {

@@ -1,0 +1,10 @@
+{
+  "accent": "#2ee6c5",
+  "background": "#06080c",
+  "surface": "#111a2e",
+  "text": "#eaf1ff",
+  "muted": "#8fa2c4",
+  "border": "#22304f",
+  "radius": 16,
+  "labelFontSize": 14
+}

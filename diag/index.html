@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تشخيص الشبكة</title>
+<style>
+:root{color-scheme:dark}
+body{background:#0b1220;color:#e8eefc;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:14px 14px 40px}
+h1{font-size:20px;margin:0 0 10px}
+.info{background:#101a2c;border:1px solid #24314d;border-radius:12px;padding:12px;margin:0 0 12px}
+.info div{font-size:15px;line-height:1.6;word-break:break-all}
+.info b{color:#9fb0d0;font-weight:600}
+.box{background:#131c2e;border:1px solid #24314d;border-radius:12px;padding:12px;margin:0 0 10px}
+.t{font-size:14px;color:#9fb0d0;margin:0 0 6px;word-break:break-all}
+.v{font-size:20px;font-weight:700;line-height:1.35;word-break:break-word}
+.ok{color:#39d98a}.bad{color:#ff6b6b}.wait{color:#f0c040}
+.s{font-size:14px;color:#8fa2c4;word-break:break-all;margin-top:6px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>تشخيص الشبكة (diag v1)</h1>
+<div class="info" id="info">بيقرا البيانات…</div>
+<div id="tests"></div>
+<script>
+(function(){
+  var W = "https://ay-xproxy.chemistahmedyasin.workers.dev/?u=";
+  var out = document.getElementById("tests");
+  var info = document.getElementById("info");
+  var SECRETS = [];
+
+  function redact(t){
+    var s = String(t == null ? "" : t);
+    SECRETS.forEach(function(x){
+      if(!x) return;
+      s = s.split(x).join("***");
+      try { s = s.split(encodeURIComponent(x)).join("***"); } catch(e){}
+    });
+    return s;
+  }
+  function b64u8(b){
+    var t = atob(String(b||"")); var u = new Uint8Array(t.length);
+    for (var i=0;i<t.length;i++) u[i]=t.charCodeAt(i);
+    return u;
+  }
+  function openDB(){
+    return new Promise(function(res,rej){
+      var r = indexedDB.open("ay_sec",1);
+      r.onupgradeneeded = function(){ try{ r.result.createObjectStore("k"); }catch(e){} };
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    });
+  }
+  function getKey(){
+    if(!(window.crypto && crypto.subtle && window.indexedDB)) return Promise.reject(new Error("no crypto/IndexedDB"));
+    return openDB().then(function(db){
+      return new Promise(function(res,rej){
+        var g = db.transaction("k","readonly").objectStore("k").get("main");
+        g.onsuccess = function(){ g.result ? res(g.result) : rej(new Error("no key in IndexedDB")); };
+        g.onerror = function(){ rej(g.error); };
+      });
+    });
+  }
+  function decPass(penc, key){
+    return crypto.subtle.decrypt({name:"AES-GCM", iv:b64u8(penc.iv)}, key, b64u8(penc.ct))
+      .then(function(b){ return new TextDecoder().decode(b); });
+  }
+
+  function box(label){
+    var d = document.createElement("div"); d.className="box";
+    var t = document.createElement("div"); t.className="t"; t.textContent = label;
+    var v = document.createElement("div"); v.className="v wait"; v.textContent="بيحاول…";
+    var s = document.createElement("div"); s.className="s";
+    d.appendChild(t); d.appendChild(v); d.appendChild(s); out.appendChild(d);
+    return {v:v,s:s};
+  }
+  function done(el, ok, main, sub){
+    el.v.textContent = main; el.v.className = "v " + (ok ? "ok" : "bad");
+    el.s.textContent = redact(sub || "");
+  }
+
+  function test(el, url){
+    var t0 = Date.now();
+    return fetch(url, {cache:"no-store"}).then(function(r){
+      return r.text().then(function(txt){
+        var ms = Date.now() - t0;
+        done(el, r.status < 400, "status " + r.status + " · " + txt.length + " بايت · " + ms + "ms", (txt || "").slice(0,60));
+        return {status:r.status, txt:txt, ms:ms};
+      });
+    }).catch(function(e){
+      var ms = Date.now() - t0;
+      done(el, false, (e && e.name ? e.name : "Error") + " · " + ms + "ms", (e && e.message ? e.message : String(e)));
+      return {status:0, txt:"", err:e};
+    });
+  }
+
+  var st = {};
+  try { st = JSON.parse(localStorage.getItem("yasin_tv_v1") || "{}"); } catch(e){ st = {}; }
+  var pls = st.playlists || [];
+  var active = pls.filter(function(p){ return p.id === st.activeId; })[0] || pls[0] || null;
+  var host = active ? String(active.host || "") : "";
+  var user = active ? String(active.user || "") : "";
+  var pass = active ? String(active.pass || "") : "";
+  if(user) SECRETS.push(user);
+  if(pass) SECRETS.push(pass);
+
+  info.innerHTML = "";
+  function line(k, v){ var d=document.createElement("div"); d.innerHTML = "<b>"+k+":</b> "; d.appendChild(document.createTextNode(String(v))); info.appendChild(d); }
+  line("إصدار التطبيق المحفوظ", localStorage.getItem("ayt_seen_ver") || "غير معروف");
+  line("عدد القوائم", pls.length);
+  line("القائمة النشطة", active ? (active.name || "بدون اسم") : "مفيش");
+  line("الهوست", host || "مفيش");
+  line("فيه يوزر", user ? "أيوه" : "لأ");
+  line("فيه باسورد", (pass || (active && active.penc)) ? "أيوه" : "لأ");
+  line("onLine", String(navigator.onLine));
+  line("userAgent", navigator.userAgent);
+
+  var eNoCreds   = box("1) worker · player_api.php من غير يوزر وباسورد");
+  var eCreds     = box("2) worker · player_api.php بالبيانات");
+  var eVod       = box("3) worker · get_vod_streams");
+  var eSeries    = box("4) worker · get_series");
+  var eStream    = box("5) worker · لينك بث أول قناة (.m3u8)");
+  var eDirect    = box("6) مباشر (من غير الوركر) · player_api.php");
+  var eBare      = box("7) worker · player_api.php على الهوست من غير بورت");
+
+  function baseHost(){ return host.replace(/\/+$/,""); }
+  function bareHost(){ return baseHost().replace(/:\d+$/,""); }
+  function api(h, extra){
+    return h + "/player_api.php?username=" + encodeURIComponent(user) + "&password=" + encodeURIComponent(pass) + (extra || "");
+  }
+
+  var keyP = (active && active.penc && !pass) ? getKey().then(function(k){ return decPass(active.penc, k); }).then(function(pt){ pass = String(pt||""); if(pass) SECRETS.push(pass); }).catch(function(){}) : Promise.resolve();
+
+  keyP.then(function(){
+    return test(eNoCreds, W + encodeURIComponent(baseHost() + "/player_api.php"));
+  }).then(function(){
+    if(!user || !pass){ done(eCreds, false, "مفيش بيانات", "القائمة ملهاش يوزر/باسورد"); return; }
+    return test(eCreds, W + encodeURIComponent(api(baseHost())));
+  }).then(function(){
+    if(!user || !pass){ done(eVod, false, "مفيش بيانات", ""); return; }
+    return test(eVod, W + encodeURIComponent(api(baseHost(), "&action=get_vod_streams")));
+  }).then(function(){
+    if(!user || !pass){ done(eSeries, false, "مفيش بيانات", ""); return; }
+    return test(eSeries, W + encodeURIComponent(api(baseHost(), "&action=get_series")));
+  }).then(function(){
+    if(!user || !pass){ done(eStream, false, "مفيش بيانات", ""); return; }
+    return test(boxHidden(), W + encodeURIComponent(api(baseHost(), "&action=get_live_streams"))).then(function(r){
+      var list = null;
+      try { list = JSON.parse(r.txt); } catch(e){}
+      if(!Array.isArray(list) || !list.length){ done(eStream, false, "مفيش قنوات في الرد", ""); return; }
+      var id = list[0].stream_id || list[0].id;
+      var u = baseHost() + "/live/" + encodeURIComponent(user) + "/" + encodeURIComponent(pass) + "/" + id + ".m3u8";
+      return test(eStream, W + encodeURIComponent(u));
+    });
+  }).then(function(){
+    if(!user || !pass){ done(eDirect, false, "مفيش بيانات", ""); return; }
+    return test(eDirect, api(baseHost()));
+  }).then(function(){
+    if(!user || !pass){ done(eBare, false, "مفيش بيانات", ""); return; }
+    return test(eBare, W + encodeURIComponent(api(bareHost())));
+  }).catch(function(e){
+    done(eCreds, false, "خطأ عام", String(e));
+  });
+
+  function boxHidden(){ var d={v:{textContent:"",className:""},s:{textContent:""}}; return d; }
+})();
+</script>
+</body>
+</html>

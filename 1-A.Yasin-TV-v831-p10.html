@@ -1,0 +1,762 @@
+/* ===== A.Yasin TV - built-in updater (single source: version.json) ===== */
+(function(){
+  var MANIFEST = (window.AY_UPD_MANIFEST || 'https://yasin-lab-calc.github.io/ahmed-yasin-tv/version.json');
+  var CHECK_MS = 15*60*1000, SNOOZE_MS = 15*60*1000, KEY='ayt_upd_snooze';
+  var st = { entry:null, code:0, shown:false, pending:false, snoozeUntil:0, checking:false };
+  try { st.snoozeUntil = parseInt(localStorage.getItem(KEY)||'0',10)||0; } catch(e){}
+  function myCode(){
+    try { if(window.AY_VERSION && window.AY_VERSION.code) return +window.AY_VERSION.code; } catch(e){}
+    return 0;
+  }
+  function myName(){
+    try { if(window.AY_VERSION && window.AY_VERSION.name) return window.AY_VERSION.name; } catch(e){}
+    return '';
+  }
+  function isAndroid(){ try { return !!(window.AYInfo && window.AYInfo.version); } catch(e){ return false; } }
+  function platform(){
+    try { if(window.AY_PLATFORM) return String(window.AY_PLATFORM); } catch(e){}
+    return isAndroid() ? 'android' : 'web';
+  }
+  function playerOpen(){
+    try { if(typeof window.AY_PLAYER_OPEN === 'function') return !!window.AY_PLAYER_OPEN(); } catch(e){}
+    try { return document.documentElement.classList.contains('plopen') || !!document.querySelector('.plwrap video'); } catch(e){ return false; }
+  }
+  function pick(d){
+    if(!d) return null;
+    var p = platform();
+    var pl = d.platforms || d;
+    var e = pl[p] || (p === "androidtv" ? null : (pl.android || pl.web || d));
+    if(!e || typeof e !== 'object') return null;
+    var code = +(e.versionCode || e.code || 0) || 0;
+    var ver  = e.version || e.versionName || e.name || '';
+    var news = e.notes || e.whatsnew || e.changelog || e.news || '';
+    var url  = e.url || e.download || e.downloadUrl || e.apk || e.link || '';
+    var sha  = e.sha256 || '';
+    if(!url){
+      var hint = '';
+      try { hint = String(window.AY_DEVICE || window.AY_TV_OS || window.AY_FLAVOR || '').toLowerCase(); } catch(x){}
+      var subE = (hint && e[hint] && typeof e[hint] === 'object') ? e[hint] : null;
+      if(!subE){
+        var ks = Object.keys(e);
+        for(var i=0;i<ks.length;i++){
+          var v = e[ks[i]];
+          if(v && typeof v === 'object' && (v.url || v.sha256)){ subE = v; break; }
+        }
+      }
+      if(subE){
+        url = subE.url || subE.download || subE.link || '';
+        sha = subE.sha256 || sha;
+        code = code || (+(subE.versionCode || subE.code || 0) || 0);
+      }
+    }
+    return {code:code, version:ver, url:url, news:news, sha:sha};
+  }
+  function el(tag, css, txt){
+    var n=document.createElement(tag); if(css) n.style.cssText=css;
+    if(txt!=null) n.textContent=txt; return n;
+  }
+  function build(){
+    var ov = el('div','position:fixed;inset:0;z-index:2147483000;background:rgba(4,9,18,.72);display:flex;align-items:center;justify-content:center;padding:18px;direction:ltr;font-family:inherit');
+    ov.id='ayup-ov';
+    var card = el('div','width:100%;max-width:420px;background:#0e1728;border:1px solid #1e2b45;border-radius:20px;padding:18px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#eaf3ff');
+    var t = el('div','font-size:16px;font-weight:900;text-align:right','تحديث جديد متاح');
+    var v = el('div','font-size:11px;color:#8fa6c8;margin-top:4px;text-align:right;direction:ltr','v'+myName()+' → v'+(st.entry.version||''));
+    var n = el('div','font-size:12.5px;line-height:1.9;color:#cfe0f5;margin-top:10px;text-align:right', st.entry.news || 'نسخة أحسن وأسرع، بنفس قائمتك وإعداداتك.');
+    var b1 = el('button','width:100%;margin-top:14px;height:46px;border:0;border-radius:14px;background:#4C8EFE;color:#04122B;font-size:14px;font-weight:900;font-family:inherit','تحديث');
+    var b2 = el('button','width:100%;margin-top:8px;height:42px;border:1px solid #26344f;border-radius:14px;background:#141f36;color:#cfe0f5;font-size:13px;font-weight:800;font-family:inherit','ذكرني لاحقًا');
+    b1.onclick=function(){ doUpdate(b1,b2,n); };
+    b2.onclick=function(){ snooze(); };
+    card.appendChild(t); card.appendChild(v); card.appendChild(n); card.appendChild(b1); card.appendChild(b2);
+    ov.appendChild(card);
+    return ov;
+  }
+  function show(){
+    if(st.shown || !st.entry) return;
+    if(!newer(st.entry)){ st.pending = false; return; }   /* re-check at the moment of showing */
+    /* never offer an "update" to the version already running (reviewer saw «v3.6.0 -> v3.6.0»),
+       and never cover the sign-in / add-playlist screens with a full-screen dialog */
+    try {
+      var mine = String(myName() || ''), theirs = String(st.entry.version || '');
+      if (mine && theirs && mine === theirs) { st.pending = false; return; }
+      if (document.getElementById('l-btn') || document.getElementById('l-btn-m3u')) { st.pending = true; return; }
+    } catch (eName) {}
+    /* v744: offer each version once per running version. st.shown lives in memory only, so before this the modal
+       came back on every launch (only a 15-minute snooze was persisted). */
+    try { if(localStorage.getItem('ayt_upd_offered') === String(myName())+'|'+String(st.entry.version||st.entry.code||'')){ st.pending = false; return; } } catch(eOff) {}
+    if(playerOpen()){ st.pending = true; return; }   /* never over playing video */
+    if(Date.now() < st.snoozeUntil) return;
+    st.shown = true; st.pending = false;
+    try { document.body.appendChild(build()); try{ localStorage.setItem('ayt_upd_offered', String(myName())+'|'+String(st.entry.version||st.entry.code||'')); }catch(eK){} } catch(e){ st.shown=false; }
+  }
+  function hide(){
+    var o=document.getElementById('ayup-ov'); if(o&&o.parentNode) o.parentNode.removeChild(o);
+    st.shown=false;
+  }
+  function snooze(){
+    st.snoozeUntil = Date.now()+SNOOZE_MS;
+    try { localStorage.setItem(KEY,String(st.snoozeUntil)); } catch(e){}
+    hide();
+  }
+  function permanentLink(){
+    try{
+      var u=String(window.AY_PERMANENT_URL||'https://yasin-lab-calc.github.io/ahmed-yasin-tv/');
+      var h=u.replace(/^https?:\/\//i,'').split('/')[0].toLowerCase();
+      var hn=String(location.hostname||'').toLowerCase();
+      return hn===h || /(^|\.)github\.io$/.test(hn);
+    }catch(e){ return false; }
+  }
+  var RELOAD_KEY='ayt_soft_reload';
+  function softUpdate(){
+    if(isAndroid() && !permanentLink()) return;
+    if(playerOpen()) return;
+    try{
+      fetch(MANIFEST+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
+        .then(function(d){
+          var e=pick(d); if(!e||!newer(e)) return;
+          var k='v'+(e.code||e.version||'');
+          try{ if(sessionStorage.getItem(RELOAD_KEY)===k) return; sessionStorage.setItem(RELOAD_KEY,k); }catch(x){}
+          try{ location.replace(location.pathname+'?_v='+encodeURIComponent(k)); }catch(x){ location.reload(); }
+        }).catch(function(){});
+    }catch(e){}
+  }
+  function doUpdate(b1,b2,note){
+    var url = st.entry.url||'';
+    if(permanentLink()){
+      note.textContent='\u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0628\u064a\u062a\u062d\u0645\u0651\u0644 \u0645\u0646 \u0627\u0644\u0644\u064a\u0646\u0643 \u0641\u0628\u064a\u062a\u062d\u062f\u0651\u062b \u0644\u0648\u062d\u062f\u0647. \u0627\u0642\u0641\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0648\u0627\u0641\u062a\u062d\u0647 \u062a\u0627\u0646\u064a.';
+      softUpdate();
+      return;
+    }
+    if(!url){ note.textContent = "\u0645\u0641\u064A\u0634 \u0644\u064A\u0646\u0643 \u062A\u062D\u0645\u064A\u0644 \u0644\u0644\u0646\u0633\u062E\u0629 \u062F\u064A \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631. \u062C\u0631\u0651\u0628 \u0628\u0639\u062F\u064A\u0646."; return; }
+    if(isAndroid()){
+      var ok=false; try { ok = window.AYInfo.canInstall(); } catch(e){ ok=false; }
+      if(!ok){
+        try { window.AYInfo.allowInstall(); } catch(e){}
+        note.textContent='فعّل «السماح من هذا المصدر» للتطبيق، وبعدها ارجع واضغط تحديث تاني.';
+        return;
+      }
+      b1.textContent='بينزل…'; b1.disabled=true; b2.style.display='none';
+      note.textContent='بنزّل النسخة الجديدة، هيفتح المثبّت لوحده.';
+      try { window.AYInfo.download(url, st.entry.sha||''); } catch(e){ note.textContent='مش قادر أنزّل التحديث دلوقتي. جرّب تاني بعد شوية.'; b1.textContent='تحديث'; b1.disabled=false; }
+      return;
+    }
+    note.textContent='هيفتح صفحة التحميل في المتصفح. نزّل النسخة الجديدة وثبّتها.';
+    try { window.open(url,'_blank'); } catch(e){}
+    snooze();
+  }
+  function cmpVer(x,y){
+    var pa=String(x||'').split('.'), pb=String(y||'').split('.');
+    for(var i=0;i<3;i++){ var m=parseInt(pa[i]||0,10)||0, n=parseInt(pb[i]||0,10)||0; if(m!==n) return m-n; }
+    return 0;
+  }
+  function newer(e){
+    if(!e) return false;
+    if(e.code) return e.code > myCode();
+    if(e.version) return cmpVer(e.version, myName()) > 0;
+    return false;
+  }
+  function apply(d){
+    var e = pick(d);
+    st.entry = e;
+    if(!e || !myName()) return;   /* no single version source -> stay silent */
+
+    if(newer(e)){ st.code=e.code||0; setTimeout(show, 1200); }
+  }
+  function check(){
+    if(st.checking) return; st.checking=true;
+    try{
+      fetch(MANIFEST+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
+        .then(function(d){ st.checking=false; apply(d); })
+        .catch(function(){ st.checking=false; });
+    }catch(e){ st.checking=false; }
+  }
+  try {
+    /* v744: a modal that is already open must get out of the way when a player starts (it used to sit on top of the
+       running video at z 2147483000 and swallow every tap). */
+    var mo = new MutationObserver(function(){ if(playerOpen()){ if(st.shown) hide(); return; } show(); });
+    mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  } catch(e){}
+  try{
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') softUpdate(); });
+    window.addEventListener('webOSRelaunch',function(){ softUpdate(); });
+    window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted) softUpdate(); });
+  }catch(e){}
+  /* "app updated" notice: once, when the running version differs from the last one seen */
+  (function(){
+    var K='ayt_seen_ver';
+    try{
+      var name=myName()||'', code=myCode()||0;
+      if(!name && !code) return;
+      var cur=name+'|'+code, seen=localStorage.getItem(K)||'';
+      try{ localStorage.setItem(K,cur); }catch(e1){}
+      if(!seen||seen===cur) return;
+      var d=document.createElement('div');
+      d.id='ayupd-toast'; d.className='nolang'; d.setAttribute('dir','rtl');
+      d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483600;background:#12305e;color:#eaf3ff;font-family:inherit;font-size:13px;font-weight:800;text-align:center;padding:10px 14px;direction:rtl;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:opacity .6s';
+      d.textContent='\u062a\u0645 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u062a\u0637\u0628\u064a\u0642'+(name?' \u2014 \u0627\u0644\u0625\u0635\u062f\u0627\u0631 '+name:'');
+      (document.body||document.documentElement).appendChild(d);
+      setTimeout(function(){ try{ d.style.opacity='0'; setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },700); }catch(e2){} },5000);
+    }catch(e){}
+  })();
+  function hideSelfInstall(){
+    try{
+      if(!(window.AYInfo && (window.AYInfo.version || window.AYInfo.platform))) return;
+      var as=document.querySelectorAll('a.dl[data-aydl]');
+      for(var i=0;i<as.length;i++){ if(as[i].style.display!=='none') as[i].style.display='none'; }
+    }catch(e){}
+  }
+  setInterval(hideSelfInstall, 1500);
+  window.AYUpd = {check:check, show:show, hide:hide, snooze:snooze, state:st, pick:pick, platform:platform, softUpdate:softUpdate, permanentLink:permanentLink};
+  setTimeout(check, 2500);
+  setInterval(check, CHECK_MS);
+  setInterval(function(){ if(playerOpen()){ if(st.shown) hide(); return; } if(st.pending && !st.shown) show(); }, 3000);
+  setInterval(function(){ if(!playerOpen()) show(); }, 60*1000);
+})();
+</script>
+
+<script>
+/* theme file: fetch, validate, cache. Any failure keeps the bundled theme. */
+(function(){
+  var URL='https://yasin-lab-calc.github.io/ahmed-yasin-tv/theme.json';
+  function run(){
+    try{
+      fetch((window.AY_THEME_URL||URL)+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
+        .then(function(t){
+          var v=window.AYTheme&&window.AYTheme.clean(t);
+          if(!v) return;
+          try{['accent','background','surface','text','muted','border'].forEach(function(k){delete v[k];});}catch(e){}
+          window.AYTheme.apply(v);
+          try{ localStorage.setItem(window.AYTheme.key, JSON.stringify(v)); }catch(e){}
+        }).catch(function(){});
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run,{once:true}); else setTimeout(run,0);
+})();
+</script>
+
+
+<style>
+.ayh{--bg:#0F141A;--card:#111a2e;--line:#22304f;--ink:#eaf1ff;--mut:#8fa2c4;--accent:#5b9dff;--onaccent:#04122B;
+ direction:ltr;text-align:right;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+ font-weight:700;line-height:1.8;padding:16px 14px 30px;max-width:760px;margin:0 auto;box-sizing:border-box}
+.ayh *{box-sizing:border-box}
+.ayh h1{font-size:20px;margin:4px 0 4px;font-weight:900}
+.ayh h2{font-size:16px;margin:22px 0 8px;font-weight:900;color:var(--accent)}
+.ayh p{margin:6px 0;font-size:14px}
+.ayh .sub{color:var(--mut);font-size:12.5px}
+.ayh .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0}
+.ayh ol{margin:6px 0;padding:0 22px 0 0}
+.ayh li{font-size:13.5px;margin-bottom:5px}
+.ayh details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:10px 0;overflow:hidden}
+.ayh summary{cursor:pointer;padding:12px 14px;font-size:15px;font-weight:900;list-style:none;display:flex;align-items:center;gap:8px}
+.ayh summary::-webkit-details-marker{display:none}
+.ayh summary::after{content:"+";margin-inline-start:auto;color:var(--accent);font-size:20px;line-height:1}
+.ayh details[open] summary::after{content:"\2212"}
+.ayh .in{padding:0 14px 12px}
+.ayh .tag{font-size:10px;font-weight:900;color:var(--onaccent);background:var(--accent);border-radius:99px;padding:1px 9px}
+.ayh .tag.b{background:#ffffff1f;color:var(--ink)}
+.ayh a.dl{display:block;text-align:center;margin:10px 0 2px;padding:11px 14px;border-radius:14px;font-size:14px;font-weight:900;color:var(--onaccent);
+ background:var(--accent);text-decoration:none}
+.ayh .note{background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:12.5px;color:#cfdcf2;margin:8px 0}
+.ayh .ltr{direction:ltr;unicode-bidi:isolate}
+.ayh b{font-weight:900}
+.ayh ol{direction:ltr!important;text-align:right!important;list-style-type:decimal!important;list-style-position:outside!important;margin:6px 0!important;padding:0!important;padding-inline-start:22px!important;padding-inline-end:0!important}
+.ayh li{list-style-type:decimal!important;list-style-position:outside!important;direction:ltr!important;text-align:right!important;display:list-item!important;margin:0 0 5px!important;padding:0!important;font-size:13.5px}
+.ayh p,.ayh h1,.ayh h2,.ayh summary,.ayh .in{direction:ltr!important;text-align:right!important}
+.ayh details{display:block!important;direction:ltr!important}
+.ayh summary{display:flex!important;flex-direction:row!important;list-style:none!important;align-items:center!important;padding:12px 14px!important;margin:0!important}
+.ayh summary::marker{content:""!important}
+.ayh summary::-webkit-details-marker{display:none!important}
+.ayh a.dl{display:block!important;text-align:center!important;text-decoration:none!important}
+.ayh .ltr{direction:ltr!important;unicode-bidi:isolate!important}
+@media (min-width:900px){.ayh{padding:28px 22px 40px}.ayh h1{font-size:24px}.ayh p,.ayh li{font-size:15.5px}.ayh summary{font-size:17px}}
+.ltile .pg .epgn,.ltile .pg .epgx{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ltile .pg .epgbar{display:block;height:4px;border-radius:4px;background:#22304a;margin:4px 0 3px;overflow:hidden}
+.ltile .pg .epgbar i{display:block;height:4px;border-radius:4px;background:linear-gradient(90deg,#2f7bff,#1b4fd8)}
+.ltile .pg{white-space:normal!important;overflow:visible!important;max-width:100%;width:100%}
+#live-body.live3 .ltile{min-height:0!important;align-items:center!important;padding:8px 10px!important}
+#live-body.live3 .ltile .nm{white-space:nowrap!important;display:block!important;-webkit-line-clamp:unset!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:start!important}
+#live-body.live3 .lgrid{grid-auto-rows:max-content!important}
+
+#live-body.live3 .ltile{height:auto!important;min-height:66px!important;align-items:center!important}
+#live-body.live3 .ltile>div{min-width:0!important;flex:1 1 auto!important}
+#live-body.live3 .ltile .pg{white-space:normal!important;overflow:visible!important;max-width:100%!important}
+#live-body.live3 .ltile .pg .epgn,#live-body.live3 .ltile .pg .epgx{font-size:10px!important;line-height:1.35!important}
+
+html:not(.ay-en) #live-body .ltile .nm,
+html:not(.ay-en) #live-body .ltile .pg,
+html:not(.ay-en) #live-body .ltile .pg span{direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important}
+html.ay-en #live-body .ltile .nm,
+html.ay-en #live-body .ltile .pg,
+html.ay-en #live-body .ltile .pg span{direction:ltr!important;unicode-bidi:isolate!important;text-align:left!important}
+
+html:not(.tv) .plwrap .plbar .pb{background:#16243f!important;border-color:#31456b!important;color:#eaf1ff!important}
+html:not(.tv) .plwrap .plbar .pb .pbl{color:#eaf1ff!important}
+html:not(.tv) .plwrap .plbar .pb .pbi svg{stroke:#dfe9fb!important}
+html:not(.tv) .plwrap .plbar .pb:first-child{background:#2574ef!important;border-color:#4a8dff!important}
+
+#plseek{direction:ltr!important}
+#plseek .fill{right:auto!important;left:0!important}
+#plseek #plknob{left:0;right:auto}
+.plwrap .plrow{flex-direction:row!important;direction:ltr!important}
+.plwrap .plrow #plcur{order:1}
+.plwrap .plrow #pldur{order:2}
+</style>
+<div id="ayhelp" style="display:none">
+<div class="ayh" dir="rtl" lang="ar">
+<h1>شرح A.Yasin TV</h1>
+<p class="sub">كل اللي محتاجه في مكان واحد: تبدأ إزاي، وتحمّل التطبيق على أي جهاز، وتحل أي مشكلة.</p>
+
+<h2>إيه هو التطبيق؟</h2>
+<div class="card">
+<p>A.Yasin TV تطبيق مشاهدة بسيط وسريع. إنت بتكتب بيانات اشتراكك جوّه التطبيق بنفسك، والتطبيق بس بيعرضلك المحتوى بشكل مرتب. بياناتك بتتحفظ على جهازك وبس، ومش بتتبعت لأي حد غير سيرفر الاشتراك بتاعك.</p>
+</div>
+
+<h2>إزاي تضيف اشتراكك</h2>
+<div class="card">
+<ol>
+<li>افتح التطبيق أول مرة.</li>
+<li>اكتب <b>Host</b> (عنوان السيرفر)، و<b>اسم المستخدم</b>، و<b>كلمة السر</b> بتوع اشتراكك.</li>
+<li>دوس دخول وانتظر لحد ما القنوات تظهر.</li>
+</ol>
+<p class="sub">على شاشات التلفزيون تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بالريموت.</p>
+</div>
+
+<h2>حمّل التطبيق على جهازك</h2>
+
+<details open><summary>موبايل وتابلت أندرويد <span class="tag">APK</span></summary><div class="in">
+<ol>
+<li>نزّل الملف من الزرار اللي تحت.</li>
+<li>افتحه، ولو ظهر «التثبيت محظور» اختار «السماح بالتثبيت من هذا المصدر».</li>
+<li>دوس تثبيت، وبعدها افتح التطبيق.</li>
+</ol>
+<a class="dl" data-aydl="android" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v2.0.0/A.Yasin-TV-2.0.0.apk" rel="noopener">تحميل APK للموبايل والتابلت</a>
+<p class="sub">لو عندك التطبيق قبل كده، هيتحدّث فوق القديم من غير ما تمسحه.</p>
+</div></details>
+
+<details><summary>أندرويد TV / ريسيفر / بوكس <span class="tag">APK</span></summary><div class="in">
+<ol>
+<li>نزّل تطبيق <b>Downloader</b> من متجر التطبيقات على التلفزيون.</li>
+<li>افتحه واكتب رابط ملف الـAPK في خانة العنوان (هو نفس رابط زرار التحميل اللي تحت)، واختار Install.</li>
+<li>لو ظهر «التثبيت محظور»: الإعدادات ← «السماح من هذا المصدر» ← ارجع وثبّت.</li>
+</ol>
+<a class="dl" data-aydl="android" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v2.0.0/A.Yasin-TV-2.0.0.apk" rel="noopener">تحميل APK لأندرويد TV</a>
+</div></details>
+
+<details><summary>آيفون وآيباد <span class="tag b">متصفح</span></summary><div class="in">
+<p>مفيش حاجة تتنزّل. بتفتح التطبيق من متصفح سفاري وبس.</p>
+<ol>
+<li>افتح الرابط ده في <b>Safari</b>.</li>
+<li>اختياري: دوس زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».</li>
+</ol>
+<a class="dl" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/index-touch.html" rel="noopener">افتح التطبيق على آيفون / آيباد</a>
+</div></details>
+
+<details><summary>ويندوز 7 / 8 / 8.1 <span class="tag">برنامج</span></summary><div class="in">
+<p>بيتثبّت كبرنامج عادي، وتقدر تثبّته في شريط المهام وتفتحه زي أي تطبيق. مش عارف نسختك؟ دوس <span class="ltr">Windows + R</span> واكتب <span class="ltr">winver</span> واضغط Enter.</p>
+<a class="dl" data-aydl="win7" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.2/A.Yasin-TV-Setup-Windows7-8.exe" rel="noopener">تحميل ويندوز 7 / 8 / 8.1</a>
+<p class="sub">لو ظهرت شاشة تحذير من ويندوز، شوف «مشاكل شائعة» تحت.</p>
+</div></details>
+
+<details><summary>ويندوز 10 / 11 <span class="tag">برنامج</span></summary><div class="in">
+<p>نفس فكرة ويندوز القديم: ملف واحد بتثبّته وتفتحه من قائمة ابدأ.</p>
+<a class="dl" data-aydl="win10" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.2/A.Yasin-TV-Setup-Windows10-11.exe" rel="noopener">تحميل ويندوز 10 / 11</a>
+<p class="sub">لو ظهرت شاشة تحذير من ويندوز، شوف «مشاكل شائعة» تحت.</p>
+</div></details>
+
+<details><summary>شاشات LG (webOS) <span class="tag b">تجريبي</span></summary><div class="in">
+<p>الملف حزمة IPK. LG بتسمح بالتثبيت من برّه المتجر بوضع المطوّر (Developer Mode) بس، ومفيش طريقة تانية.</p>
+<ol>
+<li>على الشاشة: LG Content Store ← <b>Developer Mode</b> ← سجّل دخول بحساب LG Developer (مجاني) ← فعّل <b>Dev Mode Status</b> ← شغّل <b>Key Server</b>.</li>
+<li>نزّل الملف من الزرار اللي تحت، وثبّته من الكمبيوتر بخطوات <a href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/install.html" rel="noopener" style="color:var(--accent)">صفحة التثبيت الكاملة</a>.</li>
+</ol>
+<a class="dl" data-aydl="lg" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk" rel="noopener">تحميل ملف LG (IPK)</a>
+</div></details>
+
+<details><summary>شاشات سامسونج (Tizen) <span class="tag">WGT</span></summary><div class="in">
+<p>التثبيت بيتم عن طريق تطبيق <b>Apps2Samsung</b> بملف WGT.</p>
+<ol>
+<li>على التلفزيون: Apps ← اضغط <span class="ltr">12345</span> ← شغّل <b>Developer Mode</b> ← اكتب IP الموبايل أو الكمبيوتر في <b>Host PC IP</b> ← OK، وبعدها افصل الكهربا 30 ثانية.</li>
+<li>افتح Apps2Samsung على الموبايل أو الكمبيوتر (على نفس الواي فاي) وثبّت الملف على الشاشة. الخطوات الكاملة في <a href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/install.html" rel="noopener" style="color:var(--accent)">صفحة التثبيت</a>.</li>
+</ol>
+<a class="dl" data-aydl="samsung" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/A.Yasin-TV-2.0.0.wgt" rel="noopener">تحميل ملف سامسونج (WGT)</a>
+</div></details>
+
+<p class="sub">شاشتك مش من اللي فوق (زي Roku)؟ افتح النسخة الويب من متصفح الشاشة، أو استخدم رسيفر أندرويد وثبّت عليه ملف الـAPK.</p>
+
+<h2>أزرار المشغّل</h2>
+<div class="card">
+<p>الأزرار اللي في المشغّل: <b>الصوت</b>، <b>الجودة</b>، <b>الترجمة</b>، <b>الحلقة التالية</b>، <b>الحلقات</b>، <b>الوقت</b>، <b>الإيقاف</b>، <b>استكمال</b>.</p>
+</div>
+
+<h2>مشاكل شائعة</h2>
+
+<details><summary>القناة مش بتفتح</summary><div class="in">
+<ol>
+<li>اتأكد إن بيانات الاشتراك صح (Host واسم المستخدم وكلمة السر).</li>
+<li>جرّب قناة تانية.</li>
+<li>اتأكد إن النت شغّال على الجهاز.</li>
+</ol>
+</div></details>
+
+<details><summary>مفيش صوت</summary><div class="in">
+<ol>
+<li>اتأكد إن صوت الجهاز مش مكتوم.</li>
+<li>دوس <b>الصوت</b> واختار مسار صوت تاني لو متاح.</li>
+<li>لو بتستخدم مشغّل خارجي، لازم يكون تطبيق <b>VLC</b> متثبّت على الجهاز.</li>
+</ol>
+</div></details>
+
+<details><summary>الترجمة مش ظاهرة</summary><div class="in">
+<p>دوس <b>الترجمة</b> واختار من المتاح.</p>
+</div></details>
+
+<details><summary>التطبيق بيطلب تحديث</summary><div class="in">
+<p>نزّل آخر نسخة من الزرار الخاص بجهازك فوق وثبّتها. لو عندك التطبيق قبل كده، بيتحدّث فوق القديم من غير ما تمسحه.</p>
+</div></details>
+
+<details><summary>ويندوز بيظهر شاشة تحذير وقت التثبيت</summary><div class="in">
+<p>ده طبيعي مع أي برنامج مش موقّع من شركة معروفة. لو إنت نزّلته من الرابط اللي هنا:</p>
+<ol>
+<li>دوس <b>مزيد من المعلومات</b> (More info).</li>
+<li>دوس <b>تشغيل على أي حال</b> (Run anyway).</li>
+</ol>
+</div></details>
+
+<details><summary>مشكلة في تثبيت سامسونج</summary><div class="in">
+<p>لو ظهر <span class="ltr">«Could not read a valid TV DUID»</span> أو <span class="ltr">«Connection reset by peer»</span>، الاتصال بين الجهاز والتلفزيون اتقطع، وغالبًا الـIP اتغيّر.</p>
+<ol>
+<li>شوف IP الموبايل دلوقتي (إعدادات الواي فاي ← اسم الشبكة ← عنوان IP).</li>
+<li>على التلفزيون اكتب نفس الرقم في Host PC IP، وافصل الكهربا 30 ثانية.</li>
+<li>ارجع لـApps2Samsung وجرّب تاني، والموبايل على نفس الواي فاي.</li>
+</ol>
+</div></details>
+
+<p class="sub" style="margin-top:22px">المالك والمطوّر والمصمم: أحمد ياسين</p>
+</div>
+</div>
+<script>
+/* ===== A.Yasin TV - in-app help (offline fragment, links open outside) ===== */
+(function(){
+  function openExt(u){
+    try { if(window.AYInfo && window.AYInfo.openExternal){ window.AYInfo.openExternal(u); return; } } catch(e){}
+    try { window.open(u,'_blank'); } catch(e){}
+  }
+  window.AYHelp=function(){
+    var src=document.getElementById('ayhelp');
+    if(!src) return;
+    var old=document.getElementById('ayhelp-ov'); if(old) old.parentNode.removeChild(old);
+    var ov=document.createElement('div'); ov.id='ayhelp-ov';
+    ov.style.cssText='position:fixed;inset:0;z-index:2147482800;background:#0F141A;overflow:auto;-webkit-overflow-scrolling:touch;direction:ltr';
+    var top=document.createElement('div');
+    top.style.cssText='position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0F141Aee;border-bottom:1px solid #22304f';
+    var back=document.createElement('button');
+    back.type='button';
+    back.style.cssText='border:1px solid #26344f;background:#141f36;color:#eaf1ff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:900;font-size:13px';
+    back.textContent='\u0631\u062c\u0648\u0639';
+    back.onclick=function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); };
+    var ttl=document.createElement('div');
+    ttl.style.cssText='font-weight:900;font-size:14px;color:#eaf1ff';
+    ttl.textContent='\u0634\u0631\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642';
+    top.appendChild(back); top.appendChild(ttl);
+    var box=document.createElement('div');
+    box.innerHTML=src.innerHTML;
+    ov.appendChild(top); ov.appendChild(box);
+    ov.addEventListener('click',function(e){
+      var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
+      if(a){ e.preventDefault(); openExt(a.getAttribute('href')); }
+    },true);
+    document.body.appendChild(ov);
+    try{ ov.scrollTop=0; }catch(e){}
+  };
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('[data-a="help-open"]'):null;
+    if(b){ e.preventDefault(); window.AYHelp(); }
+  },true);
+})();
+</script>
+<script>
+/* ===== A.Yasin TV - profiles (per-person favourites + history) ===== */
+(function(){
+  var T={
+    row:"\u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a",
+    title:"\u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a",
+    sub:"\u0644\u0643\u0644 \u0645\u0644\u0641 \u0645\u0641\u0636\u0644\u062a\u0647 \u0648\u0633\u062c\u0644 \u0645\u0634\u0627\u0647\u062f\u062a\u0647 \u0648\u0622\u062e\u0631 \u0642\u0646\u0627\u0629 \u0644\u0648\u062d\u062f\u0647",
+    add:"\u0625\u0636\u0627\u0641\u0629",
+    ph:"\u0627\u0633\u0645 \u0627\u0644\u0645\u0644\u0641",
+    cur:"\u0627\u0644\u062d\u0627\u0644\u064a",
+    ok:"\u062a\u0645\u0627\u0645",
+    changed:"\u0627\u062a\u063a\u064a\u0631 \u0627\u0644\u0645\u0644\u0641",
+    empty:"\u0627\u0643\u062a\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0644\u0641",
+    chg:"\u062a\u063a\u064a\u064a\u0631",
+    added:"\u0627\u062a\u0636\u0627\u0641 \u0627\u0644\u0645\u0644\u0641"
+  };
+  function E(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function L(){ try{ if(typeof profList==="function") return profList(); }catch(e0){} return []; }
+  function ID(){ try{ if(typeof profId==="function") return profId(); }catch(e0){} return "default"; }
+  function NM(){ try{ if(typeof profName==="function") return profName(); }catch(e0){} return ""; }
+  window.AYProfRow=function(){
+    var c=document.querySelector(".screen .content");
+    if(!c) return;
+    var anchor=c.querySelector('#acct-name');
+    if(anchor){ while(anchor && anchor.parentNode!==c) anchor=anchor.parentNode; }
+    if(!anchor) anchor=c.querySelector('[data-rgk="acct"]');
+    if(!anchor||!anchor.parentNode) return;
+    var row=document.getElementById("prof-row");
+    if(!row){
+      row=document.createElement("button");
+      row.id="prof-row";
+      row.style.cssText="width:100%;display:flex;align-items:center;gap:10px;background:#0e1729;border:1px solid #1b2740;border-radius:14px;padding:12px 18px;margin-top:10px;text-align:right";
+      row.innerHTML='<div style="flex:1;min-width:0;text-align:right"><div style="font-weight:800;font-size:13px">'+T.row+'</div><div class="sub" id="prof-sub" style="font-size:11px;margin-top:2px"></div></div><div id="prof-cur" style="margin-inline-end:4px;flex:none;font-size:11px;font-weight:900;color:#4C8EFE"></div>';
+      row.onclick=function(ev){ev.preventDefault();ev.stopPropagation();window.AYProfSheet();};
+    }
+    if(row.parentNode!==c || row.previousElementSibling!==anchor) c.insertBefore(row,anchor.nextSibling);
+    var s1=document.getElementById("prof-sub"); if(s1) s1.textContent=NM();
+    var s2=document.getElementById("prof-cur"); if(s2) s2.textContent=T.chg;
+  };
+  function closeSheet(){
+    try{ var x=document.querySelector(".scrim"); if(x&&x.parentNode) x.parentNode.removeChild(x); }catch(e0){}
+  }
+  window.AYProfSheet=function(){
+    var list=L(), cur=ID();
+    var html='<div style="font-size:19px;font-weight:900;margin-bottom:5px">'+T.title+'</div>'
+      +'<div class="sub" style="font-size:11px;line-height:1.8;margin-bottom:10px">'+T.sub+'</div>'
+      +list.map(function(p){
+        var on=String(p.id)===String(cur);
+        return '<button data-prof="'+E(p.id)+'" style="width:100%;display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #1b2740;text-align:right;background:none;border-left:0;border-right:0;border-top:0">'
+          +'<div style="flex:1;min-width:0;font-weight:800;font-size:13px">'+E(p.name)+'</div>'
+          +'<div style="flex:none;font-size:11px;font-weight:900;color:'+(on?"#4C8EFE":"#8fa2c4")+'">'+(on?T.cur:"")+'</div></button>';
+      }).join("")
+      +'<div style="display:flex;gap:8px;margin-top:12px;align-items:stretch">'
+      +'<input id="prof-new" placeholder="'+T.ph+'" style="flex:1 1 auto;width:100%;min-width:120px;box-sizing:border-box;background:#0e1729;border:1px solid #1b2740;border-radius:12px;padding:11px;color:#eaf1ff;font-size:13px" />'
+      +'<button class="btn" data-prof-add="1" style="flex:0 0 auto;width:auto;min-width:96px;max-width:40%;white-space:nowrap">'+T.add+'</button></div>'
+      +'<button class="btn ghost" data-a="sheet-x" style="margin-top:12px">'+T.ok+'</button>';
+    sheet(html);
+    Array.prototype.slice.call(document.querySelectorAll("[data-prof]")).forEach(function(b){
+      b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();switchProf(b.getAttribute("data-prof"));};
+    });
+    var ab=document.querySelector("[data-prof-add]");
+    if(ab) ab.onclick=function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      var inp=document.getElementById("prof-new");
+      var nm=inp?String(inp.value||"").trim():"";
+      if(!nm){ try{toast(T.empty);}catch(e0){} return; }
+      var id="p"+Date.now();
+      if(!S.settings) S.settings={};
+      if(!Array.isArray(S.settings.profiles)) S.settings.profiles=[{id:"default",name:""}];
+      S.settings.profiles.push({id:id,name:nm});
+      switchProf(id);
+      try{toast(T.added);}catch(e1){}
+    };
+  };
+  function switchProf(id){
+    try{
+      if(!S.settings) S.settings={};
+      S.settings.profile=String(id);
+      saveState();
+    }catch(e0){}
+    closeSheet();
+    try{ render(); }catch(e1){}
+    setTimeout(function(){
+      try{ if(typeof regroupSettings==="function") (window.ayGroupSettings||function(){})(); }catch(e2){}
+      try{ window.AYProfRow(); }catch(e3){}
+    },80);
+    try{ toast(T.changed); }catch(e4){}
+  }
+  window.AYProfiles={sheet:function(){window.AYProfSheet();},row:function(){window.AYProfRow();},id:ID,name:NM,list:L};
+})();
+</script>
+<script>
+/* ===== A.Yasin TV - back key closes the help overlay first ===== */
+(function(){
+  document.addEventListener("keydown", function(ev){
+    var k = ev.key || "";
+    var kc = ev.keyCode || ev.which || 0;
+    var isBack = (k === "Escape" || k === "GoBack" || k === "BrowserBack" || k === "Backspace" || kc === 10009 || kc === 461 || kc === 8 || kc === 27);
+    if (!isBack) return;
+    var hov = document.getElementById("ayhelp-ov");
+    if (!hov) return;
+    var t = ev.target && ev.target.tagName || "";
+    if (k === "Backspace" && /^(INPUT|TEXTAREA|SELECT)$/.test(t)) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    try { hov.parentNode.removeChild(hov); } catch (e0) {}
+    try { document.body.style.overflow = ""; } catch (e1) {}
+  }, true);
+})();
+</script>
+<script>
+function ayDigitsPass() {
+  return; /* latin digits in both languages (Ahmed) */
+  var SKIP = /https?:\/\/|www\.|\d+\.\d+\.\d+\.\d+|\.(apk|ipk|wgt|exe|json)\b|\bv?\d+\.\d+(\.\d+)?\b/;
+  function conv(t) { return t.replace(/[0-9]/g, function(d){ return "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".charAt(+d); }); }
+  function walk(n) {
+    if (n.nodeType === 3) {
+      var t = n.nodeValue;
+      if (!t || !/[0-9]/.test(t)) return;
+      if (/[A-Za-z]/.test(t)) return;
+      if (SKIP.test(t)) return;
+      var v = conv(t);
+      if (v !== t) n.nodeValue = v;
+      return;
+    }
+    if (n.nodeType !== 1) return;
+    var tag = n.tagName;
+    if (tag === "SCRIPT" || tag === "STYLE" || tag === "INPUT" || tag === "TEXTAREA" || tag === "CODE") return;
+    var cl = String(n.className || "");
+    if (/\bltr\b|\bmono\b|\bcode\b/.test(cl)) return;
+    for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  walk(document.body);
+}
+(function(){
+  var _r = window.render;
+  window.render = function(){ var out = _r.apply(this, arguments); try { ayDigitsPass(); } catch (e) {} return out; };
+  setInterval(function(){ try { ayDigitsPass(); } catch (e) {} }, 400);
+})();
+</script>
+<script>
+/* ===== العبادات: بيانات ===== */
+/* بيانات العبادات — كل رابط متحقَّق منه في 2026-12-05 */
+window.STATIONS = [
+  // القرآن الكريم
+  {n:"إذاعة القرآن الكريم من القاهرة", c:"quran", u:"https://n12.radiojar.com/8s5u5tpdtwzuv", k:72,  s:"بث إذاعة القرآن الكريم المصرية"},
+  {n:"إذاعة القرآن الكريم (السعودية)", c:"quran", u:"https://n01.radiojar.com/0tpy1h0kxtzuv", k:93,  s:"بث إذاعة القرآن الكريم من مكة"},
+  {n:"تراتيل", c:"quran", u:"https://qurango.net/radio/tarateel", k:128, s:"شبكة mp3quran"},
+  {n:"إذاعة مشاري العفاسي", c:"quran", u:"https://qurango.net/radio/mishary_alafasi", k:128, s:"شبكة mp3quran"},
+  {n:"إذاعة محمود خليل الحصري", c:"quran", u:"https://qurango.net/radio/mahmoud_khalil_alhussary", k:128, s:"شبكة mp3quran"},
+  {n:"إذاعة عبد الباسط عبد الصمد", c:"quran", u:"https://qurango.net/radio/abdulbasit_abdulsamad", k:128, s:"شبكة mp3quran"},
+  {n:"إذاعة ماهر المعيقلي", c:"quran", u:"https://qurango.net/radio/maher_almuaiqly", k:128, s:"شبكة mp3quran"},
+  {n:"إذاعة مصطفى إسماعيل", c:"quran", u:"https://qurango.net/radio/mustafa_ismail", k:128, s:"شبكة mp3quran"},
+  {n:"إذاعة ياسر الدوسري", c:"quran", u:"https://qurango.net/radio/yasser_aldosari", k:128, s:"شبكة mp3quran"},
+  // إذاعات مصرية
+  {n:"نجوم إف إم 90.0", c:"eg", u:"https://audio.nrpstream.com/listen/nogoumfm/radio.mp3", k:128, s:"بث المحطة نفسها"},
+  {n:"نايل إف إم 104.2", c:"eg", u:"https://audio.nrpstream.com/listen/nile_fm/radio.mp3", k:128, s:"بث المحطة نفسها"},
+  {n:"ميجا إف إم 92.7", c:"eg", u:"https://megafm927.radioca.st/stream", k:128, s:"بث المحطة نفسها"},
+  {n:"راديو هيتس 88.2", c:"eg", u:"https://radiohits882.radioca.st/stream", k:128, s:"بث المحطة نفسها"},
+  {n:"راديو 9090", c:"eg", u:"https://9090streaming.mobtada.com/9090FMEGYPT", k:64, s:"سيرفر المحطة"},
+  {n:"ميكس إف إم 87.8", c:"eg", u:"https://stream-29.zeno.fm/na3vpvn10qruv", k:128, s:"مرآة Zeno"},
+  {n:"نغم إف إم", c:"eg", u:"http://andromeda.shoutca.st:8148/;", k:128, s:"بث بدون تشفير — يشتغل على التلفزيون والأندرويد بس"},
+  {n:"راديو الجونة 100.0", c:"eg", u:"http://82.201.132.237:8000/;", k:128, s:"بث بدون تشفير"},
+  {n:"تسعينات إف إم", c:"eg", u:"http://178.33.135.244:20095/;", k:128, s:"بث بدون تشفير"},
+  {n:"راديو صوتك", c:"eg", u:"https://radio.radiosotak.com/sotak_128", k:128, s:"سيرفر المحطة"},
+  {n:"90s FM", c:"eg", u:"https://eu1.fastcast4u.com/proxy/prontofm?mp=/1", k:128, s:""},
+  // رياضة
+  {n:"أون سبورت إف إم", c:"sport", u:"https://carina.streamerr.co:2020/stream/OnSportFM", k:96, s:"أون سبورت"},
+  // أخرى
+  {n:"راديو أم كلثوم", c:"other", u:"https://stream.zeno.fm/zsgrfxg71s8uv", k:128, s:"محطة مجتمعية"},
+  {n:"راديو عمرو دياب", c:"other", u:"https://stream.zeno.fm/xa4yhh4k838uv", k:128, s:"محطة مجتمعية"},
+  {n:"راديو جوّايا", c:"other", u:"https://radio.gowayaband.com/live.mp3", k:128, s:""}
+];
+window.RCATS = [
+  {id:"quran", t:"القرآن الكريم"},
+  {id:"eg",    t:"إذاعات مصرية"},
+  {id:"sport", t:"رياضة"},
+  {id:"other", t:"أخرى"}
+];
+
+/* المؤذنون — الملفات مرفقة مع التطبيق (offline) */
+window.MUEZZINS = [
+  {n:"الشيخ علي ملا",          t:"الحرم المكي · الفجر",   f:"mullah_fajr.mp3",                                  d:"٤:٠٢", a:"audio/m01.mp3"},
+  {n:"الشيخ عصام خان",         t:"الحرم المكي · الظهر",   f:"khan_duhr.mp3",                                    d:"٣:٤٤", a:"audio/m02.mp3"},
+  {n:"الشيخ يونس خوجه",        t:"الحرم المكي · الفجر",   f:"MakkahAdhanAl-fajr5-9-13SheikhYunusKhoja.mp3",     d:"٥:٣٣", a:"audio/m03.mp3"},
+  {n:"الشيخ سعيد فلاته",       t:"الحرم المكي · العصر",   f:"MakkahAdhanAl-asr7-11-13SheikhSaeedFallatah.mp3",  d:"٣:٣٨", a:"audio/m04.mp3"},
+  {n:"الشيخ نايف",             t:"الحرم المكي · العشاء",  f:"3913MakkahIshaAdhanSheikhNayf.mp3",                d:"٣:٤٣", a:"audio/m05.mp3"},
+  {n:"الشيخ عبدالله بصنوي",    t:"الحرم المكي · العصر",   f:"SheikhAbdullahBasnawiAsrAdhanNew.mp3",             d:"٣:١٨", a:"audio/m06.mp3"},
+  {n:"الشيخ سُنبُل",           t:"المسجد النبوي · الفجر", f:"31813MadinahFajrAdhanSheikhSunbul.mp3",            d:"٥:٠٣", a:"audio/m07.mp3"},
+  {n:"الشيخ عبدالناصر حرك",    t:"مصر",                   f:"harak_eg.mp3",                                     d:"٣:٣٦", a:"audio/m08.mp3"},
+  {n:"الأذان المصري الشهير",   t:"التلفزيون المصري",      f:"00-1-الاذان_الاول_المشهور_نسخة_اصلية.mp3",        d:"٤:١١", a:"audio/m09.mp3"}
+];
+
+/* ٤٤ قارئ من everyayah — الصيغة: https://everyayah.com/data/{f}/{سورة}{آية}.mp3 */
+window.RECITERS = [
+  // قراء الحرمين
+  {n:"عبد الرحمن السديس",        f:"Abdurrahmaan_As-Sudais_192kbps", g:"haram"},
+  {n:"سعود الشريم",              f:"Saood_ash-Shuraym_128kbps", g:"haram"},
+  {n:"ياسر الدوسري",             f:"Yasser_Ad-Dussary_128kbps", g:"haram"},
+  {n:"ماهر المعيقلي",            f:"MaherAlMuaiqly128kbps", g:"haram"},
+  {n:"علي الحذيفي",              f:"Hudhaify_128kbps", g:"haram"},
+  {n:"عبد الله بصفر",            f:"Abdullah_Basfar_192kbps", g:"haram"},
+  // قراء مصر
+  {n:"عبد الباسط عبد الصمد (مرتل)", f:"Abdul_Basit_Murattal_192kbps", g:"eg"},
+  {n:"عبد الباسط عبد الصمد (مجود)", f:"Abdul_Basit_Mujawwad_128kbps", g:"eg"},
+  {n:"محمد صديق المنشاوي (مرتل)",  f:"Minshawy_Murattal_128kbps", g:"eg"},
+  {n:"محمد صديق المنشاوي (مجود)",  f:"Minshawy_Mujawwad_192kbps", g:"eg"},
+  {n:"محمد صديق المنشاوي (تعليمي)", f:"Minshawy_Teacher_128kbps", g:"eg"},
+  {n:"محمود خليل الحصري (مرتل)",   f:"Husary_128kbps", g:"eg"},
+  {n:"محمود خليل الحصري (مجود)",   f:"Husary_Mujawwad_64kbps", g:"eg"},
+  {n:"مصطفى إسماعيل",            f:"Mustafa_Ismail_48kbps", g:"eg"},
+  {n:"محمود علي البنا",          f:"mahmoud_ali_al_banna_32kbps", g:"eg"},
+  {n:"محمد الطبلاوي",            f:"Mohammad_al_Tablaway_128kbps", g:"eg"},
+  {n:"علي حجاج السويسي",         f:"Ali_Hajjaj_AlSuesy_128kbps", g:"eg"},
+  {n:"محمد جبريل",               f:"Muhammad_Jibreel_128kbps", g:"eg"},
+  {n:"أحمد نعينع",               f:"Ahmed_Neana_128kbps", g:"eg"},
+  {n:"ياسر سلامة",               f:"Yaser_Salamah_128kbps", g:"eg"},
+  {n:"محمد عبد الكريم",          f:"Muhammad_AbdulKareem_128kbps", g:"eg"},
+  {n:"علي جابر",                 f:"Ali_Jaber_64kbps", g:"eg"},
+  // قراء الخليج
+  {n:"مشاري راشد العفاسي",       f:"Alafasy_128kbps", g:"gulf"},
+  {n:"سعد الغامدي",              f:"Ghamadi_40kbps", g:"gulf"},
+  {n:"ناصر القطامي",             f:"Nasser_Alqatami_128kbps", g:"gulf"},
+  {n:"أحمد بن علي العجمي",       f:"Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net", g:"gulf"},
+  {n:"خالد القحطاني",            f:"Khaalid_Abdullaah_al-Qahtaanee_192kbps", g:"gulf"},
+  {n:"صلاح بوخاطر",              f:"Salaah_AbdulRahman_Bukhatir_128kbps", g:"gulf"},
+  {n:"محسن القاسم",              f:"Muhsin_Al_Qasim_192kbps", g:"gulf"},
+  {n:"فارس عباد",                f:"Fares_Abbad_64kbps", g:"gulf"},
+  // مشاهير القراء
+  {n:"محمد أيوب",                f:"Muhammad_Ayyoub_128kbps", g:"star"},
+  {n:"أبو بكر الشاطري",          f:"Abu_Bakr_Ash-Shaatree_128kbps", g:"star"},
+  {n:"هاني الرفاعي",             f:"Hani_Rifai_192kbps", g:"star"},
+  {n:"أيمن سويد",                f:"Ayman_Sowaid_64kbps", g:"star"},
+  {n:"خليفة الطنيجي",            f:"khalefa_al_tunaiji_64kbps", g:"star"},
+  {n:"سهل ياسين",                f:"Sahl_Yassin_128kbps", g:"star"},
+  {n:"إبراهيم الأخضر",           f:"Ibrahim_Akhdar_64kbps", g:"star"},
+  {n:"كريم المنصوري",            f:"Karim_Mansoori_40kbps", g:"star"},
+  {n:"أكرم العلقيمي",            f:"Akram_AlAlaqimy_128kbps", g:"star"},
+  {n:"عزيز عليلي",               f:"aziz_alili_128kbps", g:"star"},
+  {n:"نبيل الرفاعي",             f:"Nabil_Rifa3i_48kbps", g:"star"},
+  {n:"عبد الصمد (٦٤ك)",          f:"AbdulSamad_64kbps_QuranExplorer.Com", g:"star"},
+  {n:"المنشاوي (٣٢ك)",           f:"Menshawi_32kbps", g:"star"},
+  {n:"شهريار پرهيزگار",          f:"Parhizgar_48kbps", g:"star"}
+];
+window.RGROUPS = [
+  {id:"haram", t:"قراء الحرمين"},
+  {id:"eg",    t:"قراء مصر"},
+  {id:"gulf",  t:"قراء الخليج"},
+  {id:"star",  t:"مشاهير القراء"}
+];
+
+/* بدايات الأجزاء — من خريطة المصحف، متحقَّق منها على صور الصفحات */
+window.JUZ = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+
+/* المدن */
+window.CITIES = [
+  {n:"منية النصر، الدقهلية", lat:31.1713871, lon:31.6967438, tz:"Africa/Cairo"},
+  {n:"القاهرة", lat:30.0444, lon:31.2357, tz:"Africa/Cairo"},
+  {n:"الإسكندرية", lat:31.2001, lon:29.9187, tz:"Africa/Cairo"},
+  {n:"المنصورة", lat:31.0409, lon:31.3785, tz:"Africa/Cairo"},
+  {n:"مكة المكرمة", lat:21.4225, lon:39.8262, tz:"Asia/Riyadh"},
+  {n:"المدينة المنورة", lat:24.4672, lon:39.6111, tz:"Asia/Riyadh"},
+  {n:"الرياض", lat:24.7136, lon:46.6753, tz:"Asia/Riyadh"},
+  {n:"دبي", lat:25.2048, lon:55.2708, tz:"Asia/Dubai"},
+  {n:"الكويت", lat:29.3759, lon:47.9774, tz:"Asia/Kuwait"},
+  {n:"الدوحة", lat:25.2854, lon:51.5310, tz:"Asia/Qatar"},
+  {n:"عمّان", lat:31.9454, lon:35.9284, tz:"Asia/Amman"},
+  {n:"بيروت", lat:33.8938, lon:35.5018, tz:"Asia/Beirut"},
+  {n:"بغداد", lat:33.3152, lon:44.3661, tz:"Asia/Baghdad"},
+  {n:"الخرطوم", lat:15.5007, lon:32.5599, tz:"Africa/Khartoum"},
+  {n:"طرابلس", lat:32.8872, lon:13.1913, tz:"Africa/Tripoli"},
+  {n:"تونس", lat:36.8065, lon:10.1815, tz:"Africa/Tunis"},
+  {n:"الجزائر", lat:36.7538, lon:3.0588, tz:"Africa/Algiers"},
+  {n:"الدار البيضاء", lat:33.5731, lon:-7.5898, tz:"Africa/Casablanca"},
+  {n:"إستانبول", lat:41.0082, lon:28.9784, tz:"Europe/Istanbul"},
+  {n:"لندن", lat:51.5074, lon:-0.1278, tz:"Europe/London"},
+  {n:"برلين", lat:52.5200, lon:13.4050, tz:"Europe/Berlin"},
+  {n:"نيويورك", lat:40.7128, lon:-74.0060, tz:"America/New_York"}
+];
+window.METHODS = [
+  {n:"الهيئة المصرية العامة للمساحة", fajr:19.5, isha:17.5},
+  {n:"أم القرى، مكة",                fajr:18.5, isha:"90"},
+  {n:"رابطة العالم الإسلامي",        fajr:18,   isha:17},
+  {n:"جامعة العلوم الإسلامية، كراتشي", fajr:18, isha:18},
+  {n:"الجمعية الإسلامية لأمريكا الشمالية", fajr:15, isha:15}
+];
