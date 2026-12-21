@@ -293,15 +293,29 @@
   loadMode();
   paintModeBtn();
   var ids = loadIds();
+  /* الرسالة الساكنة كانت بتقول «جرّب من شاشة تانية» ومفيش فعل جوه الشاشة:
+     بقى فيه إعادة محاولة حقيقية + سبب + رجوع للبث المباشر */
+  function mvFail(err) {
+    var why = (err && /net|fetch|network/i.test(String(err.message || err))) ? 'النت مش واصل للسيرفر.'
+      : (pl && pl.type === 'm3u') ? 'القائمة دي مش راجعة قنوات.' : 'السيرفر مش بيرد دلوقتي.';
+    $('#mv-grid').innerHTML = '<div class="mv-hint" style="text-align:center">' +
+      '<p style="margin:0 0 10px">مش قادرين نجيب قنوات من البوابة دلوقتي. ' + why + '</p>' +
+      '<button type="button" class="load-retry" id="mv-retry">جرّب تاني</button>' +
+      '<button type="button" class="load-retry" id="mv-back" style="margin-inline-start:8px">رجوع للبث المباشر</button></div>';
+    var r = $('#mv-retry'), b = $('#mv-back');
+    if (r) r.onclick = function () { r.textContent = 'بنجرّب…'; r.disabled = true; mvLoad(); };
+    if (b) b.onclick = function () { location.href = 'live.html'; };
+    if (window.AYApplyText) { try { window.AYApplyText(); } catch (e) {} }
+  }
+  function mvLoad() {
   g.AYData.live(pl, function (err, list) {
-    if (err || !list || !list.length) {
-      $('#mv-grid').innerHTML = '<p class="mv-hint">مش قادرين نجيب قنوات من البوابة دلوقتي. جرّب تاني من شاشة البث المباشر.</p>';
-      return;
-    }
+    if (err || !list || !list.length) { mvFail(err); return; }
     all = list;
     if (ids.length) picked = ids.map(byId).filter(Boolean);
     if (!picked.length) picked = all.slice(0, maxNow());
     active = 0;
     build();
   });
+  }
+  mvLoad();
 })(window);

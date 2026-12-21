@@ -539,6 +539,30 @@
     if (pg) pg.style.display = 'none';
   }
 
+  /* العمل اللي مش في القائمة: كان بيفتح صفحة بعنوان فاضي وبوستر فاضي وأزرار
+     «تشغيل» و«★» شغالة على لا شيء + «تعذّر تحميل الحلقات». بقى رسالة واحدة
+     ومخرج واحد، ومفيش زرار بيعمل حاجة على الهوا */
+  function unavailable() {
+    var hide = ['dt-back', 'dt-name', 'dt-info', 'dt-play', 'dt-prog', 'dt-plot', 'dt-more',
+      'dt-seasons', 'dt-heart', 'dt-share'];
+    var i, el;
+    for (i = 0; i < hide.length; i++) { el = document.getElementById(hide[i]); if (el) el.style.display = 'none'; }
+    var sc = document.getElementById('dt-score');
+    if (sc && sc.parentNode) sc.parentNode.style.display = 'none';
+    var star = document.querySelector('.dt-star'); if (star) star.style.display = 'none';
+    var box = document.getElementById('dt-eps');
+    if (box) {
+      box.innerHTML = '<div class="load-box"><p class="load-card">العمل ده مش متاح في قائمتك.</p>' +
+        '<button class="load-retry" type="button" id="dt-home">رجوع للقنوات</button></div>';
+      var b = document.getElementById('dt-home');
+      if (b) b.onclick = function () { location.href = 'live.html'; };
+    }
+    var t = document.querySelector('h1, .dt-name');
+    if (t) t.textContent = 'العمل ده مش متاح';
+    if (window.AYApplyText) { try { window.AYApplyText(); } catch (e) {} }
+  }
+
+  if (!q.id || !/^\d+$/.test(String(q.id))) { unavailable(); return; }
   loadInfo();
   similar();
 })();
