@@ -109,7 +109,12 @@
 .dock-item.is-on { color: var(--gold); }
 .dock-item:disabled { opacity: 0.42; }
 @media (min-width: 900px) {
-  .dock-item span { font-size: 10.5px; }
+  .dock-item span { font-size: 13px; }
+  .dock-item svg { width: 23px; height: 23px; }
+}
+@media (min-width: 1400px) {
+  .dock-item span { font-size: 14px; }
+  .dock-item svg { width: 25px; height: 25px; }
 }
 
 /* ---------- scrim, drawer, sheet ---------- */
@@ -269,7 +274,7 @@ body.tv .dw-prof:focus .dw-prof-av { border-color: var(--accent); box-shadow: 0 
    and البحث stays reachable from the drawer */
 @media (max-width: 430px) {
   .dock .search-circle { display: none; }
-  .dock-item span { font-size: 10.5px; letter-spacing: 0; }
+  .dock-item span { font-size: 12px; letter-spacing: 0; }
 }
 
 /* ---------- quick section list: the same items as the drawer ---------- */

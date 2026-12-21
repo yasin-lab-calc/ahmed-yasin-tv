@@ -340,6 +340,39 @@
     "ابحث باسم القناة": "Search by channel name",
     "تكبير": "Maximize",
     "إغلاق": "Close",
+    "شرح التطبيق والتركيب · ياسين بلاي": "How to install · Yasin Play",
+    "ياسين بلاي مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. اختار جهازك من تحت وامشي على الخطوات.": "Yasin Play is a simple, fast player. You enter your own subscription details inside the app, and it just shows your content in order. Pick your device below and follow the steps.",
+    "بيانات الاشتراك بتتحفظ على جهازك بس، ومش بتتبعت لأي حد غير سيرفر الاشتراك بتاعك.": "Your subscription details are saved on your device only, and are not sent anywhere except your own subscription server.",
+    "لينك الويب واحد وثابت، وأي تحديث بيوصل عليه لوحده. على الآيفون: افتحه في سفاري ← زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».": "The web link is one fixed address, and every update lands on it automatically. On iPhone: open it in Safari, tap Share, then \"Add to Home Screen\".",
+    "ملفات التثبيت: ويندوز ٢.٢.٦، وأندرويد / سامسونج / LG إصدار ٢.٠.٠ — وكل ملف مكتوب جنبه إصداره، والنسخة الويب أحدث منها.": "Install files: Windows 2.2.6, and Android / Samsung / LG version 2.0.0. Each file shows its version next to it, and the web version is newer.",
+    "النسخة الويب شغالة على أي جهاز فيه متصفح. ملفات التثبيت المتاحة: ويندوز ٢.٢.٦، وأندرويد والتلفزيون ٢.٠.٠، وكل ملف مكتوب جنبه إصداره.": "The web version runs on any device with a browser. Install files: Windows 2.2.6, and Android and TV 2.0.0, each showing its version next to it.",
+    "لو في قايمة التطبيقات عندك": "If your app list has",
+    "لو مش متأكد: الإعدادات ← «حول» أو «معلومات التلفاز» ← هتلاقي الموديل ونظام التشغيل مكتوبين.": "Not sure? Settings, then \"About\" or \"TV information\": the model and system are written there.",
+    "ابعت موديل الشاشة (الاستيكر اللي ورا) وأنا أقولك تنزّل إيه.": "Send me the screen model (the sticker on the back) and I'll tell you what to download.",
+    "فيه طريقتين. الأسهل إنك تضيف التطبيق كمصدر في Apps٢Samsung. الطريقة التانية إنك تنزّل ملف WGT وتثبّته بنفسك.": "There are two ways. The easiest is adding the app as a source in Apps2Samsung. The second is downloading the WGT file and installing it yourself.",
+    "ملف الـ WGT المتاح دلوقتي إصدار ٢.٠.٠. النسخة الويب أحدث، فلو مش محتاج تثبيت على الشاشة استخدمها.": "The WGT file available now is version 2.0.0. The web version is newer, so use it if you don't need the app on the TV.",
+    "افتح Apps٢Samsung على الموبايل أو الكمبيوتر (على نفس واي فاي التلفزيون).": "Open Apps2Samsung on your phone or computer, on the same Wi-Fi as the TV.",
+    "من تبويب Install اختار «Install a file» واختار ملف الـ WGT، واستنى لحد ما ينجح. سيب التطبيق مفتوح أثناء التثبيت.": "In the Install tab choose \"Install a file\" and pick the WGT file, then wait until it succeeds. Keep the app open while it installs.",
+    "تحميل التطبيق لتلفزيون سامسونج (ملف WGT)": "Download the app for Samsung TVs (WGT file)",
+    "بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.": "Once the app is open you can sign in by scanning a QR code from your phone instead of typing the subscription details with the remote.",
+    "أندرويد: تلفزيون أو ريسيفر": "Android: TV or box",
+    "الملف ده لأجهزة أندرويد اللي بتتحكم فيها بالريموت: تلفزيون أندرويد أو ريسيفر أو بوكس.": "This file is for Android devices you control with a remote: Android TV, a set-top box, or a TV box.",
+    "تحميل التطبيق لأندرويد TV (ملف APK)": "Download the app for Android TV (APK file)",
+    "نسخة مخصوصة للموبايل والتابلت. أو استخدم النسخة الويب من المتصفح لو مش عايز تنزّل حاجة.": "A build made for phones and tablets. Or use the web version in the browser if you don't want to download anything.",
+    "تحميل التطبيق للموبايل والتابلت (ملف APK)": "Download the app for phone and tablet (APK file)",
+    "اختياري: دوس على زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».": "Optional: tap Share, then \"Add to Home Screen\", then \"Add\".",
+    "ملفين: اختار اللي بيطابق نسخة الويندوز عندك. بيتثبّت كبرنامج عادي، تقدر تثبّته في شريط المهام وتفتحه زي أي تطبيق.": "Two files: pick the one that matches your Windows version. It installs like a normal program, you can pin it to the taskbar and open it like any app.",
+    "ويندوز ٧ / ٨ / ٨.١: نزّل الملف الأول. ويندوز ١٠ / ١١: نزّل الملف التاني.": "Windows 7 / 8 / 8.1: download the first file. Windows 10 / 11: download the second file.",
+    "افتح الملف اللي نزل واتبع خطوات التثبيت. لو ظهرت شاشة تحذير من ويندوز، اختار «مزيد من المعلومات» ← «تشغيل على أي حال».": "Open the downloaded file and follow the install steps. If Windows shows a warning, choose \"More info\", then \"Run anyway\".",
+    "تحميل لويندوز ٧ / ٨ / ٨.١": "Download for Windows 7 / 8 / 8.1",
+    "نفس ملف الأندرويد اللي فوق (APK)، وبنفس خطوات التثبيت.": "The same Android file above (APK), with the same install steps.",
+    "ابعت موديلها (الاستيكر اللي ورا الشاشة) وأنا أقولك تنزّل إيه.": "Send me its model (the sticker on the back of the screen) and I'll tell you what to download.",
+    "المالك والمطوّر والمصمم:": "Owner, developer and designer:",
+    "إيه هو التطبيق؟": "What is the app?",
+    "النسخ المتاحة دلوقتي": "Versions available now",
+    "سجل الإغلاق": "Close log",
+    "سجل بوقت كل فتح وقفل للتطبيق — للمساعدة لو بيتقفل لوحده": "A log of every time the app opened and closed, to help if it closes by itself",
+    "بيانات القنوات والأفلام من اشتراك Xtream الخاص بك، والتطبيق لا يبيع أي بيانات لأي جهة على الإنترنت.": "Channel and movie data come from your own Xtream subscription, and the app never sells any data to anyone online.",
   };
   function L(ar, en) { return (window.__ayLang === 'en') ? (en || EN_OF[String(ar || '').trim()] || ar) : ar; }
   /* ترجمة الواجهة: ماشية على كل نود نص في الصفحة، مش على سيلكتور محدود */
@@ -383,7 +416,14 @@
   function trOf(key) {
     var t = EN_OF[key];
     if (t) return t;
-    var k = latDigits(key), i;
+    var k = latDigits(key), i, m;
+    /* أسطر النسخة: الرقم بيتغير كل بناء، فالمطابقة بالنمط مش بالنص */
+    m = /^نسخة ([\d.]+) · بناء (\d+) · بلا إعلانات$/.exec(k);
+    if (m) return 'Version ' + m[1] + ' · build ' + m[2] + ' · ad-free';
+    m = /^آخر نسخة ([\d.]+) · بناء (\d+)$/.exec(k);
+    if (m) return 'Latest version ' + m[1] + ' · build ' + m[2];
+    m = /^([\d.]+) · بناء (\d+)$/.exec(k);
+    if (m) return m[1] + ' · build ' + m[2];
     for (i = 0; i < RE_DATE.length; i++) {
       if (RE_DATE[i][0].test(k)) return k.replace(RE_DATE[i][0], RE_DATE[i][1]);
     }
@@ -420,7 +460,25 @@
         else if (el.getAttribute(attr) !== orig) el.setAttribute(attr, orig);
       }
     }
-    /* 2) نودات النص */
+    /* 2) الجمل الطويلة: النص متقسّم على أكتر من نود (b/span/br)، فالمطابقة
+       على مستوى العنصر: لو نص العنصر كله مفتاح معروف، بيتكتب كله إنجليزي */
+    var bl;
+    try { bl = document.querySelectorAll('p,li,h1,h2,h3,h4,b,strong,em,small,td,figcaption'); } catch (e) { bl = []; }
+    for (var bi = 0; bi < bl.length; bi++) {
+      var be = bl[bi];
+      if (be.querySelector && be.querySelector('a,button,input,select,textarea,svg,img,video')) continue;
+      var bt = String(be.textContent || '').trim();
+      if (!bt) continue;
+      if (be.__arHtml === undefined) {
+        if (!/[\u0600-\u06FF]/.test(bt)) continue;
+        be.__arHtml = be.innerHTML;
+      }
+      var bt2 = trOf(bt);
+      if (en) { if (bt2 && be.textContent.trim() !== bt2) be.textContent = bt2; }
+      else if (be.__arHtml !== undefined && be.innerHTML !== be.__arHtml) be.innerHTML = be.__arHtml;
+    }
+
+    /* 3) نودات النص */
     var w, list = [];
     try { w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null); } catch (e) { return; }
     var n;
