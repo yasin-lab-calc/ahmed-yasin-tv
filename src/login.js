@@ -21,14 +21,14 @@
       fRead: 'بنقرا الملف…',
       macPortal: 'رابط البوابة',
       macAddr: 'عنوان الماك',
-      macHint: 'بيتحاول على البوابة، ولو البوابة ما قبلتش التفعيل بالماك بنقولك بصراحة.',
+      macHint: 'بنجرّب على البوابة، ولو البوابة ما قبلتش التفعيل بالماك بنقولك على طول.',
       macName: 'اسم القائمة (اختياري)',
       macGen: 'كود جهازي',
       macGenOk: 'ده كود جهازك الثابت. ابعته للمزوّد يفعّله، وبعدها ادخل بيه.',
       macGenCopy: 'الكود اتنسخ',
-      eMacPortal: 'اكتب رابط البوابة زي ما الموزّع باعتها لك.',
-      eMacAddr: 'عنوان الماك لازم ١٢ رقم/حرف، زي 00:1A:79:00:00:00.',
-      eMacNo: 'البوابة ما قبلتش التفعيل بالماك. التفعيل بالماك بيتطلب إن السيرفر يدعمه — استخدم تاب Xtream ببيانات الدخول.',
+      eMacPortal: 'اكتب رابط البوابة زي ما الموزّع بعتهالك.',
+      eMacAddr: 'عنوان الماك 12 خانة بالحروف والأرقام، زي 00:1A:79:00:00:00.',
+      eMacNo: 'البوابة ما قبلتش التفعيل بالماك. التفعيل بالماك محتاج السيرفر يدعمه — جرّب تاب Xtream ببيانات الدخول.',
       nameOpt: 'اسم القائمة (اختياري)',
       host: 'رابط السيرفر',
       hostHint: 'مثال: <bdi dir="ltr">http://example.com:8080</bdi>',
@@ -299,15 +299,32 @@
         ? 'الربط المباشر يحتاج نسخة التطبيق على نفس شبكة الواي فاي. يمكنك كتابة العنوان الظاهر في متصفح الهاتف، أو استخدام المسار اليدوي.'
         : 'افتح اللينك من أي جهاز — مفيش حاجة محتاجة نفس الشبكة.';
     }
-    ['phone', 'tv'].forEach(function (id) {
+    ['phone', 'tv', 'add'].forEach(function (id) {
       var box = document.getElementById('qr-' + id);
       /* التابين بيعملوا حاجتين مختلفين: هاتفك = امسح الرمز، تلفاز = اكتب
          الكود اللي على الشاشة التانية. فمربع الرمز في تاب التلفاز مالوش لازمة */
       if (id === 'tv' && box && box.parentNode) { box.parentNode.style.display = 'none'; }
       var lnk = document.getElementById('link-' + id);
       var nt = document.getElementById('note-' + id);
-      if (lnk) lnk.textContent = link;
-      if (nt) nt.textContent = note;
+      /* تلفاز = إدخال كود بس، فسطر اللينك مايتطبعش فيه (هو في «هاتفك») */
+      if (id === 'tv' && lnk) { lnk.textContent = ''; lnk.style.display = 'none'; }
+      else if (lnk) lnk.textContent = link;
+      /* الـQR جانب الفورم: أحمد عايز الاتنين مع بعض — اللي يكتب يكتب، واللي
+         يمسح يمسح. بيظهر على الشاشات الكبيرة بس، لأن الموبايل هو اللي بيمسح */
+      if (id === 'add') {
+        var side = document.getElementById('qr-side');
+        var codeEl = document.getElementById('code-add');
+        var ntA = document.getElementById('note-add');
+        if (codeEl) codeEl.textContent = code;
+        /* سطر واحد جانب الفورم: الشرح الطويل بيكبّر البلوك ويزحم الشاشة */
+        if (ntA) {
+          ntA.textContent = lanOnly
+            ? 'الربط من الموبايل على نفس شبكة الواي فاي.'
+            : 'امسح الرمز من الموبايل — يفتح فورم الإضافة ويتبعت للشاشة.';
+        }
+        if (side) side.hidden = !link;
+      }
+      if (nt && id !== 'add') nt.textContent = note;
       if (!box) return;
       if (!link) { box.innerHTML = ''; box.style.display = 'none'; return; }
       box.style.display = '';
@@ -316,7 +333,7 @@
         var qr = window.qrcode(0, 'M');
         qr.addData(link);
         qr.make();
-        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+        box.innerHTML = qr.createSvgTag({ cellSize: (id === 'add' ? 3 : 4), margin: 0, scalable: true });
       } catch (e) {}
     });
   }

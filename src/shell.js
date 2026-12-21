@@ -461,6 +461,12 @@
     "المزيد": "More",
     "المزيد من هذا النوع": "More like this",
     "إظهار": "Show",
+    "الكود": "Code",
+    "الكود ••••": "Code ••••",
+    "كل شخص يفتح التطبيق بشفرة الدخول الخاصة به، وتبقى المفضلة والقوائم محفوظة على الجهاز.": "Each person opens the app with their own access code; favourites and lists stay saved on this device.",
+    "أو": "or",
+    "اسم وكود من ٤ أرقام": "A name and a 4-digit code",
+    "أضف شخص": "Add a person",
     "بنجيب القنوات والأفلام والمسلسلات…": "Loading channels, movies and series…",
     "القنوات": "Channels",
     "الأعمال": "Titles",
@@ -522,6 +528,10 @@
     /* أسطر النسخة: الرقم بيتغير كل بناء، فالمطابقة بالنمط مش بالنص */
     m = /^نسخة ([\d.]+) · بناء (\d+) · بلا إعلانات$/.exec(k);
     if (m) return 'Version ' + m[1] + ' · build ' + m[2] + ' · ad-free';
+    m = /^بناء (\d+) · بلا إعلانات$/.exec(k);
+    if (m) return 'Build ' + m[1] + ' · ad-free';
+    m = /^آخر نسخة مثبّتة · بناء (\d+)$/.exec(k);
+    if (m) return 'Latest installed · build ' + m[1];
     m = /^آخر نسخة ([\d.]+) · بناء (\d+)$/.exec(k);
     if (m) return 'Latest version ' + m[1] + ' · build ' + m[2];
     m = /^Yasin Play · نسخة البناء (.+)$/.exec(k);

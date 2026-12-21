@@ -12,14 +12,14 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play</title>
-<link rel="stylesheet" href="src/tokens.css?v=c8cb867"><link rel="stylesheet" href="src/palette-cinema.css?v=c8cb867">
-<link rel="stylesheet" href="src/app.css?v=c8cb867">
-<link rel="stylesheet" href="src/login.css?v=c8cb867">
-<script src="src/remind.js?v=c8cb867"></script>
-<script src="src/kids.js?v=c8cb867"></script>
-<script src="src/profiles.js?v=c8cb867"></script>
-<script src="src/exitlog.js?v=c8cb867"></script>
-<script src="src/store.js?v=c8cb867"></script>
+<link rel="stylesheet" href="src/tokens.css?v=a708981"><link rel="stylesheet" href="src/palette-cinema.css?v=a708981">
+<link rel="stylesheet" href="src/app.css?v=a708981">
+<link rel="stylesheet" href="src/login.css?v=a708981">
+<script src="src/remind.js?v=a708981"></script>
+<script src="src/kids.js?v=a708981"></script>
+<script src="src/profiles.js?v=a708981"></script>
+<script src="src/exitlog.js?v=a708981"></script>
+<script src="src/store.js?v=a708981"></script>
 <script>
   /* Cold start: a saved playlist goes straight to the home screen, before the
      login form is drawn. With no playlist this does nothing. */
@@ -35,7 +35,7 @@
     }
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="src/cinema.css?v=c8cb867"><link rel="stylesheet" href="src/cinema2.css?v=c8cb867"></head>
+<link rel="stylesheet" href="src/cinema.css?v=a708981"><link rel="stylesheet" href="src/cinema2.css?v=a708981"></head>
 <body>
 
 <div class="app" id="app">
@@ -66,6 +66,17 @@
           <button class="tab" type="button" role="tab" id="tab-tv" aria-selected="false" aria-controls="p-tv" data-tab="tv" tabindex="-1">تلفاز</button>
           <button class="tab" type="button" role="tab" id="tab-mac" aria-selected="false" aria-controls="p-mac" data-tab="mac" tabindex="-1">ماك</button>
           <button class="tab" type="button" role="tab" id="tab-file" aria-selected="false" aria-controls="p-file" data-tab="file" tabindex="-1">ملف</button>
+        </div>
+
+        <!-- الـQR جانب الفورم: الكتابة زي ما هي، واللي عايز يمسح بيمسح.
+             بيختفي على الموبايل لأن الموبايل هو اللي بيمسح الرمز -->
+        <div class="qr-side" id="qr-side" hidden>
+          <div class="qr-wrap"><div class="qr" id="qr-add" aria-label="رمز QR للاقتران"></div></div>
+          <div class="qr-side-t">
+            <p class="qr-side-h" id="h-qr-side">أو امسح الرمز بالموبايل</p>
+            <p class="qr-side-c" id="code-add" dir="ltr"></p>
+            <p class="qr-note" id="note-add"></p>
+          </div>
         </div>
 
         <section class="card panel is-on" id="p-xtream" role="tabpanel" aria-labelledby="tab-xtream">
@@ -159,7 +170,7 @@
             <div class="field field-wide">
               <label for="mac-addr" id="l-mac-addr">عنوان الماك</label>
               <input class="input" id="mac-addr" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="17" placeholder="00:1A:79:00:00:00">
-              <p class="hint" id="h-mac-addr">بيتحاول على البوابة، ولو البوابة ما قبلتش التفعيل بالماك بنقولك بصراحة.</p>
+              <p class="hint" id="h-mac-addr">بنجرّب على البوابة، ولو البوابة ما قبلتش التفعيل بالماك بنقولك على طول.</p>
               <button class="btn ghost mac-gen" id="mac-gen" type="button">كود جهازي</button>
             </div>
             <div class="field field-wide field-opt">
@@ -205,10 +216,10 @@
   <p class="foot-line" id="foot-line">مشغّل IPTV ببيانات اشتراكك على جميع أجهزتك.</p>
 </div>
 
-<script src="src/mac.js?v=c8cb867"></script>
-<script src="src/m3u.js?v=c8cb867"></script>
-<script src="src/qr.js?v=c8cb867"></script>
-<script src="src/login.js?v=c8cb867"></script>
+<script src="src/mac.js?v=a708981"></script>
+<script src="src/m3u.js?v=a708981"></script>
+<script src="src/qr.js?v=a708981"></script>
+<script src="src/login.js?v=a708981"></script>
   <style>
     /* حقول الاشتراك: زرار اللصق والعين جوه الحقل، وشريط الاختبار بعرض الكارت */
     .inp-wrap { position: relative; display: block; }
@@ -221,6 +232,15 @@
     .x-testbar { display: block; margin-top: 10px; }
     .x-testbar .x-testbtn { width: 100%; min-height: 42px; }
     .x-testbar .x-test { display: block; margin-top: 8px; text-align: center; }
+    /* الـQR جانب الفورم */
+    .qr-side { display: flex; gap: 14px; align-items: center; margin: 0 0 12px; padding: 12px;
+      border: 1px solid var(--line-2); border-radius: 14px; background: rgba(255,255,255,.04); }
+    .qr-side .qr-wrap { margin: 0; flex: 0 0 auto; }
+    .qr-side-t { min-width: 0; }
+    .qr-side-h { margin: 0 0 4px; font: 600 13.5px/1.5 system-ui, Tahoma, sans-serif; }
+    .qr-side-c { margin: 0 0 4px; font: 700 15px/1.4 ui-monospace, Menlo, monospace; letter-spacing: 2px; color: var(--gold, #d9b45a); }
+    .qr-side .qr-note { margin: 0; }
+    @media (max-width: 820px) { .qr-side { display: none !important; } }
   </style>
   <script>
     (function () {
@@ -231,13 +251,13 @@
         if (String(location.hash || '').indexOf('pair') >= 0) {
           /* التابات بتتربط بعد تحميل البيانات، فبنحاول كل ٢٠٠ مللي لحد ما
              تاب «هاتفك» يبان فعلًا (١٢ محاولة = ٢.٤ ثانية) */
+          /* بنضغط كل ٢٠٠ مللي لمدة ٥ ثواني: التابات بتتربط بعد تحميل
+             البيانات، وأي تهيئة بعدنا بترجّع التاب الأولاني */
           var tries = 0;
           var openPair = function () {
-            var ph = document.getElementById('p-phone');
-            if (ph && !ph.hidden) return;
             var tb = document.querySelector('[data-tab="phone"]');
             if (tb) { try { tb.click(); } catch (e1) {} }
-            if (++tries < 40) setTimeout(openPair, 200);
+            if (++tries < 25) setTimeout(openPair, 200);
           };
           setTimeout(openPair, 120);
         }
@@ -268,9 +288,9 @@
       });
     })();
   </script>
-  <script src="src/update-bar.js?v=c8cb867"></script>
-  <script src="src/tv-focus.js?v=c8cb867"></script>
-<script src="src/build-owner.js?v=c8cb867"></script>
-<script src="src/trial.js?v=c8cb867"></script>
+  <script src="src/update-bar.js?v=a708981"></script>
+  <script src="src/tv-focus.js?v=a708981"></script>
+<script src="src/build-owner.js?v=a708981"></script>
+<script src="src/trial.js?v=a708981"></script>
 </body>
 </html>
