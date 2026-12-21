@@ -373,6 +373,73 @@
     "سجل الإغلاق": "Close log",
     "سجل بوقت كل فتح وقفل للتطبيق — للمساعدة لو بيتقفل لوحده": "A log of every time the app opened and closed, to help if it closes by itself",
     "بيانات القنوات والأفلام من اشتراك Xtream الخاص بك، والتطبيق لا يبيع أي بيانات لأي جهة على الإنترنت.": "Channel and movie data come from your own Xtream subscription, and the app never sells any data to anyone online.",
+    "ياسين بلاي": "Yasin Play",
+    "النسخة الويب هي الأحدث ( — ) وبتشتغل على طول من غير تنزيل وبتتحدّث لوحدها. ملفات التثبيت المتاحة: ويندوز ٢.٢.٦، وأندرويد والتلفزيون ٢.٠.٠ — وكل زرار مكتوب جنبه إصداره.": "The web version is the newest and runs right away with no download, updating itself. Install files available: Windows 2.2.6, and Android and TV 2.0.0. Each button shows its version next to it.",
+    "ملاحظة: ملفات التثبيت: ويندوز ٢.٢.٦، وأندرويد / سامسونج / LG إصدار ٢.٠.٠ — وكل ملف مكتوب جنبه إصداره، والنسخة الويب أحدث منها.": "Note: install files are Windows 2.2.6, and Android / Samsung / LG version 2.0.0. Each file shows its version next to it, and the web version is newer.",
+    "سامسونج (Tizen) WGT": "Samsung (Tizen) WGT",
+    "LG بنظام webOS (٢٠١٦ وطالع) IPK": "LG webOS (2016 and later) IPK",
+    "أندرويد TV / جوجل TV / Fire TV / رسيفر أندرويد APK": "Android TV / Google TV / Fire TV / Android box APK",
+    "آيفون وآيباد من Safari: إضافة إلى الشاشة الرئيسية": "iPhone and iPad from Safari: Add to Home Screen",
+    "موبايل وتابلت أندرويد APK": "Android phone and tablet APK",
+    "أي حاجة تانية (Roku، أو نظام زي شاشات توشيبا القديمة) النسخة الويب": "Anything else (Roku, or an old Toshiba-style TV) the web version",
+    "لو في قايمة التطبيقات عندك Google Play ، أو مكتوب على العلبة أو الشاشة Android TV → يبقى أندرويد.": "If your app list has Google Play, or the box or screen says Android TV, it is Android.",
+    "مش عارف؟ ابعت موديل الشاشة (الاستيكر اللي ورا) وأنا أقولك تنزّل إيه.": "Not sure? Send me the screen model (the sticker on the back) and I'll tell you what to download.",
+    "ملاحظة: ملف الـ WGT المتاح دلوقتي إصدار ٢.٠.٠. النسخة الويب أحدث، فلو مش محتاج تثبيت على الشاشة استخدمها.": "Note: the WGT file available now is version 2.0.0. The web version is newer, so use it if you don't need the app installed on the TV.",
+    "جهّز التلفزيون مرة واحدة: Home ← Apps ← اضغط ١٢٣٤٥ ← شغّل Developer Mode ← في Host PC IP اكتب IP الموبايل أو الكمبيوتر ← OK، وبعدها افصل الفيشة ٣٠ ثانية.": "Set the TV up once: Home, then Apps, press 12345, turn on Developer Mode, type your phone's or computer's IP in Host PC IP, press OK, then unplug the TV for 30 seconds.",
+    "من Settings ← Installing ← Your sources اضغط إضافة مصدر.": "In Settings, then Installing, then Your sources, tap Add source.",
+    "ارجع لتبويب Install، هتلاقي A.Yasin TV في القايمة. اختاره وثبّته على الشاشة.": "Go back to the Install tab and you'll find A.Yasin TV in the list. Pick it and install it on the TV.",
+    "جهّز التلفزيون زي الخطوة الأولى فوق (Developer Mode وIP، وبعدين افصل الفيشة ٣٠ ثانية).": "Set the TV up as in the first step above (Developer Mode and IP, then unplug it for 30 seconds).",
+    "لو لغة التلفزيون عربي: ساعات التلفزيون بيحفظ الـ IP معكوس (١٩٢.١٦٨.١.٢ يظهر ٢.١.١٦٨.١٩٢). لو Apps٢Samsung مش لاقي الشاشة، اكتب الـ IP بالشكل اللي التلفزيون بيعرضه. وفي مشاكل التثبيت شوف آخر الصفحة.": "If the TV language is Arabic: the TV sometimes stores the IP reversed (192.168.1.2 shows as 2.1.168.192). If Apps2Samsung can't find the TV, type the IP the way the TV displays it. For install problems see the end of the page.",
+    "آخر إصدار: —": "Latest version: —",
+    "نزّل تطبيق Downloader من متجر التطبيقات، افتحه، واكتب رابط الـ APK (الزرار اللي تحت بينسخه) في خانة العنوان، واختار Install.": "Download the Downloader app from the app store, open it, paste the APK link (the button below copies it) into the address field, and choose Install.",
+    "لو ظهر «التثبيت محظور»: اختار «الإعدادات» ← «السماح من هذا المصدر» ← ارجع وثبّت.": "If it says \"Install blocked\": choose Settings, then Allow from this source, then go back and install.",
+    "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v٢.٠.٠/A.Yasin-TV-٢.٠.٠.apk": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v2.0.0/A.Yasin-TV-2.0.0.apk",
+    "مهم: لو هتستخدم مشغّل خارجي، لازم تثبّت تطبيق VLC على الجهاز من متجر التطبيقات.": "Important: if you use an external player, you need the VLC app installed from the app store.",
+    "تطبيق Downloader مش موجود على شاشات سامسونج (تيزن)، فاستخدم قسم سامسونج فوق.": "The Downloader app isn't on Samsung (Tizen) TVs, so use the Samsung section above.",
+    "افتح الملف، ولو ظهر «التثبيت محظور» اختار «السماح بالتثبيت من هذا المصدر».": "Open the file, and if it says \"Install blocked\" choose Allow installs from this source.",
+    "مش عارف نسختك؟ دوس Windows + R، اكتب winver واضغط Enter.": "Not sure which version you have? Press Windows + R, type winver and press Enter.",
+    "الملف ده حزمة IPK لشاشات LG بنظام webOS. لسه ماتجرّبش على شاشة LG حقيقية، فاعتبره نسخة تجريبية. التثبيت بيتم من الكمبيوتر عن طريق وضع المطوّر الرسمي من LG (مفيش متجر ولا فلاشة).": "This file is an IPK package for LG webOS TVs. It hasn't been tried on a real LG TV yet, so treat it as a trial build. Install it from a computer through LG's official developer mode (no store, no USB stick).",
+    "مهم: LG مش بتسمح بتركيب تطبيق من برّه المتجر غير بوضع المطور (Developer Mode). مفيش طريقة تانية.": "Important: LG doesn't allow installing an app from outside the store except through Developer Mode. There is no other way.",
+    "نزّل تطبيق webOS Dev Manager من جوجل بلاي (الزرار تحت)، وخلي الموبايل على نفس الواي فاي بتاع الشاشة.": "Download the webOS Dev Manager app from Google Play (button below), and keep your phone on the same Wi-Fi as the TV.",
+    "على الشاشة: LG Content Store ← Developer Mode ← سجّل دخول بحساب LG Developer (مجاني) ← فعّل Dev Mode Status ← شغّل Key Server . هيظهر لك IP و Passphrase.": "On the TV: LG Content Store, then Developer Mode, sign in with an LG Developer account (free), turn on Dev Mode Status, then start Key Server. You'll see an IP and a Passphrase.",
+    "في التطبيق: Add Device ← اكتب الـ IP ← اكتب الـ Passphrase ← افتح Apps ← Install ← اختار ملف الـ IPK اللي نزّلته.": "In the app: Add Device, type the IP, type the Passphrase, open Apps, then Install, then pick the IPK file you downloaded.",
+    "لو وضع المطوّر قرب يقفل، دوس Extend من التطبيق نفسه.": "If Developer Mode is about to expire, tap Extend in the app itself.",
+    "على شاشة LG: افتح متجر LG Content Store، دوّر على Developer Mode ونزّله، وسجّل دخول بحساب موقع LG Developer (مجاني). فعّل Dev Mode Status وفعّل Key Server ، والشاشة هتعمل ريستارت. اكتب الـ IP والـ Passphrase اللي بيظهروا في التطبيق.": "On the LG TV: open LG Content Store, search for Developer Mode and install it, then sign in with an LG Developer account (free). Turn on Dev Mode Status and Key Server; the TV restarts. Type the IP and Passphrase the app shows.",
+    "على الكمبيوتر (ويندوز أو ماك) والكمبيوتر على نفس الواي فاي: نزّل Node.js ثم نفّذ الأمر ده: npm install -g @webos-tools/cli": "On a computer (Windows or Mac) on the same Wi-Fi: install Node.js, then run: npm install -g @webos-tools/cli",
+    "ضيف الشاشة (غيّر IP_TV لرقم الـ IP اللي في تطبيق Developer Mode): ares-setup-device --add tv --info \"{'host':'IP_TV','port':'٩٩٢٢','username':'prisoner'}\" ثم هات المفتاح، واكتب الـ Passphrase لما يسأل:": "Add the TV (replace IP_TV with the IP shown in the Developer Mode app): ares-setup-device --add tv --info \"{'host':'IP_TV','port':'9922','username':'prisoner'}\" then fetch the key and type the Passphrase when asked:",
+    "نزّل ملف الـ IPK من الزرار اللي تحت، وافتح الـ Terminal في المكان اللي نزل فيه الملف، ثم نفّذ: ares-install --device tv com.yasinlab.aytv_٢.٠.٠_all.ipk": "Download the IPK file from the button below, open a terminal where the file was saved, then run: ares-install --device tv com.yasinlab.aytv_2.0.0_all.ipk",
+    "شغّله من الأمر ده، أو افتح «A.Yasin TV» من قائمة التطبيقات في الشاشة: ares-launch --device tv com.yasinlab.aytv": "Launch it with this command, or open \"A.Yasin TV\" from the TV's app list: ares-launch --device tv com.yasinlab.aytv",
+    "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-٢.٠.٠/com.yasinlab.aytv_٢.٠.٠_all.ipk": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk",
+    "مهم: وضع المطوّر بيقفل لوحده بعد فترة (الجلسة بتنتهي)، ولما يقفل التطبيق بيتمسح من الشاشة. افتح تطبيق Developer Mode ودوس Extend من وقت للتاني، ولو اتمسح ثبّته تاني بنفس الخطوات.": "Important: Developer Mode expires on its own (the session ends), and when it does the app is removed from the TV. Open the Developer Mode app and tap Extend from time to time; if the app is removed, install it again with the same steps.",
+    "التحكم بالريموت (الأسهم وOK ورجوع) متظبط لريموت LG، بس مش مجرّب على شاشة حقيقية.": "Remote control (arrows, OK and back) is set up for the LG remote, but hasn't been tried on a real TV.",
+    "مهم: الملف ده لـ webOS من ٢٠١٦ وطالع. الشاشات الأقدم (NetCast أو webOS ١/٢) مش هتاخد الملف، استخدم النسخة الويب.": "Important: this file is for webOS 2016 and later. Older TVs (NetCast or webOS 1/2) won't take it; use the web version.",
+    "أندرويد TV أو جوجل TV أو Fire TV: نفس ملف الأندرويد اللي فوق (APK)، وبنفس خطوات التثبيت.": "Android TV, Google TV or Fire TV: the same Android file above (APK), with the same install steps.",
+    "Roku أو أي نظام مش أندرويد ومش webOS — زي شاشات توشيبا اللي شغّالة بـ Roku: مفيش ملف بيتثبّت على الشاشة. الحل: افتح النسخة الويب من متصفح الشاشة نفسها، أو هات رسيفر أندرويد بسيط أو كروم كاست وثبّت عليه ملف الـ APK.": "Roku, or any system that isn't Android or webOS, such as Toshiba TVs running Roku: there's no file that installs on the TV. The way round it: open the web version in the TV's own browser, or get a cheap Android box or a Chromecast and install the APK on that.",
+    "مش متأكد من شاشتك؟ ابعت موديلها (الاستيكر اللي ورا الشاشة) وأنا أقولك تنزّل إيه.": "Not sure about your TV? Send me its model (the sticker on the back) and I'll tell you what to download.",
+    "«Could not read a valid TV DUID» أو «Connection reset by peer» . معناها إن الاتصال بين الجهاز والتلفزيون اتقطع في النص، وغالبًا السبب إن الـ IP اتغيّر.": "\"Could not read a valid TV DUID\" or \"Connection reset by peer\" means the connection between your device and the TV dropped halfway, usually because the IP changed.",
+    "شوف IP الموبايل دلوقتي: إعدادات الواي فاي ← دوس على اسم الشبكة ← «عنوان IP» (شكله ١٩٢.١٦٨.١.٧).": "Check the phone's IP now: Wi-Fi settings, tap the network name, then \"IP address\" (it looks like 192.168.1.7).",
+    "على التلفزيون: Apps ← ١٢٣٤٥ ← Developer Mode ← اكتب نفس الرقم في Host PC IP ← OK.": "On the TV: Apps, then 12345, then Developer Mode, type the same number in Host PC IP, press OK.",
+    "اعمل ريستارت حقيقي للتلفزيون بعد أي تغيير في الرقم: افصل الكهربا ٣٠ ثانية (مش standby).": "Do a real restart of the TV after any change to the number: unplug it for 30 seconds (not standby).",
+    "ارجع لـ Apps٢Samsung وجرّب التثبيت تاني. خلّي الموبايل على نفس الواي فاي طول الوقت.": "Go back to Apps2Samsung and try the install again. Keep the phone on the same Wi-Fi the whole time.",
+    "ملاحظة: خانة الـ IP في التلفزيون ممكن تتعرض معكوسة، مثلاً ١٩٢.١٦٨.١.٧ تظهر ٧.١.١٦٨.١٩٢، خصوصًا لو لغة التلفزيون عربي.": "Note: the IP field on the TV can show the address reversed, for example 192.168.1.7 appears as 7.1.168.192, especially if the TV language is Arabic.",
+    "المالك والمطوّر والمصمم: أحمد ياسين A.Yasin TV": "Owner, developer and designer: Ahmed Yasin · A.Yasin TV",
+    "شاشتك تشتغل بأنهي ملف؟": "Which file does your TV need?",
+    "إزاي أعرف نظام شاشتي؟": "How do I know my TV's system?",
+    "تلفزيون سامسونج (Tizen)": "Samsung TV (Tizen)",
+    "انسخ رابط المصدر": "Copy the source link",
+    "آخر إصدار:": "Latest version:",
+    "انسخ الرابط": "Copy the link",
+    "موبايل وتابلت (أندرويد)": "Phone and tablet (Android)",
+    "نسخة الويب": "Web version",
+    "افتح التطبيق": "Open the app",
+    "تحميل لويندوز ١٠ / ١١": "Download for Windows 10 / 11",
+    "webOS Dev Manager على جوجل بلاي": "webOS Dev Manager on Google Play",
+    "قسم الأندرويد (APK)": "The Android section (APK)",
+    "افتح النسخة الويب": "Open the web version",
+    "لو حصلت مشكلة في تثبيت سامسونج": "If the Samsung install fails",
+    "ياسين": "Yasin",
+    "ملف IPK": "IPK file",
+    "ملف APK": "APK file",
   };
   function L(ar, en) { return (window.__ayLang === 'en') ? (en || EN_OF[String(ar || '').trim()] || ar) : ar; }
   /* ترجمة الواجهة: ماشية على كل نود نص في الصفحة، مش على سيلكتور محدود */
@@ -422,6 +489,8 @@
     if (m) return 'Version ' + m[1] + ' · build ' + m[2] + ' · ad-free';
     m = /^آخر نسخة ([\d.]+) · بناء (\d+)$/.exec(k);
     if (m) return 'Latest version ' + m[1] + ' · build ' + m[2];
+    m = /^Yasin Play · نسخة البناء (.+)$/.exec(k);
+    if (m) return 'Yasin Play · build ' + m[1];
     m = /^([\d.]+) · بناء (\d+)$/.exec(k);
     if (m) return m[1] + ' · build ' + m[2];
     for (i = 0; i < RE_DATE.length; i++) {
@@ -431,6 +500,16 @@
       if (RE_CNT[i][0].test(k)) return k.replace(RE_CNT[i][0], RE_CNT[i][1]);
     }
     return '';
+  }
+  /* فهرس من غير مسافات: نفس الجملة ممكن تتقري بمسافات مختلفة حسب مكان
+     الوسوم جوه السطر، والمطابقة لازم تنجح برضه */
+  var EN_TIGHT = null;
+  function tightKey(t) { return String(t || '').replace(/\s+/g, ''); }
+  function tightLookup() {
+    if (EN_TIGHT) return EN_TIGHT;
+    EN_TIGHT = {};
+    for (var kk in EN_OF) { if (Object.prototype.hasOwnProperty.call(EN_OF, kk)) EN_TIGHT[tightKey(kk)] = EN_OF[kk]; }
+    return EN_TIGHT;
   }
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, VIDEO: 1, AUDIO: 1, CANVAS: 1, SVG: 1, IFRAME: 1 };
   function skipNode(n) {
@@ -466,15 +545,17 @@
     try { bl = document.querySelectorAll('p,li,h1,h2,h3,h4,b,strong,em,small,td,figcaption'); } catch (e) { bl = []; }
     for (var bi = 0; bi < bl.length; bi++) {
       var be = bl[bi];
-      if (be.querySelector && be.querySelector('a,button,input,select,textarea,svg,img,video')) continue;
-      var bt = String(be.textContent || '').trim();
+      /* الروابط والتشديد جوه الجملة مش مانع: الجملة بتترجم كلها.
+         الأزرار والصور بتوقف — دي عناصر ليها وظيفة مش نص */
+      if (be.querySelector && be.querySelector('button,input,select,textarea,svg,img,video')) continue;
+      var bt = String(be.textContent || '').replace(/\s+/g, ' ').trim();
       if (!bt) continue;
       if (be.__arHtml === undefined) {
         if (!/[\u0600-\u06FF]/.test(bt)) continue;
         be.__arHtml = be.innerHTML;
       }
-      var bt2 = trOf(bt);
-      if (en) { if (bt2 && be.textContent.trim() !== bt2) be.textContent = bt2; }
+      var bt2 = tightLookup()[tightKey(bt)] || trOf(bt);
+      if (en) { if (bt2 && be.textContent.replace(/\s+/g, ' ').trim() !== bt2) be.textContent = bt2; }
       else if (be.__arHtml !== undefined && be.innerHTML !== be.__arHtml) be.innerHTML = be.__arHtml;
     }
 

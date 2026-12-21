@@ -140,8 +140,8 @@
 }
 .drawer.is-on { transform: none; }
 @media (min-width: 900px) {
-  .app.screen { transition: padding-left 0.18s ease; }
-  body.drawer-open .app.screen { padding-left: min(304px, 24vw); }
+  .app.screen { transition: padding-inline-start 0.18s ease; }
+  body.drawer-open .app.screen { padding-inline-start: min(304px, 24vw); }
   body.drawer-open .scrim { display: none; }
 }
 
@@ -461,9 +461,9 @@ body.kids .dw-kids { color: var(--accent); font-weight: 700; }
   .dock { display: none; }
   .drawer { transform: none; box-shadow: 0 0 0 1px var(--accent-a14) inset; }
   .scrim { display: none !important; }
-  .app.screen { padding-left: min(304px, 22vw); }
+  .app.screen { padding-inline-start: min(304px, 22vw); }
   #btn-drawer { display: none; }
-  .top { padding-left: calc(min(304px, 22vw) + 18px); }
+  .top { padding-inline-start: calc(min(304px, 22vw) + 18px); }
 }
 
 /* ريموت التلفزيون: حلقة واحدة بس على العنصر اللي واخد التركيز فعلًا.
@@ -503,8 +503,8 @@ textarea:focus {
   .drawer-list { padding: 6px; }
   .drawer-item { justify-content: center; padding: 0; min-height: 50px; }
   .drawer-item svg { margin-inline-end: 0; }
-  .app.screen { padding-left: 72px; }
-  .top { padding-left: 18px; }
+  .app.screen { padding-inline-start: 72px; }
+  .top { padding-inline-start: 18px; }
 
   .drawer:hover, .drawer:focus-within {
     width: 304px; padding: 0 12px 12px; z-index: 30;
