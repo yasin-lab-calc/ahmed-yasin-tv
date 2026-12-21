@@ -60,6 +60,22 @@
     }
     $('#rd-list').innerHTML = h;
     $('#rd-count').textContent = countText(state.all.length);
+    emptyState(state.all.length === 0, 'قائمتك مفيهاش محطات راديو.', 'افتح القنوات', 'live.html');
+  }
+
+  /* شاشة فاضية بتقول السبب وبتدي مخرج، بدل صندوق أسود */
+  function emptyState(on, msg, btn, href) {
+    var box = $('#rd-empty'); if (!box) return;
+    box.hidden = !on;
+    var now = $('#rd-now'); if (now) now.hidden = !!on;
+    if (!on) return;
+    var m = $('#rd-empty-msg'); if (m && msg) m.textContent = msg;
+    var b = $('#rd-empty-btn');
+    if (b && btn) {
+      b.textContent = btn;
+      b.onclick = function () { location.href = href; };
+    }
+    if (window.AYApplyText) { try { window.AYApplyText(); } catch (e) {} }
   }
 
   function play(ch) {
@@ -114,7 +130,15 @@
   window.AYShell.init('radio');
 
   window.AYData.live(pl, function (err, list) {
-    if (err || !list) return;
+    if (err || !list) {
+      /* قائمة M3U ملهاش مجموعات البانل، فمفيش محطات راديو فيها أصلًا:
+         الرسالة بتقول الحقيقة، والزرار بيوديه للقنوات. قائمة المزوّد اللي
+         سيرفرها مردّش بتقول كده وتدّي إعادة محاولة. */
+      $('#rd-count').textContent = countText(0);
+      if (pl && pl.type === 'm3u') emptyState(true, 'قائمتك مفيهاش محطات راديو.', 'افتح القنوات', 'live.html');
+      else emptyState(true, 'تعذّر جلب القائمة من السيرفر.', 'إعادة المحاولة', 'radio.html');
+      return;
+    }
     state.all = list.filter(function (ch) { return String(ch.category_id) === RADIO_CAT; });
     render();
     if (state.all[0]) {

@@ -74,51 +74,325 @@
   /* الترجمة: مصدر واحد للنصوص اللي بتتبني في الشل (الدوك والدراور وعناوين
      الشاشات). النص العربي هو المفتاح — أي نص مش موجود في الجدول بيفضل زي ما هو. */
   var EN_OF = {
-    'الرئيسية': 'Home', 'مباشر': 'Live', 'البث المباشر': 'Live TV',
-    'أفلام': 'Movies', 'الأفلام': 'Movies', 'مسلسلات': 'Series', 'المسلسلات': 'Series',
-    'الجدول': 'Guide', 'المفضلة': 'Favorites', 'الملف الشخصي': 'Account',
-    'الراديو': 'Radio', 'القرآن': 'Quran', 'العبادات': 'Worship', 'القرآن والعبادات': 'Quran & Worship',
-    'كل القنوات': 'All channels', 'بحث': 'Search', 'الإعدادات': 'Settings', 'عن التطبيق': 'About',
-    'حسابي': 'My account', 'الأشخاص المسموح لهم': 'Allowed people', 'متعدد الشاشات': 'Multi-screen',
-    'المزيد': 'More', 'رجوع': 'Back', 'جرّب تاني': 'Try again', 'إعادة المحاولة': 'Retry',
-    'تشغيل': 'Play', 'إيقاف': 'Pause', 'الأفلام والمسلسلات': 'Movies & Series',
-    'قنوات': 'Channels', 'الجدول': 'Guide', 'إدارة القنوات': 'Manage channels',
-    'شبكة': 'Grid', 'شاشات': 'Screens', 'صغير': 'Small', 'وسط': 'Medium', 'كبير': 'Large',
-    'الكل': 'All', 'ترتيب': 'Sort', 'بحث': 'Search', 'حسابي': 'My account',
-    'الإعدادات': 'Settings', 'المرة': 'More', 'المزيد': 'More', 'تفاصيل': 'Details',
-    'نسخ كود الخطأ': 'Copy error code', 'إغلاق': 'Close', 'مسح': 'Clear',
-    'ابحث في القنوات': 'Search channels', 'ابحث': 'Search', 'أفلام': 'Movies', 'مسلسلات': 'Series',
-    'الأشخاص المسموح لهم': 'Allowed people', 'الراديو': 'Radio', 'متعدد الشاشات': 'Multi-screen',
-    'عن التطبيق': 'About', 'الاشتراك والمزوّد والأرقام': 'Subscription and numbers',
-    'إعدادات الحساب': 'Account settings', 'الملف الشخصي': 'Account', 'الرئيسية': 'Home',
-    'السابق': 'Previous', 'التالي': 'Next', '‹ السابق': '‹ Previous', 'التالي ›': 'Next ›',
-    'قنوات': 'Channels', 'إضافة': 'Add', 'حذف': 'Delete', 'إظهار': 'Show', 'إخفاء': 'Hide',
-    'رجوع': 'Back', 'المرة': 'More', 'المزيد': 'More', 'الآن': 'Now', 'الوقت': 'Time'
+    "أحمد ياسين": "Ahmed Yasin",
+    "الرئيسية": "Home",
+    "البث المباشر": "Live TV",
+    "الأفلام": "Movies",
+    "المسلسلات": "Series",
+    "الملف الشخصي": "Account",
+    "أحمد": "Ahmed",
+    "إضافة": "Add",
+    "مباشر": "Live",
+    "أفلام": "Movies",
+    "مسلسلات": "Series",
+    "الجدول": "Guide",
+    "المفضلة": "Favorites",
+    "الراديو": "Radio",
+    "متعدد الشاشات": "Multi-screen",
+    "قائمتي والبحث": "My list and search",
+    "الإعدادات": "Settings",
+    "مساعدة": "Help",
+    "المالك والمطوّر": "Owner and developer",
+    "البحث": "Search",
+    "إدارة التصنيفات": "Manage categories",
+    "قائمة واحدة": "One playlist",
+    "متصل": "Connected",
+    "عند تبديل القائمة يعيد التطبيق التحميل من السيرفر الجديد.": "Switching playlists reloads from the new server.",
+    "تعمل الآن": "Playing now",
+    "إضافة قائمة": "Add playlist",
+    "الآن": "Now",
+    "الوقت": "Time",
+    "رجوع": "Back",
+    "اختار القنوات": "Choose channels",
+    "تمام": "Done",
+    "→ رجوع للتطبيق": "→ Back to the app",
+    "بلاي": "Play",
+    "شرح التطبيق وخطوات التركيب على كل جهاز": "The app and how to install it on every device",
+    "النسخ المتاحة": "Available builds",
+    "بأنهي ملف؟": "Which file?",
+    "نظام شاشتي": "My screen's system",
+    "سامسونج": "Samsung",
+    "أندرويد (تلفزيون)": "Android (TV)",
+    "موبايل وتابلت": "Phone and tablet",
+    "آيفون": "iPhone",
+    "ويندوز": "Windows",
+    "شاشات تانية": "Other screens",
+    "مشاكل التثبيت": "Install problems",
+    "الويب — أي متصفح: كمبيوتر، أندرويد، آيفون": "Web — any browser: desktop, Android, iPhone",
+    "أندرويد TV وموبايل أندرويد — APK": "Android TV and Android phone — APK",
+    "سامسونج (Tizen) — WGT": "Samsung (Tizen) — WGT",
+    "ملاحظة:": "Note:",
+    "بص على النوع بتاع جهازك، وخد الملف اللي قصاده.": "Check your device type and take the file next to it.",
+    "سامسونج (Tizen)": "Samsung (Tizen)",
+    "أندرويد TV / جوجل TV / Fire TV / رسيفر أندرويد": "Android TV / Google TV / Fire TV / Android box",
+    "آيفون وآيباد": "iPhone and iPad",
+    "من Safari: إضافة إلى الشاشة الرئيسية": "From Safari: Add to Home Screen",
+    "موبايل وتابلت أندرويد": "Android phone and tablet",
+    "أي حاجة تانية (Roku، أو نظام زي شاشات توشيبا القديمة)": "Anything else (Roku, or older TV systems)",
+    "النسخة الويب": "The web version",
+    "مش عارف؟": "Not sure?",
+    "ملف WGT": "WGT file",
+    "الصق رابط المصدر (الزرار اللي تحت بينسخه).": "Paste the source link (the button below copies it).",
+    "الطريقة التانية: ملف WGT": "Second way: the WGT file",
+    "نزّل ملف WGT من الزرار اللي تحت على الموبايل أو الكمبيوتر.": "Download the WGT file from the button below to your phone or computer.",
+    "التطبيق هيظهر في قائمة تطبيقات الشاشة.": "The app appears in the screen's app list.",
+    "لو لغة التلفزيون عربي:": "If the TV language is Arabic:",
+    "افتح التطبيق واكتب بيانات الاشتراك بتاعتك.": "Open the app and enter your subscription details.",
+    "مهم:": "Important:",
+    "دوس تثبيت.": "Press Install.",
+    "لو عندك التطبيق قبل كده، هيتحدّث فوق القديم من غير ما تمسحه.": "If you already have the app it updates over the old one without uninstalling.",
+    "متصفح": "Browser",
+    "مفيش حاجة تتنزّل. بتفتح رابط التطبيق في المتصفح وبس.": "Nothing to download. You just open the app link in the browser.",
+    "افتح الرابط ده في متصفح سفاري.": "Open this link in Safari.",
+    "افتح ياسين بلاي من قائمة ابدأ، واكتب بيانات الاشتراك بتاعتك.": "Open Yasin Play from the Start menu and enter your subscription details.",
+    "تجريبي": "Trial",
+    "الطريقة الأولى: من الموبايل (الأسهل)": "First way: from the phone (easiest)",
+    "التطبيق مش تبع LG. مجاني ومفتوح المصدر من مجتمع webOSbrew.": "The app is not by LG. It is free and open source from the webOSbrew community.",
+    "الطريقة التانية: من الكمبيوتر (لو مش عندك موبايل أندرويد)": "Second way: from the computer (if you have no Android phone)",
+    "شاشتك مش سامسونج ولا LG؟ دي الحالتين اللي بتقابلنا:": "Your screen is not Samsung or LG? These are the two cases we see:",
+    "أندرويد TV أو جوجل TV أو Fire TV:": "Android TV, Google TV or Fire TV:",
+    "Roku أو أي نظام مش أندرويد ومش webOS": "Roku or any system that is not Android and not webOS",
+    "مش متأكد من شاشتك؟": "Not sure about your screen?",
+    "اتنسخ ✓": "Copied ✓",
+    "لا توجد قنوات محفوظة": "No saved channels",
+    "لا توجد قنوات في المفضلة بعد": "No favorites yet",
+    "دوس على القلب في أي قناة وهيظهر هنا.": "Tap the heart on any channel and it appears here.",
+    "افتح القنوات": "Open channels",
+    "تعذّر جلب القائمة من السيرفر.": "Could not get the list from the server.",
+    "إعادة المحاولة": "Retry",
+    "السيرفر": "Server",
+    "باقي": "Rest",
+    "ينتهي في": "Ends on",
+    "عام": "General",
+    "اللغة والحساب والرقابة": "Language, account and parental control",
+    "التشغيل": "Playback",
+    "الصورة والترجمة والريموت": "Picture, subtitles and remote",
+    "الصورة والصوت": "Picture and sound",
+    "الأقسام الظاهرة والشكل": "Visible sections and layout",
+    "القوايم": "Playlists",
+    "القنوات والدليل والكتالوج": "Channels, guide and catalogue",
+    "الشبكة والبيانات": "Network and data",
+    "الاتصال والنسخ والفحص": "Connection, copy and check",
+    "عن التطبيق": "About",
+    "الإصدار والمساعدة": "Version and help",
+    "أقسام إضافية": "Extra sections",
+    "الجدول والمفضلة والراديو والعبادات": "Guide, favorites, radio and worship",
+    "حسابي": "My account",
+    "الاشتراك والمزوّد والأرقام": "Subscription, provider and numbers",
+    "حفظ": "Save",
+    "قنوات": "Channels",
+    "إعدادات الحساب": "Account settings",
+    "تعذّر قراءة حالة الاشتراك": "Could not read the subscription status",
+    "آخر تحديث": "Last update",
+    "حساب المزوّد": "Provider account",
+    "اسم المستخدم": "Username",
+    "حالة الحساب": "Account status",
+    "تاريخ الانتهاء": "Expiry date",
+    "تاريخ الإنشاء": "Created on",
+    "حساب تجريبي": "Trial account",
+    "لأ": "No",
+    "آخر قناة": "Last channel",
+    "افتح": "Open",
+    "كل القنوات": "All channels",
+    "شبكة": "Grid",
+    "صغير": "Small",
+    "وسط": "Medium",
+    "كبير": "Large",
+    "بعد كده": "Later",
+    "الكل": "All",
+    "مساء الخير": "Good evening",
+    "الفجر": "Dawn",
+    "الشروق": "Sunrise",
+    "الظهر": "Noon",
+    "العصر": "Afternoon",
+    "المغرب": "Sunset",
+    "العشاء": "Night",
+    "جارٍ التحميل…": "Loading…",
+    "قنوات مباشرة": "Live channels",
+    "عرض": "View",
+    "جارٍ تحديث المحتوى": "Refreshing content",
+    "متابعة بدون انتظار": "Continue without waiting",
+    "ترتيب": "Sort",
+    "الأحدث": "Newest",
+    "الأبجدي": "A–Z",
+    "التقييم": "Rating",
+    "النسخة والمالك والتواصل": "Version, owner and contact",
+    "تواصل واتساب": "WhatsApp",
+    "اتصال": "Call",
+    "تحديث التطبيق": "Update the app",
+    "سجل الخروج": "Close log",
+    "ليه التطبيق بيتقفل على جهازك": "Why the app closes on your device",
+    "الأشخاص المسموح لهم": "Allowed people",
+    "كل شخص يفتح بشفرة الدخول الخاصة به": "Each person opens with their own access code",
+    "المالك": "Owner",
+    "حذف": "Delete",
+    "سارة": "Sara",
+    "أضف شخص": "Add a person",
+    "قوائم التشغيل": "Playlists",
+    "القوائم واللغة وبداية التشغيل": "Playlists, language and startup",
+    "إضافة أو تبديل أو حذف قائمة": "Add, switch or delete a playlist",
+    "إعادة تحميل القائمة": "Reload the playlist",
+    "تحديث القنوات والأفلام من السيرفر": "Refresh channels and movies from the server",
+    "البدء بـ": "Start with",
+    "اللغة": "Language",
+    "لغة واجهة التطبيق": "App interface language",
+    "العربية": "Arabic",
+    "إظهار الرئيسية": "Show Home",
+    "الشاشة الرئيسية تبان في القائمة": "Home appears in the menu",
+    "عناصر «أضيف حديثًا»": "\"Recently added\" items",
+    "كل شخص بكود خاص": "Each person with their own code",
+    "القوائم وبداية التشغيل": "Playlists and startup",
+    "الرقابة الأبوية": "Parental control",
+    "القفل وكلمة السر": "Lock and password",
+    "الاسم والاشتراك": "Name and subscription",
+    "إضافة قائمة وتبديلها": "Add and switch playlists",
+    "من يستطيع المشاهدة": "Who can watch",
+    "ربط الشاشة والموبايل": "Link screen and phone",
+    "الاقتران برمز": "Pair with a code",
+    "التركيب على الأجهزة": "Install on devices",
+    "الهاتف والتلفاز": "Phone and TV",
+    "بث الآن": "On air now",
+    "مسافة": "Space",
+    "مسح": "Clear",
+    "اكتب حرفين على الأقل.": "Type at least two letters.",
+    "مفيش دليل برامج لهذه القائمة — ضيف ملف XMLTV من الإضافة.": "No program guide for this playlist — add an XMLTV file from the add screen.",
+    "إضافة ملف دليل": "Add a guide file",
+    "قائمتك الحالية قنوات بس — ضيف قائمة فيها أفلام.": "Your playlist is channels only — add one with movies.",
+    "مفيش نت — القايمة محتاجة اتصال.": "No connection — the list needs internet.",
+    "جرّب تاني": "Try again",
+    "قائمتك مفيهاش محطات راديو.": "Your playlist has no radio stations.",
+    "مفيش دليل برامج": "No program guide",
+    "إدارة القنوات": "Manage channels",
+    "دوس على القناة تشغّلها هنا": "Tap a channel to play it here",
+    "‹ السابق": "‹ Previous",
+    "التالي ›": "Next ›",
+    "أخبار": "News",
+    "رياضة": "Sports",
+    "كل الأفلام": "All movies",
+    "سنة الإنتاج": "Year",
+    "دليل البرامج": "TV guide",
+    "يعمل الآن من:": "Playing now from:",
+    "بروفايل أطفال": "Kids profile",
+    "اقفله بكود عشان العيال مايخرجوش منه": "Lock it with a code so the kids can't leave it",
+    "نسخة البناء": "build",
+    "قائمة M3U — مفيش تاريخ اشتراك": "M3U playlist — no subscription date",
+    "اسم البروفايل": "Profile name",
+    "أ": "A",
+    "م": "PM",
+    "ص": "AM",
+    "٠": "0",
+    "ابحث في القنوات": "Search channels",
+    "ابحث باسم القائمة أو السيرفر": "Search playlists or servers",
+    "شكل العرض: شبكة": "Layout: grid",
+    "شكل العرض: قائمة": "Layout: list",
+    "حجم الأسماء": "Name size",
+    "القناة السابقة": "Previous channel",
+    "القناة التالية": "Next channel",
+    "إيقاف مؤقت": "Pause",
+    "تشغيل": "Play",
+    "Yasin Play · نسخة البناء": "Yasin Play · build",
+    "تعديل": "Edit",
+    "إغلاق": "Close",
+    "بحث": "Search",
+    "القائمة": "Menu",
+    "جارٍ قراءة حالة الاشتراك…": "Reading subscription status…",
+    "السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.": "The server isn't responding right now. Try again in a bit.",
   };
   function L(ar, en) { return (window.__ayLang === 'en') ? (en || EN_OF[String(ar || '').trim()] || ar) : ar; }
+  /* ترجمة الواجهة: ماشية على كل نود نص في الصفحة، مش على سيلكتور محدود */
+  var RE_CNT = [
+    [/^(\d+)\s*قنوات$/, '$1 channels'],
+    [/^(\d+)\s*قناة$/, '$1 channels'],
+    [/^(\d+)\s*محطات$/, '$1 stations'],
+    [/^(\d+)\s*محطة$/, '$1 stations'],
+    [/^(\d+)\s*خيارات$/, '$1 options'],
+    [/^(\d+)\s*خيار$/, '$1 option'],
+    [/^(\d+)\s*أفلام$/, '$1 movies'],
+    [/^(\d+)\s*فيلم$/, '$1 movies'],
+    [/^(\d+)\s*مسلسلات$/, '$1 series'],
+    [/^(\d+)\s*مسلسل$/, '$1 series'],
+    [/^(\d+)\s*شاشات$/, '$1 screens'],
+    [/^(\d+)\s*شخص$/, '$1 people'],
+    [/^(\d+)\s*نتيجة$/, '$1 results']
+  ];
+  var AR_D = '٠١٢٣٤٥٦٧٨٩';
+  var MONTHS = { 'يناير':'Jan','فبراير':'Feb','مارس':'Mar','أبريل':'Apr','مايو':'May','يونيو':'Jun','يوليو':'Jul','أغسطس':'Aug','سبتمبر':'Sep','أكتوبر':'Oct','نوفمبر':'Nov','ديسمبر':'Dec' };
+  var DAYS = { 'الأحد':'Sunday','الاثنين':'Monday','الثلاثاء':'Tuesday','الأربعاء':'Wednesday','الخميس':'Thursday','الجمعة':'Friday','السبت':'Saturday' };
+  var MON = 'يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر';
+  var DAYN = 'الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت';
+  var RE_DATE = [
+    [new RegExp('^(' + DAYN + ')\\s+(\\d{1,2})\\s+(' + MON + ')$'), function (m, d, n, mo) { return DAYS[d] + ' ' + n + ' ' + MONTHS[mo]; }],
+    [new RegExp('^(\\d{1,2})\\s+(' + MON + ')$'), function (m, n, mo) { return n + ' ' + MONTHS[mo]; }],
+    [new RegExp('^(' + DAYN + ')$'), function (m, d) { return DAYS[d]; }],
+    [/^(\d{1,2}):(\d{2})\s*([صم])$/, function (m, h, mi, ap) { return h + ':' + mi + ' ' + (ap === 'م' ? 'PM' : 'AM'); }]
+  ];
+
+  function latDigits(s) {
+    var o = '', i, c;
+    for (i = 0; i < s.length; i++) { c = s.charAt(i); var k = AR_D.indexOf(c); o += (k >= 0 ? String(k) : c); }
+    return o;
+  }
+  function trOf(key) {
+    var t = EN_OF[key];
+    if (t) return t;
+    var k = latDigits(key), i;
+    for (i = 0; i < RE_DATE.length; i++) {
+      if (RE_DATE[i][0].test(k)) return k.replace(RE_DATE[i][0], RE_DATE[i][1]);
+    }
+    for (i = 0; i < RE_CNT.length; i++) {
+      if (RE_CNT[i][0].test(k)) return k.replace(RE_CNT[i][0], RE_CNT[i][1]);
+    }
+    return '';
+  }
+  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, VIDEO: 1, AUDIO: 1, CANVAS: 1, SVG: 1, IFRAME: 1 };
+  function skipNode(n) {
+    var p = n.parentElement;
+    if (!p) return true;
+    if (SKIP_TAGS[p.tagName]) return true;
+    if (p.closest && p.closest('[data-no-i18n]')) return true;
+    return false;
+  }
   function applyText() {
     var en = window.__ayLang === 'en';
-    var sel = 'h1, .lv-title, .page-title, .sh-title, .dock-item span, .drawer-item span, .dw-l,' +
-      ' button, .chip, .tab, .seg-item, .g-chip, .cat-chip, label, .lbl, .sec-title,' +
-      ' input[placeholder], textarea[placeholder], .pill, .top-btn, .g-pause';
-    var els;
-    try { els = document.querySelectorAll(sel); } catch (e) { return; }
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      /* نص فيه أرقام بيتساب: العدّادات والأسماء متولّدة، وترجمتها بتكسرها */
-      if (!el.getAttribute('data-ar')) el.setAttribute('data-ar', el.textContent);
-      var ar = el.getAttribute('data-ar') || '';
-      if (/[0-9٠-٩]/.test(ar)) continue;
-      var tr = EN_OF[String(ar).trim()];
-      if (en && tr) el.textContent = tr;
-      else if (!en) el.textContent = ar;
-      /* نفس الجدول للـplaceholder */
-      var ph = el.getAttribute('data-ph-ar');
-      if (el.hasAttribute('placeholder')) {
-        if (!ph) { ph = el.getAttribute('placeholder'); el.setAttribute('data-ph-ar', ph); }
-        var trp = EN_OF[String(ph).trim()];
-        if (en && trp) el.setAttribute('placeholder', trp);
-        else if (!en && ph) el.setAttribute('placeholder', ph);
+    if (!document.body) return;
+    /* 1) البلاسهولدر والـaria والـtitle */
+    var at;
+    try { at = document.querySelectorAll('[placeholder],[aria-label],[title]'); } catch (e) { at = []; }
+    for (var i = 0; i < at.length; i++) {
+      var el = at[i], a;
+      var phs = [['placeholder', 'data-ph-ar'], ['aria-label', 'data-aria-ar'], ['title', 'data-title-ar']];
+      for (a = 0; a < phs.length; a++) {
+        var attr = phs[a][0], store = phs[a][1];
+        if (!el.hasAttribute(attr)) continue;
+        var orig = el.getAttribute(store);
+        if (orig === null) { orig = el.getAttribute(attr) || ''; el.setAttribute(store, orig); }
+        if (!/[\u0600-\u06FF]/.test(orig)) continue;
+        var tt = trOf(orig.trim());
+        if (en) { if (tt) el.setAttribute(attr, tt); }
+        else if (el.getAttribute(attr) !== orig) el.setAttribute(attr, orig);
+      }
+    }
+    /* 2) نودات النص */
+    var w, list = [];
+    try { w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null); } catch (e) { return; }
+    var n;
+    while ((n = w.nextNode())) list.push(n);
+    for (var j = 0; j < list.length; j++) {
+      var node = list[j];
+      if (skipNode(node)) continue;
+      var cur = node.nodeValue;
+      if (node.__ar === undefined) {
+        if (!/[\u0600-\u06FF]/.test(cur || '')) continue;
+        node.__ar = cur;
+      }
+      var src = node.__ar;
+      var key = String(src).trim();
+      if (!key) continue;
+      var tr = trOf(key);
+      if (en) {
+        if (tr) { var nv = String(src).replace(key, tr); if (cur !== nv) node.nodeValue = nv; }
+      } else if (cur !== src) {
+        node.nodeValue = src;
       }
     }
   }
@@ -136,7 +410,7 @@
           _inText = false;
         }, 120);
       });
-      mo.observe(document.body, { childList: true, subtree: true, characterData: false });
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     } catch (e) {}
   }
   window.AYL = L;

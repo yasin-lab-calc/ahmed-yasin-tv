@@ -520,3 +520,20 @@ textarea:focus {
   }
   .drawer:hover .drawer-item svg, .drawer:focus-within .drawer-item svg { margin-inline-end: 12px; }
 }
+
+/* الساعة والتاريخ بالإنجليزي أطول من العربي: سطر واحد وخط أصغر شوية */
+.top-clock, .top-clock b, .top-clock i { white-space: nowrap; }
+body.is-en .top-clock b { font-size: 13px; letter-spacing: 0; }
+body.is-en .top-clock i { font-size: 8px; }
+body.is-en .top-clock { flex: 0 0 auto; }
+body.is-en .top-clock b { font-size: 12px; }
+
+/* هيدر الإنجليزي أعرض من العربي: بنوفر المساحة من الفراغات والساعة والتاريخ */
+body.is-en .top-end { gap: 4px; }
+body.is-en .top-clock { margin-inline-end: 4px; }
+body.is-en .top-clock b { font-size: 11px; }
+body.is-en .top-clock i { display: none; }
+body.is-en .ay-screen { max-width: 74px; padding-inline: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* الاسم في الهيدر بياخد مساحة اسم القائمة: في الإنجليزي بنحدّه */
+body.is-en .brand { max-width: 152px; overflow: hidden; }
+body.is-en .brand .brand-name, body.is-en .brand b { white-space: nowrap; }

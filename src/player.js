@@ -345,7 +345,7 @@
     return /\.m3u8(\?|$)/i.test(String(url)) || /\.ts(\?|$)/i.test(String(url));
   }
 
-  var NATIVE = false, nativeWatch = 0, bridgeRaw = '', FELLBACK = false;
+  var NATIVE = false, nativeWatch = 0, waitSpin = 0, bridgeRaw = '', FELLBACK = false;
 
   /* the URL carries the subscription's user and password; it is never shown
      or logged with them in it */
@@ -921,6 +921,15 @@
     diagSet('engine', mode === 'hls' ? 'hls.js' : mode === 'ts' ? 'mpegts.js' : 'مشغّل الشاشة');
     diagSet('note', 'المرحلة: ' + (mode === 'hls' ? 'hls.js' : mode === 'ts' ? 'ts' : 'مشغّل الشاشة'));
     if (STG_I > 0) stallSay('بنجرّب طريقة تانية…');
+    else {
+      /* المرحلة الأولى: ١.٥ ثانية من غير أول فريم = «جارٍ التشغيل…»،
+         وبعدها بتتشال لوحدها أول ما الصورة تتحرك (watchStall) */
+      setTimeout(function () {
+        if (tok !== stgToken || LEAVING || state.playing) return;
+        if (document.querySelector('.play-err') || document.querySelector('.play-wait')) return;
+        stallSay('جارٍ التشغيل…');
+      }, 1500);
+    }
     var url = String(q.src || '');
     /* فشل المرحلة: قبل ما نغيّر المرحلة (أو نطلع كارت) بنجرّب **نفس العنوان**
        على المشغّل الأصلي من نفس الثانية. المقيس إن تغيير المرحلة لـts كان
@@ -1901,8 +1910,9 @@
               return;
             }
           }
-          /* one Arabic sentence, never the engine's own words */
-          showPlayErr(failTitle(), '');
+          /* one Arabic sentence, never the engine's own words — plus the
+             reason the engine actually gave, in Arabic */
+          showPlayErr(failTitle(), hlsReason(data));
         });
         hlsEngine.attachMedia(vid);
         hlsEngine.on(window.Hls.Events.MEDIA_ATTACHED, function () {
@@ -2064,6 +2074,16 @@
      thing that ever appears. */
   function showWaiting() {
     clearTimeout(nativeWatch);
+    /* ١.٥ ثانية من غير أول فريم: «جارٍ التشغيل…» بدل شاشة سودة ساكتة */
+    clearTimeout(waitSpin);
+    waitSpin = setTimeout(function () {
+      if (document.querySelector('.play-err') || state.playing) return;
+      if (document.querySelector('.play-wait')) return;
+      var w = document.createElement('div');
+      w.className = 'play-wait';
+      w.innerHTML = '<b>جارٍ التشغيل…</b><span>بنستنى أول فريم من القناة.</span>';
+      document.body.appendChild(w);
+    }, 1500);
     nativeWatch = setTimeout(function () {
       /* اللايف: قبل أي حكم — لو لسه فيه عنوان تاني، سلّمه من غير كارت */
       if (q.live && QI < QUEUE.length) { HANDOFFS = 0; NATIVE = false; tryNext(); return; }
@@ -2076,6 +2096,7 @@
     }, 12000);
   }
   function hideWaiting() {
+    clearTimeout(waitSpin);
     var w = document.querySelector('.play-wait');
     if (w && w.parentNode) w.parentNode.removeChild(w);
     clearTimeout(nativeWatch);
@@ -2179,7 +2200,23 @@
       more.hidden = !more.hidden;
       moreBtn.textContent = more.hidden ? 'تفاصيل' : 'إخفاء التفاصيل';
     };
-    d.appendChild(retry); d.appendChild(moreBtn); if (inapp) d.appendChild(inapp);
+    /* المشغّل الخارجي: على الويب بس، لأن الجسر على أندرويد مش بيعرض مشغّل
+       برّه التطبيق. الزر بيفتح نفس رابط البث في تاب جديد — لو المتصفح منعه
+       الزر بيقول كده بدل ما يفضل ساكت */
+    var ext = null;
+    if (!hasBridge()) {
+      ext = document.createElement('button');
+      ext.type = 'button'; ext.className = 'pe-btn pe-ghost'; ext.textContent = 'افتح في مشغل تاني';
+      ext.onclick = function () {
+        var u = String(attempt.url || q.src || '');
+        var w2 = null;
+        try { w2 = window.open(u, '_blank', 'noopener'); } catch (eO) { w2 = null; }
+        if (!w2) ext.textContent = 'المتصفح منع الفتح';
+      };
+    }
+    d.appendChild(retry); d.appendChild(low); d.appendChild(moreBtn);
+    if (inapp) d.appendChild(inapp);
+    if (ext) d.appendChild(ext);
     document.body.appendChild(d);
   }
 
@@ -2271,6 +2308,21 @@
       else if (/ERROR|error|فشل|خطأ/.test(String(diagBits[k] || ''))) { diagBits[k] = ''; dirty = true; }
     }
     if (dirty) diagPaint();
+  }
+
+  /* سبب فشل hls.js بلغة المستخدم: الكود الحقيقي بدل «حصل خطأ» */
+  function hlsReason(data) {
+    var det = String((data && data.details) || '');
+    var st = attempt.status ? ' (HTTP ' + attempt.status + ')' : '';
+    if (/manifestParsingError|levelParsingError|manifestIncompatibleCodecsError/i.test(det))
+      return 'اللي رجع من السيرفر مش قائمة بث صالحة — غالبًا صفحة خطأ أو رد فاضي' + st + '.';
+    if (/manifestLoadError|levelLoadError|levelLoadTimeOut|manifestLoadTimeOut/i.test(det))
+      return 'مش قادر يقرا قائمة البث من السيرفر' + st + '.';
+    if (/bufferAppendError|bufferAddCodecError|fragParsingError|fragParsingInitSegmentError/i.test(det))
+      return 'ترميز القناة مش مدعوم على الجهاز ده (صوت أو صورة) — جرّب جودة أقل.';
+    if (/mediaError/i.test(det)) return 'المشغّل الداخلي وقف على البث ده' + st + '.';
+    if (/keyLoadError|fragLoadError/i.test(det)) return 'القطعة اللي بعد كده مجتش من السيرفر' + st + '.';
+    return '';
   }
 
   function showHlsWarn() {
