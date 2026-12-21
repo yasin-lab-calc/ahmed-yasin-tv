@@ -573,7 +573,7 @@
   var watchMs = (pl && pl.type === 'm3u') ? 70000 : 9000;
   var watch = setTimeout(function () {
     if (painted) return;
-    window.AYShell.failCard('#lv-grid', window.AYShell.errText(null, 'تعذّر جلب القنوات من السيرفر.'), true);
+    window.AYShell.failCard('#lv-grid', window.AYShell.errText(null, 'مش قادر أجيب القنوات من السيرفر.'), true);
     var c = $('#lv-count');
     if (c) c.textContent = '—';
   }, watchMs);
@@ -610,7 +610,7 @@
       }
       if (err || !list || !list.length) {
         clearTimeout(watch);
-        window.AYShell.failCard('#lv-grid', window.AYShell.errText(err, 'تعذّر جلب القنوات من السيرفر.'), true);
+        window.AYShell.failCard('#lv-grid', window.AYShell.errText(err, 'مش قادر أجيب القنوات من السيرفر.'), true);
         $('#lv-count').textContent = '—';
         return;
       }

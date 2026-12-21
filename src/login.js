@@ -58,10 +58,10 @@
       eTv: 'رمز التلفاز 9 حروف',
       eSelf: 'هذا رمز هذا الجهاز.',
       ePair: 'الربط بين تلفازين يحتاج سيرفر الربط.',
-      connecting: 'جارٍ الاتصال بالسيرفر…',
+      connecting: 'بنتصل بالسيرفر…',
       ok: 'تم. حُفظت القائمة على الجهاز.',
       eAuth: 'بيانات الدخول غير صحيحة. تحقّق من السيرفر واسم المستخدم وكلمة المرور.',
-      eNet: 'لا يوجد اتصال بالسيرفر. تحقّق من الرابط والشبكة.',
+      eNet: 'مفيش اتصال بالسيرفر. اتأكد من الرابط والشبكة.',
       eM3uEmpty: 'لم يُرجع الرابط أي قنوات.',
       note: 'تُحفظ بياناتك على جهازك، ولا تُرسل إلا إلى سيرفرك.',
       brandLine: 'مشغّل IPTV ببيانات اشتراكك على جميع أجهزتك.',
@@ -353,12 +353,12 @@
       return;
     }
     out.className = 'x-test is-busy';
-    out.textContent = 'جارٍ الاختبار…';
+    out.textContent = 'بنختبر…';
     var url = host + '/player_api.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass);
     req(url, function (err, body) {
       if (err) {
         out.className = 'x-test is-err';
-        out.textContent = err.status ? 'فشل — السيرفر رد ' + err.status : 'فشل — لا يوجد رد من السيرفر';
+        out.textContent = err.status ? 'فشل — السيرفر رد ' + err.status : 'فشل — مفيش رد من السيرفر';
         return;
       }
       var j = null;

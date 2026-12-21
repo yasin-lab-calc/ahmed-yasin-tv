@@ -42,7 +42,7 @@
   }
 
   if (!Q || !Q.surahs || !Q.surahs.length) {
-    $('#q-body').innerHTML = '<p class="q-empty">تعذّر فتح نص المصحف داخل هذه النسخة.</p>';
+    $('#q-body').innerHTML = '<p class="q-empty">مش قادر أفتح نص المصحف في النسخة دي.</p>';
     return;
   }
 

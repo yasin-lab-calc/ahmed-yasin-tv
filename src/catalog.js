@@ -407,7 +407,7 @@
     if (g1) g1.hidden = false;
     if (!list.length) {
       winClear();
-      $('#cat-grid').innerHTML = '<p class="cat-empty">لا يوجد شيء في هذا القسم.</p>';
+      $('#cat-grid').innerHTML = '<p class="cat-empty">مفيش حاجة في القسم ده.</p>';
     } else {
       winSet(list);
     }
@@ -814,7 +814,7 @@
           var _b1 = document.querySelector('#cat-grid .load-retry');
           if (_b1) { _b1.textContent = 'جرّب تاني'; _b1.onclick = function () { location.reload(); }; }
         }
-      } else if (window.AYShell.failCard('#cat-grid', window.AYShell.errText(err, 'تعذّر جلب القائمة من السيرفر.'))) {
+      } else if (window.AYShell.failCard('#cat-grid', window.AYShell.errText(err, 'مش قادر أجيب القائمة من السيرفر.'))) {
         $('#cat-count').textContent = '٠';
       }
     }

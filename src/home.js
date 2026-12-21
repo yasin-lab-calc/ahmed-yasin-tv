@@ -358,7 +358,7 @@
         document.body.setAttribute('data-loaded', '1');
         document.body.setAttribute('data-count', '0');
         if (window.AYShell && window.AYShell.failCard && err) {
-          window.AYShell.failCard('#rows', window.AYShell.errText(err, 'تعذّر قراءة قائمة القنوات.'));
+          window.AYShell.failCard('#rows', window.AYShell.errText(err, 'مش قادر أقرا قائمة القنوات.'));
         }
         return;
       }
@@ -577,7 +577,7 @@
       var n = document.createElement('p');
       n.id = 'stale-note';
       n.className = 'stale-note';
-      n.textContent = 'تُعرض نسخة محفوظة من القائمة. تعذّر تحديثها الآن.';
+      n.textContent = 'تُعرض نسخة محفوظة من القائمة. مش قادر أحدّثها دلوقتي.';
       var rows = document.getElementById('rows');
       if (rows && rows.parentNode) rows.parentNode.insertBefore(n, rows);
     }
@@ -607,14 +607,14 @@
       if (updEl) updEl.hidden = true;
       if (!rowsEl) return;
       stopHeroSkeleton();
-      var msg = (window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'تعذّر تحميل المحتوى.';
+      var msg = (window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'مش قادر أحمّل المحتوى.';
       rowsEl.innerHTML = '<div class="load-box">' +
         '<p class="load-card">' + msg + '</p>' +
         '<button class="load-retry" type="button" id="btn-retry">إعادة المحاولة</button></div>';
       var b = document.getElementById('btn-retry');
       if (b) b.onclick = function () {
         rowsEl.innerHTML = '';
-        if (hm) hm.textContent = 'جارٍ التحميل…';
+        if (hm) hm.textContent = 'بنحمّل…';
         document.body.removeAttribute('data-failed');
         buildShell();
         load();

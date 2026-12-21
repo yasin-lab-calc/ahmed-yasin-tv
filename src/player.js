@@ -925,12 +925,12 @@
     diagSet('note', 'المرحلة: ' + (mode === 'hls' ? 'hls.js' : mode === 'ts' ? 'ts' : 'مشغّل الشاشة'));
     if (STG_I > 0) stallSay('بنجرّب طريقة تانية…');
     else {
-      /* المرحلة الأولى: ١.٥ ثانية من غير أول فريم = «جارٍ التشغيل…»،
+      /* المرحلة الأولى: ١.٥ ثانية من غير أول فريم = «بنشغّل…»،
          وبعدها بتتشال لوحدها أول ما الصورة تتحرك (watchStall) */
       setTimeout(function () {
         if (tok !== stgToken || LEAVING || state.playing) return;
         if (document.querySelector('.play-err') || document.querySelector('.play-wait')) return;
-        stallSay('جارٍ التشغيل…');
+        stallSay('بنشغّل…');
       }, 1500);
     }
     var url = String(q.src || '');
@@ -1374,7 +1374,7 @@
       var seg = String(TRIED[i].u || '').split('?')[0].split('/').pop() || '—';
       lines += '<span class="pe-att">' + plainWhy(TRIED[i].why) + '</span>';
     }
-    showPlayErr(triedLine(TRIED.length), lines || 'لا يوجد عنوان لهذا العمل.');
+    showPlayErr(triedLine(TRIED.length), lines || 'مفيش عنوان للعمل ده.');
   }
 
   /* الفيلم/الحلقة: لو مفيش صورة بعد ٨ ثواني، كارت خطأ بسبب واضح بدل الانتظار
@@ -1709,20 +1709,20 @@
           var ec2 = [];
           try { ec2 = window.AYData.epCandidates(pl0, rec); } catch (e) { ec2 = []; }
           if (ec2.length) startQueue(ec2[0]);
-          else showPlayErr('لا يوجد رابط تشغيل لهذه الحلقة', 'البانل ما رجّعش عنوانًا للحلقة <bdi dir="ltr">' + String(q.id) + '</bdi>.');
+          else showPlayErr('مفيش رابط تشغيل للحلقة دي', 'البانل ما رجّعش عنوانًا للحلقة <bdi dir="ltr">' + String(q.id) + '</bdi>.');
         });
         return;
       }
       var ec = [];
       try { ec = window.AYData.epCandidates(pl0, { id: q.id, container_extension: q.ext || '' }); } catch (e) { ec = []; }
       if (ec.length) { startQueue(ec[0]); }
-      else showPlayErr('لا يوجد رابط تشغيل لهذه الحلقة', 'البانل ما رجّعش عنوانًا للحلقة <bdi dir="ltr">' + String(q.id) + '</bdi>.');
+      else showPlayErr('مفيش رابط تشغيل للحلقة دي', 'البانل ما رجّعش عنوانًا للحلقة <bdi dir="ltr">' + String(q.id) + '</bdi>.');
     } else if (q.id && pl0 && window.AYData && window.AYData.vodById) {
       diagSet('engine', 'جارٍ بناء العنوان');
       showWaiting();
       window.AYData.vodById(pl0, q.id, function (url, it) {
         if (!url) {
-          showPlayErr('لا يوجد رابط تشغيل لهذا العمل', 'البانل ما رجّعش عنوانًا للفيلم <bdi dir="ltr">' + String(q.id) + '</bdi>.');
+          showPlayErr('مفيش رابط تشغيل للعمل ده', 'البانل ما رجّعش عنوانًا للفيلم <bdi dir="ltr">' + String(q.id) + '</bdi>.');
           return;
         }
         q.src = url;
@@ -1731,7 +1731,7 @@
       });
     } else {
       /* no address and no id: say it instead of drawing a clock over the poster */
-      showPlayErr('لا يوجد رابط تشغيل لهذا العمل', 'الصفحة وصلت بلا عنوان بث.');
+      showPlayErr('مفيش رابط تشغيل للعمل ده', 'الصفحة وصلت بلا عنوان بث.');
     }
   }
 
@@ -2079,14 +2079,14 @@
      thing that ever appears. */
   function showWaiting() {
     clearTimeout(nativeWatch);
-    /* ١.٥ ثانية من غير أول فريم: «جارٍ التشغيل…» بدل شاشة سودة ساكتة */
+    /* ١.٥ ثانية من غير أول فريم: «بنشغّل…» بدل شاشة سودة ساكتة */
     clearTimeout(waitSpin);
     waitSpin = setTimeout(function () {
       if (document.querySelector('.play-err') || state.playing) return;
       if (document.querySelector('.play-wait')) return;
       var w = document.createElement('div');
       w.className = 'play-wait';
-      w.innerHTML = '<b>جارٍ التشغيل…</b><span>بنستنى أول فريم من القناة.</span>';
+      w.innerHTML = '<b>بنشغّل…</b><span>بنستنى أول فريم من القناة.</span>';
       document.body.appendChild(w);
     }, 1500);
     nativeWatch = setTimeout(function () {

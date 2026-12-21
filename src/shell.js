@@ -158,7 +158,7 @@
     "لا توجد قنوات في المفضلة بعد": "No favorites yet",
     "دوس على القلب في أي قناة وهيظهر هنا.": "Tap the heart on any channel and it appears here.",
     "افتح القنوات": "Open channels",
-    "تعذّر جلب القائمة من السيرفر.": "Could not get the list from the server.",
+    "مش قادر أجيب القائمة من السيرفر.": "Could not get the list from the server.",
     "إعادة المحاولة": "Retry",
     "السيرفر": "Server",
     "باقي": "Rest",
@@ -182,7 +182,7 @@
     "حفظ": "Save",
     "قنوات": "Channels",
     "إعدادات الحساب": "Account settings",
-    "تعذّر قراءة حالة الاشتراك": "Could not read the subscription status",
+    "مش قادر أقرا حالة الاشتراك": "Could not read the subscription status",
     "آخر تحديث": "Last update",
     "حساب المزوّد": "Provider account",
     "اسم المستخدم": "Username",
@@ -207,10 +207,10 @@
     "العصر": "Afternoon",
     "المغرب": "Sunset",
     "العشاء": "Night",
-    "جارٍ التحميل…": "Loading…",
+    "بنحمّل…": "Loading…",
     "قنوات مباشرة": "Live channels",
     "عرض": "View",
-    "جارٍ تحديث المحتوى": "Refreshing content",
+    "بنحدّث المحتوى": "Refreshing content",
     "متابعة بدون انتظار": "Continue without waiting",
     "ترتيب": "Sort",
     "الأحدث": "Newest",
@@ -934,7 +934,7 @@
   }
 
   function errText(err, fallback) {
-    var fb = fallback || 'تعذّر تحميل المحتوى.';
+    var fb = fallback || 'مش قادر أحمّل المحتوى.';
     if (mixedPanel()) {
       return 'سيرفرك على اتصال غير مشفّر، والمتصفح بيمنعه من صفحة آمنة. افتح التطبيق على الأندرويد، أو استخدم رابط السيرفر المشفّر.';
     }

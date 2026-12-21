@@ -525,7 +525,7 @@
      that did not answer, and it has to say so and offer the retry */
   function seasonsFailed(err) {
     var box = document.getElementById('dt-eps');
-    var msg = (window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err, 'تعذّر تحميل الحلقات.') : 'تعذّر تحميل الحلقات.';
+    var msg = (window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err, 'مش قادر أحمّل الحلقات.') : 'مش قادر أحمّل الحلقات.';
     if (box) {
       box.innerHTML = '<div class="load-box"><p class="load-card">' + msg + '</p>' +
         '<button class="load-retry" type="button" id="dt-retry">إعادة المحاولة</button></div>';

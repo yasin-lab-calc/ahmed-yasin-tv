@@ -99,7 +99,7 @@
   }
 
   function text() {
-    var d = read(), out = ['سجل الخروج — ' + (d.prev.length ? d.prev.length + ' جلسة' : 'لا يوجد سجل بعد')];
+    var d = read(), out = ['سجل الخروج — ' + (d.prev.length ? d.prev.length + ' جلسة' : 'مفيش سجل لسه')];
     var l = lines(), i;
     for (i = 0; i < l.length; i++) out.push(l[i]);
     return out.join('\n');

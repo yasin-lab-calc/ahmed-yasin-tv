@@ -144,7 +144,7 @@
       if (el !== me || !cur) return;
       cur.blocked = true;
       cur.failed = true;
-      if (subEl) subEl.textContent = 'تعذّر تحميل ملف الأذان';
+      if (subEl) subEl.textContent = 'مش قادر أحمّل ملف الأذان';
       if (btnEl) { btnEl.textContent = 'إيقاف'; btnEl.className = 'ab-stop'; }
     }, false);
     var pr = el.play();

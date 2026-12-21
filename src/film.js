@@ -310,12 +310,12 @@
   });
 
   function fetchInfo() {
-    if (!(window.AYData && AYData.vodInfo)) { renderError('تعذّر تحميل بيانات هذا العمل.'); return; }
+    if (!(window.AYData && AYData.vodInfo)) { renderError('مش قادر أحمّل بيانات العمل ده.'); return; }
     AYData.vodInfo(pl, id, function (err, d) {
       if (!err && d && d.info && (d.info.name || d.info.plot)) { render(d); return; }
       renderError(window.AYShell && window.AYShell.errText
-        ? window.AYShell.errText(err, 'تعذّر تحميل بيانات هذا العمل من السيرفر.')
-        : 'تعذّر تحميل بيانات هذا العمل من السيرفر.');
+        ? window.AYShell.errText(err, 'مش قادر أحمّل بيانات العمل ده من السيرفر.')
+        : 'مش قادر أحمّل بيانات العمل ده من السيرفر.');
     });
   }
 

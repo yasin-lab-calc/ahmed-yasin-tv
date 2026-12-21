@@ -136,7 +136,7 @@
          سيرفرها مردّش بتقول كده وتدّي إعادة محاولة. */
       $('#rd-count').textContent = countText(0);
       if (pl && pl.type === 'm3u') emptyState(true, 'قائمتك مفيهاش محطات راديو.', 'افتح القنوات', 'live.html');
-      else emptyState(true, 'تعذّر جلب القائمة من السيرفر.', 'إعادة المحاولة', 'radio.html');
+      else emptyState(true, 'مش قادر أجيب القائمة من السيرفر.', 'إعادة المحاولة', 'radio.html');
       return;
     }
     state.all = list.filter(function (ch) { return String(ch.category_id) === RADIO_CAT; });

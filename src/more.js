@@ -152,13 +152,13 @@
 
   function render(items) {
     $('#more-title').textContent = title;
-    $('#more-count').textContent = items.length ? arNum(items.length) + ' عنوان' : 'لا يوجد شيء هنا';
+    $('#more-count').textContent = items.length ? arNum(items.length) + ' عنوان' : 'مفيش حاجة هنا';
     document.body.setAttribute('data-count', String(items.length));
     document.body.setAttribute('data-loaded', '1');
     var g = gridEl();
     if (!items.length) {
       WIN.list = []; WIN.start = -1; WIN.end = -1; WIN.srow = -1; WIN.erow = -1;
-      if (g) { g.style.paddingTop = ''; g.style.paddingBottom = ''; g.innerHTML = '<p class="cat-empty">لا يوجد شيء في هذا القسم.</p>'; }
+      if (g) { g.style.paddingTop = ''; g.style.paddingBottom = ''; g.innerHTML = '<p class="cat-empty">مفيش حاجة في القسم ده.</p>'; }
       return;
     }
     WIN.list = items;
@@ -219,7 +219,7 @@
     window.AYData.seriesCats(pl, function (e1, scats) {
       window.AYData.series(pl, function (e2, sers) {
         if (e2 || !sers || !sers.length) {
-          if (window.AYShell.failCard('#cat-grid', window.AYShell.errText(e2, 'تعذّر جلب القائمة من السيرفر.'))) {
+          if (window.AYShell.failCard('#cat-grid', window.AYShell.errText(e2, 'مش قادر أجيب القائمة من السيرفر.'))) {
             $('#more-count').textContent = '—';
           }
           return;
@@ -252,7 +252,7 @@
   window.AYData.vodByCats(pl, cats || [], null, function (err, items) {
     if (err || !items || !items.length) {
       /* never wipe a grid that is already on screen */
-      if (window.AYShell.failCard('#cat-grid', window.AYShell.errText(err, 'تعذّر جلب القائمة من السيرفر.'))) {
+      if (window.AYShell.failCard('#cat-grid', window.AYShell.errText(err, 'مش قادر أجيب القائمة من السيرفر.'))) {
         $('#more-count').textContent = '—';
       }
       return;
