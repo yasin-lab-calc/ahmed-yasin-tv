@@ -126,7 +126,7 @@
     /* «المفضلة» أول عنصر — القلب موجود في كل صف أصلاً، فده مجرد فلتر عليه */
     var favN = 0;
     for (var fk in state.fav) if (state.fav[fk]) favN++;
-    if (favN) h += '<button class="lv-cat" type="button" data-cat="fav">♥ المفضلة<b class="lv-cat-n">' + arNum(favN) + '</b></button>';
+    if (favN) h += '<button class="lv-cat" type="button" data-cat="fav">♥ ' + (uiAr() ? 'المفضلة' : 'Favourites') + '<b class="lv-cat-n">' + arNum(favN) + '</b></button>';
     for (i = 0; i < cats.length; i++) {
       var cid = String(cats[i].category_id);
       var c = n[cid] || 0;

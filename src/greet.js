@@ -125,13 +125,30 @@
      آخر أوضة. الظهر «ظهرًا» والعصر «عصرًا» والمغرب والعشاء «مساءً». */
   var AMPM_WORD = { fajr: 'صباحًا', sunrise: 'صباحًا', dhuhr: 'ظهرًا', asr: 'عصرًا',
     maghrib: 'مساءً', isha: 'مساءً' };
+  var AMPM_WORD_EN = { fajr: 'AM', sunrise: 'AM', dhuhr: 'PM', asr: 'PM',
+    maghrib: 'PM', isha: 'PM' };
+  /* وضع الإنجليزي: السطر بيتكتب إنجليزي من الأول — التاريخ الميلادي والهجري
+     بأسماء شهور إنجليزية، والمواقيت AM/PM */
+  var EN_WDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var EN_GMONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+  var EN_HMONTH = ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula',
+    'Jumada al-Akhira', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhul Qadah', 'Dhul Hijjah'];
+  function isEn() {
+    try { return window.__ayLang === 'en'; } catch (e) { return false; }
+  }
 
   function paint() {
     var now = new Date();
     var h = hijri(now);
-    var dateLine = WDAY[now.getDay()] + ' ' + ar(now.getDate()) + ' ' + GMONTH[now.getMonth()] +
-      (h ? ' · ' + ar(h.d) + ' ' + (HMONTH[h.m - 1] || '') + ' ' + ar(h.y) + ' هـ' : '');
-
+    var dateLine;
+    if (isEn()) {
+      dateLine = EN_WDAY[now.getDay()] + ' ' + now.getDate() + ' ' + EN_GMONTH[now.getMonth()] +
+        (h ? ' · ' + h.d + ' ' + (EN_HMONTH[h.m - 1] || '') + ' ' + h.y + ' AH' : '');
+    } else {
+      dateLine = WDAY[now.getDay()] + ' ' + ar(now.getDate()) + ' ' + GMONTH[now.getMonth()] +
+        (h ? ' · ' + ar(h.d) + ' ' + (HMONTH[h.m - 1] || '') + ' ' + ar(h.y) + ' هـ' : '');
+    }
     var pack = timesOf(now);
     var strip = '';
     if (pack) {
@@ -140,7 +157,7 @@
         var k = NAMES[i][0], v = pack.t[k];
         if (!v) continue;
         strip += '<div class="pr' + (k === nx ? ' is-next' : '') + '">' +
-          '<b>' + NAMES[i][1] + '</b><span class="pr-t"><i>' + ar(v.text) + '</i><i class="pr-ap">' + (AMPM_WORD[k] || v.ampm) + '</i></span></div>';
+          '<b>' + NAMES[i][1] + '</b><span class="pr-t"><i>' + ar(v.text) + '</i><i class="pr-ap">' + ((isEn() ? AMPM_WORD_EN[k] : AMPM_WORD[k]) || v.ampm) + '</i></span></div>';
       }
     }
 
