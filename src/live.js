@@ -238,7 +238,7 @@
     } else {
       var h = '', i;
       for (i = 0; i < shown.length; i++) h += cardHTML(shown[i], i);
-      if (list.length > shown.length) h += '<button class="lv-more" type="button" id="lv-more">عرض المزيد (' + (list.length - shown.length) + ')</button>';
+      if (list.length > shown.length) h += '<button class="lv-more" type="button" id="lv-more">' + (uiAr() ? 'عرض المزيد' : 'Show more') + ' (' + (list.length - shown.length) + ')</button>';
       grid.innerHTML = h;
       var moreBtn = document.getElementById('lv-more');
       if (moreBtn) moreBtn.onclick = function () { state.limit = (state.limit || 200) + 200; render(); };

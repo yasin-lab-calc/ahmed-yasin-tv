@@ -138,6 +138,15 @@
     try { return window.__ayLang === 'en'; } catch (e) { return false; }
   }
 
+  /* الكلمة بتتاخد من ساعة الصلاة نفسها (v.ampm من الحساب) مش من نوع الصلاة:
+     الظهر في ديسمبر 11:52 ص، وكان بيطلع PM لأن الجدول كان بيربط الظهر بـPM */
+  function prayerWord(v) {
+    var am = String(v && v.ampm) === 'ص';
+    if (isEn()) return am ? 'AM' : 'PM';
+    if (am) return 'صباحًا';
+    return (v && v.h === 12) ? 'ظهرًا' : 'مساءً';
+  }
+
   function paint() {
     var now = new Date();
     var h = hijri(now);
@@ -157,7 +166,7 @@
         var k = NAMES[i][0], v = pack.t[k];
         if (!v) continue;
         strip += '<div class="pr' + (k === nx ? ' is-next' : '') + '">' +
-          '<b>' + NAMES[i][1] + '</b><span class="pr-t"><i>' + ar(v.text) + '</i><i class="pr-ap">' + ((isEn() ? AMPM_WORD_EN[k] : AMPM_WORD[k]) || v.ampm) + '</i></span></div>';
+          '<b>' + NAMES[i][1] + '</b><span class="pr-t"><i>' + ar(v.text) + '</i><i class="pr-ap">' + prayerWord(v) + '</i></span></div>';
       }
     }
 
