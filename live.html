@@ -12,17 +12,18 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play — مباشر</title>
-<link rel="stylesheet" href="src/tokens.css?v=8589543"><link rel="stylesheet" href="src/palette-cinema.css?v=8589543">
-<link rel="stylesheet" href="src/app.css?v=8589543">
-<link rel="stylesheet" href="src/chrome.css?v=8589543">
-<link rel="stylesheet" href="src/live.css?v=8589543">
-<link rel="stylesheet" href="src/cinema.css?v=8589543"><link rel="stylesheet" href="src/cinema2.css?v=8589543"></head>
+<link rel="stylesheet" href="src/tokens.css?v=dcc5d95"><link rel="stylesheet" href="src/palette-cinema.css?v=dcc5d95">
+<link rel="stylesheet" href="src/app.css?v=dcc5d95">
+<link rel="stylesheet" href="src/chrome.css?v=dcc5d95">
+<link rel="stylesheet" href="src/live.css?v=dcc5d95">
+<link rel="stylesheet" href="src/cinema.css?v=dcc5d95"><link rel="stylesheet" href="src/cinema2.css?v=dcc5d95"></head>
 <body>
 
 <div class="app screen live" id="app">
 
   <header class="top" id="topbar">
     <div class="brand">
+      <span class="brand-logo" aria-hidden="true"><img src="logo-mark.svg" alt=""></span>
       <span class="brand-text">
         <span class="brand-name">Yasin Play</span>
         <span class="brand-sub" id="brand-sub">أحمد ياسين</span>
@@ -48,6 +49,7 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/></svg>
           <span>الجدول</span>
         </button>
+        <button class="lv-manage" id="lv-manage" type="button" aria-label="إدارة القنوات">إدارة القنوات</button>
         <button class="lv-view" id="lv-view" type="button" aria-label="شكل العرض">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
           <span>شبكة</span>
@@ -66,8 +68,9 @@
     <!-- the channel that is on right now, playing: the screen shows the
          picture first and the list under it, the way his apps do it -->
     <section class="lv-prev" id="lv-prev" hidden>
-      <div class="lp-frame" id="lp-frame">
+      <div class="lp-frame is-idle" id="lp-frame">
         <video id="lp-video" playsinline muted preload="metadata"></video>
+        <div class="lp-idle" id="lp-idle"><b id="lp-idle-name">—</b><span>دوس على القناة تشغّلها هنا</span></div>
         <span class="lp-logo" id="lp-logo"></span>
         <span class="lp-epg" id="lp-epg"></span>
         <button class="lp-pause" id="lp-pause" type="button" aria-label="إيقاف مؤقت">
@@ -75,8 +78,11 @@
         </button>
       </div>
       <div class="lp-meta">
+        <button class="lp-nav" id="lp-prev-ch" type="button" aria-label="القناة السابقة">‹ السابق</button>
+        <button class="lp-nav" id="lp-next-ch" type="button" aria-label="القناة التالية">التالي ›</button>
         <span class="lp-name" id="lp-name"></span>
         <span class="lp-now" id="lp-now"></span>
+        <span class="lp-line" id="lp-line">—</span>
         <span class="lp-clock" id="lp-clock"></span>
       </div>
       <!-- «جنب» on a wide screen leaves a tall empty column under the picture:
@@ -87,6 +93,8 @@
         <div class="lp-next" id="lp-next"></div>
       </div>
     </section>
+
+    <div class="lv-recent" id="lv-recent" hidden></div>
 
     <!-- the filter sits right above the list: typing narrows the channels
          under it as he types, without leaving the screen -->
@@ -105,24 +113,32 @@
 
 </div>
 
-<script src="src/remind.js?v=8589543"></script>
-<script src="src/kids.js?v=8589543"></script>
-<script src="src/profiles.js?v=8589543"></script>
-<script src="src/exitlog.js?v=8589543"></script>
-<script src="src/perf.js?v=8589543"></script>
-<script src="src/store.js?v=8589543"></script>
-<script src="src/m3u.js?v=8589543"></script>
-<script src="src/mac.js?v=8589543"></script>
-<script src="src/data.js?v=8589543"></script>
-<script src="src/shell.js?v=8589543"></script>
-<script src="src/lv-guide.js?v=8589543"></script>
-<script src="src/lv-prev.js?v=8589543"></script>
-<script src="src/live.js?v=8589543"></script>
-  <script src="src/mini-player.js?v=8589543"></script>
-  <script src="src/channel-lock.js?v=8589543"></script>
-  <script src="src/last-channel.js?v=8589543"></script>
-  <script src="src/update-bar.js?v=8589543"></script>
-  <script src="src/multi-entry.js?v=8589543"></script>
-  <script src="src/tv-focus.js?v=8589543"></script>
+<script src="src/remind.js?v=dcc5d95"></script>
+<script src="src/kids.js?v=dcc5d95"></script>
+<script src="src/profiles.js?v=dcc5d95"></script>
+<script src="src/exitlog.js?v=dcc5d95"></script>
+<script src="src/perf.js?v=dcc5d95"></script>
+<script src="src/store.js?v=dcc5d95"></script>
+<script src="src/m3u.js?v=dcc5d95"></script>
+<script src="src/mac.js?v=dcc5d95"></script>
+<script src="src/data.js?v=dcc5d95"></script>
+  <script src="src/logos.js?v=dcc5d95"></script>
+<script src="src/selection.js?v=dcc5d95"></script>
+<script src="src/remote.js?v=dcc5d95"></script>
+<script src="src/build-owner.js?v=dcc5d95"></script>
+<script src="src/trial.js?v=dcc5d95"></script>
+<script src="src/shell.js?v=dcc5d95"></script>
+  <script src="src/tv-keys.js?v=dcc5d95"></script>
+<script src="src/lv-guide.js?v=dcc5d95"></script>
+<script src="src/vendor/hls.min.js?v=dcc5d95"></script>
+<script src="src/lv-prev.js?v=dcc5d95"></script>
+<script src="src/manage-filter.js?v=dcc5d95"></script>
+<script src="src/live.js?v=dcc5d95"></script>
+  <script src="src/mini-player.js?v=dcc5d95"></script>
+  <script src="src/channel-lock.js?v=dcc5d95"></script>
+  <script src="src/last-channel.js?v=dcc5d95"></script>
+  <script src="src/update-bar.js?v=dcc5d95"></script>
+  <script src="src/multi-entry.js?v=dcc5d95"></script>
+  <script src="src/tv-focus.js?v=dcc5d95"></script>
 </body>
 </html>

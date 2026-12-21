@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#06101F">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Yasin Play — ريموت</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;overscroll-behavior:none}
+  body{background:#06101F;color:#EDE6D6;font-family:-apple-system,"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif;
+    padding:14px 14px 22px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .top{width:100%;display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .top b{font-size:15px}
+  .pill{font-size:11.5px;color:#93A7C4;background:#0C1A2E;border:1px solid #1B2C46;border-radius:20px;padding:6px 10px}
+  .pill.ok{color:#3FC7A4;border-color:#1E5C46}
+  .pill.err{color:#E8736B;border-color:#5C2420}
+  #codebox{display:flex;gap:8px;width:100%}
+  #code{flex:1;height:48px;border-radius:12px;border:1px solid #1B2C46;background:#0C1A2E;color:#F3D488;
+    font:800 18px/1 system-ui;letter-spacing:6px;text-align:center;direction:ltr;text-transform:uppercase;padding:0 10px}
+  #go{width:92px;height:48px;border:0;border-radius:12px;background:linear-gradient(160deg,#3B9EFF,#16C7D9);
+    color:#06101F;font:800 14px system-ui}
+  #pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:360px}
+  .k{height:74px;border-radius:16px;border:1px solid #1B2C46;background:#0C1A2E;color:#EDE6D6;
+    font:800 15px system-ui;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px}
+  .k:active{background:#16283F;border-color:#3B9EFF}
+  .k small{font-weight:600;font-size:10.5px;color:#93A7C4}
+  .k.ok{border-color:#3B9EFF;color:#8FD0FF}
+  .k.back{color:#F3D488}
+  .k.empty{visibility:hidden}
+  #keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:360px}
+  #keys .k{height:54px;font-size:13px;border-radius:14px}
+  .hint{font-size:11.5px;color:#6B85A2;text-align:center;line-height:1.7;max-width:360px}
+</style>
+</head>
+<body>
+  <div class="top">
+    <b>ريموت Yasin Play</b>
+    <span class="pill" id="st">اكتب كود التلفاز</span>
+  </div>
+  <div id="codebox">
+    <input id="code" inputmode="latin" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9" placeholder="ABCDEFGHJ">
+    <button id="go" type="button">توصيل</button>
+  </div>
+  <div id="pad">
+    <button class="k" data-k="volup">صوت +<small>VOL</small></button>
+    <button class="k" data-k="up">▲<small>فوق</small></button>
+    <button class="k" data-k="menu">قائمة<small>MENU</small></button>
+    <button class="k" data-k="left">◀<small>شمال</small></button>
+    <button class="k ok" data-k="ok">OK<small>اختيار</small></button>
+    <button class="k" data-k="right">▶<small>يمين</small></button>
+    <button class="k" data-k="voldown">صوت −<small>VOL</small></button>
+    <button class="k" data-k="down">▼<small>تحت</small></button>
+    <button class="k back" data-k="back">رجوع<small>BACK</small></button>
+  </div>
+  <div id="keys">
+    <button class="k" data-k="play">تشغيل/إيقاف</button>
+    <button class="k" data-k="home">الرئيسية</button>
+    <button class="k" data-k="mute">صامت</button>
+    <button class="k" data-k="back">رجوع</button>
+  </div>
+  <div class="hint">التلفاز والموبايل لازم يبقوا على نفس الواي فاي. أول ما الكود يتوصل، كل زرار هنا بيتنفّذ على شاشة التلفاز.</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var code = '';
+  var qs = (location.search || '').match(/[?&]code=([^&]+)/);
+  if (qs) $('code').value = decodeURIComponent(qs[1]).toUpperCase();
+  var box = $('st'), sent = 0, errs = 0, last = '';
+  function base() {
+    var b = '';
+    try {
+      var B = window.YasinPair;
+      if (B) b = (typeof B.url === 'function' ? B.url() : B.url) || '';
+    } catch (e) { b = ''; }
+    if (!b) b = location.origin + location.pathname.replace(/[^\/]*$/, '');
+    return String(b).replace(/\/+$/, '') + '/';
+  }
+  function say(cls, txt) { box.className = 'pill' + (cls ? ' ' + cls : ''); box.textContent = txt; }
+  /* النجاح مش أي رد: لازم r.ok والحقول ok في الرد — الرد الفاضي أو ok=false
+     معناه إن الزرار مابوصلش، والشاشة لازم تقول كده مش تقول «اتبعت» */
+  function connect() {
+    code = String($('code').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 9);
+    $('code').value = code;
+    if (code.length !== 9) { say('err', 'الكود ٩ حروف'); return; }
+    say('', 'بيجرّب…');
+    fetch(base() + 'remote/poll?peek=1&code=' + encodeURIComponent(code), { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        if (!j || j.ok !== true) throw new Error('رد مرفوض');
+        say('ok', 'متوصل · ' + code);
+      })
+      .catch(function (e) { say('err', 'مش متوصل: ' + (e && e.message ? e.message : 'الشبكة')); });
+  }
+  function send(k) {
+    if (!code) { say('err', 'اكتب الكود الأول'); return; }
+    last = k;
+    fetch(base() + 'remote/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code, key: k }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        if (!j || j.ok !== true) throw new Error('التلفاز رفض');
+        sent++; say('ok', 'اتبعت · ' + sent);
+      })
+      .catch(function (e) { errs++; say('err', 'الزرار مابوصلش (' + errs + '): ' + (e && e.message ? e.message : 'الشبكة')); });
+  }
+  $('go').onclick = connect;
+  $('code').oninput = function () { this.value = String(this.value).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 9); };
+  $('code').onkeydown = function (e) { if (e.key === 'Enter') connect(); };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-k]') : null;
+    if (!b) return;
+    e.preventDefault();
+    send(b.getAttribute('data-k'));
+  }, false);
+  if ($('code').value.length === 9) connect();
+})();
+</script>
+<script src="src/build-owner.js?v=dcc5d95"></script>
+<script src="src/trial.js?v=dcc5d95"></script>
+</body>
+</html>

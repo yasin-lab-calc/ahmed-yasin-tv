@@ -8,7 +8,10 @@
   var on = function (el, ev, fn) { if (el) el.addEventListener(ev, fn, false); };
 
   var pl = window.AYStore ? window.AYStore.active() : null;
-  if (!pl) { location.replace('index.html'); return; }
+  /* صفحة النسخة الاحتياطية لازم تفتح على جهاز جديد من غير حساب: ده أصل
+     الفايدة من الملف إنه يرجّع الحساب نفسه */
+  var RESTORE_OK = /st-backup\.html$/.test(String(location.pathname));
+  if (!pl && !RESTORE_OK) { location.replace('index.html'); return; }
 
   window.AYShell.init('settings');
   var arNum = window.AYShell.arNum;
@@ -52,16 +55,18 @@
 
   /* ---------- page definitions ---------- */
   var PAGES = {
-    general: { title: 'عام', sub: 'القوائم واللغة وبداية التشغيل', rows: [
+    general: { title: 'عام', sub: 'القوائم وبداية التشغيل', rows: [
       { t: 'قوائم التشغيل', s: 'إضافة أو تبديل أو حذف قائمة', ic: IC.list, type: 'go', go: 'catlist' },
       { t: 'إعادة تحميل القائمة', s: 'تحديث القنوات والأفلام من السيرفر', ic: IC.refresh, type: 'action', act: 'reload' },
       { t: 'البدء بـ', ic: IC.play, type: 'seg', k: 'startAt', v: 'home',
         opts: [{ v: 'home', l: 'الرئيسية' }, { v: 'live', l: 'مباشر' }, { v: 'films', l: 'أفلام' }, { v: 'series', l: 'مسلسلات' }] },
-      { t: 'اللغة', s: 'لغة واجهة التطبيق', ic: IC.globe, type: 'seg', k: 'lang', v: 'ar',
-        opts: [{ v: 'ar', l: 'العربية' }, { v: 'en', l: 'English' }] },
       { t: 'إظهار الرئيسية', s: 'الشاشة الرئيسية تبان في القائمة', ic: IC.home, type: 'switch', k: 'showHome', v: true },
-      { t: 'عناصر «أضيف حديثًا»', ic: IC.clock, type: 'seg', k: 'recent', v: '20',
+      { t: 'صف أضيف حديثًا', ic: IC.clock, type: 'seg', k: 'recent', v: '20',
         opts: [{ v: '7', l: '7 عناصر' }, { v: '20', l: '20 عنصرًا' }, { v: '30', l: '30 عنصرًا' }] },
+      { t: 'تحديث القوايم', s: 'كل قد إيه التطبيق يجيب القنوات والأفلام من السيرفر من جديد', ic: IC.refresh, type: 'seg', k: 'listRefreshMin', v: '30',
+        opts: [{ v: '5', l: '5 دقايق' }, { v: '15', l: '15 دقيقة' }, { v: '30', l: '30 دقيقة' }, { v: '60', l: 'ساعة' }, { v: '0', l: 'يدوي' }] },
+      { t: 'لغة الواجهة', s: 'عربي أو إنجليزي', ic: IC.globe, type: 'seg', k: 'lang', v: 'ar',
+        opts: [{ v: 'ar', l: 'عربي' }, { v: 'en', l: 'English' }] },
       { t: 'الأشخاص المسموح لهم', s: 'كل شخص بكود خاص', ic: IC.users, type: 'go', go: 'people' }
     ] },
 
@@ -70,11 +75,15 @@
          at the size he picks */
       { t: 'حجم الخط', s: 'صغير أو عادي أو كبير', ic: IC.type, type: 'seg', k: 'nameSize', v: 'm',
         opts: [{ v: 's', l: 'صغير' }, { v: 'm', l: 'عادي' }, { v: 'l', l: 'كبير' }] },
+      { t: 'عدد الأعمدة', s: 'عدد الكروت في الصف — تلقائي يعني حسب عرض الشاشة', ic: IC.grid, type: 'seg', k: 'cols', v: '0',
+        opts: [{ v: '0', l: 'تلقائي' }, { v: '2', l: '2' }, { v: '3', l: '3' }, { v: '4', l: '4' }, { v: '5', l: '5' }] },
+      { t: 'ترتيب الأقسام', s: 'طلّع ونزّل صفوف الرئيسية', ic: IC.list, type: 'order', k: 'sectionOrder' },
       { t: 'الأقسام في الشريط', s: 'إخفاء قسم من غير ما يتمسح', ic: IC.grid, type: 'go', go: 'sections' }
     ] },
 
     channels: { title: 'القنوات', sub: 'الأقسام وأرقام القنوات', rows: [
       { t: 'إخفاء القنوات المتوقفة', s: 'القنوات التي لا تبث تختفي من الشبكة', ic: IC.grid, type: 'switch', k: 'hideOff', v: false },
+      { t: 'إخفاء البالغين', s: 'أقسام +18 تختفي من القنوات والأفلام والمسلسلات', ic: IC.lock, type: 'switch', k: 'hideAdult', v: false },
       { t: 'إظهار أرقام القنوات', s: 'الرقم جنب اسم القناة وفي الجدول', ic: IC.hash, type: 'switch', k: 'showNums', v: true },
       { t: 'شكل الرقم', ic: IC.hash, type: 'seg', k: 'numFmt', v: '3',
         opts: [{ v: '3', l: '001' }, { v: '2', l: '01' }, { v: '1', l: '1' }] },
@@ -102,13 +111,16 @@
       { t: 'شغّل تلقائيًا', s: 'يبدأ التشغيل لوحده عند الفتح', ic: IC.play, type: 'switch', k: 'autoplay', v: true },
       { t: 'الجودة', s: 'أعلى أو أوطى جودة متاحة من السيرفر', ic: IC.cast, type: 'seg', k: 'quality', v: 'auto',
         opts: [{ v: 'auto', l: 'تلقائي' }, { v: 'high', l: 'عالي' }, { v: 'low', l: 'توفير' }] },
-      { t: 'طريقة عرض الصورة', ic: IC.grid, type: 'seg', k: 'aspect', v: 'fit',
+      { t: 'طريقة عرض الصورة', ic: IC.cast, type: 'seg', k: 'aspect', v: 'fit',
         opts: [{ v: 'fit', l: 'ملء' }, { v: 'stretch', l: 'تمديد' }, { v: 'orig', l: 'الأصلي' }] },
       { t: 'كمّل من مكانك', s: 'يفتكر مكان التوقف في الأفلام', ic: IC.clock, type: 'switch', k: 'resume', v: true },
       { t: 'واجهة التشغيل', s: 'طريقة جلب المشغّل للبث', ic: IC.cast, type: 'seg', k: 'streamIface', v: 'm3u8',
         opts: [{ v: 'm3u8', l: 'HLS' }, { v: 'ts', l: 'MPEGTS' }] },
-      { t: 'المشغّل الافتراضي', s: 'الأصلي أولًا ويرجع للمتصفح لو رفض، أو المتصفح على طول', ic: IC.play, type: 'seg', k: 'player', v: 'native',
-        opts: [{ v: 'native', l: 'تلقائي' }, { v: 'browser', l: 'المتصفح' }] }
+      /* على سامسونج وإل جي: مشغّل الشاشة بيفك HEVC وAC3 بالهاردوير. «تلقائي»
+         = المشغّل العادي الأول وبعده مشغّل الشاشة لو فشل؛ «مشغّل الشاشة» =
+         يبدأ بيه على التلفاز. على الموبايل الاختيار ده مالوش أثر. */
+      { t: 'مشغّل التلفاز', s: 'على سامسونج وإل جي: يجرّب مشغّل الشاشة لو المشغّل العادي فشل', ic: IC.play, type: 'seg', k: 'engine', v: 'auto',
+        opts: [{ v: 'auto', l: 'تلقائي' }, { v: 'native', l: 'مشغّل الشاشة' }] }
     ] },
 
     subs: { title: 'الترجمة', sub: 'الترجمة وحجمها ومكانها', rows: [
@@ -122,6 +134,14 @@
     ] },
 
     remote: { title: 'جهاز التحكم', sub: 'الريموت والأزرار', rows: [
+      { t: 'الريموت من الموبايل', s: 'كود من ٩ حروف — الموبايل يتحكم من نفس الواي فاي', ic: IC.globe, type: 'action', act: 'go:remote' },
+      { t: 'اختبار الريموت', s: 'اضغط أي زرار وشوف التطبيق شايفه ولا لأ', ic: IC.gear, type: 'action', act: 'remotetest' },
+      { t: 'سلوك الريموت', s: 'عادي: الأسهم بين العناصر · تلفاز: الأسهم تتنقل حتى جوه خانة الكتابة · وسائط: أزرار التشغيل توقف وتشغّل الفيديو', ic: IC.grid, type: 'seg', k: 'remoteMode', v: 'standard',
+        opts: [{ v: 'standard', l: 'عادي' }, { v: 'tv', l: 'تلفاز' }, { v: 'media', l: 'وسائط' }] },
+      { t: 'الأسهم', s: 'بتحرّك التحديد بين الأزرار الظاهرة على الشاشة', ic: IC.grid, type: 'info' },
+      { t: 'OK / Enter', s: 'بيدوس الزرار اللي عليه التحديد', ic: IC.play, type: 'info' },
+      { t: 'رجوع / Escape', s: 'يرجع خطوة لورا', ic: IC.back, type: 'info' },
+      { t: 'جوّه خانة الكتابة', s: 'الأسهم بتتحرّك جوه النص، مش بين العناصر', ic: IC.type, type: 'info' }
     ] },
 
     parental: { title: 'الرقابة الأبوية', sub: 'القفل وكلمة السر', rows: [
@@ -131,8 +151,8 @@
       { t: 'قفل القنوات', s: 'قنوات تطلب الكود قبل ما تفتح', ic: IC.lock, type: 'action', act: 'chanlock' },
     ] },
 
-    backup: { title: 'النسخ الاحتياطي', sub: 'مكان التوقف والمفضلة بيتنقلوا بالملف', rows: [
-      { t: 'تصدير النسخة', s: 'الإعدادات والمفضلة ومكان التوقف في ملف', ic: IC.save, type: 'action', act: 'export' },
+    backup: { title: 'النسخ الاحتياطي', sub: 'الحسابات والإعدادات والمفضلة بيتنقلوا في ملف واحد', rows: [
+      { t: 'تصدير النسخة', s: 'الحسابات والإعدادات والمفضلة ومكان التوقف في ملف', ic: IC.save, type: 'action', act: 'export' },
       { t: 'استعادة من ملف', s: 'بتدمج الأحدث وماترجّعش المشاهدة لورا', ic: IC.save, type: 'action', act: 'import' },
       { t: 'المزامنة بين الأجهزة', s: 'السيرفر مابيدّيش مكان التوقف، فالنقل بالملف', ic: IC.globe, type: 'info', mark: 'محلي' },
     ] },
@@ -149,34 +169,40 @@
       { t: 'معلومات الجهاز والأداء', ic: IC.info, type: 'info' },
       { t: 'فحص سرعة الاتصال', ic: IC.refresh, type: 'action', act: 'speed' },
       { t: 'فحص القنوات المباشرة', ic: IC.refresh, type: 'action', act: 'checklive' },
-      { t: 'سجل الأخطاء', ic: IC.list, type: 'go', go: 'logs' },
       { t: 'تصدير تقرير مشكلة', ic: IC.save, type: 'action', act: 'report' },
+      { t: 'حجم الكاش', s: 'أكبر حجم للملفات المؤقتة على الجهاز', ic: IC.save, type: 'seg', k: 'cacheMaxMB', v: '512',
+        opts: [{ v: '128', l: '128 م.ب' }, { v: '256', l: '256' }, { v: '512', l: '512' }, { v: '1024', l: '1 ج.ب' }, { v: '2048', l: '2 ج.ب' }] },
+      { t: 'مستوى التسجيل', s: 'تفصيلي بيسجّل كل خطوة، وده اللي بيتقرا منه التقرير', ic: IC.info, type: 'seg', k: 'logLevel', v: 'info',
+        opts: [{ v: 'info', l: 'عادي' }, { v: 'debug', l: 'تفصيلي' }] },
+      { t: 'تصدير سجل التشخيص', s: 'ملف واحد فيه السجل والإصدار والجهاز', ic: IC.save, type: 'action', act: 'exportlog' },
       { t: 'مسح الكاش', s: 'بيمسح الملفات المؤقتة بس', ic: IC.refresh, type: 'action', act: 'cache' },
       { t: 'مسح نقط المشاهدة', s: 'بيرجّع «استكمال المشاهدة» فاضي من غير ما يمسح المفضلة', ic: IC.refresh, type: 'action', act: 'clearpos' },
-      { t: 'معلومات الشبكة', ic: IC.globe, type: 'go', go: 'net' },
       { t: 'تسجيل الخروج', s: 'تبقى القوائم والمفضلة محفوظة', ic: IC.lock, type: 'action', act: 'logout', danger: true }
     ] },
 
-    wdisplay: { title: 'العرض', sub: 'خط المصحف وشكل الصفحة', rows: [
+    wdisplay: { title: 'خط المصحف', sub: 'الحجم والخط والخلفية', rows: [
       { t: 'حجم خط المصحف', ic: IC.type, type: 'seg', k: 'qFont', v: 'md',
         opts: [{ v: 'sm', l: 'صغير' }, { v: 'md', l: 'عادي' }, { v: 'lg', l: 'كبير' }] },
+      { t: 'نوع الخط', ic: IC.type, type: 'seg', k: 'qFace', v: 'o',
+        opts: [{ v: 'o', l: 'عثماني' }, { v: 'n', l: 'نسخ' }] },
       { t: 'خلفية المصحف', ic: IC.brush, type: 'seg', k: 'qBg', v: 'dark',
         opts: [{ v: 'dark', l: 'غامق' }, { v: 'sepia', l: 'بني فاتح' }] },
       { t: 'أرقام الآيات', s: 'الرقم في دايرة جوه النص', ic: IC.hash, type: 'switch', k: 'qAyahNums', v: true },
       { t: 'وضع ليلي للمصحف', ic: IC.brush, type: 'switch', k: 'qNight', v: true }
     ] },
 
-    wsound: { title: 'الصوت', sub: 'الأذان والتلاوة والتنبيه', rows: [
-      { t: 'صوت الأذان', s: 'الأذان يشتغل في وقته', ic: IC.play, type: 'switch', k: 'adhanOn', v: true },
-      { t: 'المؤذن', ic: IC.users, type: 'seg', k: 'muadhin', v: 'eg',
-        opts: [{ v: 'eg', l: 'الأذان المصري' }, { v: 'haram', l: 'الحرم' }, { v: 'aqsa', l: 'الأقصى' }] },
-      { t: 'تنبيه قبل الأذان', ic: IC.clock, type: 'seg', k: 'preAlert', v: '10',
+    /* صوت الأذان محتاج تسجيل مرخّص، ومفيش تسجيل في التطبيق. اختيار «المؤذن»
+       (المصري/الحرم/الأقصى) اتشال لأنه كان وهمي: مفيش صوت بيتغيّر بيه،
+       وadhan.js ما بيقراش الإعداد ده أصلًا. الصفحة كلها «قريبًا» بجملة واحدة. */
+    wsound: { title: 'الأذان والتلاوة', sub: 'قريبًا — صوت الأذان محتاج تسجيل مرخّص، ولحد ما يبقى عندنا واحد الإعدادات دي مش شغالة', rows: [
+      { t: 'صوت الأذان', s: 'الأذان يشتغل في وقته', ic: IC.play, type: 'switch', k: 'adhanOn', v: true, mark: 'قريبًا' },
+      { t: 'تنبيه قبل الأذان', ic: IC.clock, type: 'seg', k: 'preAlert', v: '10', mark: 'قريبًا',
         opts: [{ v: '5', l: '5 دقايق' }, { v: '10', l: '10 دقايق' }, { v: '15', l: '15 دقيقة' }, { v: '0', l: 'مقفول' }] },
-      { t: 'صوت التلاوة', s: 'يعمل داخل التطبيق حتى لو كان الجهاز صامتًا', ic: IC.play, type: 'switch', k: 'qAudio', v: true },
-      { t: 'اهتزاز مع التنبيه', ic: IC.gear, type: 'switch', k: 'vibrate', v: false }
+      { t: 'صوت التلاوة', s: 'يعمل داخل التطبيق حتى لو كان الجهاز صامتًا', ic: IC.play, type: 'switch', k: 'qAudio', v: true, mark: 'قريبًا' },
+      { t: 'اهتزاز مع التنبيه', ic: IC.gear, type: 'switch', k: 'vibrate', v: false, mark: 'قريبًا' }
     ] },
 
-    wnet: { title: 'الشبكة', sub: 'التحميل والتخزين', rows: [
+    wnet: { title: 'تحميل التلاوات', sub: 'الجودة والواي فاي والمساحة', rows: [
       { t: 'تحميل التلاوات على الجهاز', s: 'تعمل دون إنترنت بعد التحميل', ic: IC.save, type: 'switch', k: 'qDownload', v: true },
       { t: 'جودة الصوت', ic: IC.cast, type: 'seg', k: 'qQuality', v: 'mid',
         opts: [{ v: 'low', l: 'موفّر' }, { v: 'mid', l: 'متوسط' }, { v: 'high', l: 'عالي' }] },
@@ -190,12 +216,13 @@
      actually reads are live; everything else wears the same chip as an
      unfinished screen. */
   var WIRED = { vodSort: 1, showRate: 1, chSort: 1, recent: 1,
+    listRefreshMin: 1, cols: 1, sectionOrder: 1, hideAdult: 1, remoteMode: 1, cacheMaxMB: 1, logLevel: 1,
     lang: 1, autoplay: 1, quality: 1, resume: 1, subs: 1, subSize: 1, subPos: 1, subLang: 1,
     showNums: 1, numFmt: 1, hideOff: 1, streamIface: 1, aspect: 1, epgHours: 1,
-    qFont: 1, qBg: 1, qNight: 1, qAyahNums: 1,
+    qFont: 1, qFace: 1, qBg: 1, qNight: 1, qAyahNums: 1,
     startAt: 1, showHome: 1, bigNames: 1, liveBadge: 1, nameSize: 1 };
   var WIRED_ACT = { wa: 1, tel: 1, reload: 1, logout: 1, cache: 1, clearpos: 1, copyver: 1, pinlock: 1, pin: 1, kids: 1, chanlock: 1,
-    export: 1, import: 1, report: 1, speed: 1, checklive: 1, epg: 1 };
+    export: 1, import: 1, report: 1, speed: 1, checklive: 1, epg: 1, remotetest: 1, exportlog: 1 };
   function actLive(act) {
     if (!act) return false;
     if (act.indexOf('go:') === 0) return true;
@@ -224,7 +251,7 @@
     }
     var isSwitch = r.type === 'switch', isSeg = r.type === 'seg';
     var tag = (r.type === 'go' || r.type === 'action') ? 'button' : 'div';
-    var live = r.soon ? false : ((isSwitch || isSeg) ? keyLive(key) : actLive(r.act || ('go:' + r.go)));
+    var live = r.soon ? false : (r.type === 'order' ? keyLive(key) : ((isSwitch || isSeg) ? keyLive(key) : actLive(r.act || ('go:' + r.go))));
     var soon = live ? '' : ' data-soon="1"';
     h += '<' + tag + ' class="st-row' + (r.type === 'go' || r.type === 'action' ? ' is-tap' : '') +
       (r.danger ? ' is-danger' : '') + (live ? '' : ' is-soon') + '"' +
@@ -248,6 +275,8 @@
           '" type="button" data-v="' + r.opts[i].v + '">' + r.opts[i].l + '</button>';
       }
       h += '</span>';
+    } else if (r.type === 'order') {
+      h += '<span class="st-order" data-k="' + key + '"></span>';
     } else if (r.type === 'go') {
       h += '<span class="st-arrow"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>';
     }
@@ -259,13 +288,51 @@
   /* inset card, the same shape the settings index uses */
   $('#st-body').innerHTML = '<div class="st-rows-card">' + body + '</div>';
   fillVer();
+  fillOrder();
 
   /* the account line stays on every settings page, small, under the title */
-  if (pl.user) $('#st-sub').textContent = def0.sub;
+  if (pl && pl.user) $('#st-sub').textContent = def0.sub;
 
   on($('#st-back'), 'click', function () {
     if (history.length > 1) history.back(); else location.href = 'settings.html';
   });
+
+  /* اختبار الريموت: بيقول أي زرار التطبيق شايفه فعلًا. مابيغيّرش أي إعداد،
+     ومابيسجّلش حاجة — بيقيس بس. */
+  function remoteTest() {
+    var old = document.getElementById('ay-rtest');
+    if (old) { if (old.parentNode) old.parentNode.removeChild(old); return; }
+    var box = document.createElement('div');
+    box.id = 'ay-rtest';
+    box.setAttribute('role', 'dialog');
+    box.style.cssText = 'position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(4,6,10,.88);padding:20px';
+    box.innerHTML = '<div style="max-width:520px;width:100%;border-radius:18px;padding:22px;background:#12131a;' +
+      'border:1px solid rgba(255,255,255,.12);color:#fff;text-align:center">' +
+      '<div style="font-size:17px;font-weight:700;margin-bottom:6px">اختبار الريموت</div>' +
+      '<div style="font-size:12.5px;opacity:.7;margin-bottom:14px">اضغط أي زرار على الريموت</div>' +
+      '<div id="ay-rtest-key" style="font-size:26px;font-weight:800;color:#e7b44c;min-height:36px">—</div>' +
+      '<div id="ay-rtest-code" style="font-size:12px;opacity:.65;margin-top:6px">لسّه ماضغطتش</div>' +
+      '<button type="button" id="ay-rtest-x" style="margin-top:18px;height:44px;padding:0 22px;border-radius:999px;' +
+      'border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font:inherit;font-size:13px;cursor:pointer">قفل</button>' +
+      '</div>';
+    document.body.appendChild(box);
+    var NAMES = { ' ': 'مسافة', Enter: 'OK / Enter', Escape: 'رجوع / Escape', Backspace: 'رجوع / Backspace',
+      ArrowUp: 'فوق', ArrowDown: 'تحت', ArrowRight: 'يمين', ArrowLeft: 'شمال',
+      MediaPlayPause: 'تشغيل/إيقاف', AudioVolumeUp: 'صوت أعلى', AudioVolumeDown: 'صوت أقل' };
+    function close() {
+      document.removeEventListener('keydown', kd, true);
+      if (box.parentNode) box.parentNode.removeChild(box);
+    }
+    function kd(e) {
+      var k = e.key, name = NAMES[k] || (k && k.length === 1 ? 'حرف ' + k : k);
+      var a = document.getElementById('ay-rtest-key'), b = document.getElementById('ay-rtest-code');
+      if (a) a.textContent = name || '—';
+      if (b) b.textContent = 'الكود ' + (e.keyCode || e.which || 0) + (e.location === 3 ? ' · من لوحة الأرقام' : '');
+      e.preventDefault(); e.stopPropagation();
+    }
+    document.addEventListener('keydown', kd, true);
+    document.getElementById('ay-rtest-x').addEventListener('click', close);
+  }
 
   /* «إعادة تحميل القائمة»: asks the panel again and reports what came back.
      Nothing is written unless an answer actually arrived. */
@@ -398,6 +465,19 @@
   }
   /* المفضلة بتتجمع مش بتتبدّل */
   function mergeIds(cur, add) {
+    /* المفضلة نوعين: قائمة أرقام، أو خريطة {id:1}. الخريطة كانت بتتحول لقائمة
+       فاضية والاسترجاع يمسح المفضلة — النوعين ليهم دمج */
+    var ra = null, rb = null;
+    try { ra = JSON.parse(cur || 'null'); } catch (e) { ra = null; }
+    try { rb = JSON.parse(add || 'null'); } catch (e) { rb = null; }
+    if (ra && !Array.isArray(ra) && typeof ra === 'object') {
+      var o = {}, kk;
+      if (rb && typeof rb === 'object' && !Array.isArray(rb)) for (kk in rb) if (rb.hasOwnProperty(kk)) o[kk] = rb[kk];
+      for (kk in ra) if (ra.hasOwnProperty(kk)) o[kk] = ra[kk];
+      return JSON.stringify(o);
+    }
+    /* الجهاز فاضي والملف فيه خريطة: الخريطة نفسها هي النتيجة */
+    if (rb && !Array.isArray(rb) && typeof rb === 'object') return JSON.stringify(rb);
     var out = [], seen = {}, a = [], b = [], i;
     try { a = JSON.parse(cur || '[]') || []; } catch (e) { a = []; }
     try { b = JSON.parse(add || '[]') || []; } catch (e) { b = []; }
@@ -452,6 +532,20 @@
       lock: (function () { try { var l = JSON.parse(localStorage.getItem('aytv.lock.v1') || 'null'); return l ? { on: !!l.on } : null; } catch (e) { return null; } })(),
       exit: (function () { try { return (window.AYExit && window.AYExit.log) ? window.AYExit.log() : null; } catch (e) { return null; } })()
     };
+    /* رقم البناء الحقيقي من build.json وقت التشغيل — «dev» مش رقم، والتقرير
+       اللي مش عارف نسخته مش بينفع. لو الملف ماوصلش، الـstamp اللي في الملف
+       نفسه هو اللي بيفضل. */
+    loadVer(function (v) {
+      if (v) {
+        if (v.b) rep.build = v.b;
+        if (v.v) rep.version = v.v;
+        if (v.batch) rep.batch = v.batch;
+        if (v.stamp) rep.stamp = v.stamp;
+      }
+      finishReport(rep);
+    });
+  }
+  function finishReport(rep) {
     /* التنقيح: أي ظهور حرفي لليوزر أو الباسورد بيتشال من التقرير */
     var _txt = JSON.stringify(rep, null, 1);
     try {
@@ -464,8 +558,59 @@
         if (_p) _txt = _txt.split(_p).join('•••');
       }
     } catch (e) {}
-    window.AYShell.toast(dl('yasin-play-report-' + Date.now() + '.json', _txt)
-      ? 'تم تصدير التقرير' : 'التصدير مش متاح على الجهاز ده');
+    /* التقرير بيتعرض على الشاشة كنص جاهز للنسخ، وملف لو الجهاز بيرضى ينزّل.
+       قبل كده كان بيقول «تم تصدير التقرير» على جهاز ما صدّرش حاجة. */
+    showReport(_txt, 'yasin-play-report-' + Date.now() + '.json');
+  }
+
+  /* نافذة التقرير: نص التقرير ظاهر ومتحدد، وزرار نسخ وزرار حفظ ملف */
+  function showReport(text, name) {
+    var old = document.getElementById('rp-sheet');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement('div');
+    box.className = 'rp-sheet';
+    box.id = 'rp-sheet';
+    box.innerHTML = '<div class="rp-panel" role="dialog" aria-modal="true" aria-label="تقرير مشكلة">' +
+      '<div class="rp-head"><b>تقرير مشكلة</b>' +
+      '<button class="rp-x" type="button" id="rp-x" aria-label="قفل">×</button></div>' +
+      '<p class="rp-sub">فيه إصدار التطبيق ونوع الجهاز وآخر خطأ. انسخه وابعته، أو احفظه ملف.</p>' +
+      '<textarea class="rp-text" id="rp-text" readonly rows="9" spellcheck="false"></textarea>' +
+      '<div class="rp-acts">' +
+      '<button class="rp-btn is-on" type="button" id="rp-copy">انسخ التقرير</button>' +
+      '<button class="rp-btn" type="button" id="rp-save">احفظ ملف</button>' +
+      '</div></div>';
+    document.body.appendChild(box);
+    var ta = document.getElementById('rp-text');
+    ta.value = text;
+    var close = function () { if (box.parentNode) box.parentNode.removeChild(box); };
+    document.getElementById('rp-x').onclick = close;
+    box.onclick = function (e) { if (e.target === box) close(); };
+    document.getElementById('rp-copy').onclick = function () {
+      var done = function () { window.AYShell.toast('التقرير اتنسخ'); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { legacyCopy(ta, done); });
+          return;
+        }
+      } catch (e) {}
+      legacyCopy(ta, done);
+    };
+    document.getElementById('rp-save').onclick = function () {
+      window.AYShell.toast(dl(name, text) ? 'الملف نزل' : 'الحفظ مش متاح — انسخ النص');
+    };
+    /* الفتحة بتبدأ من أول التقرير (إصدار التطبيق ونوع الجهاز)، مش من آخره */
+    try { ta.scrollTop = 0; ta.setSelectionRange(0, 0); ta.focus(); ta.scrollTop = 0; } catch (e) {}
+  }
+  function legacyCopy(ta, done) {
+    try {
+      ta.removeAttribute('readonly');
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand && document.execCommand('copy');
+      ta.setAttribute('readonly', 'readonly');
+      if (ok) done();
+      else window.AYShell.toast('النص محدد — اضغط نسخ من لوحة المفاتيح');
+    } catch (e) { window.AYShell.toast('النص محدد — اضغط نسخ من لوحة المفاتيح'); }
   }
   function doSpeed() {
     var pl = window.AYStore ? window.AYStore.active() : null;
@@ -491,8 +636,93 @@
     setTimeout(function () { location.reload(); }, 700);
   }
 
+  /* ترتيب الأقسام: القايمة بتتاخد من آخر مرة الرئيسية اترسمت فيها، فالمستخدم
+     بيرتّب اللي شايفه فعلًا — مش قايمة مخترعة من الإعدادات. */
+  var ORDER = [];
+  function seenRows() {
+    try { var a = JSON.parse(localStorage.getItem('aytv.sectionOrder.seen.v1') || '[]'); return a instanceof Array ? a : []; } catch (e) { return []; }
+  }
+  function currentList() {
+    var seen = seenRows(), saved = state.sectionOrder, i, list = [];
+    if (saved instanceof Array && saved.length) {
+      for (i = 0; i < saved.length; i++) if (String(saved[i]).trim()) list.push(String(saved[i]));
+      for (i = 0; i < seen.length; i++) if (String(seen[i]).trim() && list.indexOf(String(seen[i])) < 0) list.push(String(seen[i]));
+    } else {
+      for (i = 0; i < seen.length; i++) if (String(seen[i]).trim()) list.push(String(seen[i]));
+    }
+    return list;
+  }
+  function fillOrder() {
+    var box = $('#st-body .st-order');
+    if (!box) return;
+    var list = currentList(), i;
+    ORDER = list;
+    if (!list.length) {
+      box.innerHTML = '<span class="st-ord-empty">افتح الرئيسية مرة واحدة، وبعدها الصفوف هتظهر هنا للترتيب.</span>';
+      return;
+    }
+    var h = '';
+    for (i = 0; i < list.length; i++) {
+      h += '<span class="st-ord-i"><span class="st-ord-n">' + (i + 1) + '</span>' +
+        '<span class="st-ord-t">' + list[i].replace(/[<>&]/g, '') + '</span>' +
+        '<span class="st-ord-btns">' +
+        '<button type="button" class="st-ord-b" data-d="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="طلّع">▲</button>' +
+        '<button type="button" class="st-ord-b" data-d="dn" data-i="' + i + '"' + (i === list.length - 1 ? ' disabled' : '') + ' aria-label="نزّل">▼</button>' +
+        '</span></span>';
+    }
+    box.innerHTML = h;
+    /* الزراير بتاخد مستمعها بنفسها: الترتيب مابيعتمدش على تفويض الكليك */
+    var bs = box.querySelectorAll('.st-ord-b'), q2;
+    for (q2 = 0; q2 < bs.length; q2++) {
+      (function (b2) {
+        b2.addEventListener('click', function (ev2) {
+          if (ev2 && ev2.stopPropagation) ev2.stopPropagation();
+          moveOrder(Number(b2.getAttribute('data-i')) || 0, b2.getAttribute('data-d'));
+        }, false);
+      })(bs[q2]);
+    }
+  }
+  function moveOrder(i, d) {
+    /* القايمة بتتحسب من التخزين في كل ضغطة: مفيش اعتماد على حالة محفوظة في
+       الذاكرة، فالصف اللي قدامه هو اللي بيتحرك فعلًا */
+    var list = currentList();
+    var j = d === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= list.length || i < 0 || i >= list.length) return;
+    var t = list[i]; list[i] = list[j]; list[j] = t;
+    ORDER = list.slice();
+    state.sectionOrder = list.slice();
+    save('sectionOrder', state.sectionOrder);
+    fillOrder();
+    if (window.AYShell && window.AYShell.toast) window.AYShell.toast('اتحفظ الترتيب');
+  }
+
+  /* تصدير سجل التشخيص: الشل هو اللي بيكتب الملف؛ لو مش موجود، الصفحة بتصدّر
+     نفس المحتوى من اللي معاها عشان مايبقاش فيه زرار مايعملش حاجة. */
+  function doExportLog() {
+    var N = window.AYNative || null;
+    var r = null;
+    try {
+      if (N && typeof N.exportLog === 'function') r = N.exportLog();
+      else if (N && typeof N.exportLogs === 'function') r = N.exportLogs();
+    } catch (e) { r = 'error'; }
+    if (r != null && String(r) !== '') {
+      if (window.AYShell && window.AYShell.toast) window.AYShell.toast(String(r) === '1' ? 'الشل بيصدّر ملف التشخيص' : ('الشل رد: ' + String(r)));
+      return;
+    }
+    var log = [];
+    try { log = (window.AYLog && window.AYLog.read) ? window.AYLog.read() : []; } catch (e) { log = []; }
+    var txt = JSON.stringify({ app: 'Yasin Play', kind: 'diagnostic', ts: new Date().toISOString(),
+      level: state.logLevel || 'info', cacheMaxMB: state.cacheMaxMB || '512',
+      ua: navigator.userAgent || '', lang: document.documentElement.lang || '',
+      keys: savedKeys(), log: log }, null, 1);
+    window.AYShell.toast(dl('yasin-play-log-' + Date.now() + '.json', txt) ? 'تم تصدير سجل التشخيص' : 'التصدير مش متاح على الجهاز ده');
+  }
+
   on($('#st-body'), 'click', function (e) {
     var t = e.target;
+    /* ترتيب الأقسام: ▲▼ جوه الصف */
+    var ob = t.closest ? t.closest('.st-ord-b') : null;
+    if (ob) { moveOrder(Number(ob.getAttribute('data-i')) || 0, ob.getAttribute('data-d')); return; }
     /* an unfinished control says so and changes nothing */
     var so = t;
     while (so && so !== this && !(so.getAttribute && so.getAttribute('data-soon'))) so = so.parentNode;
@@ -527,8 +757,8 @@
     if (!act) return;
     if (act.indexOf('go:') === 0) {
       var target = act.slice(3);
-      var paths = { catlist: 'settings.html', people: 'settings.html', sections: 'st-channels.html',
-        films: 'films.html', logs: 'st-advanced.html', net: 'st-advanced.html' };
+      var paths = { catlist: 'catlist.html', people: 'people.html', sections: 'st-channels.html',
+        films: 'films.html', logs: 'st-advanced.html', net: 'st-advanced.html', remote: 'remote.html' };
       location.href = paths[target] || 'settings.html';
       return;
     }
@@ -559,6 +789,8 @@
       if (window.AYShell && window.AYShell.toast) window.AYShell.toast('اتمسحت نقط المشاهدة');
       return;
     }
+    if (act === 'remotetest') { remoteTest(); return; }
+    if (act === 'exportlog') { doExportLog(); return; }
     if (act === 'copyver') { doCopyVer(); return; }
     if (act === 'export') { doExport(); return; }
     if (act === 'import') { doImport(); return; }

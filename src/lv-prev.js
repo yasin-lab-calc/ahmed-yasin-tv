@@ -8,7 +8,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var on = function (el, ev, fn) { if (el) el.addEventListener(ev, fn, false); };
 
-  var state = { ch: null, pl: null, clock: 0, epg: 0 };
+  var state = { ch: null, pl: null, clock: 0, epg: 0, hls: null, err: false };
 
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function hhmm(d) {
@@ -79,6 +79,9 @@
     if (!box || !a || !b) return;
     if (!cur && !next) { box.hidden = true; return; }
     box.hidden = false;
+    /* «شغال دلوقتي» في صف القناة اللي في المعاينة: نفس النص، مش طلب تاني */
+    var rowSlot = document.querySelector('.ch.is-prev .ch-now');
+    if (rowSlot) rowSlot.textContent = cur ? (decode(cur.r.title) + ' · ' + hhmm(new Date(cur.s)) + ' — ' + hhmm(new Date(cur.e))) : '';
     a.textContent = cur
       ? decode(cur.r.title) + ' · ' + hhmm(new Date(cur.s)) + ' — ' + hhmm(new Date(cur.e))
       : '—';
@@ -131,6 +134,12 @@
     box.hidden = false;
     paintLogo(ch);
     if (name) name.textContent = ch.name || '';
+    /* قبل الضغطة: لوجو القناة واسمها على خلفية غامقة — مش بوكس أسود فاضي،
+       ومفيش أي بث (خط البانل واحد) */
+    var idle = $('#lp-idle-name');
+    if (idle) idle.textContent = ch.name || '';
+    var fr0 = $('#lp-frame');
+    if (fr0) fr0.classList.add('is-idle');
     setEpg('');
     setPause(true);
     clock();
@@ -144,9 +153,54 @@
   function start() {
     var vid = $('#lp-video');
     if (!vid || !state.ch) return;
-    if (vid.getAttribute('src')) { var pr0 = vid.play(); if (pr0 && pr0.catch) pr0.catch(function () {}); setPause(false); return; }
+    state.err = false;
+    var fr1 = $('#lp-frame');
+    if (fr1) fr1.classList.remove('is-idle');
+    var url = '';
+    try { url = window.AYData.liveUrl(state.pl, state.ch); } catch (e) { url = ''; }
+    if (!url) return;
+    /* نفس المحرك اللي في المشغّل: كروم مابيشغّلش m3u8 لوحده، فالمعاينة
+       كانت بتفضل سودة. الرابط نفسه زي ما هو — الملف ده مش بيبني روابط */
+    var isHls = /\.m3u8(\?|$)/i.test(url);
+    var canHls = isHls && window.Hls && window.Hls.isSupported && window.Hls.isSupported();
+    if (canHls) {
+      if (state.hls && state.hls.__url === url) {
+        var p0 = vid.play(); if (p0 && p0.catch) p0.catch(function () {});
+        setPause(false); return;
+      }
+      try { if (state.hls) { state.hls.destroy(); state.hls = null; } } catch (e0) {}
+      try { vid.removeAttribute('src'); vid.load(); } catch (e1) {}
+      try {
+        var h = new window.Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
+        h.__url = url;
+        h.attachMedia(vid);
+        h.on(window.Hls.Events.MANIFEST_PARSED, function () {
+          var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
+        });
+        h.on(window.Hls.Events.ERROR, function (ev2, data) {
+          if (data && data.fatal) {
+            var code = (data.response && data.response.code) ||
+              (data.networkDetails && data.networkDetails.status) || 0;
+            state.err = true;
+            var line = $('#lp-line');
+            if (line) {
+              /* ٥٠٩ = الخط مشغول على البانل. أي كود تاني = «مش قادر يشغّل» + الكود */
+              if (code === 509) { line.textContent = 'الخط مشغول (509)'; line.className = 'lp-line is-err'; }
+              else if (code) { line.textContent = 'مش قادر يشغّل — السيرفر رد ' + code; line.className = 'lp-line is-err'; }
+              else { line.textContent = 'مش قادر يشغّل'; line.className = 'lp-line is-err'; }
+            }
+            try { h.destroy(); } catch (e3) {} state.hls = null; setPause(true);
+          }
+        });
+        h.loadSource(url);
+        state.hls = h;
+      } catch (e2) {}
+      setPause(false);
+      return;
+    }
+    if (vid.getAttribute('src') === url) { var pr0 = vid.play(); if (pr0 && pr0.catch) pr0.catch(function () {}); setPause(false); return; }
     try {
-      vid.src = window.AYData.liveUrl(state.pl, state.ch);
+      vid.src = url;
       vid.load();
       var pr = vid.play();
       if (pr && pr.catch) pr.catch(function () {});
@@ -159,7 +213,11 @@
     var vid = $('#lp-video');
     if (!vid) return;
     try { vid.pause(); } catch (e) {}
+    /* خط البانل واحد: المحرك بيتقفل مع الصورة عشان المشغل يلاقي الخط فاضي */
+    try { if (state.hls) { state.hls.destroy(); state.hls = null; } } catch (e0) {}
     try { vid.removeAttribute('src'); vid.load(); } catch (e) {}
+    var fr2 = $('#lp-frame');
+    if (fr2) fr2.classList.add('is-idle');
     setPause(true);
   }
 
@@ -182,6 +240,34 @@
     if (vid.paused) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); setPause(false); }
     else { vid.pause(); setPause(true); }
   });
+  /* التالي/السابق من جوّه المعاينة */
+  on($('#lp-prev-ch'), 'click', function () { if (window.AYLiveNav) window.AYLiveNav.step(-1); });
+  on($('#lp-next-ch'), 'click', function () { if (window.AYLiveNav) window.AYLiveNav.step(1); });
+
+  /* حالة الخط: من أحداث الفيديو نفسه، مش تخمين */
+  (function lineState() {
+    var vid = $('#lp-video'), el = $('#lp-line');
+    if (!vid || !el) return;
+    function set(t, cls) { el.textContent = t; el.className = 'lp-line' + (cls ? ' ' + cls : ''); }
+    vid.addEventListener('playing', function () { set('متصل', 'is-ok'); }, false);
+    vid.addEventListener('waiting', function () { set('بيحمّل', 'is-wait'); }, false);
+    vid.addEventListener('stalled', function () { set('بيحمّل', 'is-wait'); }, false);
+    vid.addEventListener('pause', function () { if (!vid.getAttribute('src') && !state.err) set('—', ''); }, false);
+    /* «الخط مشغول» بقت تظهر بس لما البانل يرجّع ٥٠٩ فعلًا (من hls تحت).
+       أي خطأ تاني ليه سببه الحقيقي — مفيش لوم على الاشتراك من غير دليل */
+    vid.addEventListener('error', function () {
+      var c = vid.error ? vid.error.code : 0;
+      state.err = true;
+      if (c === 4) set('مش قادر يشغّل — الصيغة مش مدعومة', 'is-err');
+      else if (c === 2) set('مش قادر يشغّل — الشبكة قطعت', 'is-err');
+      else if (c === 3) set('مش قادر يشغّل — الملف تالف', 'is-err');
+      else set('مش قادر يشغّل', 'is-err');
+    }, false);
+    /* hls.js بينزع الـsrc لما بيفشل، فـ«emptied» بييجي بعد رسالة الخطأ
+       وكان بيمسحها في نفس اللحظة. رسالة الخطأ بتفضل لحد محاولة جديدة */
+    vid.addEventListener('emptied', function () { if (!state.err) set('—', ''); }, false);
+  })();
+
   window.addEventListener('pagehide', stop, false);
   window.addEventListener('beforeunload', stop, false);
 
@@ -190,6 +276,9 @@
     if (e.target && e.target.id === 'lp-pause') return;
     var ch = state.ch;
     if (!ch) return;
+    /* خط البانل واحد: المعاينة بتقفل وتفصل (الفيديو يقف والـsrc يتشال والمحرك
+       يتدمّر) قبل ما المشغّل الكامل يطلب حاجة — مش على pagehide بعد ما يبدأ */
+    stop();
     location.href = 'player.html?title=' + encodeURIComponent(ch.name || '') +
       '&poster=' + encodeURIComponent(ch.stream_icon || '') +
       '&src=' + encodeURIComponent(window.AYData.liveUrl(state.pl, ch)) +

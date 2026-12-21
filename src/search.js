@@ -389,6 +389,17 @@
 
   window.AYShell.init('home');
 
+  /* قبل ما القوائم توصل: هيكل تحميل بشكل النتايج بدل نص فاضي تحت الكيبورد */
+  (function () {
+    var box = $('#sr-results');
+    if (!box) return;
+    var h = '<div class="sr-sk">', i;
+    for (i = 0; i < 6; i++) h += '<i class="sk"></i>';
+    box.innerHTML = h + '</div>';
+    var hint = $('#sr-hint');
+    if (hint) { hint.textContent = 'بنجيب القنوات والأفلام والمسلسلات…'; hint.style.display = ''; }
+  })();
+
   window.AYData.live(pl, function (e1, list) {
     state.ch = list || [];
     window.AYData.vod(pl, function (e2, vods) {

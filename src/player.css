@@ -104,6 +104,8 @@ body.is-player { overflow: hidden; background: #000; }
   box-shadow: 0 10px 26px var(--accent-a30);
 }
 .cbtn.play svg { margin-inline-start: 2px; }
+.cbtn.skip { width: 42px; height: 42px; background: rgba(255, 255, 255, 0.08); }
+.cbtn.skip[hidden] { display: none; }
 
 .handle {
   position: absolute;
@@ -112,7 +114,9 @@ body.is-player { overflow: hidden; background: #000; }
   width: 64px; height: 64px; border-radius: 50%;
   background: rgba(255, 255, 255, 0.10);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  pointer-events: none;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
   display: grid; place-items: center; gap: 4px;
   align-content: center;
 }
@@ -216,7 +220,8 @@ body.is-player { overflow: hidden; background: #000; }
 @media (max-width: 700px) {
   .chip span { display: none; }
   .chip { padding: 0 4px; }
-  .center { gap: 8px; }
+  .center { gap: 6px; }
+  .cbtn.skip { width: 36px; height: 36px; }
   .cbtn { width: 42px; height: 42px; }
   .cbtn.play { width: 56px; height: 56px; }
   .bl .rbtn { width: 30px; height: 30px; }
@@ -381,6 +386,9 @@ body.is-locked #video, body.is-locked .bar, body.is-locked #sheet { pointer-even
 /* ---------- طبقة واجهة المشغّل ---------- */
 .ui-speed, .ui-epsbtn { font-size: 12px; padding: 0 8px; min-width: 38px; }
 .ui-speed b, .ui-epsbtn b { font-weight: 600; }
+/* «الحلقات» أطول من الزرار (47px جوه 44px) فكانت بتطلع بره وتداخل مع زرار الساعة */
+.ui-epsbtn { padding: 0; }
+.ui-epsbtn b { font-size: 10.5px; letter-spacing: -.2px; white-space: nowrap; }
 .ui-data { font-size: 12px; opacity: .72; margin: -4px 0 6px; padding-inline-start: 4px; }
 body[data-live="1"] .center { justify-content: center; }
 
@@ -486,7 +494,6 @@ body[data-orient="portrait"] .ui-dev { top: calc(var(--pl-top) + var(--pl-sh)); 
 body[data-orient="portrait"] .ui-data { display: none; }
 .pinfo { scrollbar-width: none; }
 .pinfo::-webkit-scrollbar { width: 0; height: 0; }
-body[data-orient="portrait"] .ui-epsbtn b { font-size: 12px; }
 .pinfo-acts .rbtn { width: auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; }
 .ui-subfile b { font-size: 11.5px; letter-spacing: .5px; }
 
@@ -541,3 +548,330 @@ body[data-orient="portrait"] .p-dot { width: 18px; height: 18px; margin: 0 0 0 -
 /* في الطولي مكانه تحت الفيديو مع بيانات التشغيل، مش فوق الصورة */
 body[data-orient="portrait"] .stage-cap { display: none; }
 body[data-orient="portrait"] .pinfo-title { display: block; font-size: 16px; font-weight: 700; }
+
+/* ================= تصميم المشغّل v2 =================
+   مراجعة الشكل من الأول: الصورة على كامل الشاشة، هيدر فيه زر رجوع واسم العمل،
+   شريط تقدّم أفقي عريض، وصف أزرار واحد بمقاس لمس 44px. كل الألوان من التوكنز
+   (--gold / --accent / سطح غامق شفاف) عشان الشريط يبقى نفس لغة باقي التطبيق. */
+body.is-player { background: #08080a; }
+
+.ui {
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.78) 0, rgba(0,0,0,.28) 12%, rgba(0,0,0,0) 26%),
+    linear-gradient(to top, rgba(0,0,0,.88) 0, rgba(0,0,0,.42) 14%, rgba(0,0,0,0) 30%);
+}
+
+/* ---------- الصورة ---------- */
+.video { top: 0; right: 0; bottom: 0; left: 0; border-radius: 0; }
+
+/* ---------- الهيدر ---------- */
+.top { top: calc(12px + var(--diag-h, 0px)); left: 14px; right: 14px; gap: 8px; }
+.chip {
+  height: 40px; padding: 0 14px 0 6px; border-radius: 999px;
+  background: rgba(12,12,16,.74); border: 1px solid rgba(255,255,255,.12);
+  font-size: 12.5px; font-weight: 600; backdrop-filter: blur(10px);
+}
+.chip-thumb { width: 28px; height: 28px; }
+.top-end { gap: 8px; }
+.rbtn {
+  width: 44px; height: 44px; border-radius: 14px;
+  background: rgba(12,12,16,.74); border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(10px);
+  transition: background .15s ease, transform .12s ease;
+}
+.rbtn:active { background: rgba(231,180,76,.24); transform: scale(.96); }
+.rbtn svg { width: 20px; height: 20px; }
+.rbtn.more, .bl .rbtn.more { width: auto; height: 44px; padding: 0 14px; border-radius: 14px; font-size: 13px; }
+
+/* ---------- وسط الشاشة ---------- */
+.center { gap: 18px; }
+.cbtn {
+  width: 56px; height: 56px;
+  background: rgba(18,18,22,.62); border: 1px solid rgba(255,255,255,.14);
+  backdrop-filter: blur(8px);
+  transition: background .15s ease, transform .12s ease;
+}
+.cbtn svg { width: 24px; height: 24px; }
+.cbtn b { font-size: 10px; font-weight: 700; letter-spacing: .2px; bottom: 4px; }
+.cbtn:active { transform: scale(.96); }
+.cbtn.play {
+  width: 76px; height: 76px;
+  background: linear-gradient(180deg, #F3D488, #E7B44C);
+  color: #0A0A0D; border: 0;
+  box-shadow: 0 12px 30px rgba(231,180,76,.34);
+}
+.cbtn.play svg { width: 32px; height: 32px; }
+.cbtn.skip { width: 52px; height: 52px; background: rgba(18,18,22,.55); }
+
+/* ---------- الشريط السفلي: تقدّم + صف أزرار ---------- */
+.bottom {
+  left: 14px; right: 14px; bottom: 14px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+  direction: rtl;
+}
+.prow { direction: ltr; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.pbar {
+  position: relative; left: auto; right: auto; top: auto; bottom: auto;
+  width: 100%; height: 6px; border-radius: 999px;
+  background: rgba(255,255,255,.22);
+}
+.p-fill {
+  left: 0; right: auto; top: 0; bottom: 0;
+  width: 0%; height: auto; border-radius: 999px;
+  background: linear-gradient(90deg, #F3D488, #E7B44C);
+}
+.p-dot {
+  left: 0; bottom: 50%; margin: 0 0 0 -8px;
+  width: 16px; height: 16px;
+  box-shadow: 0 0 12px rgba(231,180,76,.55);
+}
+.time {
+  align-self: flex-start;
+  direction: ltr; unicode-bidi: isolate;
+  background: none; padding: 0; border-radius: 0;
+  font-size: 12px; font-weight: 600; letter-spacing: .3px;
+  color: rgba(255,255,255,.82);
+  font-variant-numeric: tabular-nums;
+}
+.brow { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+.bl { gap: 8px; align-items: center; }
+.menu-btn {
+  height: 44px; padding: 0 14px; border-radius: 14px; font-size: 13px; font-weight: 600;
+  background: rgba(12,12,16,.74); border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(10px);
+}
+.menu-btn:active { background: rgba(231,180,76,.24); }
+.vbar { width: 64px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.22); }
+.v-fill { width: 80%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #F3D488, #E7B44C); }
+
+/* اسم العمل فوق الشريط: سطر واحد بشريط خلفية خفيف، مش نص سايب على الصورة */
+.stage-cap {
+  left: 14px; right: 14px; bottom: 96px;
+  padding: 8px 2px; background: none;
+  font-size: 15px; font-weight: 700; line-height: 1.35;
+  text-shadow: 0 1px 12px rgba(0,0,0,.8);
+}
+body[data-orient="portrait"] .stage-cap { display: none; }
+
+/* ---------- الطولي: صورة فوق ومعلومات تحتها ---------- */
+body[data-orient="portrait"] .center { gap: 26px; }
+body[data-orient="portrait"] .cbtn { width: 54px; height: 54px; }
+body[data-orient="portrait"] .cbtn.play { width: 70px; height: 70px; }
+body[data-orient="portrait"] .pinfo { display: block; padding: 14px 16px 6px; }
+body[data-orient="portrait"] .pinfo-title { display: block; font-size: 16.5px; font-weight: 700; line-height: 1.4; }
+body[data-orient="portrait"] .pinfo-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+body[data-orient="portrait"] .pinfo-acts .rbtn {
+  width: auto; min-width: 60px; height: 44px; border-radius: 14px; padding: 0 12px; gap: 6px;
+  font-size: 12px; font-weight: 600;
+}
+
+/* ---------- شيت «المزيد» ---------- */
+.sheet-panel {
+  width: min(520px, 94vw); margin-bottom: 12px;
+  border-radius: 20px; padding: 14px;
+  background: rgba(16,16,20,.98);
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: 0 -18px 50px rgba(0,0,0,.6);
+}
+.stab { height: 36px; padding: 0 16px; font-size: 12.5px; font-weight: 600; }
+.sx { width: 36px; height: 36px; }
+
+@media (min-width: 900px) {
+  .top { left: 22px; right: 22px; }
+  .bottom { left: 22px; right: 22px; bottom: 18px; }
+  .stage-cap { left: 22px; right: 22px; bottom: 104px; font-size: 16px; }
+  .cbtn.play { width: 84px; height: 84px; }
+  .pbar { height: 7px; }
+}
+
+/* ---------- «بنجهّز التشغيل» سطر صغير، مش كارت في نص الشاشة ----------
+   الرسالة دي حالة عابرة؛ الكارت الكبير بيتساب لبطاقة الخطأ اللي ليها أسباب. */
+.play-wait {
+  position: fixed; left: 50%; top: auto; bottom: 96px;
+  transform: translateX(-50%);
+  width: auto; max-width: calc(100% - 32px);
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 9px 18px; border-radius: 999px;
+  background: rgba(10,10,14,.86); border: 1px solid rgba(255,255,255,.12);
+  font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.92);
+  box-shadow: 0 10px 24px -14px #000;
+  pointer-events: none;
+}
+
+/* ---------- مقبض التصغير: صغير وواضح، مش فوق شريط التحكم ---------- */
+.handle {
+  top: auto; bottom: 108px; left: 50%; transform: translateX(-50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(14,14,18,.62); border: 1px solid rgba(255,255,255,.14);
+  opacity: .6;
+}
+.handle i { width: 16px; height: 2px; }
+
+/* ---------- الطولي: شريط التحكم في آخر الشاشة ----------
+   الفيديو 16:9 فوق، الاسم والأزرار تحته، والتحكم نفسه ملزوق في آخر الشاشة
+   زي أي مشغل محترم — قبل كده كان جوه شريط الفيديو فبقى مزنوق فوق بعضه. */
+body[data-orient="portrait"] .bottom {
+  position: fixed; left: 12px; right: 12px; bottom: 10px; z-index: 30;
+  padding: 10px 0 0;
+  background: linear-gradient(to top, rgba(6,6,9,.96) 30%, rgba(6,6,9,0));
+}
+body[data-orient="portrait"] .pbar { height: 5px; }
+body[data-orient="portrait"] .prow { gap: 5px; }
+body[data-orient="portrait"] .handle { bottom: 132px; }
+body[data-orient="portrait"] .play-wait { bottom: 118px; }
+body[data-orient="portrait"] .ui { background: linear-gradient(to bottom, rgba(0,0,0,.72) 0, rgba(0,0,0,0) 45%); }
+body[data-orient="portrait"] .menu-btn, body[data-orient="portrait"] .bl .rbtn { height: 42px; }
+body[data-orient="portrait"] .bl .rbtn { width: 42px; border-radius: 13px; }
+body[data-orient="portrait"] .bl .rbtn.more { width: auto; padding: 0 12px; }
+body[data-orient="portrait"] .vbar { width: 52px; }
+
+/* ---------- تصحيح مواضع من لقطة 390×844 ---------- */
+/* سطر الانتظار فوق شريط التقدّم، مش فوقه بالظبط */
+.play-wait { bottom: 126px; }
+body[data-orient="portrait"] .play-wait { bottom: 172px; }
+/* مقبض التصغير فوق في النص، بعيد عن زرار التشغيل وشريط التحكم */
+.handle { top: calc(66px + var(--diag-h, 0px)); bottom: auto; transform: translateX(-50%); width: 40px; height: 40px; opacity: .45; }
+body[data-orient="portrait"] .handle { top: 66px; }
+/* المسافة بين آخر زرار وشريط الصوت */
+.bl { gap: 10px; }
+
+/* ---------- شيت «المزيد»: صفوف مضغوطة ومقروءة ---------- */
+.sheet { z-index: 45; }
+.sheet-opts { gap: 0; max-height: 54vh; }
+.sheet-opts .opt,
+.sheet-opts .opt.row {
+  min-height: 0; height: 46px; padding: 0 12px; margin: 0; border-radius: 12px;
+  font-size: 13.5px;
+}
+.sheet-opts .opt + .opt { box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.sheet-opts .opt.row b { font-size: 12.5px; font-weight: 600; color: var(--meta); }
+.sheet-title { font-size: 15px; font-weight: 700; }
+.sheet-tabs { margin-bottom: 8px; }
+
+/* ---------- الطولي: الفيديو في أول الشاشة ----------
+   التحكم بقى ملزوق في آخر الشاشة، فتوسيط البلوك مابقاش له معنى: الفيديو فوق،
+   الاسم والأزرار تحته، والباقي فراغ مش شريط أسود في النص. */
+body[data-orient="portrait"] #stage { top: 0 !important; }
+body[data-orient="portrait"] .handle { display: none; }
+body[data-orient="portrait"] .pinfo { padding-top: 16px; }
+
+/* الاسم والأزرار ملزوقين تحت الفيديو مباشرة، مش في نص الفراغ */
+body[data-orient="portrait"] .pinfo {
+  position: absolute !important;
+  top: calc(100vw * 9 / 16 + 6px) !important;
+  left: 0 !important; right: 0 !important;
+  transform: none !important;
+  margin: 0 !important;
+  max-height: none !important;
+}
+
+/* ================= إصلاحات ملاحظات main على q170 ================= */
+/* ١) الخط الذهبي الرفيع تحت الهيدر جاي من سمة التطبيق العامة — بيتشال في المشغّل */
+body.is-player .top { box-shadow: none; }
+/* ٢) مقبض التصغير مش ظاهر خالص: التصغير من زرار PiP */
+.handle { display: none !important; }
+/* ٣) شريط الصوت الصغير جنب «المزيد» شكله شريط تقدّم تاني — بيتشال من الشريط */
+.bl .vbar { display: none !important; }
+/* ٤) «بنجهّز التشغيل»: فوق الشريط في الأفقي، ومابيبقاش فوق الأزرار */
+.play-wait { bottom: 86px; }
+/* ٥) ومابيبانش خالص والشيت مفتوح */
+body.sheet-open .play-wait { display: none !important; }
+/* ٦) الطولي: التحكم ملزوق تحت بلوك المعلومات، مش في آخر الشاشة */
+body[data-orient="portrait"] .bottom {
+  position: fixed;
+  top: var(--pl-ctrl, 360px);
+  bottom: auto;
+  left: 12px; right: 12px;
+  padding: 10px 0 4px;
+  background: linear-gradient(to bottom, rgba(6,6,9,0), rgba(6,6,9,.92) 40%);
+}
+body[data-orient="portrait"] .play-wait { top: calc(var(--pl-ctrl, 360px) - 46px); bottom: auto; }
+/* الفيديو ياخد شوية أكبر في الطولي عشان مايبقاش شريط رفيع */
+body[data-orient="portrait"] #stage { height: min(100vw * 9 / 16 + 24px, 42vh) !important; }
+
+/* الطولي: التحكم تحت آخر صف أزرار بالظبط، وسطر الانتظار فوق الفيديو */
+body[data-orient="portrait"] .play-wait { top: calc(var(--pl-stage, 240px) - 46px); bottom: auto; }
+/* صف أزرار المعلومات بيتوزّع على العرض بالتساوي بدل ما يفيض من الشمال */
+body[data-orient="portrait"] .pinfo-acts { gap: 8px; }
+body[data-orient="portrait"] .pinfo-acts .rbtn {
+  flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 11.5px;
+}
+
+/* الشريط بقى في التدفّق العادي جوه الصف: أي bottom قديم من النسخ اللي فاتت
+   كان بيزحّه لفوق 52px فيقع على صف الأزرار */
+.pbar { position: relative; inset: auto; }
+body[data-orient="portrait"] .pbar { bottom: auto; top: auto; }
+/* سطر الانتظار فوق شريط التقدّم بمسافة، مش لازق فيه */
+.play-wait { bottom: 96px; }
+
+/* ================= إصلاحات main التانية على التصميم ================= */
+/* ١) الطولي: الفيديو فوق، وكتلة (الاسم + الأزرار + التحكم + الوقت + العودة/المزيد)
+   ملزوقة في آخر الشاشة — الفراغ بقى في النص بين الفيديو والكتلة، مش تحت التحكم */
+body[data-orient="portrait"] .bottom { top: auto; bottom: 10px; }
+body[data-orient="portrait"] .pinfo {
+  position: fixed !important;
+  top: auto !important;
+  bottom: calc(var(--pl-ctrl-h, 120px) + 8px) !important;
+  left: 0 !important; right: 0 !important;
+}
+/* ٢) الأفقي: سطر الانتظار جوه منطقة الفيديو فوق، مش على سطر اسم الفيلم */
+.play-wait { top: 78px; bottom: auto; }
+body[data-orient="portrait"] .play-wait { top: calc(100vw * 9 / 16 - 46px); bottom: auto; }
+/* ٣) دايرة الصورة المصغّرة الفاضية جوه «مشاهدة الصفحة» — مش زرار، وبتتشال */
+.chip-thumb { display: none !important; }
+.chip { padding-inline-start: 14px; }
+
+/* الطولي: الفيديو ياخد مساحة أكبر عشان الفراغ في النص يقل */
+body[data-orient="portrait"] #stage { height: min(34vh, 100vw * 9 / 16 + 40px) !important; }
+body[data-orient="portrait"] .video { top: 0; right: 0; bottom: 0; left: 0; }
+
+/* ================= إصلاحات main التالتة (الطولي) ================= */
+/* ١) إطار واحد أسود متصل: منطقة الفيديو بتاخد كل المساحة فوق التحكم، والفيديو
+   نفسه بيتوسّط جواها، ومفيش أي حد أو خط فاصل حواليه */
+body.is-player .stage,
+body.is-player .video,
+body.is-player .top,
+body.is-player .bottom,
+body.is-player .center { outline: none !important; border: 0 !important; }
+body[data-orient="portrait"] #stage {
+  position: fixed; top: 0; left: 0; right: 0;
+  bottom: calc(var(--pl-ctrl-h, 120px) + 8px);
+  height: auto !important;
+  background: #000;
+}
+body[data-orient="portrait"] .video {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  border-radius: 0; border: 0; background: #000;
+}
+body[data-orient="portrait"] .video video,
+body[data-orient="portrait"] .video .poster { object-fit: contain; }
+/* ٢) بيل «مشاهدة الصفحة» الفاضي: النص كان مخفي في الطولي */
+body.is-player .chip > span { display: inline !important; }
+body.is-player .chip { width: auto !important; min-width: 0; }
+
+/* الطولي: إطار أسود واحد من أول الشاشة لحد التحكم — من غير سقف ارتفاع ولا فرق لون */
+body[data-orient="portrait"] { background: #000 !important; }
+body[data-orient="portrait"] #stage { max-height: none !important; }
+
+/* «بنجهّز التشغيل» ملزوق تحت زرار التشغيل مباشرة (٢٤px)، مش معلّق في الفراغ */
+.play-wait {
+  top: 50%; bottom: auto;
+  transform: translateX(-50%);
+  margin-top: 62px;      /* نص قطر زرار التشغيل في الأفقي (38) + 24 */
+}
+body[data-orient="portrait"] .play-wait {
+  top: calc(var(--pl-stage, 748px) / 2 + 59px);  /* نص القطر (35) + 24 */
+  bottom: auto;
+}
+body[data-orient="portrait"] .play-wait { top: var(--pl-wait-top, 400px); }
+
+body[data-orient="portrait"] .play-wait { margin-top: 0; }
+
+/* «افتح في VLC» — سطر جوه كارت الخطأ على iOS: فتح في VLC أو نسخ الرابط */
+.play-err .pe-vlc { display: flex; gap: 8px; margin-top: 6px; }
+.play-err .pe-vlc .pe-btn { flex: 1 1 0; margin-top: 0; text-decoration: none;
+  display: flex; align-items: center; justify-content: center; }
+.play-err .pe-vlc .pe-vlc-open { background: var(--accent); color: var(--bg); }
+.play-err .pe-vlc .pe-vlc-copy { background: transparent; border: 1px solid var(--line-2); color: var(--fg); }
+#mkv-card .pe-vlc { display: flex; gap: 8px; margin-top: 14px; }
+#mkv-card .pe-vlc .mkv-btn, #mkv-card .pe-vlc .mkv-back { flex: 1 1 0; margin-top: 0; min-height: 44px; text-decoration: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }

@@ -22,6 +22,9 @@
     return String(text == null ? '' : text).replace(/[0-9]/g, function (d) { return String(d); });
   }
   var state = { data: null, season: 1, id: q.id || '9000' };
+  /* صفحة العمل بتخدم المسلسل والفيلم: الخريطة (بند ٢٢) بتقول الكارت بيفتح
+     صفحة التفاصيل، والفيلم ملوش مواسم ولا حلقات */
+  var KIND = (q.kind === 'vod') ? 'vod' : 'series';
 
   function arClock(sec) {
     sec = Math.max(0, Math.floor(sec));
@@ -165,12 +168,30 @@
        as a load that never finishes. It only shows with a real position. */
     var pg = document.getElementById('dt-prog');
     if (pg) pg.style.display = 'none';
+    renderCast(info);
     renderSeasons();
     renderEpisodes();
     document.body.setAttribute('data-loaded', '1');
   }
 
   /* more of the same genre */
+  /* طاقم العمل: البانل بيبعت الأسماء نص مفصول بفواصل. مفيش صور ممثلين في
+     البانل، فبنعرض دايرة بحرف الاسم الأول — مفيش صور مخترعة */
+  function renderCast(info) {
+    var sec = document.getElementById('dt-cast-sec');
+    var row = document.getElementById('dt-cast');
+    if (!sec || !row) return;
+    var raw = String((info && (info.cast || info.actors)) || '').trim();
+    var names = raw.split(/[,،|]/).map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+    if (!names.length) { sec.style.display = 'none'; row.innerHTML = ''; return; }
+    var h = '', i;
+    for (i = 0; i < names.length && i < 20; i++) {
+      h += '<div class="dt-person"><i>' + names[i].charAt(0) + '</i><span>' + names[i] + '</span></div>';
+    }
+    row.innerHTML = h;
+    sec.style.display = '';
+  }
+
   function similar() {
     window.AYData.series(pl, function (err, list) {
       if (err || !list) return;
@@ -301,6 +322,22 @@
   });
 
   on($('#dt-play'), 'click', function () {
+    if (KIND === 'vod') {
+      var inf = state.data && state.data.info ? state.data.info : {};
+      var cand = [];
+      try { cand = window.AYData.vodCandidates(pl, { stream_id: state.id, container_extension: inf.ext || '' }) || []; } catch (e0) { cand = []; }
+      var pos0 = window.AYShell.savedPos ? window.AYShell.savedPos(state.id) : 0;
+      var goFilm = function (at) {
+        location.href = 'player.html?id=' + encodeURIComponent(state.id) +
+          '&title=' + encodeURIComponent(inf.name || '') +
+          '&poster=' + encodeURIComponent(inf.cover || '') +
+          (cand[0] ? '&src=' + encodeURIComponent(cand[0]) : '') +
+          (at ? '&pos=' + Math.floor(at) : '');
+      };
+      if (pos0 > 5 && window.AYShell.resumePrompt) window.AYShell.resumePrompt(pos0, function () { goFilm(pos0); }, function () { goFilm(0); });
+      else goFilm(0);
+      return;
+    }
     var first = episodesOf(state.season)[0];
     if (!first) return;
     var go = function (from) {
@@ -327,7 +364,8 @@
     var t = e.target;
     while (t && t !== this && !t.getAttribute('data-open')) t = t.parentNode;
     if (!t || t === this) return;
-    location.href = 'detail.html?id=' + t.getAttribute('data-open');
+    location.href = 'detail.html?id=' + encodeURIComponent(t.getAttribute('data-open')) +
+      (t.getAttribute('data-kind') === 'vod' ? '&kind=vod' : '');
   });
 
   on($('#btn-shuffle'), 'click', function () { window.AYShell.toast('الخلط شغال في الشبكة'); });
@@ -366,9 +404,68 @@
     });
   });
 
-  window.AYShell.init('series');
+  /* العنصر النشط في الدوك بيتبع نوع العمل: فيلم → الأفلام، مسلسل → المسلسلات */
+  window.AYShell.init(KIND === 'vod' ? 'films' : 'series');
+
+  /* أفلام شبهه: نفس نوع الفيلم من قايمة الأفلام، والاسم والصورة زي صف المسلسلات */
+  function similarFilms() {
+    var row = document.querySelector('#dt-similar');
+    var sec = document.querySelector('.dt-similar');
+    var title = document.querySelector('.dt-similar-title');
+    if (title) title.textContent = 'أفلام شبهه';
+    if (!row) return;
+    window.AYData.vod(pl, function (err, list) {
+      if (err || !list || !list.length) { if (sec) sec.style.display = 'none'; return; }
+      var g = String((state.data && state.data.info && state.data.info.genre) || '').split(',')[0].trim();
+      var h = '', n = 0, i, pass;
+      for (pass = 0; pass < 2 && n < 10; pass++) {
+        for (i = 0; i < list.length && n < 10; i++) {
+          if (String(list[i].stream_id) === String(state.id)) continue;
+          if (pass === 0 && g && String(list[i].genre || '').split(',')[0].trim() !== g) continue;
+          h += '<button class="dt-sim" type="button" data-open="' + list[i].stream_id + '" data-kind="vod">' +
+            '<span class="dt-sim-p"><img referrerpolicy="no-referrer" alt="" loading="lazy" src="' + (list[i].stream_icon || '') + '"></span>' +
+            '<span class="dt-sim-n">' + (list[i].name || '') + '</span></button>';
+          n++;
+        }
+      }
+      row.innerHTML = h;
+      if (sec) sec.style.display = n ? '' : 'none';
+    });
+  }
+
+  /* الفيلم: نفس الصفحة، بس البيانات من get_vod_info ومفيش مواسم */
+  function loadFilm() {
+    window.AYData.vodInfo(pl, state.id, function (err, data) {
+      if (err || !data || !data.info) { seasonsFailed(err); return; }
+      var i2 = data.info || {}, md = data.movie_data || {};
+      state.data = {
+        info: {
+          name: i2.name || md.name || q.title || 'فيلم',
+          cover: i2.cover_big || i2.movie_image || i2.cover || q.poster || '',
+          plot: i2.plot || i2.description || '',
+          rating: i2.rating || '',
+          year: String(i2.releasedate || i2.releaseDate || '').slice(0, 4),
+          genre: i2.genre || '',
+          cast: i2.cast || i2.actors || '',
+          ext: md.container_extension || i2.container_extension || '',
+          kind: 'vod'
+        },
+        episodes: {}
+      };
+      document.body.setAttribute('data-kind', 'vod');
+      fill();
+      /* المواسم والحلقات و«المزيد من هذا النوع» مالهاش معنى في فيلم */
+      /* بنخفي القسم نفسه مش الأب: الأب هنا هو جسم الصفحة كله */
+      ['#dt-seasons', '#dt-eps'].forEach(function (sel) {
+        var el = document.querySelector(sel);
+        if (el) el.style.display = 'none';
+      });
+      similarFilms();
+    });
+  }
 
   function loadInfo() {
+    if (KIND === 'vod') { loadFilm(); return; }
     window.AYData.seriesInfo(pl, state.id, function (err, data) {
       if (err || !data) {
         seasonsFailed(err);
@@ -415,6 +512,7 @@
     var title = ((state.data.info || {}).name || q.title || '') + ' — الحلقة ' + (ep.episode_num || 1);
     var go = function (src) {
       location.replace('player.html?id=' + encodeURIComponent(ep.id || '') + '&ep=1' +
+        '&ser=' + encodeURIComponent(state.id || '') +
         '&title=' + encodeURIComponent(title) +
         '&poster=' + encodeURIComponent(((state.data.info || {}).cover) || '') +
         (src ? '&src=' + encodeURIComponent(src) : '') +

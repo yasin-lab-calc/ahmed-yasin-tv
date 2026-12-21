@@ -35,8 +35,10 @@
   }
 
   function paint() {
-    $('#rd-play-ic').innerHTML = state.playing ? PAUSE : PLAY;
-    $('#rd-eq').classList.toggle('is-off', !state.playing);
+    /* الشاشة ممكن تكون من غير العنصرين دول (نسخة قديمة من الماركب): الحماية
+       قبل الكتابة، لأن القايمة بقت بتوصل فعلًا وpaint بتتنادى */
+    var _pic = $('#rd-play-ic'); if (_pic) _pic.innerHTML = state.playing ? PAUSE : PLAY;
+    var _eq = $('#rd-eq'); if (_eq) _eq.classList.toggle('is-off', !state.playing);
     $$('.rd-row').forEach(function (r) {
       var isOn = !!(state.current && r.getAttribute('data-id') === String(state.current.stream_id));
       r.classList.toggle('is-on', isOn);

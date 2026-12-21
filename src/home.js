@@ -37,7 +37,10 @@
       if (!all.hasOwnProperty(k) || !all[k]) continue;
       var v = all[k];
       if (!(Number(v.pos) > 5)) continue;
-      out.push({ id: k, pos: v.pos, dur: v.dur, name: v.name, poster: v.poster, kind: v.kind, ts: v.ts });
+      /* ser/ep لازم يعدّوا للكارت: من غيرهم كارت حلقة المسلسل كان بيروح
+         للمشغل بدل صفحة المسلسل */
+      out.push({ id: k, pos: v.pos, dur: v.dur, name: v.name, poster: v.poster, kind: v.kind,
+        ser: v.ser || '', ep: v.ep || 0, ts: v.ts });
     }
     out.sort(function (a, b) { return Number(b.ts) - Number(a.ts); });
     return out;
@@ -107,7 +110,44 @@
   function flushRow(p) {
     fillRow(p.sec, $('.row-name', p.sec).textContent, p.items);
   }
+  /* ترتيب الأقسام من الإعدادات: بنسجّل أسماء الصفوف اللي اترسمت فعلًا (عشان
+     صفحة الإعدادات تعرض الواقع مش قايمة مخترعة)، وبنرتب #rows على الترتيب
+     المحفوظ. أي صف مش موجود في الترتيب بيفضل في مكانه بعد المرتّبين. */
+  function applySectionOrder() {
+    var rowsEl = document.getElementById('rows');
+    if (!rowsEl) return;
+    var rows = [], i, ch = rowsEl.children;
+    for (i = 0; i < ch.length; i++) if (ch[i].classList && ch[i].classList.contains('row')) rows.push(ch[i]);
+    if (!rows.length) return;
+    var names = [], seenNames = [];
+    for (i = 0; i < rows.length; i++) {
+      var n = rows[i].querySelector('.row-name');
+      names.push(n ? String(n.textContent || '').trim() : '');
+      /* الصفوف من غير اسم (هيرو، صفوف فاضية) مش أقسام ومش بتتحفظ في الترتيب */
+      if (names[i] && seenNames.indexOf(names[i]) < 0) seenNames.push(names[i]);
+    }
+    try { localStorage.setItem('aytv.sectionOrder.seen.v1', JSON.stringify(seenNames)); } catch (e) {}
+    var order = null;
+    try { order = (JSON.parse(localStorage.getItem('aytv.settings.v1') || '{}') || {}).sectionOrder; } catch (e) { order = null; }
+    if (!order || !order.length) return;
+    var rank = {}, k;
+    for (i = 0; i < order.length; i++) rank[String(order[i])] = i;
+    /* الصفوف المسماة بس هي اللي بتترتب، وبتاخد نفس أماكنها: الصفوف التانية
+       (هيرو/فاضي) بتفضل مكانها بالظبط */
+    var idx = [], els = [];
+    for (i = 0; i < rows.length; i++) if (names[i]) { idx.push(i); els.push(rows[i]); }
+    if (els.length < 2) return;
+    var sorted = els.map(function (el2, j) {
+      return { el: el2, k: rank.hasOwnProperty(names[idx[j]]) ? rank[names[idx[j]]] : 10000 + j, j: j };
+    }).sort(function (a, b) { return a.k - b.k || a.j - b.j; });
+    var kids = [], c2;
+    for (i = 0; i < rowsEl.children.length; i++) kids.push(rowsEl.children[i]);
+    for (i = 0; i < idx.length; i++) kids[idx[i]] = sorted[i].el;
+    for (i = 0; i < kids.length; i++) rowsEl.appendChild(kids[i]);
+  }
+
   function observeRows() {
+    applySectionOrder();
     var root = document.getElementById('scroll');
     if (!pendingRows.length) return;
     if (!('IntersectionObserver' in window)) {
@@ -171,6 +211,8 @@
          answers Enter the way a button does */
       card.tabIndex = 0;
       card.setAttribute('role', 'button');
+      /* الاسم بيتقرا من قارئ الشاشة: الكارت صورة، والاسم مكتوب تحته بره العنصر */
+      card.setAttribute('aria-label', String(it.name || ''));
       card.addEventListener('click', function () { openItem(it.stream_id, it.kind); }, false);
       /* a hold asks for the work's own page: the tap stays the play button */
       if (window.AYShell.holdToDetails) {
@@ -218,13 +260,26 @@
       nm.classList.remove('sk');
       nm.textContent = it.name;
       card.style.cursor = 'pointer';
+      card.setAttribute('aria-label', String(it.name || ''));
       card.addEventListener('click', function () {
-        /* a series and a film both start on the tap: the player asks the
-           panel for the right stream (the series resumes on its last episode) */
-        if (it.kind === 'series') { window.AYShell.openWork(it); return; }
-        location.href = 'player.html?id=' + encodeURIComponent(it.id) +
-          '&title=' + encodeURIComponent(it.name) +
-          '&poster=' + encodeURIComponent(it.poster || '') +
+        /* كارت «استكمال المشاهدة» بيرجّع للي كان بيتفرج عليه. حلقة مسلسل
+           تروح لصفحة المسلسل بالـid بتاع المسلسل (مش id الحلقة) — ده اللي
+           كان بيخلي الصفحة تفتح كأنها «تفاصيل الفيلم» باسم الحلقة. */
+        var t2 = '&title=' + encodeURIComponent(it.name || '') +
+          '&poster=' + encodeURIComponent(it.poster || '');
+        if (it.kind === 'series' && it.ser) {
+          location.href = 'detail.html?id=' + encodeURIComponent(it.ser) + '&kind=series' + t2;
+          return;
+        }
+        if (it.kind === 'series' || !it.kind) {
+          /* مسجل قديم من غير نوع: نكمّل الحلقة نفسها في المشغل، مش صفحة عمل
+             بمعرّف حلقة (دي كانت بتطلع صفحة فيلم فاضية) */
+          location.href = 'player.html?id=' + encodeURIComponent(it.id) +
+            '&ep=1' + (it.ser ? '&ser=' + encodeURIComponent(it.ser) : '') + t2 +
+            '&pos=' + Math.floor(Number(it.pos) || 0);
+          return;
+        }
+        location.href = 'detail.html?id=' + encodeURIComponent(it.id) + '&kind=vod' + t2 +
           '&pos=' + Math.floor(Number(it.pos) || 0) +
           '&dur=' + Math.floor(Number(it.dur) || 0);
       }, false);
@@ -447,20 +502,60 @@
     var catsNow = [], sCats = [];
     var paintedRows = false, rowsFailed = false, rowsDone = false, heroDone = false;
     var pending = null, timer = 0;
-    /* an open screen must not sit on skeletons: if nothing is painted in nine
-       seconds, say it failed and offer the retry */
-    var hardStop = setTimeout(function () { if (!paintedRows) failCard(); }, 9000);
+    /* سقف ٩ ثواني مش معناه فشل: البانل لسه بيرد. بيفتح شاشة «جارٍ التحديث»
+       بس. وعند ٢٠ ثانية بنقول الحقيقة — «السيرفر بطيء» — بزرار إعادة محاولة
+       مايمسحش أي حاجة اترسمت. كارت الفشل بقى للحالات اللي بترجع فشل فعلًا. */
+    var slowStop = 0, slowSaid = false;
+    var hardStop = setTimeout(function () {
+      slowSay(false);
+      slowStop = setTimeout(function () { slowSay(true); }, 11000);
+    }, 9000);
 
-    /* The content-update screen: it appears only when loading really is slow,
-       three seconds in, and each section reports itself. Before three seconds
-       the skeletons are enough and a message would be noise. */
-    var updTimer = setTimeout(function () {
-      /* never over a failure: the card with its retry is the thing to read,
-         and a layer on top of it makes the screen look stuck */
-      if (paintedRows || rowsFailed || document.body.getAttribute('data-failed') === '1') return;
+    function slowSay(late) {
+      if (paintedRows) return;
       var u = document.getElementById('upd');
+      if (!late) {
+        if (rowsFailed || document.body.getAttribute('data-failed') === '1') return;
+        if (u) u.hidden = false;
+        return;
+      }
+      /* عند العشرين ثانية بنحوّل أي كارت فشل لكلام صحيح: البانل اتأخر */
+      slowSaid = true;
       if (u) u.hidden = false;
-    }, 3000);
+      /* لو الكارت طلع قبل العشرين ثانية بسبب مهلة داخلية، بنشيله: اللي حصل
+         إن البانل اتأخر، مش إنه رفض — واللوم الكاذب أسوأ من الانتظار */
+      var fc = document.getElementById('btn-retry');
+      if (fc && fc.parentNode && fc.parentNode.parentNode) {
+        var lb = fc.parentNode;
+        if (lb.parentNode) lb.parentNode.removeChild(lb);
+        rowsFailed = false;
+        document.body.removeAttribute('data-failed');
+      }
+      /* الرسالة بتبقى في نفس كارت التحديث اللي على الشاشة، مش سطر تحته
+         في الضلمة: «السيرفر بطيء» + زرار إعادة محاولة مايمسحش اللي اترسم */
+      if (u) {
+        var ttl = u.querySelector('.upd-t');
+        if (ttl) ttl.textContent = 'السيرفر بطيء — لسه بنستنى الرد';
+        var bx = document.getElementById('upd-x');
+        if (bx) {
+          bx.textContent = 'إعادة المحاولة';
+          bx.onclick = function () { u.hidden = true; load(); };
+        }
+        return;
+      }
+      var rows = document.getElementById('rows');
+      if (!rows || !rows.parentNode) return;
+      if (document.getElementById('slow-note')) return;
+      var n = document.createElement('div');
+      n.id = 'slow-note';
+      n.className = 'slow-note';
+      n.innerHTML = '<span>السيرفر بطيء — لسه بنستنى الرد، ومفيش حاجة اتلغت.</span>' +
+        '<button class="slow-retry" type="button" id="slow-retry">إعادة المحاولة</button>';
+      rows.parentNode.insertBefore(n, rows);
+      var b = document.getElementById('slow-retry');
+      if (b) b.onclick = function () { if (n.parentNode) n.parentNode.removeChild(n); load(); };
+    }
+
     function updMark(kind, done) {
       var r = document.querySelector('#upd .upd-row[data-s="' + kind + '"]');
       if (!r) return;
@@ -500,6 +595,9 @@
        has been painted from the cache or from a response */
     function failCard(err) {
       if (paintedRows) { staleNote(); return; }
+      /* بعد ما قلنا «السيرفر بطيء» مابنقلبش الكلام لفشل: الرسالة اللي على
+         الشاشة هي اللي المستخدم شافها، والزرار بتاعها شغال */
+      if (slowSaid) return;
       if (rowsFailed) return;
       rowsFailed = true;
       /* the update layer covers the screen: it was left on top of the error
@@ -534,7 +632,9 @@
 
     function paintNow(items, cats) {
       clearTimeout(timer); timer = 0; pending = null;
-      clearTimeout(hardStop);
+      clearTimeout(hardStop); clearTimeout(slowStop);
+      var sn = document.getElementById('slow-note');
+      if (sn && sn.parentNode) sn.parentNode.removeChild(sn);
       clearFail();
       paint(items, cats);
       paintedRows = true;
@@ -740,23 +840,14 @@
           var m = String(v).match(/(19|20)[0-9]{2}/);
           return m ? Number(m[0]) : 0;
         }
-        var YEAR_NOW = new Date().getFullYear();
-        var YEAR_TS = Math.floor(Date.now() / 1000) - 365 * 86400;
-        function freshSince(cut) {
-          return items.filter(function (x) {
-            var y = yrOf(x);
-            if (y) return y >= cut;
-            var t = Number(window.AYShell.addedTs(x.added) || 0);
-            return t >= YEAR_TS;
-          });
-        }
-        var byNew = [];
-        var cuts = [YEAR_NOW, YEAR_NOW - 1, YEAR_NOW - 2, 0], ci;
-        for (ci = 0; ci < cuts.length; ci++) {
-          byNew = freshSince(cuts[ci]);
-          if (byNew.length >= 12 || cuts[ci] === 0) break;
-        }
-        byNew = byNew.sort(window.AYShell.byAdded);
+        /* قرار main (٢٠ ديسمبر ٢٠٢٦): «أُضيف حديثًا» معناه الأحدث **بالإضافة**،
+           مهما كانت سنة الفيلم. مفيش فلتر سنة هنا خالص — الفلتر القديم كان
+           بيشيل فيلم ٢٠٠٧ اتضاف النهاردة، وده كان بيخالف اسم الصف. الترتيب
+           بـadded تنازلي والأول ١٢ بس. (yrOf لسه مستخدمة في فلتر «حديث» بتاع
+           الأقسام تحت، فمش بنلمسها) */
+        var byNew = items.filter(function (x) {
+          return Number(window.AYShell.addedTs(x.added) || 0) > 0;
+        }).sort(window.AYShell.byAdded);
         /* «أُضيف حديثًا» is the newest N he chose (7 / 14 / 30), not a day
            window and not one screenful */
         var nNew = window.AYShell.recentN();
@@ -1046,9 +1137,12 @@
     /* a series plays on the tap: the series page starts the last episode he
        watched, or the first one, and only stays open when asked for */
     if (kind === 'series') {
+      /* الخريطة (بند ٢٢) + main: كارت المسلسل بيفتح صفحة تفاصيل المسلسل،
+         والتشغيل من جوّاها. قبل كده كان بيروح للمشغل على طول، ولما كان
+         بيوصل من كارت «استكمال المشاهدة» كان بيقع على صفحة الفيلم. */
       var sIt = null, si;
       for (si = 0; si < (state.series || []).length; si++) if (String(state.series[si].series_id) === String(id)) sIt = state.series[si];
-      location.href = 'player.html?ser=' + encodeURIComponent(id) +
+      location.href = 'detail.html?id=' + encodeURIComponent(id) + '&kind=series' +
         '&title=' + encodeURIComponent((sIt && sIt.name) || '') +
         '&poster=' + encodeURIComponent((sIt && sIt.cover) || '');
       return;
@@ -1067,12 +1161,11 @@
       var cand = window.AYData && window.AYData.vodCandidates ? window.AYData.vodCandidates(pl, it) : [];
       src = (cand && cand[0]) || '';
     } catch (e) { src = ''; }
-    location.href = 'player.html?id=' + encodeURIComponent(it.stream_id) +
+    /* الخريطة (بند ٢٢): كارت الفيلم بيفتح صفحة التفاصيل، والتشغيل من جوّاها */
+    location.href = 'detail.html?id=' + encodeURIComponent(it.stream_id) +
+      '&kind=vod' +
       '&title=' + encodeURIComponent(it.name) +
-      '&poster=' + encodeURIComponent(it.stream_icon) +
-      (src ? '&src=' + encodeURIComponent(src) : '') +
-      (it.container_extension ? '&ext=' + encodeURIComponent(String(it.container_extension).replace(/^\./, '')) : '') +
-      (r ? '&pos=' + Math.floor(Number(r.pos) || 0) + '&dur=' + Math.floor(Number(r.dur) || 0) : '');
+      '&poster=' + encodeURIComponent(it.stream_icon || '');
   }
 
   /* ---------- back from «see all» lands on the same scroll position ---------- */

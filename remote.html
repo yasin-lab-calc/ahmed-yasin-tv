@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06101F">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="color-scheme" content="dark">
+<title>Yasin Play — الريموت من الموبايل</title>
+<link rel="stylesheet" href="src/tokens.css?v=dcc5d95"><link rel="stylesheet" href="src/palette-cinema.css?v=dcc5d95">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:#06101F;color:#EDE6D6;font-family:-apple-system,"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif;
+    display:flex;justify-content:center;padding:26px 16px 40px}
+  .w{width:100%;max-width:520px}
+  h1{font-size:20px;margin:0 0 6px;text-align:center}
+  p.s{margin:0 0 18px;color:#93A7C4;font-size:12.5px;line-height:1.75;text-align:center}
+  .card{background:#0C1A2E;border:1px solid #1B2C46;border-radius:16px;padding:16px;margin-bottom:14px}
+  .code{font-size:34px;letter-spacing:9px;direction:ltr;unicode-bidi:isolate;text-align:center;
+    color:#F3D488;font-weight:800;margin:6px 0 2px}
+  .lbl{font-size:11.5px;color:#93A7C4;text-align:center}
+  #qr{display:flex;justify-content:center;margin:14px 0 4px}
+  #qr canvas,#qr img{width:180px;height:180px;image-rendering:pixelated;background:#fff;border-radius:10px;padding:6px}
+  .link{font-size:11px;color:#6B85A2;text-align:center;direction:ltr;word-break:break-all;margin-top:8px}
+  #addr{display:flex;gap:8px;margin-top:12px}
+  #addr input{flex:1;height:46px;border-radius:12px;border:1px solid #1B2C46;background:#0C1A2E;color:#EDE6D6;
+    font:600 14px system-ui;padding:0 12px;direction:ltr;text-align:left}
+  #addr button{width:110px;height:46px;font-size:13px}
+  .warn{background:#2A1E12;border:1px solid #5C4320;color:#F3C77E;border-radius:12px;padding:10px 12px;
+    font-size:12px;line-height:1.7;margin-top:12px;text-align:center}
+  .row{display:flex;gap:10px;margin-top:14px}
+  button{flex:1;height:48px;border:0;border-radius:13px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;
+    background:linear-gradient(160deg,#3B9EFF,#16C7D9);color:#06101F}
+  button.ghost{background:transparent;border:1px solid #2A3A52;color:#C9D6E6}
+  .st{font-size:12.5px;color:#93A7C4;text-align:center;margin-top:10px;min-height:18px}
+  .st.on{color:#3FC7A4}
+  .st.err{color:#E8736B}
+  .back{display:block;text-align:center;margin-top:18px;color:#93A7C4;font-size:13px;text-decoration:none}
+</style>
+</head>
+<body data-page="remote-mobile">
+<div class="w">
+  <h1>الريموت من الموبايل</h1>
+  <p class="s">الموبايل والتلفاز على نفس الواي فاي. افتح الرابط من الموبايل، اكتب الكود، والموبايل يبقى ريموت.</p>
+  <div class="card">
+    <div class="lbl">كود التلفاز</div>
+    <div class="code" id="code">—</div>
+    <div id="qr"></div>
+    <div class="link" id="link"></div>
+    <div class="warn" id="warn" hidden></div>
+    <div id="addr"><input id="addrin" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.20:8080"><button id="addrgo" type="button">حفظ العنوان</button></div>
+    <div class="row">
+      <button id="on" type="button">تشغيل الريموت</button>
+      <button id="off" class="ghost" type="button">إيقاف</button>
+    </div>
+    <div class="st" id="st"></div>
+  </div>
+  <a class="back" href="st-remote.html">رجوع</a>
+</div>
+<script src="src/qr.js?v=dcc5d95"></script>
+<script src="src/remote.js?v=dcc5d95"></script>
+<script src="src/build-owner.js?v=dcc5d95"></script>
+<script src="src/trial.js?v=dcc5d95"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function linkFor(code, base) {
+    return base ? base + 'remote-ctl.html?code=' + encodeURIComponent(code) : '';
+  }
+  function paint() {
+    var code = AYRemote.code();
+    var s = AYRemote.status();
+    var base = AYRemote.base();
+    $('code').textContent = code;
+    var link = linkFor(code, base);
+    $('link').textContent = link || 'التطبيق مش عارف عنوان التلفاز على الشبكة';
+    $('on').textContent = s.on ? 'الريموت شغّال' : 'تشغيل الريموت';
+    var w = $('warn');
+    if (!base) {
+      w.hidden = false;
+      w.textContent = 'اكتب عنوان التلفاز على الشبكة (زي 192.168.1.20:8080) — العنوان اللي المتصفح بيفتحه على الموبايل مش عنوان التلفاز.';
+    } else if (/^https?:\/\/(localhost|127\.)/i.test(base)) {
+      w.hidden = false;
+      w.textContent = 'العنوان اللي ظاهر عنوان الجهاز نفسه — الموبايل مش هيوصله.';
+    } else { w.hidden = true; }
+    var el = $('st');
+    el.className = 'st' + (s.err ? ' err' : (s.on ? ' on' : ''));
+    el.textContent = s.err ? ('مشكلة في الشبكة: ' + s.err) : (s.on ? 'مستني أوامر من الموبايل — آخر زرار: ' + (s.lastKey || 'لسه') : 'الريموت واقف');
+    var box = $('qr');
+    /* عنوان الجهاز نفسه مايتعملهوش QR: كود بيوصل لحاجة ميتة أسوأ من مفيش كود */
+    var dead = !base || /^https?:\/\/(localhost|127\.|0\.0\.0\.0)/i.test(base);
+    if (dead) { box.innerHTML = ''; box.dataset.for = ''; return; }
+    if (!box.firstChild && window.qrcode) {
+      try {
+        var q = window.qrcode(0, 'M'); q.addData(link); q.make();
+        box.innerHTML = q.createImgTag(4, 8);
+      } catch (e) {}
+    }
+    if (!box.dataset.for || box.dataset.for !== link) {
+      if (window.qrcode && box.dataset.for && box.dataset.for !== link) {
+        try { var q2 = window.qrcode(0, 'M'); q2.addData(link); q2.make(); box.innerHTML = q2.createImgTag(4, 8); } catch (e) {}
+      }
+      box.dataset.for = link;
+    }
+  }
+  $('on').onclick = function () { AYRemote.enable(); paint(); };
+  $('off').onclick = function () { AYRemote.disable(); paint(); };
+  $('addrgo').onclick = function () { AYRemote.setBase($('addrin').value); $('qr').innerHTML = ''; paint(); };
+  var cur = AYRemote.base();
+  if (cur) { try { $('addrin').value = String(cur).replace(/^https?:\/\//, '').replace(/\/$/, ''); } catch (e) {} }
+  paint();
+  setInterval(paint, 1200);
+})();
+</script>
+</body>
+</html>

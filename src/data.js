@@ -126,6 +126,90 @@
      opts.tries: attempts (default 2). opts.timeout: ms (default 20000).
      opts.priority: put it at the head of the queue (a screen is waiting on it).
      opts.budget: 'play' for anything a screen needs before it can show. */
+  /* ---------- كتالوج كبير: تحليل على دفعات + دمج (فرع tv-native-stage) ----------
+     JSON.parse واحد على رد ٢٠ ميجا بيقفل الواجهة ثواني. هنا بنقطّع المصفوفة
+     لأجزاء، بنحلّل كل جزء لوحده، وبنفسح للحدث loop بين الأجزاء عشان الشاشة
+     ترسم وتستجيب وهي بتستقبل. */
+  function parseListProgressively(text, onBlock, done) {
+    var s2 = String(text || '');
+    var start = s2.indexOf('['), end = s2.lastIndexOf(']');
+    if (start < 0 || end <= start) { done(); return; }
+    var pos = start + 1, depth = 0, inStr = false, esc = false, itemStart = -1;
+    var buf = [], CHUNK = 400;
+
+    function flush() {
+      if (!buf.length) return;
+      var arr = [];
+      try { arr = JSON.parse('[' + buf.join(',') + ']'); } catch (e) { arr = []; }
+      buf = [];
+      if (arr.length) onBlock(arr);
+    }
+
+    function step() {
+      var t0 = Date.now();
+      while (pos <= end) {
+        var c = s2.charAt(pos);
+        if (inStr) {
+          if (esc) esc = false;
+          else if (c === '\\') esc = true;
+          else if (c === '"') inStr = false;
+          pos++;
+          continue;
+        }
+        if (c === '"') { inStr = true; pos++; continue; }
+        if (c === '{') {
+          if (depth === 0) itemStart = pos;
+          depth++; pos++; continue;
+        }
+        if (c === '}') {
+          depth--;
+          if (depth === 0 && itemStart >= 0) {
+            buf.push(s2.slice(itemStart, pos + 1));
+            itemStart = -1;
+            pos++;
+            /* pos لازم يتعدّى القوس قبل الخروج، وإلا الدفعة الجاية تبدأ
+               بـ} وتقلّل العمق لواحد زيادة فيتوقف التحليل */
+            if (buf.length >= CHUNK) { flush(); break; }
+            continue;
+          }
+          pos++; continue;
+        }
+        pos++;
+        /* كل ١٢ مللي بنسيب الواجهة تتنفس */
+        if ((pos & 0x3ff) === 0 && Date.now() - t0 > 12) { flush(); break; }
+      }
+      if (pos <= end) { setTimeout(step, 0); return; }
+      flush();
+      done();
+    }
+    setTimeout(step, 0);
+  }
+
+  /* الدمج بدل المسح: العنصر اللي موجود بنفس الـid بنعيد استخدامه (بترتيب
+     الرد الجديد) وبنحدّث حقوله، والجديد بيتضاف، واللي اتشال بيختفي */
+  var LISTCACHE = {};
+  function listKey(it) { return String((it && (it.stream_id || it.series_id || it.id)) || ''); }
+  function mergeList(kind, list) {
+    var prev = LISTCACHE[kind];
+    if (!prev || !prev.length) { LISTCACHE[kind] = list.slice(); return list; }
+    var byId = {}, i, k;
+    for (i = 0; i < prev.length; i++) { k = listKey(prev[i]); if (k) byId[k] = prev[i]; }
+    var out = [];
+    for (i = 0; i < list.length; i++) {
+      k = listKey(list[i]);
+      if (!k) continue;
+      var old = byId[k];
+      if (old) {
+        var o = {}, kk;
+        for (kk in old) if (old.hasOwnProperty(kk)) o[kk] = old[kk];
+        for (kk in list[i]) if (list[i].hasOwnProperty(kk)) o[kk] = list[i][kk];
+        out.push(o);
+      } else out.push(list[i]);
+    }
+    LISTCACHE[kind] = out;
+    return out;
+  }
+
   function api(pl, action, cb, opts) {
     opts = opts || {};
     var tries = opts.tries || 2;
@@ -152,6 +236,21 @@
             return;
           }
           var j = null, tp = performance.now();
+          /* رد كبير: تحليل على دفعات، وكل دفعة بتتبعت للشاشة عشان ترسم */
+          if (opts.stream && typeof text === 'string' && text.length > 1200000) {
+            var acc = [];
+            parseListProgressively(text, function (block) {
+              for (var bi = 0; bi < block.length; bi++) acc.push(block[bi]);
+              if (opts.onBlock) { try { opts.onBlock(block, acc.length); } catch (eB) {} }
+            }, function () {
+              if (window.AYPerf && window.AYPerf.parse) window.AYPerf.parse(performance.now() - tp);
+              learn(acc);
+              note(action, ms, 'ok ' + acc.length + ' (stream)');
+              release();
+              cb(null, acc);
+            });
+            return;
+          }
           try { j = JSON.parse(text); } catch (e) { j = null; }
           if (window.AYPerf && window.AYPerf.parse) window.AYPerf.parse(performance.now() - tp);
           if (j === null) {
@@ -599,6 +698,18 @@
       if (!x.name) continue;
       if (!x.stream_icon) x.stream_icon = posterOf(x);
       if (!x.cover) x.cover = posterOf(x);
+      /* قناة من غير شعار من البانل: نجيب لها شعار من مكتبة iptv-org
+         (ملك عام) — الفهرس محلي، فمفيش طلب شبكة لكل قناة */
+      if (!x.stream_icon && window.AYLogos) { try { x.stream_icon = window.AYLogos.lookup(x.name) || ''; } catch (e) {} }
+      /* وضع الأطفال: قناة اسمها للكبار ماتوصلش للقائمة خالص — الفلتر هنا في
+         طبقة البيانات عشان كل الصفحات تشوف نفس القائمة النضيفة */
+      /* إعداد «إخفاء البالغين» بيقول إنه يخفي +18 من القنوات والأفلام
+         والمسلسلات، والفلتر ده كان شغال في وضع الأطفال بس — فالقناة كانت
+         بتفضل ظاهرة مع إن الإعداد متحدد. بقى الإعداد بيفلتر هنا كمان. */
+      var _adultOff = false;
+      try { _adultOff = !!(window.AYShell && window.AYShell.setting && window.AYShell.setting('hideAdult', false)); } catch (eA) {}
+      if (window.AYKids && (window.AYKids.on() || _adultOff) &&
+          (window.AYKids.adult(x.name) || window.AYKids.adult(x.category_name))) continue;
       out.push(x);
     }
     return out;
@@ -607,7 +718,7 @@
   function vod(pl, cb, opts) {
     api(pl, 'get_vod_streams', function (err, j) {
       if (err || !Array.isArray(j)) { cb(err || { empty: true }); return; }
-      cb(null, listOf(j));
+      cb(null, mergeList('vod', listOf(j)));
     }, opts);
   }
 
@@ -727,7 +838,22 @@
     next();
   }
 
+  /* تحديث القوايم: بيمسح نسخ القوايم المحفوظة بس (مش المفضلة ولا نقط التوقف)،
+     فأول ما أي شاشة تطلب القايمة تاني بتجيبها من السيرفر. */
+  function clearListCache() {
+    var kill = [], i, k;
+    try {
+      for (i = 0; i < localStorage.length; i++) {
+        k = localStorage.key(i);
+        if (k && k.indexOf('aytv.cache.') === 0) kill.push(k);
+      }
+      for (i = 0; i < kill.length; i++) localStorage.removeItem(kill[i]);
+    } catch (e) {}
+    return kill.length;
+  }
+
   g.AYData = {
+    clearListCache: clearListCache,
     api: api,
     hostOf: hostOf,
     liveUrl: liveUrl,
@@ -767,7 +893,22 @@
           return;
         }
         if (cached && cached.length) { cb(null, cached); return; }
-        cb(err, Array.isArray(list) ? list : []);
+        /* البانل مابيرجّعش فئات: الشريط مايختفيش — «الكل» تفضل، والفئات
+           بتتشتق من category_id اللي جوه القنوات نفسها (مرة واحدة بس) */
+        api(pl, 'get_live_streams', function (e2, streams) {
+          var out = [{ category_id: '0', category_name: 'الكل' }], seen = {}, i, c, id;
+          if (!e2 && Array.isArray(streams)) {
+            for (i = 0; i < streams.length && i < 20000; i++) {
+              c = streams[i] || {};
+              id = String(c.category_id == null ? '' : c.category_id);
+              if (!id || seen[id]) continue;
+              seen[id] = 1;
+              out.push({ category_id: id, category_name: String(c.category_name || ('قسم ' + id)) });
+            }
+          }
+          if (out.length > 1) { try { localStorage.setItem(ck, JSON.stringify(out)); } catch (e3) {} }
+          cb(null, out);
+        });
       });
     },
     liveAddress: liveAddress,
@@ -803,10 +944,28 @@
         });
         return;
       }
+      var accLive = [];
+      /* فهرس الشعارات لازم يبقى جاهز قبل أول قايمة، وإلا القنوات بتتحفظ من
+         غير شعار ومفيش حاجة بترجع تملأها. بنستناه بحد أقصى ٩٠٠ مللي */
+      var firstCall = function () {
       api(pl, 'get_live_streams', function (err, list) {
         if (err || !Array.isArray(list)) { cb(err || { empty: true }); return; }
-        cb(null, listOf(list));
+        cb(null, mergeList('live', listOf(list)));
+      }, {
+        stream: true,
+        /* كل دفعة بتتراكم: الشاشة بتشوف اللي وصل لحد دلوقتي بدل ما تمسحه */
+        onBlock: function (block) {
+          for (var i = 0; i < block.length; i++) accLive.push(block[i]);
+          cb(null, listOf(accLive), { progress: true });
+        }
       });
+      };
+      if (window.AYLogos && !window.AYLogos.loaded) {
+        var started = false;
+        var run = function () { if (started) return; started = true; firstCall(); };
+        var to = setTimeout(run, 900);
+        try { window.AYLogos.load(function () { clearTimeout(to); run(); }); } catch (e) { clearTimeout(to); run(); }
+      } else firstCall();
     },
     /* the listings for one channel; a panel may answer with epg_listings */
     epg: function (pl, id, cb) {
@@ -823,7 +982,7 @@
     series: function (pl, cb) {
       api(pl, 'get_series', function (err, list) {
         if (err || !Array.isArray(list)) { cb(err || { empty: true }); return; }
-        cb(null, listOf(list));
+        cb(null, mergeList('series', listOf(list)));
       });
     },
     vodInfo: function (pl, id, cb) {

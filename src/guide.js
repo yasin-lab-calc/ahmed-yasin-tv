@@ -134,6 +134,15 @@
     cells.innerHTML = h;
   }
 
+  function sayNoGuide() {
+    try {
+      var box = document.getElementById('g-empty');
+      if (!box) return;
+      var progs = document.querySelectorAll('#g-rows .g-row:not(.sk) .g-prog').length;
+      box.hidden = progs > 0;
+    } catch (e) {}
+  }
+
   function render() {
     var list = state.all.filter(function (ch) {
       return state.cat === 'all' || String(ch.category_id) === state.cat;
@@ -148,6 +157,22 @@
     });
     placeNow();
     startNowClock();
+    /* مفيش برامج في الدليل (قائمة قنوات من غير XMLTV): نقولها بالعربي
+       وندّي مخرج، بدل شبكة مواعيد فاضية بلا كلمة */
+    try {
+      var hasProgs = $$('.g-prog', rows).length > 0;
+      var old = document.getElementById('g-empty');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      if (!hasProgs) {
+        var box = document.createElement('div');
+        box.id = 'g-empty';
+        box.style.cssText = 'margin:10px 12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);color:#EDE7DA;font:600 13px/1.7 system-ui,Tahoma,sans-serif;text-align:center';
+        box.innerHTML = 'مفيش دليل برامج لهذه القائمة — ضيف ملف XMLTV من الإضافة.' +
+          '<br><button type="button" class="load-retry" style="margin-top:8px" onclick="location.href=\'index.html\'">إضافة ملف دليل</button>';
+        var host = document.getElementById('g-epg') || rows.parentNode;
+        if (host) host.insertBefore(box, host.firstChild);
+      }
+    } catch (eE) {}
   }
 
   /* the channel column is 138 wide on a phone and 152 from 900px up: measuring
@@ -202,7 +227,9 @@
   /* ---------- preview ---------- */
   function preview(ch) {
     state.first = ch;
-    $('#g-logo-img').src = ch.stream_icon;
+    var lg = $('#g-logo-img');
+    if (lg) { lg.style.display = ''; lg.src = ch.stream_icon; }
+    var box = $('#g-prev .g-logo'); if (box) box.style.display = '';
     var v = $('#g-video');
     v.src = window.AYData.liveUrl(pl, ch);
     v.muted = true;
@@ -288,8 +315,33 @@
     };
   };
 
+  /* قبل ما القنوات والـEPG يوصلوا: صفوف سكيلتون بشكل الجدول بدل مساحة فاضية
+     تحت الخط الزمني */
+  function renderSkeleton() {
+    var rows = $('#g-rows');
+    if (!rows) return;
+    var spanPx = chWidth ? chWidth() : 0;
+    var h = '', i, k;
+    for (i = 0; i < 6; i++) {
+      h += '<div class="g-row g-sk-row">' +
+        '<div class="g-ch"><span class="g-ch-logo sk"></span><span class="g-ch-name sk g-sk-name"></span></div>' +
+        '<div class="g-cells" style="width:' + spanPx + 'px">';
+      for (k = 0; k < 2; k++) {
+        h += '<span class="g-prog sk g-sk-prog" style="left:' + (k * 150 + 8) + 'px;width:132px"></span>';
+      }
+      h += '</div></div>';
+    }
+    rows.innerHTML = h;
+  }
   window.AYShell.init('guide');
   buildRuler();
+  renderSkeleton();
+  /* شعار المعاينة كان بيبان كمربع أبيض مكسور قبل ما القناة توصل */
+  (function () {
+    var lg = $('#g-logo-img'); if (lg) lg.style.display = 'none';
+    var box = $('#g-prev .g-logo'); if (box) box.style.display = 'none';
+  })();
+
   $('#g-now').style.left = chWidth() + 'px';
 
   window.AYData.liveCats(pl, function (e1, cats) {
@@ -301,7 +353,8 @@
       $('#g-chips').innerHTML = h;
     }
     window.AYData.live(pl, function (err, list) {
-      if (err || !list || !list.length) return;
+      /* قائمة قنوات من غير دليل: مفيش صفوف ولا برامج — الرسالة تظهر برضه */
+      if (err || !list || !list.length) { setTimeout(sayNoGuide, 200); return; }
       state.all = list;
       render();
       preview(list[0]);
@@ -309,7 +362,11 @@
         render();
         scrollToNow();
         document.body.setAttribute('data-loaded', '1');
+        sayNoGuide();
       });
+      /* الجدول من غير برامج: رسالة عربية ومخرج، مش شبكة مواعيد فاضية.
+         بنفحص بعد الرسم وبعد ٢.٥ ثانية كمان لأن الصفوف بتتملي متأخر */
+      setTimeout(sayNoGuide, 2500);
       setTimeout(scrollToNow, 60);
     });
   });

@@ -44,8 +44,28 @@
 
   function letter(n) {
     n = String(n || '').replace(/^[^\u0621-\u064A\u0600-\u06FFA-Za-z0-9]+/, '');
-    return n.charAt(0).toUpperCase();
+    /* حرفين بدل حرف: مربّع غامق بحرف واحد كان بيبان فاضي من بعيد */
+    return n.slice(0, 2).toUpperCase();
   }
+  /* الأرقام تتبع لغة الواجهة: عربى هندى فى العربية (قرار أحمد ٥ ديسمبر) */
+  function uiAr() {
+    try {
+      if (window.AYShell && typeof window.AYShell.uiAr === 'function') return window.AYShell.uiAr();
+      if (document.documentElement && document.documentElement.lang === 'en') return false;
+      if (document.body && document.body.classList && document.body.classList.contains('is-en')) return false;
+    } catch (e) {}
+    return true;
+  }
+  function arNum(s) {
+    s = String(s);
+    return uiAr() ? s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); }) : s;
+  }
+  document.addEventListener('load', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.parentNode && String(t.parentNode.className).indexOf('ch-tile') === 0) {
+      t.parentNode.classList.remove('sk');
+    }
+  }, true);
   /* a channel with no logo keeps its letter, never an empty skeleton */
   document.addEventListener('error', function (e) {
     var t = e.target;
@@ -62,11 +82,9 @@
     /* the whole card opens the channel, not only the picture: a tap on the
        name used to do nothing at all */
     return '<article class="ch' + (off ? ' is-off' : '') + '" tabindex="0" role="button" data-id="' + id + '" data-open="' + id + '" data-cat="' + String(ch.category_id || '') + '">' +
-      '<div class="ch-tile" data-open="' + id + '" role="button" tabindex="0" aria-label="' + ch.name + '">' +
+      '<div class="ch-tile' + (ch.stream_icon ? ' sk' : ' no-logo') + '" data-open="' + id + '" role="button" tabindex="0" aria-label="' + ch.name + '">' +
         (ch.hd ? '<span class="ch-hd">HD</span>' : '') +
-        '<img data-p="' + String(ch.stream_icon || '').replace(/"/g, '&quot;') + '" referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" src="' +
-          (window.AYShell && window.AYShell.posterSrc ? window.AYShell.posterSrc(ch.stream_icon) : ch.stream_icon) +
-          '" onerror="this.style.display=\'none\';var t=this.parentNode;if(t)t.classList.add(\'no-logo\')">' +
+        '<img referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" src="' + ch.stream_icon + '" onerror="this.style.display=\'none\'">' +
         '<span class="ch-letter">' + letter(ch.name) + '</span>' +
         (off ? '<span class="ch-off">متوقف</span>' : '') +
       '</div>' +
@@ -74,15 +92,58 @@
         (state.fav[id] ? HEART_ON : HEART) + '</button>' +
       (SHOW_NUMS ? '<span class="ch-num">' + chanNum(ch, idx || 0) + '</span>' : '') +
       '<span class="ch-name">' + ch.name + '</span>' +
+      '<span class="ch-now"></span>' +
     '</article>';
   }
 
+  /* عدد القنوات جنب كل كاتيجوري: بيتحسب من القايمة اللي في اليد مرة واحدة،
+     مش من طلب زيادة على البانل */
+  function catCounts() {
+    var m = {}, i, k;
+    for (i = 0; i < state.all.length; i++) {
+      k = String(state.all[i].category_id || '');
+      if (!k) continue;
+      m[k] = (m[k] || 0) + 1;
+    }
+    return m;
+  }
+
+  var lastCats = [];
+  /* بعد أي تغيير في المفضلة الشرايص بتتبني تاني عشان «♥ المفضلة» تظهر/تختفي */
+  function paintChipsOn() {
+    var cat = state.cat || 'all';
+    $$('#lv-cats .lv-cat').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-cat') === cat); });
+  }
+
   function chipsHTML(cats) {
-    var h = '<button class="lv-cat is-on" type="button" data-cat="all">الكل</button>', i;
+    var n = catCounts();
+    var h = '<button class="lv-cat is-on" type="button" data-cat="all">الكل<b class="lv-cat-n">' + arNum(state.all.length) + '</b></button>', i;
+    /* «المفضلة» أول عنصر — القلب موجود في كل صف أصلاً، فده مجرد فلتر عليه */
+    var favN = 0;
+    for (var fk in state.fav) if (state.fav[fk]) favN++;
+    if (favN) h += '<button class="lv-cat" type="button" data-cat="fav">♥ المفضلة<b class="lv-cat-n">' + arNum(favN) + '</b></button>';
     for (i = 0; i < cats.length; i++) {
-      h += '<button class="lv-cat" type="button" data-cat="' + String(cats[i].category_id) + '">' + cats[i].category_name + '</button>';
+      var cid = String(cats[i].category_id);
+      var c = n[cid] || 0;
+      h += '<button class="lv-cat" type="button" data-cat="' + cid + '">' + cats[i].category_name +
+        '<b class="lv-cat-n">' + arNum(c) + '</b></button>';
     }
     return h;
+  }
+
+  /* الأعداد بتترسم بعد ما القنوات توصل: الشرايص بتتبني قبل التحميل فكانت
+     كلها صفر. دي بتحدّث الأرقام بس، من غير ما تعيد رسم الشريط */
+  var lastCountN = -1;
+  function paintCounts() {
+    if (state.all.length === lastCountN) return;
+    lastCountN = state.all.length;
+    var n = catCounts();
+    $$('#lv-cats .lv-cat').forEach(function (b) {
+      var k = b.getAttribute('data-cat');
+      var v = (k === 'all') ? state.all.length : (k === 'fav' ? Object.keys(state.fav).filter(function (x) { return state.fav[x]; }).length : (n[k] || 0));
+      var badge = b.querySelector('.lv-cat-n');
+      if (badge) badge.textContent = arNum(v);
+    });
   }
 
   /* the settings this screen honours */
@@ -93,6 +154,10 @@
 
   function chanNum(ch, i) {
     var n = String(ch.num || ch.stream_id || (i + 1));
+    /* الأصفار الزيادة بتتكتب فى اللاتينى زى 003، لكن فى العربى الهندى الصفر
+       نقطة صغيرة والواحد شرطة قصيرة، فـ«٠٠١» كانت بتتقرى كأنها مقطوعة.
+       فى العربية الرقم بيظهر طبيعى من غير أصفار قدامه. */
+    if (uiAr()) return arNum(n);
     while (n.length < Math.max(1, Number(NUM_WIDTH) || 1)) n = '0' + n;
     return n;
   }
@@ -116,16 +181,50 @@
     var q = normQ(state.q);
     return state.all.filter(function (ch) {
       if (state.liveOnly && ch.status === 'off') return false;
-      if (state.cat !== 'all' && String(ch.category_id) !== state.cat) return false;
+      if (state.cat === 'fav') { if (!state.fav[String(ch.stream_id)]) return false; }
+      else if (state.cat !== 'all' && String(ch.category_id) !== state.cat) return false;
       if (q && normQ(ch.name).indexOf(q) === -1) return false;
       return true;
     });
   }
 
+  /* الساعة فى الشريط العلوى والتاريخ تحتها، بالأرقام العربية */
+  (function topClock() {
+    var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function tick() {
+      var d = new Date();
+      var t = document.getElementById('top-clock-t'), dt = document.getElementById('top-clock-d');
+      if (t) t.textContent = window.AYShell && window.AYShell.clock12 ? window.AYShell.clock12(d) : two(d.getHours()) + ':' + two(d.getMinutes());
+      if (dt) {
+        var line = d.getDate() + ' ' + MON[d.getMonth()];
+        dt.textContent = window.AYShell && window.AYShell.arNum ? window.AYShell.arNum(line) : line;
+      }
+    }
+    tick();
+    setInterval(tick, 20000);
+  })();
+
   var prevId = null;
 
-  function render() {
-    var list = visible();
+  var lastRenderAt = 0, lastRenderN = 0;
+  function render(quick) {
+    /* أثناء التحميل: بنرسم من رأس القايمة مباشرة بدون فلترة ١١٩ ألف عنصر،
+       وبس لما العدد يتغيّر أو تعدّي ثانية */
+    var list;
+    if (quick) {
+      var now = Date.now();
+      var head = state.all.length > 200 ? state.all.slice(0, 200) : state.all;
+      if (now - lastRenderAt < 1000 && head.length === lastRenderN) return;
+      lastRenderAt = now; lastRenderN = head.length;
+      list = head;
+    } else {
+      list = visible();
+    }
+    /* قايمة ١١٩ ألف قناة مابنترسمش كلها: بنرسم أول دفعة، والباقي لما ينزل
+       لتحت. العناصر اللي في الصفحة بتفضل محدودة فالشاشة مابتتقلش. */
+    var cap = state.limit || 200;
+    var shown = list.length > cap ? list.slice(0, cap) : list;
     var grid = $('#lv-grid');
     if (!list.length) {
       /* a filter that finds nothing says so in its own words, not the
@@ -133,11 +232,13 @@
       grid.innerHTML = '<p class="lv-empty">' + (state.q ? 'مفيش قناة بالاسم ده.' : 'لا توجد قنوات في هذه المجموعة.') + '</p>';
     } else {
       var h = '', i;
-      for (i = 0; i < list.length; i++) h += cardHTML(list[i], i);
+      for (i = 0; i < shown.length; i++) h += cardHTML(shown[i], i);
+      if (list.length > shown.length) h += '<button class="lv-more" type="button" id="lv-more">عرض المزيد (' + (list.length - shown.length) + ')</button>';
       grid.innerHTML = h;
-      /* اللوجو بيتجاب عن طريق الجسر زي البوسترات: كتير من السيرفرات بترفض الصورة من غير هيدر */
-      if (window.AYShell && window.AYShell.applyPosters) window.AYShell.applyPosters(grid);
+      var moreBtn = document.getElementById('lv-more');
+      if (moreBtn) moreBtn.onclick = function () { state.limit = (state.limit || 200) + 200; render(); };
     }
+    paintCounts();
     $('#lv-count').textContent = countText(list.length);
     document.body.setAttribute('data-count', String(list.length));
     /* the first channel of what is on screen plays above the list: the screen
@@ -152,13 +253,24 @@
     if (last) {
       for (pi = 0; pi < list.length; pi++) if (String(list[pi].stream_id) === String(last)) { pick = list[pi]; break; }
     }
+    /* الموضع: القناة اللى عليها الصورة من إجمالى اللى على الشاشة (٢١/٥) */
+    var posEl = $('#lv-pos');
+    if (posEl) {
+      var idx = 0, k2;
+      for (k2 = 0; k2 < list.length; k2++) { if (pick && String(list[k2].stream_id) === String(pick.stream_id)) { idx = k2 + 1; break; } }
+      var a = window.AYShell && window.AYShell.arNum ? window.AYShell.arNum : function (x) { return String(x); };
+      posEl.textContent = a(idx || 1) + '/' + a(list.length);
+    }
     if (pick && window.AYLivePrev && (!prevId || String(prevId) !== String(pick.stream_id))) {
       prevId = pick.stream_id;
-      window.AYLivePrev.show(pick, pl);
+      /* رسم بس — مفيش بث من غير طلب المستخدم (خط واحد على البانل) */
+      window.AYLivePrev.paint(pick, pl);
     }
   }
 
   function open(id) {
+    /* قبل ما نروح للمشغل: اقفل خط المعاينة */
+    try { if (window.AYLivePrev && window.AYLivePrev.stop) window.AYLivePrev.stop(); } catch (e) {}
     try { localStorage.setItem('aytv.lastch', String(id)); } catch (e) {}
     var ch = null, i;
     for (i = 0; i < state.all.length; i++) if (String(state.all[i].stream_id) === String(id)) ch = state.all[i];
@@ -169,12 +281,84 @@
     location.href = base + '&src=' + encodeURIComponent(window.AYData.liveUrl(pl, ch)) + '&live=1&id=' + encodeURIComponent(ch.stream_id);
   }
 
+  /* «آخر ما شفت»: مفتاح جديد ayty.recent بيسجل آخر ١٠ قنوات بالترتيب (الأحدث
+     الأول). open() مقفول فالتسجيل بيحصل لحظة اختيار القناة في المعاينة. */
+  function recentIds() {
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem('aytv.recent') || '[]') || []; } catch (e) { a = []; }
+    return Array.isArray(a) ? a : [];
+  }
+  function pushRecent(id) {
+    if (!id) return;
+    var a = recentIds().filter(function (x) { return String(x) !== String(id); });
+    a.unshift(String(id));
+    if (a.length > 10) a = a.slice(0, 10);
+    try { localStorage.setItem('aytv.recent', JSON.stringify(a)); } catch (e) {}
+    renderRecent();
+  }
+  function renderRecent() {
+    var box = $('#lv-recent');
+    if (!box) return;
+    var ids = recentIds(), out = [], i, j;
+    for (i = 0; i < ids.length; i++) {
+      for (j = 0; j < state.all.length; j++) if (String(state.all[j].stream_id) === String(ids[i])) { out.push(state.all[j]); break; }
+    }
+    if (!out.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<span class="lr-t">آخر ما شفت</span>' + out.map(function (ch) {
+      return '<button class="lr-c" type="button" data-recent="' + ch.stream_id + '">' + ch.name + '</button>';
+    }).join('');
+  }
+  on($('#lv-recent'), 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this) {
+      if (t.getAttribute && t.getAttribute('data-recent')) { pickPreview(t.getAttribute('data-recent')); return; }
+      t = t.parentNode;
+    }
+  });
+  function pickPreview(id) {
+    var chx = null, ci;
+    for (ci = 0; ci < state.all.length; ci++) if (String(state.all[ci].stream_id) === String(id)) chx = state.all[ci];
+    if (!chx || chx.status === 'off') return;
+    sidePreview = String(id);
+    if (window.AYLivePrev) window.AYLivePrev.show(chx, pl);
+    $$('.ch.is-prev').forEach(function (n2) { n2.classList.remove('is-prev'); });
+    var row = document.querySelector('.ch[data-id="' + id + '"]');
+    if (row) { row.classList.add('is-prev'); try { row.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    pushRecent(id);
+  }
+
+  /* التالي/السابق من جوّه المعاينة: بيتنقل في القايمة اللي على الشاشة،
+     وبيشغّل القناة الجديدة في المعاينة نفسها. مفيش أي تغيير في بناء الرابط —
+     المعاينة هي اللي بتطلب بـAYData.liveUrl زي ما هي. */
+  function stepChannel(d) {
+    var list = visible();
+    if (!list.length) return;
+    var cur = sidePreview || '';
+    var i, at = -1;
+    for (i = 0; i < list.length; i++) if (String(list[i].stream_id) === String(cur)) { at = i; break; }
+    if (at < 0) at = 0;
+    var nx = list[(at + (d > 0 ? 1 : -1) + list.length) % list.length];
+    if (!nx || nx.status === 'off') return;
+    sidePreview = String(nx.stream_id);
+    pushRecent(sidePreview);
+    if (window.AYLivePrev) window.AYLivePrev.show(nx, pl);
+    $$('.ch.is-prev').forEach(function (n2) { n2.classList.remove('is-prev'); });
+    var row = document.querySelector('.ch[data-id="' + sidePreview + '"]');
+    if (row) {
+      row.classList.add('is-prev');
+      if (row.scrollIntoView) { try { row.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    }
+  }
+  window.AYLiveNav = { step: stepChannel };
+
   function toggleFav(btn) {
     var id = btn.getAttribute('data-fav');
     state.fav[id] = !state.fav[id];
     btn.classList.toggle('is-on', !!state.fav[id]);
     btn.innerHTML = state.fav[id] ? HEART_ON : HEART;
     saveFav();
+    if (lastCats.length) { $('#lv-cats').innerHTML = chipsHTML(lastCats); paintChipsOn(); }
   }
 
   /* ---------- wiring ---------- */
@@ -243,11 +427,43 @@
     render();
   });
 
+  /* في «جنب» على الشاشة الكبيرة: أول ضغطة على القناة بتشغلها في المعاينة
+     وهي واقفة مكانها، والتانية (أو ضغطة على الصورة) بتدخل المشغل. خط البانل
+     واحد: open() بيقفل المعاينة قبل ما يروح للمشغل. */
+  var sidePreview = '';
+  function inSide() { return document.body.getAttribute('data-chview') === 'side' && window.innerWidth >= 1100; }
+
   on($('#lv-grid'), 'click', function (e) {
     var t = e.target;
     while (t && t !== this) {
       if (t.getAttribute && t.getAttribute('data-fav')) { toggleFav(t); return; }
-      if (t.getAttribute && t.getAttribute('data-open')) { open(t.getAttribute('data-open')); return; }
+      if (t.getAttribute && t.getAttribute('data-open')) {
+        var cid = t.getAttribute('data-open');
+        if (inSide() && window.AYLivePrev && String(sidePreview) !== String(cid)) {
+          var chx = null, ci;
+          for (ci = 0; ci < state.all.length; ci++) if (String(state.all[ci].stream_id) === String(cid)) chx = state.all[ci];
+          if (chx && chx.status !== 'off') {
+            sidePreview = String(cid);
+            window.AYLivePrev.show(chx, pl);
+            $$('.ch.is-prev').forEach(function (n2) { n2.classList.remove('is-prev'); });
+            var row = t.closest ? t.closest('.ch') : null;
+            if (row) {
+              row.classList.add('is-prev');
+              /* «شغال دلوقتي» للصف اللي في المعاينة: من نفس بيانات الـEPG
+                 اللي المعاينة جابتها، مفيش طلب زيادة على البانل */
+              var slot = row.querySelector('.ch-now');
+              if (slot) {
+                var nowTxt = $('#lp-now');
+                slot.textContent = nowTxt ? nowTxt.textContent : '';
+              }
+            }
+            pushRecent(cid);
+            return;
+          }
+        }
+        open(cid);
+        return;
+      }
       t = t.parentNode;
     }
   });
@@ -347,16 +563,46 @@
      skeletons are replaced by one sentence and a retry, instead of an endless
      grey grid that says nothing */
   var painted = false;
+  /* قايمة M3U كبيرة بتوصل بعد TTFB من السيرفر (٦+ ثواني) + تحميل: المهلة
+     القصيرة كانت بتحط كارت فشل قبل ما التحميل يخلص */
+  var watchMs = (pl && pl.type === 'm3u') ? 70000 : 9000;
   var watch = setTimeout(function () {
     if (painted) return;
     window.AYShell.failCard('#lv-grid', window.AYShell.errText(null, 'تعذّر جلب القنوات من السيرفر.'), true);
     var c = $('#lv-count');
     if (c) c.textContent = '—';
-  }, 9000);
+  }, watchMs);
+
+  /* آخر نتيجة ناجحة بتتعرض فوراً قبل الشبكة: الشاشة ماتبقاش فاضية والسيرفر لو اتأخر */
+  try {
+    var cachedList = JSON.parse(localStorage.getItem('aytv.livecache.v1') || 'null');
+    if (cachedList && cachedList.length) {
+      state.all = cachedList;
+      sortChannels();
+      render();
+      painted = true;
+      clearTimeout(watch);
+      document.body.setAttribute('data-loaded', '1');
+    }
+  } catch (e) {}
 
   window.AYData.liveCats(pl, function (e1, cats) {
-    if (cats && cats.length) $('#lv-cats').innerHTML = chipsHTML(cats);
-    window.AYData.live(pl, function (err, list) {
+    if (cats && cats.length) { lastCats = cats; $('#lv-cats').innerHTML = chipsHTML(cats); paintChipsOn(); }
+    renderRecent();
+    window.AYData.live(pl, function (err, list, meta) {
+      meta = meta || {};
+      /* دفعة أثناء التحميل: الشاشة بترسم على طول، والعدّاد بيقول وصلت فين */
+      if (!err && list && list.length && meta.progress) {
+        painted = true;
+        clearTimeout(watch);
+        state.all = list;
+        state.limit = state.limit || 200;
+        render(true);
+        document.body.setAttribute('data-loaded', '1');
+        var c0 = $('#lv-count');
+        if (c0) c0.textContent = 'بيتحمّل… ' + list.length.toLocaleString('ar-EG');
+        return;
+      }
       if (err || !list || !list.length) {
         clearTimeout(watch);
         window.AYShell.failCard('#lv-grid', window.AYShell.errText(err, 'تعذّر جلب القنوات من السيرفر.'), true);
@@ -366,14 +612,10 @@
       painted = true;
       clearTimeout(watch);
       state.all = list;
-      /* قائمة القنوات بتتحفظ مختصرة: المشغّل بيقراها عشان ينقل بين القنوات من جوّه من غير ما يعيد جلبها */
-      try {
-        var slim = list.slice(0, 400).map(function (x) {
-          return { id: String(x.stream_id), n: String(x.name || ''), i: String(x.stream_icon || ''), c: String(x.category_id || '') };
-        });
-        localStorage.setItem('aytv.chlist.v1', JSON.stringify(slim));
-      } catch (e) {}
-      sortChannels();
+      try { localStorage.setItem('aytv.livecache.v1', JSON.stringify(list.slice(0, 600))); } catch (e) {}
+      /* ترتيب ١١٩ ألف عنصر بـlocaleCompare بياخد نص ثانية (long task)؛ القايمة
+         بتيجي مرتبة من البانل أصلاً، فالترتيب بيتم عند الطلب من زر الترتيب */
+      if (list.length <= 5000) sortChannels();
       if (window.AYShell && window.AYShell.saveCounts) window.AYShell.saveCounts(list.length, null, null);
       render();
       document.body.setAttribute('data-loaded', '1');

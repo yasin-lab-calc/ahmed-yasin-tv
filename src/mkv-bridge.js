@@ -48,19 +48,53 @@
 
   /* MKV مابيوصلش لـhandToNative أصلاً: المشغل بيحاول يفك الملف ويفشل قبلها.
      فبنسلّمه للجسر هنا مرة واحدة، وبنعلّم إنه اتسلّم عشان player.js مايكررهاش. */
+  /* نفس هيدرز البانل: البانل بيرفض الطلب من غير Range/UA (٤٠٦) — ومسار MKV
+     كان بيسلّم العنوان لوحده، فالحلقة كانت بترجع ٤٠٦ */
+  function mkvHeaders(u) {
+    var h = { 'Accept': 'video/*,*/*;q=0.8', 'Accept-Encoding': 'identity', 'Range': 'bytes=0-',
+      'User-Agent': 'VLC/3.0.18 LibVLC/3.0.18' };
+    try { var m = /^(https?:\/\/[^\/]+)/i.exec(String(u || '')); if (m) h.Referer = m[1] + '/'; } catch (e) {}
+    return h;
+  }
+
   if (g.AndroidPlayer && typeof g.AndroidPlayer.open === 'function') {
     /* العلَم بيتحط قبل نداء open مش بعده: النداء بيفتح المشغل الجوهري، ولو
        player.js وصل لنفس نقطة التسليم في نفس اللحظة كان بيفتح المشغل مرتين
        لنفس الحلقة (سباق). ولو النداء رمى بنرجّعه صفر عشان المسار التاني يشتغل. */
     g.__mkvHanded = 1;
     try {
-      g.AndroidPlayer.open(JSON.stringify({
-        url: src, title: title, startMs: Math.round(startSec * 1000), poster: poster
+      var _ret = g.AndroidPlayer.open(JSON.stringify({
+        url: src, title: title, startMs: Math.round(startSec * 1000), poster: poster,
+        headers: mkvHeaders(src)
       }));
-      posWrite(id, startSec, 0);
-      return;
+      /* النداء بيرجع رد: false أو 0 أو '0' أو 'false' معناها إن المشغل رفض
+         الطلب — ولو حسبناها تسليم، الحلقة تفضل سودة من غير أي كارت.
+         undefined/null معناها إن الجسر مابيرجعش قيمة (نجاح زي ما كان). */
+      var _no = (_ret === false || _ret === 0 || _ret === '0' || _ret === 'false');
+      if (_no) {
+        g.__mkvHanded = 0;
+        try { g.__mkvRefused = String(_ret); } catch (e3) {}
+        /* VLC رفض الملف: قبل أي كارت أو رجوع للويب (والويب مش بيفك MKV أصلاً)
+           بنجرّب ExoPlayer — هو اللي بيفك mkv فعلًا */
+        try {
+          var _r2 = null;
+          if (g.AYNative && typeof g.AYNative.playLocalOptions === 'function') {
+            _r2 = g.AYNative.playLocalOptions(String(src), String(title),
+              JSON.stringify({ pos: Math.round(startSec * 1000), mime: 'video/x-matroska', headers: mkvHeaders(src) }));
+          } else if (g.AYNative && typeof g.AYNative.playLocal === 'function') {
+            _r2 = g.AYNative.playLocal(String(src), String(title), String(Math.round(startSec * 1000)));
+          }
+          if (_r2 !== null && String(_r2) === '1') { posWrite(id, startSec, 0); return; }
+          try { g.__exoRefused = String(_r2); } catch (e6) {}
+        } catch (e5) { try { g.__exoRefused = 'throw'; } catch (e7) {} }
+        /* مفيش return: نكمل للكارت الصادق اللي بيقول للمستخدم إن المشغل رفض */
+      } else {
+        posWrite(id, startSec, 0);
+        return;
+      }
     } catch (e) {
       g.__mkvHanded = 0;   /* الجسر رمى: نكمل للكارت الصادق */
+      try { g.__mkvRefused = 'throw'; } catch (e4) {}
     }
   }
 

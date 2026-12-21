@@ -247,3 +247,8 @@ body.tv .g-prog.has-bell b { padding-left: 22px; }
   .g-chips { grid-column: 1; grid-row: 3; align-self: start; }
   .g-epg { grid-column: 2; grid-row: 1 / span 3; margin: 0 var(--pad) 0 0; }
 }
+
+/* ---------- هيكل تحميل دليل البرامج ---------- */
+.g-sk-row .g-ch-logo.sk { background: #16202f; }
+.g-sk-name { display: inline-block; width: 62px; height: 10px; border-radius: 5px; background: #16202f; }
+.g-sk-prog { background: #16202f; border-color: transparent; }

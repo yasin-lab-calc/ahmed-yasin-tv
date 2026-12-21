@@ -139,3 +139,32 @@
 
 /* لما الاسم يبقى كبير في نص مكان البوستر، مانكررهوش في العنوان العادي تحته */
 body.dt-plain .dt-name { display: none; }
+
+/* ---------- هيكل تحميل صفحة العمل ----------
+   قبل ما بيانات العمل توصل، العنوان والمعلومات والوصف كانوا بيبانوا كمساحات
+   فاضية. بنرسم مكانهم بارات بنفس أحجامهم، وبتتشال أول ما data-loaded=1 */
+body:not([data-loaded="1"]):not([data-failed="1"]) #dt-name,
+body:not([data-loaded="1"]):not([data-failed="1"]) #dt-info,
+body:not([data-loaded="1"]):not([data-failed="1"]) #dt-plot {
+  display: block; border-radius: 8px; background: #16202f; color: transparent;
+  height: 22px; width: 55%; margin-left: auto;
+}
+body:not([data-loaded="1"]):not([data-failed="1"]) #dt-info {
+  height: 13px; width: 40%; margin-top: 8px;
+}
+body:not([data-loaded="1"]):not([data-failed="1"]) #dt-plot {
+  height: 12px; width: 82%; margin-top: 10px;
+}
+
+/* ---------- طاقم العمل ---------- */
+.dt-cast-row { display: flex; gap: 14px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; }
+.dt-cast-row::-webkit-scrollbar { display: none; }
+.dt-person { flex: 0 0 auto; width: 68px; text-align: center; }
+.dt-person i {
+  display: grid; place-items: center;
+  width: 60px; height: 60px; margin: 0 auto; border-radius: 50%;
+  background: var(--card-2); border: 1px solid var(--line);
+  color: var(--gold); font-size: 20px; font-weight: 700; font-style: normal;
+}
+.dt-person span { display: block; margin-top: 6px; font-size: 11px; color: var(--fg-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

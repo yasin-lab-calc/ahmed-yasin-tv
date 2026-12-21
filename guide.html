@@ -12,17 +12,18 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play — الجدول</title>
-<link rel="stylesheet" href="src/tokens.css?v=8589543"><link rel="stylesheet" href="src/palette-cinema.css?v=8589543">
-<link rel="stylesheet" href="src/app.css?v=8589543">
-<link rel="stylesheet" href="src/chrome.css?v=8589543">
-<link rel="stylesheet" href="src/guide.css?v=8589543">
-<link rel="stylesheet" href="src/cinema.css?v=8589543"><link rel="stylesheet" href="src/cinema2.css?v=8589543"></head>
+<link rel="stylesheet" href="src/tokens.css?v=dcc5d95"><link rel="stylesheet" href="src/palette-cinema.css?v=dcc5d95">
+<link rel="stylesheet" href="src/app.css?v=dcc5d95">
+<link rel="stylesheet" href="src/chrome.css?v=dcc5d95">
+<link rel="stylesheet" href="src/guide.css?v=dcc5d95">
+<link rel="stylesheet" href="src/cinema.css?v=dcc5d95"><link rel="stylesheet" href="src/cinema2.css?v=dcc5d95"></head>
 <body>
 
 <div class="app screen guide" id="app">
 
   <header class="top" id="topbar">
     <div class="brand">
+      <span class="brand-logo" aria-hidden="true"><img src="logo-mark.svg" alt=""></span>
       <span class="brand-text">
         <span class="brand-name">Yasin Play</span>
         <span class="brand-sub" id="brand-sub">أحمد ياسين</span>
@@ -42,7 +43,7 @@
     <div class="g-prev" id="g-prev">
       <video id="g-video" muted playsinline loop></video>
       <span class="g-logo"><img id="g-logo-img" alt=""></span>
-      <span class="g-epg-badge">EPG</span>
+      <span class="g-epg-badge">دليل البرامج</span>
       <button class="g-pause" id="g-pause" type="button" aria-label="إيقاف مؤقت">
         <svg id="g-pause-ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5h3.4v14H8zM12.6 5H16v14h-3.4z"/></svg>
       </button>
@@ -53,6 +54,11 @@
     </div>
 
     <div class="g-chips" id="g-chips"></div>
+    <!-- مفيش دليل: رسالة عربية ومخرج بدل شبكة مواعيد فاضية -->
+    <div id="g-empty" hidden style="margin:10px 12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);color:#EDE7DA;font:600 13px/1.7 system-ui,Tahoma,sans-serif;text-align:center">
+      <p style="margin:0">مفيش دليل برامج لهذه القائمة — ضيف ملف XMLTV من الإضافة.</p>
+      <button type="button" class="load-retry" style="margin-top:8px" onclick="location.href='index.html'">إضافة ملف دليل</button>
+    </div>
 
     <div class="g-epg" id="g-epg">
       <div class="g-inner" id="g-inner">
@@ -66,19 +72,25 @@
 
 </div>
 
-<script src="src/remind.js?v=8589543"></script>
-<script src="src/kids.js?v=8589543"></script>
-<script src="src/profiles.js?v=8589543"></script>
-<script src="src/exitlog.js?v=8589543"></script>
-<script src="src/store.js?v=8589543"></script>
-<script src="src/mac.js?v=8589543"></script>
-<script src="src/data.js?v=8589543"></script>
-<script src="src/shell.js?v=8589543"></script>
-<script src="src/guide.js?v=8589543"></script>
-  <script src="src/mini-player.js?v=8589543"></script>
-  <script src="src/channel-lock.js?v=8589543"></script>
-  <script src="src/guide-now.js?v=8589543"></script>
-  <script src="src/update-bar.js?v=8589543"></script>
-  <script src="src/tv-focus.js?v=8589543"></script>
+<script src="src/remind.js?v=dcc5d95"></script>
+<script src="src/kids.js?v=dcc5d95"></script>
+<script src="src/profiles.js?v=dcc5d95"></script>
+<script src="src/exitlog.js?v=dcc5d95"></script>
+<script src="src/store.js?v=dcc5d95"></script>
+<script src="src/mac.js?v=dcc5d95"></script>
+<script src="src/data.js?v=dcc5d95"></script>
+  <script src="src/logos.js?v=dcc5d95"></script>
+<script src="src/remote.js?v=dcc5d95"></script>
+<script src="src/build-owner.js?v=dcc5d95"></script>
+<script src="src/trial.js?v=dcc5d95"></script>
+<script src="src/m3u.js?v=dcc5d95"></script>
+<script src="src/shell.js?v=dcc5d95"></script>
+  <script src="src/tv-keys.js?v=dcc5d95"></script>
+<script src="src/guide.js?v=dcc5d95"></script>
+  <script src="src/mini-player.js?v=dcc5d95"></script>
+  <script src="src/channel-lock.js?v=dcc5d95"></script>
+  <script src="src/guide-now.js?v=dcc5d95"></script>
+  <script src="src/update-bar.js?v=dcc5d95"></script>
+  <script src="src/tv-focus.js?v=dcc5d95"></script>
 </body>
 </html>

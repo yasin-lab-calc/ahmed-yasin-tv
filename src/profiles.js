@@ -58,6 +58,9 @@
     return t ? t.charAt(0) : '•';
   }
 
+  /* أول ما التطبيق يفتح: البروفايل النشط أطفال؟ يبقى وضع الأطفال شغّال */
+  try { if (window.AYKids) window.AYKids.set(!!(find(data.active) || {}).kids); } catch (e) {}
+
   g.AYProfiles = {
     list: function () { return data.list.slice(); },
     active: function () { return find(data.active) || data.list[0]; },
@@ -91,6 +94,17 @@
       data.list = out;
       if (data.active === id) data.active = out[0].id;
       save();
+      return true;
+    },
+    /* بروفايل الأطفال: علامة على البروفايل نفسه. لما يبقى هو النشط، وضع
+       الأطفال بيتفعّل تلقائيًا، والخروج منه محتاج الكود */
+    isKids: function (id) { var p = find(id || data.active); return !!(p && p.kids); },
+    setKids: function (id, on) {
+      var p = find(id || data.active);
+      if (!p) return false;
+      p.kids = !!on;
+      save();
+      try { if (window.AYKids) window.AYKids.set(!!on && p.id === data.active); } catch (e) {}
       return true;
     },
     /* a switch changes which stores are read, so the screen reloads */

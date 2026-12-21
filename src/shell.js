@@ -17,16 +17,16 @@
 
   /* one list: the drawer, the sheet and the dock all read from it */
   var ITEMS = [
-    { key: 'home',     label: 'الرئيسية',        dock: 'show', icon: '<path d="M4 10.5 12 4l8 6.5V20H4z"/>' },
-    { key: 'live',     label: 'مباشر',           dockLabel: 'البث المباشر', dock: 'more', icon: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="m8 3 4 3 4-3"/>' },
-    { key: 'films',    label: 'أفلام',           dockLabel: 'الأفلام', dock: 'more', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>' },
-    { key: 'series',   label: 'مسلسلات',         dockLabel: 'المسلسلات', dock: null,   icon: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M18 8v8M21 10v4"/>' },
-    { key: 'guide',    label: 'الجدول',          dock: 'show', icon: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>' },
-    { key: 'fav',      label: 'المفضلة',         dock: 'show', icon: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>' },
-    { key: 'account',  label: 'الملف الشخصي',    dock: 'show', icon: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>' },
-    { key: 'radio',    label: 'الراديو',         dock: 'more', icon: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="m7 9 9-4"/><circle cx="8" cy="14.5" r="2.2"/>' },
-    { key: 'quran',    label: 'القرآن',          dock: null,   icon: '<path d="M5 5h6a2 2 0 0 1 2 2v12H5zM19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4z"/>' },
-    { key: 'worship',  label: 'العبادات',        dockLabel: 'القرآن والعبادات', dock: 'more', icon: '<path d="M12 3v18M8 21h8M9 10a3 3 0 0 1 6 0v11"/>' },
+    { key: 'home',     label: 'الرئيسية', en: 'Home',        dock: 'show', icon: '<path d="M4 10.5 12 4l8 6.5V20H4z"/>' },
+    { key: 'live',     label: 'مباشر', en: 'Live', enDock: 'Live TV',           dockLabel: 'البث المباشر', dock: 'more', icon: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="m8 3 4 3 4-3"/>' },
+    { key: 'films',    label: 'أفلام', en: 'Movies', enDock: 'Movies',           dockLabel: 'الأفلام', dock: 'more', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>' },
+    { key: 'series',   label: 'مسلسلات', en: 'Series', enDock: 'Series',         dockLabel: 'المسلسلات', dock: null,   icon: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M18 8v8M21 10v4"/>' },
+    { key: 'guide',    label: 'الجدول', en: 'Guide',          dock: 'show', icon: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>' },
+    { key: 'fav',      label: 'المفضلة', en: 'Favorites',         dock: 'show', icon: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>' },
+    { key: 'account',  label: 'الملف الشخصي', en: 'Account',    dock: 'show', icon: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>' },
+    { key: 'radio',    label: 'الراديو', en: 'Radio',         dock: 'more', icon: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="m7 9 9-4"/><circle cx="8" cy="14.5" r="2.2"/>' },
+    { key: 'quran',    label: 'القرآن', en: 'Quran',          dock: null,   icon: '<path d="M5 5h6a2 2 0 0 1 2 2v12H5zM19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4z"/>' },
+    { key: 'worship',  label: 'العبادات', en: 'Worship', enDock: 'Quran & Worship',        dockLabel: 'القرآن والعبادات', dock: 'more', icon: '<path d="M12 3v18M8 21h8M9 10a3 3 0 0 1 6 0v11"/>' },
     { key: 'search',   label: 'البحث',           dock: null,   icon: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>' },
     { key: 'settings', label: 'الإعدادات',       dock: 'more', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/>' }
   ];
@@ -53,6 +53,115 @@
 
   /* the settings the shell itself has to honour */
   var STKEY = 'aytv.settings.v1';
+
+  /* ---------- الإعدادات اللي بتشكّل كل الشاشات ----------
+     اللغة والأعمدة وتحديث القوايم بتتطبق على كل صفحة عند الفتح، مش على صفحة
+     الإعدادات بس: الإعداد اللي بيتحفظ ومايتطبقش على الشاشة التانية زرار بيكدب. */
+  function stGet(k, d) {
+    try { var o = JSON.parse(localStorage.getItem(STKEY) || '{}') || {}; return (k in o) ? o[k] : d; } catch (e) { return d; }
+  }
+  function applyLang() {
+    var l = String(stGet('lang', 'ar')) === 'en' ? 'en' : 'ar';
+    try { document.documentElement.lang = l; document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl'; } catch (e) {}
+    try {
+      if (l === 'en') document.body.classList.add('is-en');
+      else document.body.classList.remove('is-en');
+    } catch (e) {}
+    window.__ayLang = l;
+    try { applyText(); } catch (e) {}
+    try { watchText(); } catch (e) {}
+  }
+  /* الترجمة: مصدر واحد للنصوص اللي بتتبني في الشل (الدوك والدراور وعناوين
+     الشاشات). النص العربي هو المفتاح — أي نص مش موجود في الجدول بيفضل زي ما هو. */
+  var EN_OF = {
+    'الرئيسية': 'Home', 'مباشر': 'Live', 'البث المباشر': 'Live TV',
+    'أفلام': 'Movies', 'الأفلام': 'Movies', 'مسلسلات': 'Series', 'المسلسلات': 'Series',
+    'الجدول': 'Guide', 'المفضلة': 'Favorites', 'الملف الشخصي': 'Account',
+    'الراديو': 'Radio', 'القرآن': 'Quran', 'العبادات': 'Worship', 'القرآن والعبادات': 'Quran & Worship',
+    'كل القنوات': 'All channels', 'بحث': 'Search', 'الإعدادات': 'Settings', 'عن التطبيق': 'About',
+    'حسابي': 'My account', 'الأشخاص المسموح لهم': 'Allowed people', 'متعدد الشاشات': 'Multi-screen',
+    'المزيد': 'More', 'رجوع': 'Back', 'جرّب تاني': 'Try again', 'إعادة المحاولة': 'Retry',
+    'تشغيل': 'Play', 'إيقاف': 'Pause', 'الأفلام والمسلسلات': 'Movies & Series',
+    'قنوات': 'Channels', 'الجدول': 'Guide', 'إدارة القنوات': 'Manage channels',
+    'شبكة': 'Grid', 'شاشات': 'Screens', 'صغير': 'Small', 'وسط': 'Medium', 'كبير': 'Large',
+    'الكل': 'All', 'ترتيب': 'Sort', 'بحث': 'Search', 'حسابي': 'My account',
+    'الإعدادات': 'Settings', 'المرة': 'More', 'المزيد': 'More', 'تفاصيل': 'Details',
+    'نسخ كود الخطأ': 'Copy error code', 'إغلاق': 'Close', 'مسح': 'Clear',
+    'ابحث في القنوات': 'Search channels', 'ابحث': 'Search', 'أفلام': 'Movies', 'مسلسلات': 'Series',
+    'الأشخاص المسموح لهم': 'Allowed people', 'الراديو': 'Radio', 'متعدد الشاشات': 'Multi-screen',
+    'عن التطبيق': 'About', 'الاشتراك والمزوّد والأرقام': 'Subscription and numbers',
+    'إعدادات الحساب': 'Account settings', 'الملف الشخصي': 'Account', 'الرئيسية': 'Home',
+    'السابق': 'Previous', 'التالي': 'Next', '‹ السابق': '‹ Previous', 'التالي ›': 'Next ›',
+    'قنوات': 'Channels', 'إضافة': 'Add', 'حذف': 'Delete', 'إظهار': 'Show', 'إخفاء': 'Hide',
+    'رجوع': 'Back', 'المرة': 'More', 'المزيد': 'More', 'الآن': 'Now', 'الوقت': 'Time'
+  };
+  function L(ar, en) { return (window.__ayLang === 'en') ? (en || EN_OF[String(ar || '').trim()] || ar) : ar; }
+  function applyText() {
+    var en = window.__ayLang === 'en';
+    var sel = 'h1, .lv-title, .page-title, .sh-title, .dock-item span, .drawer-item span, .dw-l,' +
+      ' button, .chip, .tab, .seg-item, .g-chip, .cat-chip, label, .lbl, .sec-title,' +
+      ' input[placeholder], textarea[placeholder], .pill, .top-btn, .g-pause';
+    var els;
+    try { els = document.querySelectorAll(sel); } catch (e) { return; }
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      /* نص فيه أرقام بيتساب: العدّادات والأسماء متولّدة، وترجمتها بتكسرها */
+      if (!el.getAttribute('data-ar')) el.setAttribute('data-ar', el.textContent);
+      var ar = el.getAttribute('data-ar') || '';
+      if (/[0-9٠-٩]/.test(ar)) continue;
+      var tr = EN_OF[String(ar).trim()];
+      if (en && tr) el.textContent = tr;
+      else if (!en) el.textContent = ar;
+      /* نفس الجدول للـplaceholder */
+      var ph = el.getAttribute('data-ph-ar');
+      if (el.hasAttribute('placeholder')) {
+        if (!ph) { ph = el.getAttribute('placeholder'); el.setAttribute('data-ph-ar', ph); }
+        var trp = EN_OF[String(ph).trim()];
+        if (en && trp) el.setAttribute('placeholder', trp);
+        else if (!en && ph) el.setAttribute('placeholder', ph);
+      }
+    }
+  }
+  var _inText = false;
+  function watchText() {
+    try {
+      if (!window.MutationObserver || !document.body) return;
+      var t = 0;
+      var mo = new MutationObserver(function () {
+        if (_inText) return;
+        clearTimeout(t);
+        t = setTimeout(function () {
+          _inText = true;
+          try { applyText(); } catch (e) {}
+          _inText = false;
+        }, 120);
+      });
+      mo.observe(document.body, { childList: true, subtree: true, characterData: false });
+    } catch (e) {}
+  }
+  window.AYL = L;
+  window.AYApplyText = applyText;
+
+  function applyCols() {
+    var n = Number(stGet('cols', 0)) || 0;
+    try {
+      var b = document.body.classList;
+      b.remove('cols-2', 'cols-3', 'cols-4', 'cols-5');
+      if (n >= 2 && n <= 5) b.add('cols-' + n);
+    } catch (e) {}
+    window.__ayCols = (n >= 2 && n <= 5) ? n : 0;
+  }
+  var refreshTimer = null;
+  function startListRefresh() {
+    if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+    var m = Number(stGet('listRefreshMin', 30));
+    if (!(m > 0)) return;
+    refreshTimer = setInterval(function () {
+      try { if (window.AYData && window.AYData.clearListCache) window.AYData.clearListCache(); } catch (e) {}
+      try { document.dispatchEvent(new CustomEvent('aytv-refresh')); } catch (e) {}
+    }, Math.max(1, m) * 60000);
+  }
+  function applyAllSettings() { applyLang(); applyCols(); startListRefresh(); }
   /* ---------- which device is this ----------
      One build runs on a phone, on a tablet and on an Android TV box. The TV is
      told apart by the address (?tv=1), by the leanback user agent, or by the
@@ -114,6 +223,17 @@
     var v = stg('nameSize', null);
     if (v === 's' || v === 'm' || v === 'l') return v;
     return stg('bigNames', false) === true ? 'l' : 'm';
+  }
+
+  /* «حجم الخط» بيغيّر كل نص التطبيق، مش أسماء المحتوى بس: المقياس على الجذر
+     بيكبّر/يصغّر الواجهة كلها مع بعض، فمفيش نص بيفضل بحجمه القديم */
+  function applyFontScale(ns) {
+    try {
+      var z = ns === 'l' ? 1.12 : (ns === 's' ? 0.92 : 1);
+      var h = document.documentElement;
+      if (z === 1) h.style.removeProperty('zoom');
+      else h.style.zoom = String(z);
+    } catch (e) {}
   }
 
   /* His rule: every number in the app is written in Latin digits, including
@@ -524,7 +644,7 @@
       if (kids && (it.key === 'account' || it.key === 'settings')) continue;
       c = it.count ? cn[it.count] : '';
       h += '<button class="drawer-item' + (it.key === active ? ' is-on' : '') + '" type="button" data-go="' + it.key + '">' +
-        '<svg ' + MENU_ICON + '>' + iconOf(it.key) + '</svg><span class="dw-l">' + it.label + '</span>' +
+        '<svg ' + MENU_ICON + '>' + iconOf(it.key) + '</svg><span class="dw-l" data-ar="' + it.label + '">' + L(it.label, it.en) + '</span>' +
         (c ? '<span class="dw-c">' + c + '</span>' : '') + '</button>';
     }
     /* five buttons, as he asked: the rest of the screens live in settings */
@@ -543,6 +663,25 @@
       '<span class="dw-l">مساعدة</span></a>';
     return h + '</nav>';
   }
+
+  /* البوسترات: البانل بيبعت صور بـhttp وصفحة التطبيق بتبقى https، فالمتصفح
+     بيرفضها (محتوى مختلط) وتبان «متآكلة». بنحوّل لنفس العنوان بـhttps، ولو
+     فشل برضه بنسيب الحرف البديل يبان بدل مربع مكسور. */
+  try {
+    document.addEventListener('error', function (e) {
+      var t = e.target;
+      if (!t || t.tagName !== 'IMG') return;
+      var src = t.getAttribute('src') || '';
+      if (/^http:\/\//i.test(src)) {
+        if (t.getAttribute('data-scheme-tried') !== '1') {
+          t.setAttribute('data-scheme-tried', '1');
+          t.setAttribute('src', src.replace(/^http:\/\//i, 'https://'));
+          return;
+        }
+      }
+      t.style.opacity = '0';
+    }, true);
+  } catch (e) {}
 
   /* who is watching: one tap in the drawer, the way he asked for it. The
      profile keeps its own favourites and its own «كمّل مشاهدة», so switching
@@ -595,7 +734,7 @@
       for (j = 0; j < ITEMS.length; j++) if (ITEMS[j].key === key) found = ITEMS[j];
       if (!found) return '';
       return '<button class="drawer-item' + (found.key === active ? ' is-on' : '') + '" type="button" data-go="' + found.key + '">' +
-        '<svg ' + MENU_ICON + '>' + found.icon + '</svg><span>' + found.label + '</span></button>';
+        '<svg ' + MENU_ICON + '>' + found.icon + '</svg><span data-ar="' + found.label + '">' + L(found.label, found.en) + '</span></button>';
     }
     var kids = !!(window.AYKids && window.AYKids.on());
     for (i = 0; i < MENU_TOP.length; i++) h += row(MENU_TOP[i]);
@@ -718,7 +857,7 @@
       if (it.key === 'home' && homeHidden()) continue;
       cls = 'dock-item' + (it.key === active ? ' is-on' : '');
       h += '<button class="' + cls + '" type="button" data-go="' + it.key + '">' +
-        '<svg ' + DOCK_ICON + '>' + it.icon + '</svg><span>' + (it.dockLabel || it.label) + '</span></button>';
+        '<svg ' + DOCK_ICON + '>' + it.icon + '</svg><span data-ar="' + (it.dockLabel || it.label) + '">' + L(it.dockLabel || it.label, it.enDock || it.en) + '</span></button>';
     }
     return h + '</nav>';
   }
@@ -737,6 +876,15 @@
     var b = e.target && e.target.closest ? e.target.closest('#btn-drawer') : null;
     if (!b || b.getAttribute('data-ay-nav') === '1') return;
     try { toggleDrawer(); } catch (err) {}
+  }, true);
+
+  /* المؤشر بيتحرك مع الدوسة فورًا، مش بعد ما الصفحة الجديدة تحمّل: المستخدم
+     بيدوس «البث المباشر» فيشوف المربع لسه على «الأفلام» ثانية أو اتنين */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-go]') : null;
+    if (!b) return;
+    var sibs = b.parentNode ? b.parentNode.querySelectorAll('[data-go]') : [];
+    for (var i = 0; i < sibs.length; i++) sibs[i].classList.toggle('is-on', sibs[i] === b);
   }, true);
 
   function splitPill() {
@@ -776,11 +924,21 @@
      next one; with a single list it opens the playlists panel, so the button
      is never inert */
   /* the active list's name, short enough for the bar */
+  /* اسم القائمة على الشريط: اسم واضح مش عنوان سيرفر.
+     العنوان كان بيظهر «…:8712» — يعني اتقص من أوله والجزء المفيد راح.
+     بنشيل البروتوكول والمسار والمنفذ، ولو اللي فاضل عنوان IP بنكتب «السيرفر»،
+     والباقي بيتقص من آخره بنقط (bdi + ellipsis) مش من أوله */
+  function pillName(raw) {
+    var s = String(raw || '').replace(/^https?:\/\//i, '').split('/')[0].replace(/:\d+$/, '');
+    if (!s) return 'قوائم التشغيل';
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(s)) return 'السيرفر';
+    return s;
+  }
   function paintPill(b) {
     var pl = window.AYStore ? window.AYStore.active() : null;
-    var name = pl && (pl.name || pl.host) ? String(pl.name || pl.host) : 'قوائم التشغيل';
-    if (name.length > 14) name = name.slice(0, 13) + '…';
-    if (b) b.innerHTML = CHEV + '<span class="pl-name">' + name + '</span>';
+    var name = pl && (pl.name || pl.host) ? pillName(pl.name || pl.host) : 'قوائم التشغيل';
+    if (b) b.innerHTML = CHEV + '<bdi class="pl-name" dir="ltr">' +
+      String(name).replace(/[<>&]/g, '') + '</bdi>';
   }
 
   /* how long the subscription has left, in the list itself: he should not have
@@ -949,7 +1107,7 @@
     wrap.innerHTML =
       '<div class="scrim" id="scrim"></div>' +
       '<aside class="drawer" id="drawer" aria-hidden="true">' +
-        '<div class="drawer-head"><span class="dw-av">ي</span>' +
+        '<div class="drawer-head"><img class="dw-av" src="media/badge-96-bold.png" alt="" width="42" height="42">' +
           '<span class="dw-who"><span class="brand-name">Yasin Play</span>' +
           '<span class="dw-user">أحمد ياسين</span></span></div>' +
         drawerHTML() +
@@ -1112,6 +1270,7 @@
   g.AYShell = {
     init: function (key) {
       active = key || 'home';
+      applyAllSettings();
       detectDevice();
       keysInit();
       loadAdhan();
@@ -1119,6 +1278,7 @@
       var ns = nameSize();
       if (ns === 'l') document.body.classList.add('big-names', 'names-l');
       else if (ns === 's') document.body.classList.add('names-s');
+      applyFontScale(ns);
       /* the footer carries the build: the commit it was cut from and the minute,
          so a photo of any screen says which build is on the device */
       if (window.AY_BUILD) {
@@ -1146,6 +1306,38 @@
           if (el) { try { el.focus({ preventScroll: true }); } catch (e) {} }
         }, 1200);
       }
+      /* الشبكة قطعت: شريط واضح فوق فيه «إعادة المحاولة»، وبيختفي لوحده لما
+         الشبكة ترجع — والشاشة اللي فشلت بترجع تحمّل نفسها من غير ما يدوس حاجة */
+      function netBar() {
+        var b = document.getElementById('ay-net');
+        if (!b) {
+          b = document.createElement('div');
+          b.id = 'ay-net';
+          b.className = 'ay-net';
+          var sp = document.createElement('span');
+          sp.textContent = 'الشبكة قطعت';
+          var rb = document.createElement('button');
+          rb.type = 'button';
+          rb.textContent = 'إعادة المحاولة';
+          rb.onclick = function () {
+            if (navigator.onLine === false) { toast('لسه مفيش شبكة'); return; }
+            location.reload();
+          };
+          b.appendChild(sp);
+          b.appendChild(rb);
+          document.body.appendChild(b);
+        }
+        return b;
+      }
+      function netPaint() {
+        if (navigator.onLine === false) { netBar().classList.add('is-on'); return; }
+        var b = document.getElementById('ay-net');
+        if (b) b.classList.remove('is-on');
+      }
+      window.addEventListener('offline', netPaint);
+      window.addEventListener('online', netPaint);
+      setTimeout(netPaint, 400);
+      window.AYNetPaint = netPaint;
       window.addEventListener('online', function () {
         if (document.body.getAttribute('data-failed') === '1') location.reload();
       });
@@ -1159,6 +1351,39 @@
         }
       } catch (e) {}
 
+      /* الشاشات الداخلية: الهيدر سهم رجوع + اسم الشاشة، وشريط اسم السيرفر
+         يفضل في الرئيسية بس (قرار أحمد) */
+      (function () {
+        var SCREENS = { 'detail.html': 'صفحة العمل', 'series.html': 'مسلسلات', 'search.html': 'بحث',
+          'guide.html': 'دليل البرامج', 'live.html': 'قنوات', 'favs.html': 'مفضلة', 'films.html': 'كل الأفلام',
+          'manage.html': 'إدارة القنوات' };
+        var pg = (location.pathname.split('/').pop() || '');
+        var nm2 = SCREENS[pg];
+        if (!nm2) return;
+        var end = document.querySelector('.top-end');
+        if (!end || document.getElementById('btn-ay-back')) return;
+        var pl = document.getElementById('btn-pl');
+        if (pl) pl.style.display = 'none';
+        var sw = document.getElementById('btn-swap');
+        if (sw) sw.style.display = 'none';
+        /* صفحة العمل واحدة للفيلم والمسلسل: الاسم في الهيدر بيقول أنهي نوع */
+        if (pg === 'detail.html') nm2 = /[?&]kind=vod/.test(location.search) ? 'تفاصيل الفيلم' : 'تفاصيل المسلسل';
+        var nm = document.createElement('span');
+        nm.className = 'ay-screen';
+        nm.textContent = nm2;
+        var back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'pill ay-back';
+        back.id = 'btn-ay-back';
+        back.setAttribute('aria-label', 'رجوع');
+        back.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>';
+        back.onclick = function () {
+          if (window.history.length > 1) { window.history.back(); return; }
+          location.href = 'home.html';
+        };
+        end.appendChild(nm);
+        end.appendChild(back);
+      })();
       /* one panel at every width: the gradient side panel he picked */
       var ham0 = document.getElementById('btn-drawer');
       if (ham0) {
@@ -1302,12 +1527,19 @@
         o[k] = v;
         localStorage.setItem(STKEY, JSON.stringify(o));
       } catch (e) {}
+      /* كل إعداد بيتطبق على الشاشة اللي هو فيها على طول */
+      if (k === 'lang') applyLang();
+      if (k === 'cols') applyCols();
+      if (k === 'listRefreshMin') startListRefresh();
+      /* الشل هو اللي بينفّذ حجم الكاش ومستوى التسجيل: بنبلّغه لو فيه دالة */
+      try { if (window.AYNative && typeof window.AYNative.setSetting === 'function') window.AYNative.setSetting(String(k), String(v)); } catch (e) {}
       /* the size he picked takes effect on this screen, not on the next open */
       if (k === 'nameSize' || k === 'bigNames') {
         document.body.classList.remove('names-s', 'names-l', 'big-names');
         var ns2 = nameSize();
         if (ns2 === 'l') document.body.classList.add('big-names', 'names-l');
         else if (ns2 === 's') document.body.classList.add('names-s');
+        applyFontScale(ns2);
       }
     },
     toggleDrawer: toggleDrawer,

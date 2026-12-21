@@ -272,6 +272,16 @@
         top: Math.round(layer.getBoundingClientRect().top),
         bottom: Math.round(g.innerHeight - layer.getBoundingClientRect().bottom) };
     },
+    /* ملف من الجهاز: بنعمله object URL وبنستخدمه كأنه ?sub= — نفس المحلل
+       ونفس الإعدادات، من غير ما نلمس مسار البانل */
+    useUrl: function (u) {
+      if (!u) return;
+      q.sub = String(u);
+      loadedUrl = '';
+      cues = [];
+      bootLang = '';
+      boot();
+    },
     reload: function () { bootLang = ''; boot(); }
   };
 })(window);

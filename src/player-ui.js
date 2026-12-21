@@ -13,6 +13,17 @@
     q[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' '));
     return m;
   });
+  /* نفس تنضيف الاسم اللي في player.js: الاسم على الشاشة ما يطلعش «اسم?x=y» لو
+     الرابط وصل بباراميترز جوّه العنوان */
+  function cleanTitle(v) {
+    var t = String(v || '');
+    var qm = t.indexOf('?');
+    if (qm > -1) t = t.slice(0, qm);
+    if (t.indexOf('=') > -1) t = t.split(/\s+/).filter(function (w) { return w.indexOf('=') === -1; }).join(' ');
+    return t.replace(/[\s\-_|·]+$/, '').trim();
+  }
+  if (q.title) q.title = cleanTitle(q.title);
+  if (q.seriesName) q.seriesName = cleanTitle(q.seriesName);
   var LIVE = !!q.live;
   var EP = !!q.ep;
   var SER = q.ser || '';
@@ -28,6 +39,12 @@
     var b10 = $('#btn-back10'), f10 = $('#btn-fwd10');
     if (b10 && b10.parentNode) b10.parentNode.removeChild(b10);
     if (f10 && f10.parentNode) f10.parentNode.removeChild(f10);
+    /* القناة مباشرة: مفيش شريط وقت ولا شريط تقدّم. «١٢:٤٠ / —» كان بيخلي
+       القناة تبان زي فيلم واقف (شكوى أحمد على Bein Sport) */
+    ['#time', '#pbar'].forEach(function (sel) {
+      var el2 = $(sel);
+      if (el2) { el2.style.display = 'none'; el2.setAttribute('aria-hidden', '1'); }
+    });
   }
 
   /* ---------- ٦) كاست وPiP مش متأكدين إنهم شغالين في WebView: يتشالوا ---------- */
@@ -47,10 +64,23 @@
   function centerPortrait() {
     if (centering) return;
     centering = true;
+    var b0 = document.body;
+    if (!b0) { centering = false; return; }
+    if (b0.getAttribute('data-orient') !== 'portrait') {
+      b0.style.removeProperty('--pl-top');
+      b0.style.removeProperty('--pl-ctrl');
+      b0.style.removeProperty('--pl-stage');
+      centering = false;
+      return;
+    }
+    /* القياس بعد ما المتصفح يرسم: الأزرار بتتنقل لبلوك المعلومات بعد layout()،
+       والقياس قبل النقلة بيسيب الشريط فوق الأزرار */
+    requestAnimationFrame(function () { measurePortrait(); });
+  }
+  function measurePortrait() {
     try {
       var b = document.body;
       if (!b) return;
-      if (b.getAttribute('data-orient') !== 'portrait') { b.style.removeProperty('--pl-top'); return; }
       b.style.setProperty('--pl-top', '0px');
       var st = document.getElementById('stage');
       var pi = document.getElementById('pinfo');
@@ -60,6 +90,18 @@
       var ph = pi ? Math.max(pi.scrollHeight, 0) : 0;
       var top = Math.max(0, Math.round((window.innerHeight - (sh + ph)) / 2));
       b.style.setProperty('--pl-top', top + 'px');
+      /* شريط التحكم بيلزق تحت بلوك المعلومات مباشرة: الفيديو والاسم والأزرار
+         والتحكم بيبقوا كتلة واحدة، والفراغ كله تحتيهم مش في النص */
+      var pr2 = pi ? pi.getBoundingClientRect() : null;
+      var ctrl = (pr2 && pr2.height) ? Math.round(pr2.bottom + 8) : Math.round(sh + ph + 8);
+      b.style.setProperty('--pl-ctrl', ctrl + 'px');
+      b.style.setProperty('--pl-stage', Math.round(sh) + 'px');
+      /* ارتفاع شريط التحكم: بلوك المعلومات بيلزق فوقه من تحت */
+      /* سطر الانتظار بيتحسب من زرار التشغيل نفسه: تحته بـ24px بالظبط */
+      var pb = document.getElementById('btn-play');
+      if (pb) b.style.setProperty('--pl-wait-top', Math.round(pb.getBoundingClientRect().bottom + 24) + 'px');
+      var bo = document.querySelector('.bottom');
+      if (bo) b.style.setProperty('--pl-ctrl-h', Math.round(bo.getBoundingClientRect().height) + 'px');
     } catch (e) {} finally { centering = false; }
   }
   on(window, 'orientationchange', function () { setTimeout(orient, 120); });
@@ -546,12 +588,49 @@
     var pos = Number(el.currentTime) || 0;
     if (pos < 2) return;
     var title = q.title || '';
+    /* العنوان نفسه بيسافر مع الحالة: المشغل العائم بيعمل فيديو حقيقي منه،
+       فبيوري فريم من الفيلم عند الموضع بدل بوستر واسم */
+    /* HLS/MSE بيخلي currentSrc = blob: — عنوان ميت في صفحة تانية، والكارت
+       العائم كان بيمسكه ويقف على «اسم الفيلم» من غير صورة (error 4). بنسجّل
+       عنوان البانل الحقيقي، وblob مابيتسجّلش خالص. */
+    var _src = '';
+    try {
+      var _cs = String(el.currentSrc || el.src || '');
+      _src = /^\s*blob:/i.test(_cs) ? '' : _cs;
+    } catch (e) { _src = ''; }
+    if (!_src) _src = String(q.src || '');
     var rec = { id: q.id || '', ep: q.ep || '', ser: q.ser || '', live: q.live ? 1 : 0,
-      title: title, poster: q.poster || '', pos: Math.floor(pos), ts: Date.now() };
+      title: title, poster: q.poster || '', pos: Math.floor(pos), ts: Date.now(),
+      src: _src, ext: q.ext || '' };
     try { localStorage.setItem(NOW_KEY, JSON.stringify(rec)); } catch (e) {}
   }
   setInterval(saveNow, 3000);
   setTimeout(saveNow, 2500);
+
+  /* MKV مش بيتشغّل في <video> خالص — mkv-bridge بيسلّمه للمشغل الجوهري ومفيش
+     عنصر فيديو نقرا منه، فماكانش فيه كارت عائم للفيلم بعد الخروج. بنكتب الحالة
+     من موضع الجسر نفسه (aytv.pos.v1) عشان الكارت يفضل موجود و«كمّل» ترجّعه. */
+  function isMkvHere() {
+    return /mkv/i.test(String(q.ext || '')) || /\.mkv(\?|$)/i.test(String(q.src || ''));
+  }
+  function saveNowMkv() {
+    if (LIVE || !isMkvHere()) return;
+    var pos = 0;
+    try {
+      var all = JSON.parse(localStorage.getItem('aytv.pos.v1') || '{}') || {};
+      var r0 = all[String(q.id || '')];
+      if (r0 && r0.pos) pos = Number(r0.pos) || 0;
+    } catch (e) { }
+    var rec = { id: q.id || '', ep: q.ep || '', ser: q.ser || '', live: 0,
+      title: q.title || '', poster: q.poster || '', pos: Math.floor(pos), ts: Date.now(),
+      src: String(q.src || ''), ext: 'mkv', mkv: 1 };
+    try { localStorage.setItem(NOW_KEY, JSON.stringify(rec)); } catch (e) { }
+  }
+  if (isMkvHere() && !LIVE) {
+    saveNowMkv();
+    setInterval(saveNowMkv, 3000);
+    on(window, 'pagehide', saveNowMkv);
+  }
   on(window, 'pagehide', saveNow);
   on(window, 'beforeunload', saveNow);
   on(document, 'timeupdate', function () {}, true);
@@ -613,6 +692,8 @@
         else target.insertBefore(b, more);
       }
     }
+    /* بعد ما الأزرار استقرت في مكانها: أعيد قياس بلوك المعلومات */
+    centerPortrait();
   }
 
   /* في الوضع الطولي، حلقات المسلسل بتتملا تحت الفيديو على طول بدل السواد */

@@ -2131,6 +2131,25 @@
     };
     more.appendChild(copy);
     d.appendChild(more);
+    /* جرّب جودة أقل: نفس القناة على أقل نسخة متاحة — مخرج تالت قبل ما
+       يقفل الشاشة. لو مفيش نسخة أقل الزرار يقولها بدل ما يكدب */
+    var low = document.createElement('button');
+    low.type = 'button'; low.className = 'pe-btn'; low.textContent = 'جرّب جودة أقل';
+    low.onclick = function () {
+      var u = String(q.src || '');
+      try {
+        pickVariant(u, '360', function (v) {
+          if (v && v !== u) {
+            QUALITY = '360';
+            if (d.parentNode) d.parentNode.removeChild(d);
+            startQueue(v);
+          } else {
+            low.textContent = 'مفيش جودة أقل للقناة دي';
+            low.disabled = true;
+          }
+        });
+      } catch (eQ) { low.disabled = true; }
+    };
     var retry = document.createElement('button');
     retry.type = 'button'; retry.className = 'pe-btn'; retry.textContent = 'إعادة المحاولة';
     retry.onclick = function () {

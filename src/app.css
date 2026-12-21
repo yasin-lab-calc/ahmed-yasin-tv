@@ -80,6 +80,11 @@ input { font: inherit; color: inherit; }
   color: var(--gold);
 }
 .brand-mark svg { display: block; width: 100%; height: 100%; }
+/* slot for the header lockup image: the APK supplies media/lockup-header.png.
+   Until it exists the inline SVG wordmark stays exactly as it was. */
+.brand-mark .brand-lockup { display: none; width: 100%; height: 100%; object-fit: contain; }
+.brand-mark.has-lockup .brand-lockup { display: block; }
+.brand-mark.has-lockup svg { display: none; }
 .brand-lines { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 .brand-name {
   font-size: 15.5px; font-weight: 700; line-height: 1.15; letter-spacing: 0.2px;
@@ -515,3 +520,57 @@ body.perf-low .row-track { scroll-behavior: auto; }
 body.perf-low .hero { box-shadow: none; }
 body.perf-low .card:focus .card-poster,
 body.perf-low .pc:focus .pc-poster { transform: none; box-shadow: none; }
+
+/* ---------- الشبكة قطعت ---------- */
+.ay-net {
+  position: fixed; inset-inline: 0; top: 0; z-index: 90;
+  display: none; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 14px; direction: rtl;
+  background: #7a1f1f; color: #fff;
+  font-size: 12.5px; font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.ay-net.is-on { display: flex; }
+.ay-net button {
+  height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.45);
+  background: rgba(255,255,255,0.14); color: #fff; font-size: 12px; font-weight: 700;
+}
+
+/* ---------- الشاشات الداخلية: رجوع + اسم الشاشة ---------- */
+.ay-back { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; }
+.ay-screen { font-size: 13px; font-weight: 700; color: var(--fg); white-space: nowrap; }
+
+/* على الموبايل الصغير: الهيدر فيه رجوع + اسم + أزرار الشاشة، فبنضيّق
+   المسافات بدل ما الزرار يتقص عند الحرف */
+@media (max-width: 430px) {
+  .ay-screen { font-size: 12px; }
+  .top-end { gap: 6px; }
+  .ay-back { width: 32px; height: 32px; }
+  /* الشاشة الضيقة: مكان اسم القائمة أهم من دايرة التبديل (نفس الوظيفة موجودة
+     جوه لوحة القوائم) — الاسم كان بيتقص لـ«…يرفر» */
+  .top-end .swap-btn { display: none; }
+  .top-end .pl-pill { flex: 0 1 auto; min-width: 0; padding-inline: 10px; gap: 5px; }
+  .top-end .pl-pill .pl-name { max-width: 140px; font-size: 11.5px; }
+}
+
+/* ---------- هيكل تحميل: المفضلة والبحث ---------- */
+.fv-sk-name { display: block; width: 70%; height: 12px; border-radius: 6px; margin: 6px auto 0; }
+.sr-sk { display: grid; gap: 10px; padding: 10px 14px; }
+.sr-sk i { display: block; height: 62px; border-radius: 14px; }
+.fv-tile.sk { background: #16202f; border-color: rgba(255, 255, 255, 0.07); }
+.fv-tile.sk::after { opacity: 0.6; }
+
+/* «حجم الخط: كبير» بيكبّر الواجهة كلها، فالشريط العلوي لازم يعرف يقصّر
+   نفسه بدل ما يخرج عن الشاشة */
+.top-end { min-width: 0; }
+.brand { min-width: 0; }
+.pl-pill { min-width: 0; flex: 0 1 auto; overflow: hidden; }
+.pl-pill .pl-name { min-width: 0; max-width: 110px; display: inline-block;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+
+/* ---------- عدد الأعمدة اللي المستخدم بيختاره ----------
+   بيغلب مقاسات الشاشة لأن ده اختيار صريح منه، مش استنتاج من العرض. */
+body.cols-2 .cat-grid, body.cols-2 .fv-grid, body.cols-2 .fv-works { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+body.cols-3 .cat-grid, body.cols-3 .fv-grid, body.cols-3 .fv-works { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+body.cols-4 .cat-grid, body.cols-4 .fv-grid, body.cols-4 .fv-works { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+body.cols-5 .cat-grid, body.cols-5 .fv-grid, body.cols-5 .fv-works { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }

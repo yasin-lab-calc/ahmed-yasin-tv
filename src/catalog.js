@@ -38,7 +38,7 @@
      shape for two different jobs. The sorting itself is unchanged: the same
      three buttons and the same handler, only the trigger differs. */
   var SORTUI = (String(location.search).match(/[?&]sortui=(a|b)/) || [])[1] || 'a';
-  var SORT_LABEL = { 'new': 'الأحدث', name: 'الأبجدي', rate: 'التقييم' };
+  var SORT_LABEL = { 'new': 'الأحدث', name: 'الأبجدي', rate: 'التقييم', year: 'سنة الإنتاج' };
   var sortShape = (function () {
     var pick = $('#sort-pick'), line = $('#sort-line'), bar = $('#cat-sort');
     if (!bar) return { label: function () {}, close: function () {} };
@@ -162,9 +162,17 @@
     var list = state.all.filter(function (it) {
       return state.cat === 'all' || String(it.cat) === state.cat;
     });
-    if (!isSeries) {
+    /* المسلسلات بقت تتبع نفس الترتيب بالحرف: «الأحدث» = بالإضافة تنازلي،
+       زي الأفلام — المستخدم بيدور على اللي اتضاف جديد على البانل، مش على سنة
+       إنتاج العمل. سنة الإنتاج بقت اختيار لوحده في زرار الترتيب. */
+    {
       if (state.sort === 'name') list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
       else if (state.sort === 'rate') list.sort(function (a, b) { return Number(b.rating) - Number(a.rating); });
+      else if (state.sort === 'year') list.sort(function (a, b) {
+        var ya = yr(a.year), yb = yr(b.year);
+        if (ya !== yb) return yb - ya;
+        return window.AYShell.byAdded(a, b);
+      });
       else list.sort(function (a, b) {
         /* newest first from the panel's own add date, read in whatever shape
            it sends it; when there is no date at all the year decides, then the
@@ -355,8 +363,17 @@
     var cats = state.cats || [];
     for (i = 0; i < cats.length; i++) {
       var cid = String(cats[i].category_id);
-      var list = state.all.filter(function (it) { return String(it.cat) === cid; })
-        .sort(window.AYShell.byAdded);
+      var list = state.all.filter(function (it) { return String(it.cat) === cid; });
+      /* اختيار «ترتيب» لازم يبان في الصفوف كمان، مش في القايمة المسطّحة بس:
+         الصفوف كانت دايمًا مرتبة بالإضافة فالزرار كان بيقول حاجة والقائمة حاجة */
+      if (state.sort === 'name') list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+      else if (state.sort === 'rate') list.sort(function (a, b) { return Number(b.rating) - Number(a.rating); });
+      else if (state.sort === 'year') list.sort(function (a, b) {
+        var ya = yr(a.year), yb = yr(b.year);
+        if (ya !== yb) return yb - ya;
+        return window.AYShell.byAdded(a, b);
+      });
+      else list.sort(window.AYShell.byAdded);
       if (list.length < 3) continue;
       var cards = '', k;
       for (k = 0; k < list.length && k < 12; k++) cards += cardHTML(list[k]);
@@ -563,11 +580,13 @@
 
   function mapItem(it) {
     if (isSeries) {
+      /* سنة الإنتاج لازم تتنقل مع العنصر: اختيار «سنة الإنتاج» كان بيقارن
+         حقل مش موجود فيقع على ترتيب الإضافة ويبان الزرار ما بيعملش حاجة */
       return { id: it.series_id, name: it.name, cover: it.cover || it.poster || it.stream_icon || '', cat: it.category_id,
-        seasons: it.seasons, episodes: it.episodes, rating: it.rating, added: it.added };
+        seasons: it.seasons, episodes: it.episodes, rating: it.rating, added: it.added, year: it.year };
     }
     return { id: it.stream_id, name: it.name, cover: it.stream_icon || it.poster || it.cover || '', cat: it.category_id,
-      rating: it.rating, added: it.added, direct: it.direct_source || '' };
+      rating: it.rating, added: it.added, year: it.year, direct: it.direct_source || '' };
   }
 
   /* The catalogue cache lives in IndexedDB, in chunks: localStorage caps at a
@@ -696,8 +715,12 @@
 
   /* الأقسام اللي مش للعيال ماتتعرضش خالص خلال وضع الأطفال، ولا أفلامها جوه القائمة الكاملة */
   var blockedCats = {};
+  /* «إخفاء البالغين» إعداد مستقل عن وضع الأطفال: بيشتغل لوحده على كل الأقسام */
+  function hideAdultOn() {
+    return !!(window.AYShell && window.AYShell.setting && window.AYShell.setting('hideAdult', false));
+  }
   function kidsCats(list) {
-    if (!(window.AYKids && window.AYKids.on())) return list;
+    if (!(window.AYKids && window.AYKids.on()) && !hideAdultOn()) return list;
     return list.filter(function (c) {
       var bad = window.AYKids.adult(c && (c.category_name || c.name));
       if (bad) blockedCats[String(c.category_id)] = 1;
@@ -705,7 +728,7 @@
     });
   }
   function kidsItems(list) {
-    if (!(window.AYKids && window.AYKids.on())) return list;
+    if (!(window.AYKids && window.AYKids.on()) && !hideAdultOn()) return list;
     return list.filter(function (x) { return !blockedCats[String(x.cat)]; });
   }
 
@@ -773,7 +796,27 @@
          Nothing real is on the grid here, so the placeholders go first. */
       var g0 = $('#cat-grid');
       if (g0 && !g0.querySelector('.pc-name:not(.sk)')) g0.innerHTML = '';
-      if (window.AYShell.failCard('#cat-grid', window.AYShell.errText(err, 'تعذّر جلب القائمة من السيرفر.'))) $('#cat-count').textContent = '—';
+      /* تلات حالات مختلفة، مش رسالة واحدة: قائمة قنوات (مفيش أفلام أصلًا —
+         دي مش غلطة)، نت مقطوع، أو رفض من السيرفر. الرسالة العامة كانت
+         بتقول «تعذّر جلب القائمة من السيرفر» على قائمة قنوات سليمة. */
+      var _pl0 = window.AYStore ? window.AYStore.active() : null;
+      var _m3u = !!(_pl0 && _pl0.type === 'm3u');
+      var _net = !err || err.net || err.status === 0 || /net|fetch|network|failed/i.test(String((err && (err.message || err.code)) || ''));
+      if (_m3u) {
+        if (window.AYShell.failCard('#cat-grid', 'قائمتك الحالية قنوات بس — ضيف قائمة فيها أفلام.', true)) {
+          $('#cat-count').textContent = '٠';
+          var _b0 = document.querySelector('#cat-grid .load-retry');
+          if (_b0) { _b0.textContent = 'إضافة قائمة'; _b0.onclick = function () { location.href = 'index.html'; }; }
+        }
+      } else if (_net) {
+        if (window.AYShell.failCard('#cat-grid', 'مفيش نت — القايمة محتاجة اتصال.', true)) {
+          $('#cat-count').textContent = '٠';
+          var _b1 = document.querySelector('#cat-grid .load-retry');
+          if (_b1) { _b1.textContent = 'جرّب تاني'; _b1.onclick = function () { location.reload(); }; }
+        }
+      } else if (window.AYShell.failCard('#cat-grid', window.AYShell.errText(err, 'تعذّر جلب القائمة من السيرفر.'))) {
+        $('#cat-count').textContent = '٠';
+      }
     }
     if (state.cats && state.cats.length) { walkOrWhole(); return; }
     loadCats(function () { walkOrWhole(); });
@@ -804,6 +847,14 @@
   } else {
     fetchOnce(1);
   }
+
+  /* تحديث القوايم: الشل بيمسح نسخ القوايم كل المدة المختارة، والصفحة بتجيب من
+     السيرفر من غير ما الشاشة تفضل فاضية — القديمة معروضة لحد ما الجديدة توصل */
+  document.addEventListener('aytv-refresh', function () {
+    if (document.visibilityState === 'hidden') return;
+    silentBuf = [];
+    fetchOnce(1);
+  });
 
   /* حقل تجربة للمشغّل بملف محلي h264+aac، بيتفتح بـ?devmedia=1 بس.
      مش بيشتغل في الاستخدام العادي ولا بيأثر على أي حاجة. */

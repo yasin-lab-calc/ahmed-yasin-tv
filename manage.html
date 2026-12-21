@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06101F">
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="dark">
+<title>Yasin Play — إدارة القنوات</title>
+<link rel="stylesheet" href="src/tokens.css?v=dcc5d95"><link rel="stylesheet" href="src/palette-cinema.css?v=dcc5d95">
+<link rel="stylesheet" href="src/app.css?v=dcc5d95">
+<link rel="stylesheet" href="src/chrome.css?v=dcc5d95">
+<link rel="stylesheet" href="src/manage.css?v=dcc5d95">
+<link rel="stylesheet" href="src/cinema.css?v=dcc5d95"><link rel="stylesheet" href="src/cinema2.css?v=dcc5d95"></head>
+<body>
+
+<div class="app screen" id="app">
+
+  <header class="top" id="topbar">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true"><img src="logo-mark.svg" alt=""></span>
+      <span class="brand-text">
+        <span class="brand-name">Yasin Play</span>
+        <span class="brand-sub" id="brand-sub">أحمد ياسين</span>
+      </span>
+    </div>
+    <div class="top-end">
+      <button class="pill" id="btn-drawer" type="button" aria-label="القائمة">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+        <span class="pill-sep"></span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="scroll" id="scroll">
+    <div class="mg-head">
+      <h1 class="mg-title">إدارة القنوات</h1>
+    </div>
+
+    <div class="mg-kinds" id="mg-kinds" role="tablist">
+      <button class="mg-kind is-on" type="button" data-kind="live">قنوات</button>
+      <button class="mg-kind" type="button" data-kind="vod">أفلام</button>
+      <button class="mg-kind" type="button" data-kind="series">مسلسلات</button>
+    </div>
+
+    <div class="mg-tabs" id="mg-tabs" role="tablist">
+      <button class="mg-tab" type="button" data-tab="fav">المفضلة</button>
+      <button class="mg-tab is-on" type="button" data-tab="sel">مُحدد</button>
+      <button class="mg-tab" type="button" data-tab="all">الكل</button>
+    </div>
+
+    <div class="mg-search">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input id="mg-q" type="search" inputmode="search" placeholder="دوّر بالاسم" aria-label="بحث">
+    </div>
+
+    <div class="mg-list" id="mg-list"></div>
+    <div class="mg-empty" id="mg-empty" hidden><p id="mg-empty-t">مفيش حاجة هنا.</p></div>
+  </main>
+
+</div>
+
+<script src="src/remind.js?v=dcc5d95"></script>
+<script src="src/kids.js?v=dcc5d95"></script>
+<script src="src/profiles.js?v=dcc5d95"></script>
+<script src="src/exitlog.js?v=dcc5d95"></script>
+<script src="src/store.js?v=dcc5d95"></script>
+<script src="src/mac.js?v=dcc5d95"></script>
+<script src="src/data.js?v=dcc5d95"></script>
+  <script src="src/logos.js?v=dcc5d95"></script>
+<script src="src/remote.js?v=dcc5d95"></script>
+<script src="src/build-owner.js?v=dcc5d95"></script>
+<script src="src/trial.js?v=dcc5d95"></script>
+<script src="src/shell.js?v=dcc5d95"></script>
+  <script src="src/tv-keys.js?v=dcc5d95"></script>
+<script src="src/selection.js?v=dcc5d95"></script>
+<script src="src/manage.js?v=dcc5d95"></script>
+  <script src="src/mini-player.js?v=dcc5d95"></script>
+  <script src="src/channel-lock.js?v=dcc5d95"></script>
+  <script src="src/update-bar.js?v=dcc5d95"></script>
+  <script src="src/tv-focus.js?v=dcc5d95"></script>
+</body>
+</html>

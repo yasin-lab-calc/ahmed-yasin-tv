@@ -21,6 +21,10 @@
   justify-content: space-between;
 }
 .top .brand-name { font-size: 17px; }
+/* اللوجو الرسمي جنب الاسم في كل الشاشات — نفس الأصل (icon.svg) مش رسم جديد */
+.top .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.top .brand-logo { flex: 0 0 auto; width: 30px; height: 30px; display: block; }
+.top .brand-logo img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .top .brand-sub { font-size: 10.5px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-end { display: flex; align-items: center; gap: 8px; }
 .pill {
@@ -176,6 +180,7 @@
   font-size: 17px; font-weight: 800; color: var(--accent-2);
   background: rgba(231,180,76,0.18); border: 1px solid var(--accent-a32);
 }
+.drawer-head .dw-av { object-fit: contain; padding: 6px; background: rgba(231,180,76,.18); border: 1px solid rgba(231,180,76,.32); }
 .drawer-head .dw-who { display: flex; flex-direction: column; gap: 2px; }
 .drawer-head .brand-name { font-size: 16px; letter-spacing: 0.2px; }
 .drawer-head .dw-user { font-size: 11.5px; color: var(--meta); }

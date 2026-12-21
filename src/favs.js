@@ -30,6 +30,7 @@
 
   var all = [];
   var TAB = 'ch';
+  var LOADED = false;
 
   function works() { return window.AYShell.workFav.list(); }
 
@@ -57,6 +58,15 @@
       b.classList.toggle('is-on', b.getAttribute('data-tab') === TAB);
       b.setAttribute('aria-selected', b.getAttribute('data-tab') === TAB ? 'true' : 'false');
     });
+    if (!LOADED) {
+      /* لسه بنجيب: مفيش عدّاد ولا «لا توجد» قبل ما نعرف */
+      $('#fv-empty').hidden = true;
+      $('#fv-count').textContent = 'بنجيب المفضلة…';
+      $('#fv-n-ch').textContent = '…';
+      $('#fv-n-wk').textContent = '…';
+      document.body.setAttribute('data-tab', TAB);
+      return;
+    }
     var nCh = all.filter(function (ch) { return fav[String(ch.stream_id)]; }).length;
     var nWk = works().length;
     $('#fv-grid').hidden = TAB !== 'ch';
@@ -213,8 +223,25 @@
     showTab(TAB);
   });
 
+  /* قبل ما القنوات توصل: هيكل تحميل بشكل الشبكة. الشاشة كانت بتقول
+     «لا توجد قنوات محفوظة» وإحنا لسه بنجيب — كلام غلط في وش المستخدم */
+  function renderSkeleton() {
+    var grid = $('#fv-grid');
+    if (!grid) return;
+    $('#fv-empty').hidden = true;
+    $('#fv-count').textContent = 'بنجيب المفضلة…';
+    var h = '', i;
+    for (i = 0; i < 6; i++) {
+      h += '<article class="fv"><div class="fv-tile sk"></div>' +
+        '<span class="fv-name sk fv-sk-name"></span></article>';
+    }
+    grid.innerHTML = h;
+  }
+  renderSkeleton();
+
   window.AYData.live(pl, function (err, list) {
     all = list || [];
+    LOADED = true;
     render();
     document.body.setAttribute('data-loaded', '1');
   });

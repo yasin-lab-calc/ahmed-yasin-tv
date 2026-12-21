@@ -84,11 +84,14 @@
 .st-back svg { transform: none; }
 
 
-/* wide: the account card fills its width - label on the right, value on the left */
+/* wide: the account card fills its width - label on the right, value next to it.
+   Measured at 1280 the value column was pushed to the far edge of a 970px card,
+   so the label and its value read as two separate columns. The rows hug their
+   content instead and stay on the reading side. */
 @media (min-width: 900px) {
   .st-card { padding: 18px 20px; }
-  .st-acc-rows { grid-template-columns: auto 1fr; gap: 8px 10px; }
-  .st-acc-v { justify-self: end; text-align: end; }
+  .st-acc-rows { grid-template-columns: auto minmax(0, max-content); gap: 8px 16px; justify-content: start; }
+  .st-acc-v { justify-self: start; text-align: start; }
   .st-acc-name { font-size: 17px; }
   .st-acc-role { font-size: 11.5px; }
   .st-acc-k, .st-acc-v { font-size: 12.5px; }
@@ -132,8 +135,8 @@
 .st-sw.is-on::after { left: 21px; transform: none; }
 
 /* a setting that is not wired yet says so next to its own name */
-.st-soon{display:block;margin-top:5px;width:max-content;padding:1px 7px;border-radius:999px;
-  font-size:10.5px;line-height:1.7;color:var(--meta);background:var(--surface-3);border:1px solid var(--line-2);
+.st-soon{display:block;margin-top:5px;width:max-content;padding:1px 8px;border-radius:999px;
+  font-size:11px;line-height:1.75;color:var(--meta);background:var(--surface-3);border:1px solid var(--line-2);
   vertical-align:middle;font-weight:400}
 .st-row.is-soon .st-sw,.st-row.is-soon .st-seg{opacity:.42}
 .st-row.is-soon .st-seg-b{color:var(--meta);background:transparent;font-weight:400}
@@ -193,8 +196,10 @@
 }
 @media (min-width: 1100px) {
   #scroll > * { max-width: 1000px; }
-  .st-title { height: 40px; line-height: 40px; font-size: 32px; }
-  .st-head { padding-top: 10px; }
+  /* the 32px title was drawn into a 40px line box and its top was cut off on
+     the 1280 screen: the line box takes the size of the type, not the reverse */
+  .st-title { height: auto; line-height: 1.5; font-size: 28px; padding-top: 2px; }
+  .st-head { padding-top: 12px; }
 }
 
 /* قفل القنوات */
@@ -211,3 +216,39 @@
 .cl-row.is-on .cl-sw { background: var(--accent); }
 .cl-row.is-on .cl-sw::after { transform: translateX(16px); background: #0A0A0D; }
 .cl-empty { opacity: .7; font-size: 13px; padding: 10px 2px; }
+
+/* q129: على الموبايل السيجمنت ينزل سطر لوحده بدل ما يتقطع من الشمال */
+@media (max-width: 560px) {
+  /* الكروت كانت قصيرة جدًا وسايبة نص الشاشة فاضي تحت */
+  .st-tile { min-height: 146px; justify-content: center; padding: 16px 14px; }
+  .st-tile-ic { width: 46px; height: 46px; border-radius: 13px; }
+  .st-tile-t { font-size: 15px; }
+  .st-tile-s { font-size: 12px; }
+  .st-row { flex-wrap: wrap; row-gap: 8px; }
+  .st-seg { flex: 1 1 100%; flex-wrap: wrap; justify-content: stretch; }
+  .st-seg-b { flex: 1 1 auto; text-align: center; }
+}
+
+/* ---------- ترتيب الأقسام ---------- */
+.st-order { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: 8px; }
+.st-ord-i { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px;
+  background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .07); }
+.st-ord-n { flex: 0 0 auto; width: 20px; text-align: center; font-size: 11.5px; color: var(--meta, #A8BDD4); }
+.st-ord-t { flex: 1 1 auto; min-width: 0; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-ord-btns { flex: 0 0 auto; display: flex; gap: 4px; }
+.st-ord-b { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(231, 180, 76, .35);
+  background: rgba(231, 180, 76, .10); color: var(--accent, #E7B44C); font-size: 10px; cursor: pointer; }
+.st-ord-b[disabled] { opacity: .35; cursor: default; }
+.st-ord-empty { font-size: 12px; color: var(--meta, #A8BDD4); padding: 6px 2px; }
+
+/* نافذة تقرير المشكلة: النص ظاهر جوه مربع، وزرارين تحته */
+.rp-sheet { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.62); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.rp-panel { width: min(620px, 100%); max-height: 86vh; display: flex; flex-direction: column; gap: 10px; background: var(--card, #14100c); border: 1px solid var(--line, #2a231b); border-radius: 16px; padding: 14px; }
+.rp-head { display: flex; align-items: center; justify-content: space-between; }
+.rp-head b { font-size: 15px; }
+.rp-x { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line, #2a231b); background: transparent; color: inherit; font-size: 16px; cursor: pointer; }
+.rp-sub { margin: 0; font-size: 12px; color: var(--meta, #9a8f7e); }
+.rp-text { width: 100%; flex: 1; min-height: 180px; resize: vertical; background: rgba(255,255,255,.03); color: inherit; border: 1px solid var(--line, #2a231b); border-radius: 10px; padding: 10px; font-size: 11px; line-height: 1.5; direction: ltr; text-align: left; }
+.rp-acts { display: flex; gap: 8px; justify-content: flex-start; }
+.rp-btn { height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line, #2a231b); background: transparent; color: inherit; font-size: 13px; cursor: pointer; }
+.rp-btn.is-on { background: var(--gold, #d7a54a); color: #1a1206; border-color: transparent; font-weight: 700; }
