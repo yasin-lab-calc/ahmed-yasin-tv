@@ -21,7 +21,7 @@
   }
 
   function countText(n) {
-    if (n === 0) return 'لا توجد قنوات محفوظة';
+    if (n === 0) return (window.AYL && window.AYL('لا توجد قنوات محفوظة')) || 'لا توجد قنوات محفوظة';
     if (n === 1) return 'قناة واحدة';
     if (n === 2) return 'قناتان';
     if (n <= 10) return arNum(n) + ' قنوات';
@@ -76,11 +76,12 @@
     var empty = TAB === 'ch' ? !nCh : !nWk;
     $('#fv-empty').hidden = !empty;
     if (empty) {
-      $('#fv-empty-t').textContent = TAB === 'ch' ? 'لا توجد قنوات في المفضلة بعد' : 'لا توجد أعمال في المفضلة بعد';
+      var tr = function (x) { return (window.AYL && window.AYL(x)) || x; };
+      $('#fv-empty-t').textContent = TAB === 'ch' ? tr('لا توجد قنوات في المفضلة بعد') : tr('لا توجد أعمال في المفضلة بعد');
       $('#fv-empty-s').textContent = TAB === 'ch'
-        ? 'دوس على القلب في أي قناة وهيظهر هنا.'
-        : 'دوس على القلب في أي فيلم أو مسلسل وهيظهر هنا.';
-      $('#fv-go').textContent = TAB === 'ch' ? 'افتح القنوات' : 'افتح الأفلام';
+        ? tr('دوس على القلب في أي قناة وهيظهر هنا.')
+        : tr('دوس على القلب في أي فيلم أو مسلسل وهيظهر هنا.');
+      $('#fv-go').textContent = TAB === 'ch' ? tr('افتح القنوات') : tr('افتح الأفلام');
     }
     $('#fv-count').textContent = TAB === 'ch' ? countText(nCh) : countWorks(nWk);
     document.body.setAttribute('data-tab', TAB);
