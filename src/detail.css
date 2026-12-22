@@ -93,8 +93,18 @@
   color: var(--gold); font-size: 12.5px; font-weight: 700;
 }
 .dt-ep-txt { min-width: 0; flex: 1 1 auto; }
+/* الصورة المصغّرة بتاعة الحلقة (item 54) */
+.dt-ep-th { flex: 0 0 auto; width: 64px; height: 40px; border-radius: 8px; overflow: hidden;
+  background: rgba(255, 255, 255, .06); display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--meta); }
+.dt-ep-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* الرقم بيبان بس لما مفيش صورة، وبعكس اللون عشان يبان على أي خلفية */
+.dt-ep-th .dt-ep-n { display: none; font-size: 14px; font-weight: 800; color: var(--fg); }
+.dt-ep-th.is-empty { background: rgba(255, 255, 255, .10); border: 1px solid var(--line); }
+.dt-ep-th.is-empty .dt-ep-n { display: block; }
 .dt-ep-t { display: block; font-size: 13px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dt-ep-d { display: block; margin-top: 2px; font-size: 11px; color: var(--meta); }
+.dt-ep-d { display: block; margin-top: 2px; font-size: 11px; color: var(--meta);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 .dt-similar { margin-top: 22px; }
 .dt-similar-title { margin: 0 0 8px; font-size: 15px; font-weight: 700; }

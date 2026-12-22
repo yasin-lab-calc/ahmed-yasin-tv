@@ -85,11 +85,24 @@
     var eps = episodesOf(state.season), h = '', i;
     for (i = 0; i < eps.length; i++) {
       var e = eps[i];
+      /* item 54: كل حلقة بصورة مصغّرة + عنوان + وصف صغير. الصورة من البانل لو
+         بعتها، ولو مبعتش بنحط بلاش مكتوب فيه رقم الحلقة — مفيش صورة وهمية */
+      var eInfo = e.info || {};
+      var thumb = eInfo.movie_image || e.movie_image || eInfo.cover_big || '';
+      var desc = eInfo.plot || e.plot || '';
+      if (!desc) desc = e.duration || eInfo.duration || '';
       h += '<button class="dt-ep" type="button" data-src="' + epSrc(e) + '" data-title="' +
         encodeURIComponent((state.data.info && state.data.info.name ? state.data.info.name + ' — ' : '') + 'الحلقة ' + (e.episode_num || i + 1)) + '">' +
-        '<span class="dt-ep-num">' + arNum(e.episode_num || i + 1) + '</span>' +
+        /* المربع الفاضي بيسوء أكتر من مفيش مربع: لو الصورة مش موجودة، أو
+           البانل بعت صورة ١×١ شفافة، بنشيلها ونكتب رقم الحلقة بتباين واضح */
+        '<span class="dt-ep-th' + (thumb ? '' : ' is-empty') + '">' +
+          (thumb ? '<img referrerpolicy="no-referrer" loading="lazy" src="' + thumb + '" alt=""' +
+            ' onerror="this.parentNode.classList.add(\'is-empty\');this.remove()"' +
+            ' onload="if(this.naturalWidth<=1){this.parentNode.classList.add(\'is-empty\');this.remove();}">' : '') +
+          '<b class="dt-ep-n">' + arNum(e.episode_num || i + 1) + '</b>' +
+        '</span>' +
         '<span class="dt-ep-txt"><span class="dt-ep-t">' + ar(e.title || ('الحلقة ' + (i + 1))) + '</span>' +
-        '<span class="dt-ep-d">' + ar(e.duration || '') + '</span></span></button>';
+        '<span class="dt-ep-d">' + ar(desc) + '</span></span></button>';
     }
     $('#dt-eps').innerHTML = h || '<p class="dt-ep-d">لا توجد حلقات في هذا الموسم.</p>';
   }
@@ -298,11 +311,11 @@
         'الحلقة ' + (list[i].episode_num || i + 1)) === title) { ep = list[i]; break; }
     }
     var go = function (src) {
-      location.href = 'player.html?title=' + title + '&ep=1' +
+      var _pu = 'player.html?title=' + title + '&ep=1' +
         '&ser=' + encodeURIComponent(String((state.data && state.data.info && (state.data.info.series_id || state.data.info.id)) || state.id || '')) +
         (ep && ep.id ? '&id=' + encodeURIComponent(ep.id) : '') +
         '&poster=' + encodeURIComponent(($('#dt-back-img') || {}).src || '') +
-        (src ? '&src=' + encodeURIComponent(src) : '');
+        (src ? '&src=' + encodeURIComponent(src) : ''); if (!window.AYPlay || !window.AYPlay(_pu, '')) location.href = _pu;
     };
     if (!ep) {
       /* a row without an episode record: its data-src is the panel's own link,
@@ -328,11 +341,11 @@
       try { cand = window.AYData.vodCandidates(pl, { stream_id: state.id, container_extension: inf.ext || '' }) || []; } catch (e0) { cand = []; }
       var pos0 = window.AYShell.savedPos ? window.AYShell.savedPos(state.id) : 0;
       var goFilm = function (at) {
-        location.href = 'player.html?id=' + encodeURIComponent(state.id) +
+        var _pu = 'player.html?id=' + encodeURIComponent(state.id) +
           '&title=' + encodeURIComponent(inf.name || '') +
           '&poster=' + encodeURIComponent(inf.cover || '') +
           (cand[0] ? '&src=' + encodeURIComponent(cand[0]) : '') +
-          (at ? '&pos=' + Math.floor(at) : '');
+          (at ? '&pos=' + Math.floor(at) : ''); if (!window.AYPlay || !window.AYPlay(_pu, '')) location.href = _pu;
       };
       if (pos0 > 5 && window.AYShell.resumePrompt) window.AYShell.resumePrompt(pos0, function () { goFilm(pos0); }, function () { goFilm(0); });
       else goFilm(0);
@@ -342,11 +355,11 @@
     if (!first) return;
     var go = function (from) {
       epAddress(first, function (src) {
-        location.href = 'player.html?id=' + encodeURIComponent(first.id || '') + '&ep=1' +
+        var _pu = 'player.html?id=' + encodeURIComponent(first.id || '') + '&ep=1' +
           '&title=' + encodeURIComponent(((state.data.info || {}).name || '') + ' — الحلقة ' + (first.episode_num || 1)) +
           '&poster=' + encodeURIComponent(((state.data.info || {}).cover) || '') +
           (src ? '&src=' + encodeURIComponent(src) : '') +
-          (from ? '&pos=' + Math.floor(from) : '');
+          (from ? '&pos=' + Math.floor(from) : ''); if (!window.AYPlay || !window.AYPlay(_pu, '')) location.href = _pu;
       });
     };
     var pos = window.AYShell.savedPos ? window.AYShell.savedPos(first.id) : 0;
@@ -511,12 +524,12 @@
     var ep = pick.ep;
     var title = ((state.data.info || {}).name || q.title || '') + ' — الحلقة ' + (ep.episode_num || 1);
     var go = function (src) {
-      location.replace('player.html?id=' + encodeURIComponent(ep.id || '') + '&ep=1' +
+      var _pr = 'player.html?id=' + encodeURIComponent(ep.id || '') + '&ep=1' +
         '&ser=' + encodeURIComponent(state.id || '') +
         '&title=' + encodeURIComponent(title) +
         '&poster=' + encodeURIComponent(((state.data.info || {}).cover) || '') +
         (src ? '&src=' + encodeURIComponent(src) : '') +
-        (pick.pos > 5 ? '&pos=' + Math.floor(pick.pos) : ''));
+        (pick.pos > 5 ? '&pos=' + Math.floor(pick.pos) : ''); if (!window.AYPlay || !window.AYPlay(_pr, '')) location.replace(_pr);
     };
     epAddress(ep, go);
   }

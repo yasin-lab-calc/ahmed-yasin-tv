@@ -258,11 +258,11 @@
       var dur = Math.round(Number(String(info.duration || mv.duration || '').replace(/[^0-9]/g, '')) || 0);
       var go = function (from) {
         resolveSrc(function (src) {
-          location.href = 'player.html?id=' + encodeURIComponent(id) + '&t=' + at + '&title=' + encodeURIComponent(info.name || '') +
+          var _pu = 'player.html?id=' + encodeURIComponent(id) + '&t=' + at + '&title=' + encodeURIComponent(info.name || '') +
             (src ? '&src=' + encodeURIComponent(src) : '') +
             (dur ? '&dur=' + dur : '') +
             (from ? '&pos=' + Math.floor(from) : '') +
-            subParam(info);
+            subParam(info); if (!window.AYPlay || !window.AYPlay(_pu, '')) location.href = _pu;
         });
       };
       if (pos > 5 && window.AYShell.resumePrompt) window.AYShell.resumePrompt(pos, function () { go(pos); }, function () { go(0); });
@@ -280,7 +280,7 @@
       while (t && t !== this && !t.getAttribute('data-more') && !t.getAttribute('data-seg')) t = t.parentNode;
       if (!t || t === this) return;
       if (t.getAttribute('data-more')) { location.href = 'film.html?id=' + encodeURIComponent(t.getAttribute('data-more')); return; }
-      location.href = 'player.html?id=' + encodeURIComponent(id) + '&title=' + encodeURIComponent(info.name || '') + subParam(info);
+      var _pu = 'player.html?id=' + encodeURIComponent(id) + '&title=' + encodeURIComponent(info.name || '') + subParam(info); if (!window.AYPlay || !window.AYPlay(_pu, '')) location.href = _pu;
     });
   }
 
