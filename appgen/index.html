@@ -200,11 +200,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--p);background:#fff;bo
       <label>جملة تعريفية قصيرة
         <input id="f-tagline" type="text" placeholder="مثال: مشويات على الفحم · توصيل لكل المنصورة" maxlength="70">
       </label>
+      <label>اسم الحزمة (اختياري — بيتولد تلقائيًا وفريد)
+        <input id="f-pkg" type="text" placeholder="com.yasin.apps.xxxxxx" dir="ltr">
+      </label>
       <div class="row2">
         <label>نوع التطبيق
           <select id="f-type">
             <option value="catalog">كتالوج / قائمة (منتجات أو خدمات أو أسعار)</option>
-            <option value="calc" disabled>حاسبة (قريبًا)</option>
+            <option value="calc">حاسبة (حاسبات جاهزة)</option>
             <option value="note" disabled>مذكرة (قريبًا)</option>
             <option value="quiz" disabled>كويز (قريبًا)</option>
             <option value="gallery" disabled>معرض صور (قريبًا)</option>
@@ -252,9 +255,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--p);background:#fff;bo
     </section>
 
     <section id="s-items" class="card">
-      <h2><b>٣</b> الأقسام والعناصر</h2>
+      <h2><b>٣</b> <span id="itemsTitle">الأقسام والعناصر</span></h2>
       <p class="hint">كل قسم بيظهر كشريط، وكل عنصر بيظهر كارت بصورة واسم وسعر. الصور اختيارية.</p>
       <div id="sections"></div>
+      <div id="calcs" hidden></div>
       <div class="addrow">
         <input id="newSectionName" type="text" placeholder="اسم قسم جديد… مثال: المشويات">
         <input id="newSectionIcon" type="text" placeholder="رمز" maxlength="2" value="🍽">
@@ -302,11 +306,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--p);background:#fff;bo
       <div class="export-btns">
         <button class="btn big" id="btnZip">تحميل مشروع أندرويد (ZIP)</button>
         <button class="btn ghost" id="btnCfg">تحميل ملف الإعدادات (JSON)</button>
+        <button class="btn ghost" id="btnSaveGen">احفظ المولد على جهازك</button>
         <label class="btn ghost filebtn">تحميل إعدادات محفوظة
           <input id="f-load" type="file" accept=".json,application/json">
         </label>
       </div>
+      <div class="lockednote" id="offlineNote">لو النت قطع وأنت قدام عميل: دوس «احفظ المولد على جهازك»، وبعد كده افتح الملف المحفوظ من الموبايل أو الكمبيوتر — بيشتغل كامل بدون إنترنت.</div>
       <div class="lockednote">المشروع بيطلع وفيه GitHub Actions جاهز: كل push بيبني الـAPK ويوقّعه وينزّله في Releases تلقائيًا — من غير أي بناء يدوي.</div>
+      <div class="lockednote" id="offlineNote">لو النت قطع وأنت قدام عميل: دوس «احفظ المولد على جهازك»، وبعد كده افتح الملف المحفوظ من الموبايل أو الكمبيوتر — بيشتغل كامل بدون إنترنت.</div>
       <div class="lockednote">سطر حقوق المولد (Yasin Apps — المهندس أحمد ياسين) بيتحط تلقائيًا في كل تطبيق، في شاشة «عن التطبيق» وفي فوتر القائمة، ومش جزء من بيانات العميل — يعني مش بيتشال ولا بيتعدّل من الإعدادات.</div>
       <div id="exportOut" class="export-out"></div>
     </section>
@@ -486,6 +493,7 @@ var CREDIT = {
 };
 
 function buildAppHtml(cfg) {
+  if (cfg.type === 'calc' && typeof buildCalcHtml === 'function') return buildCalcHtml(cfg);
   var P = palette(cfg.primary || '#1E5AA8');
   var data = {
     name: cfg.appName || 'تطبيقي',
@@ -761,6 +769,212 @@ function appRuntime() {
 }
 
 
+/* ===== build-calc.js ===== */
+/* النوع الثاني: حاسبة — يبني تطبيق حاسبات أوفلاين بنفس قواعد التصميم */
+
+var CALC_TEMPLATES = [
+  { name: 'مؤشر كتلة الجسم', desc: 'الوزن والطول → BMI', icon: 'heart',
+    fields: [{ label: 'الوزن', unit: 'كجم', def: '70' }, { label: 'الطول', unit: 'سم', def: '170' }],
+    formula: 'f1 / ((f2/100)*(f2/100))', resultLabel: 'مؤشر كتلة الجسم', resultUnit: 'كجم/م²' },
+  { name: 'نسبة مئوية', desc: 'الجزء من الكل كنسبة', icon: 'star',
+    fields: [{ label: 'الجزء', unit: '', def: '25' }, { label: 'الكل', unit: '', def: '200' }],
+    formula: 'f1 / f2 * 100', resultLabel: 'النسبة', resultUnit: '%' },
+  { name: 'سعر بعد الخصم', desc: 'السعر ونسبة الخصم', icon: 'cart',
+    fields: [{ label: 'السعر', unit: 'ج.م', def: '500' }, { label: 'الخصم', unit: '%', def: '15' }],
+    formula: 'f1 - (f1 * f2 / 100)', resultLabel: 'السعر النهائي', resultUnit: 'ج.م' },
+  { name: 'مساحة مستطيل', desc: 'الطول × العرض', icon: 'box',
+    fields: [{ label: 'الطول', unit: 'م', def: '5' }, { label: 'العرض', unit: 'م', def: '4' }],
+    formula: 'f1 * f2', resultLabel: 'المساحة', resultUnit: 'م²' },
+  { name: 'تحويل سم إلى بوصة', desc: 'سنتيمتر → بوصة', icon: 'tool',
+    fields: [{ label: 'سنتيمتر', unit: 'سم', def: '100' }],
+    formula: 'f1 / 2.54', resultLabel: 'بوصة', resultUnit: 'in' },
+  { name: 'ضريبة القيمة المضافة', desc: 'المبلغ + ١٤٪', icon: 'phone',
+    fields: [{ label: 'المبلغ', unit: 'ج.م', def: '1000' }],
+    formula: 'f1 * 1.14', resultLabel: 'بعد الضريبة', resultUnit: 'ج.م' },
+  { name: 'متوسط ثلاث درجات', desc: 'متوسط حسابي', icon: 'book',
+    fields: [{ label: 'الدرجة ١', unit: '', def: '80' }, { label: 'الدرجة ٢', unit: '', def: '90' }, { label: 'الدرجة ٣', unit: '', def: '70' }],
+    formula: '(f1 + f2 + f3) / 3', resultLabel: 'المتوسط', resultUnit: 'درجة' }
+];
+
+function safeFormula(f, nFields) {
+  var f2 = String(f || '').replace(/\s+/g, '');
+  if (!f2) return '';
+  if (!/^[0-9f+\-*/().%]+$/i.test(f2)) return '';
+  var refs = f2.match(/f(\d+)/gi) || [];
+  for (var i = 0; i < refs.length; i++) {
+    var n = parseInt(refs[i].slice(1), 10);
+    if (!(n >= 1 && n <= nFields)) return '';
+  }
+  return f2;
+}
+
+function buildCalcHtml(cfg) {
+  var P = palette(cfg.primary || '#1E5AA8');
+  var calcs = (cfg.calcs || []).filter(function (c) { return (c.name || '').trim() && safeFormula(c.formula, (c.fields || []).length); })
+    .map(function (c) {
+      return {
+        name: c.name, desc: c.desc || '', icon: c.icon || 'star',
+        fields: (c.fields || []).map(function (f) { return { label: f.label || '', unit: f.unit || '', def: f.def || '' }; }),
+        formula: safeFormula(c.formula, (c.fields || []).length),
+        resultLabel: c.resultLabel || 'النتيجة', resultUnit: c.resultUnit || ''
+      };
+    });
+  var data = {
+    name: cfg.appName || 'حاسبتي', tagline: cfg.tagline || '', owner: cfg.owner || '',
+    phone: cfg.phone || '', whatsapp: (cfg.whatsapp || '').replace(/[^0-9]/g, ''),
+    address: cfg.address || '', mapUrl: cfg.mapUrl || '',
+    digits: cfg.digits === 'arabic' ? 'arabic' : 'latin',
+    logo: cfg.logo || '', letter: (cfg.logoLetter || (cfg.appName || 'ح').trim().charAt(0)),
+    version: cfg.version || '1.0', buildDate: cfg.buildDate || new Date().toISOString().slice(0, 10),
+    calcs: calcs
+  };
+  var json = JSON.stringify(data).replace(/</g, '\\u003c');
+
+  return '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+    + '<meta name="theme-color" content="' + P.p + '">\n'
+    + '<meta name="generator" content="Yasin Apps v1">\n'
+    + '<!-- Yasin Apps · generated ' + (cfg.buildDate || '') + ' · fingerprint ' + fingerprint(cfg) + ' -->\n'
+    + '<title>' + escHtml(data.name) + '</title>\n<style>\n'
+    + ':root{--p:' + P.p + ';--p2:' + P.p2 + ';--soft:' + P.soft + ';--line:' + P.line + ';--bg:#f4f6fb;--card:#fff;--ink:#16223a;--muted:#64748b;--gold:#c8891a;--goldsoft:#fdf3dc;}\n'
+    + '*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n'
+    + "html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic','Droid Arabic Naskh',Arial,sans-serif}\n"
+    + 'body{padding-bottom:70px}\nbutton{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}\n'
+    + '.hdr{background:linear-gradient(140deg,var(--p),var(--p2));color:#fff;padding:16px 16px 30px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}\n'
+    + '.hdr:after{content:"";position:absolute;inset:auto -40px -70px auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.1)}\n'
+    + '.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}\n'
+    + '.logo{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}\n'
+    + '.logo img{width:100%;height:100%;object-fit:cover}\n.brand h1{margin:0;font-size:19px}\n.tag{margin:2px 0 0;font-size:12px;opacity:.85}\n'
+    + '.meta{display:flex;gap:10px;margin-top:10px;font-size:11px;opacity:.9;position:relative;z-index:1}\n'
+    + 'main{padding:14px}\n.cards{display:grid;gap:10px}\n'
+    + '.ccard{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:14px;text-align:right;box-shadow:0 3px 10px rgba(20,40,80,.07);transition:transform .08s}\n'
+    + '.ccard:active{transform:scale(.98)}\n.ccard .ic{width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--p);display:flex;align-items:center;justify-content:center;flex:0 0 auto}\n'
+    + '.ccard .t{flex:1}\n.ccard b{display:block;font-size:15px}\n.ccard small{color:var(--muted);font-size:11.5px}\n.ccard .go{color:var(--muted);font-size:18px}\n'
+    + '.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--p);font-weight:700;margin-bottom:10px;padding:6px 10px;border-radius:10px;background:var(--soft)}\n'
+    + '.panel{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 3px 12px rgba(20,40,80,.07)}\n'
+    + '.panel h2{margin:0 0 4px;font-size:17px}\n.panel p.d{margin:0 0 14px;color:var(--muted);font-size:12px}\n'
+    + 'label.fld{display:block;font-size:12.5px;font-weight:600;color:#334155;margin-bottom:12px}\n'
+    + 'label.fld span.u{color:var(--muted);font-weight:400}\n'
+    + 'input.num{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;font-size:16px;text-align:center;color:var(--ink)}\n'
+    + 'input.num:focus{outline:none;border-color:var(--p);background:#fff;box-shadow:0 0 0 3px rgba(30,90,168,.1)}\n'
+    + '.btn{display:block;width:100%;text-align:center;border-radius:14px;padding:14px;font-size:15px;font-weight:700;background:var(--p);color:#fff;margin-top:4px}\n'
+    + '.btn:active{transform:scale(.98)}\n.btn.ghost{background:var(--soft);color:var(--p);margin-top:8px}\n'
+    + '.res{margin-top:14px;background:var(--soft);border-radius:16px;padding:16px;text-align:center;display:none}\n'
+    + '.res.on{display:block;animation:pop .18s ease}\n@keyframes pop{from{transform:scale(.96);opacity:.5}to{transform:none;opacity:1}}\n'
+    + '.res .lbl{font-size:12px;color:var(--muted)}\n.res .val{font-size:30px;font-weight:800;color:var(--p);margin:4px 0;direction:ltr}\n'
+    + '.res .un{font-size:12px;color:var(--muted)}\n.res .err{font-size:12px;color:#b42318}\n'
+    + '.tabbar{position:fixed;bottom:0;right:0;left:0;background:var(--card);display:flex;border-top:1px solid var(--line);padding:6px 4px 10px;z-index:40}\n'
+    + '.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;color:var(--muted);border-radius:12px}\n'
+    + '.tab.on{color:var(--p);background:var(--soft);font-weight:700}\n.tab:active{transform:scale(.94)}\n'
+    + '.about{background:var(--card);border-radius:18px;padding:18px;text-align:center;box-shadow:0 3px 10px rgba(20,40,80,.07)}\n'
+    + '.about .big{width:74px;height:74px;border-radius:20px;background:var(--soft);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;margin:0 auto 10px;overflow:hidden}\n'
+    + '.about .big img{width:100%;height:100%;object-fit:cover}\n.about h2{margin:0 0 4px;font-size:18px}\n.about p{margin:0;font-size:12px;color:var(--muted)}\n'
+    + '.rows{margin-top:14px;text-align:right}\n.row{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px}\n'
+    + '.row:last-child{border-bottom:0}\n.row span{color:var(--muted);direction:ltr}\n'
+    + '.credit{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0 0;text-align:center}\n'
+    + '.credit .cprod{font-size:11px;color:var(--muted);margin-bottom:4px}\n.credit .cline{font-size:12px;font-weight:700;color:var(--p);line-height:1.6}\n'
+    + '.credit .cphone{font-size:11px;color:var(--muted);margin-top:6px}\n.credit a{color:var(--p);text-decoration:none;font-weight:700}\n'
+    + '.creditline{text-align:center;font-size:10.5px;color:var(--muted);padding:12px 6px 4px;line-height:1.6}\n'
+    + '.note{background:var(--soft);color:var(--p);border-radius:14px;padding:12px;font-size:12px;line-height:1.6;margin:12px 0}\n'
+    + '.ico{display:inline-flex;align-items:center;justify-content:center;line-height:0}\n'
+    + '</style>\n</head>\n<body>\n'
+    + '<header class="hdr"><div class="brand"><div class="logo" id="hlogo"></div>'
+    + '<div><h1 id="hname"></h1><p class="tag" id="htag"></p></div></div>'
+    + '<div class="meta"><span id="hclock"></span><span id="hdate"></span></div></header>'
+    + '<main id="main"></main>'
+    + '<nav class="tabbar">'
+    + '<button class="tab on" data-view="home"><span class="ico">' + iconSvg('star', 20) + '</span><span>الحاسبات</span></button>'
+    + '<button class="tab" data-view="about"><span class="ico">' + iconSvg('info', 20) + '</span><span>عن التطبيق</span></button>'
+    + '</nav>'
+    + '<script>\nvar CFG=' + json + ';\nvar CREDIT=' + JSON.stringify(CREDIT) + ';\nvar ICONS=' + JSON.stringify(APP_ICONS) + ';\n'
+    + calcRuntime() + '\n<\/script>\n</body>\n</html>';
+}
+
+function calcRuntime() {
+  return [
+    'var AR = CFG.digits === "arabic";',
+    'var VIEW = "home", OPEN = -1;',
+    'function dg(s){ s = String(s==null?"":s); return AR ? s.replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];}) : s; }',
+    'function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }',
+    'function $(id){ return document.getElementById(id); }',
+    'function ico(k,s){ var d=ICONS[k]; if(!d) return ""; var segs=d.match(/M[^M]+/g)||[d];',
+    '  return "<svg viewBox=\\"0 0 24 24\\" width=\\""+(s||18)+"\\" height=\\""+(s||18)+"\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"1.8\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\">" + segs.map(function(p){ return "<path d=\\""+p.trim()+"\\"/>"; }).join("") + "</svg>"; }',
+    'function clock(){ var d=new Date(),h=d.getHours(),m=d.getMinutes(),ap=h<12?"ص":"م"; h=h%12; if(h===0)h=12; return dg(h+":"+(m<10?"0":"")+m+" "+ap); }',
+    'function dates(){ var d=new Date(),g="",h="";',
+    '  var GL = AR ? "ar-EG" : "ar-EG-u-nu-latn";',
+    '  var HL = AR ? "ar-SA-u-ca-islamic-umalqura" : "ar-SA-u-ca-islamic-umalqura-nu-latn";',
+    '  try{ g=d.toLocaleDateString(GL,{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }catch(e){ g=d.toDateString(); }',
+    '  try{ h=d.toLocaleDateString(HL,{day:"numeric",month:"long",year:"numeric"}); }catch(e){ h=""; }',
+    '  return dg(g) + (h ? " · " + dg(h) + " هـ" : ""); }',
+    'function creditBlock(){',
+    '  return "<div class=\\"credit\\" data-credit=\\"1\\"><div class=\\"cprod\\">صُنع بمولّد "+esc(CREDIT.product)+"</div>"',
+    '    + "<div class=\\"cline\\">"+esc(CREDIT.line)+"</div>"',
+    '    + "<div class=\\"cphone\\">للتواصل: <a href=\\"tel:"+CREDIT.phone+"\\">"+CREDIT.phone+"</a> · <a href=\\"https://wa.me/"+CREDIT.intl+"\\">واتساب</a></div></div>"; }',
+    'function creditLine(){ return "<div class=\\"creditline\\" data-credit=\\"1\\">تطبيق مُنشأ بمولّد "+esc(CREDIT.product)+" · "+esc(CREDIT.line)+"</div>"; }',
+    'function ensureCredit(){ if(document.querySelector("[data-credit]")) return;',
+    '  var d=document.createElement("div"); d.innerHTML=creditLine(); document.body.appendChild(d.firstChild); }',
+    'function fmtDate(d){ var m=String(d||"").match(/^(\\\\d{4})-(\\\\d{2})-(\\\\d{2})$/); return m ? m[3]+"/"+m[2]+"/"+m[1] : (d||""); }',
+    'function renderHome(){',
+    '  if(!CFG.calcs.length){ $("main").innerHTML = "<div class=\\"panel\\">مفيش حاسبات مضافة.</div>"; return; }',
+    '  var h="<div class=\\"cards\\">";',
+    '  CFG.calcs.forEach(function(c,i){',
+    '    h += "<button class=\\"ccard\\" data-open=\\""+i+"\\"><span class=\\"ic\\">"+ico(c.icon,20)+"</span>"',
+    '      + "<span class=\\"t\\"><b>"+esc(c.name)+"</b><small>"+esc(c.desc||"")+"</small></span><span class=\\"go\\">‹</span></button>"; });',
+    '  $("main").innerHTML = h + "</div>" + creditLine(); }',
+    'function renderCalc(i){',
+    '  var c = CFG.calcs[i]; OPEN = i;',
+    '  var h = "<button class=\\"back\\" id=\\"back\\">› كل الحاسبات</button><div class=\\"panel\\"><h2>"+esc(c.name)+"</h2><p class=\\"d\\">"+esc(c.desc||"")+"</p>";',
+    '  c.fields.forEach(function(f,j){',
+    '    h += "<label class=\\"fld\\">"+esc(f.label)+" "+(f.unit?"<span class=\\"u\\">("+esc(f.unit)+")</span>":"")',
+    '      + "<input class=\\"num\\" inputmode=\\"decimal\\" type=\\"number\\" step=\\"any\\" data-f=\\""+j+"\\" value=\\""+esc(f.def)+"\\"></label>"; });',
+    '  h += "<button class=\\"btn\\" id=\\"go\\">احسب</button>";',
+    '  h += "<div class=\\"res\\" id=\\"res\\"><div class=\\"lbl\\">"+esc(c.resultLabel)+"</div><div class=\\"val\\" id=\\"rv\\"></div><div class=\\"un\\">"+esc(c.resultUnit||"")+"</div></div>";',
+    '  h += "</div>" + creditLine();',
+    '  $("main").innerHTML = h;',
+    '  $("back").addEventListener("click", function(){ renderHome(); });',
+    '  $("go").addEventListener("click", function(){ compute(i); });',
+    '}',
+    'function compute(i){',
+    '  var c = CFG.calcs[i]; var vals = [];',
+    '  var inputs = document.querySelectorAll("input[data-f]");',
+    '  for(var k=0;k<inputs.length;k++){ var v = parseFloat(inputs[k].value); vals.push(isFinite(v)?v:NaN); }',
+    '  var box = $("res"), out = $("rv");',
+    '  try{',
+    '    var fn = new Function(c.fields.map(function(_,x){return "f"+(x+1);}).join(","), "return (" + c.formula + ");");',
+    '    var r = fn.apply(null, vals);',
+    '    if(!isFinite(r)) throw new Error("bad");',
+    '    var shown = Math.round(r*100)/100;',
+    '    out.textContent = dg(String(shown)); box.classList.add("on");',
+    '  } catch(e){ out.textContent = "تأكد من الأرقام"; box.classList.add("on"); }',
+    '}',
+    'function renderAbout(){',
+    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":esc(CFG.letter))+"</div>";',
+    '  h += "<h2>"+esc(CFG.name)+"</h2><p>"+esc(CFG.tagline||"")+"</p><div class=\\"rows\\">";',
+    '  if(CFG.owner) h += "<div class=\\"row\\"><b>صاحب التطبيق</b><span>"+esc(CFG.owner)+"</span></div>";',
+    '  if(CFG.phone) h += "<div class=\\"row\\"><b>تليفون</b><span>"+dg(esc(CFG.phone))+"</span></div>";',
+    '  if(CFG.whatsapp) h += "<div class=\\"row\\"><b>واتساب</b><span>"+dg(esc(CFG.whatsapp))+"</span></div>";',
+    '  h += "<div class=\\"row\\"><b>عدد الحاسبات</b><span>"+dg(CFG.calcs.length)+"</span></div>";',
+    '  h += "<div class=\\"row\\"><b>الإصدار</b><span>"+dg(CFG.version)+"</span></div>";',
+    '  h += "<div class=\\"row\\"><b>تاريخ البناء</b><span>"+dg(fmtDate(CFG.buildDate))+"</span></div>";',
+    '  h += "</div></div>";',
+    '  h += "<div class=\\"note\\">التطبيق يعمل بدون إنترنت. كل الحسابات بتتم على الجهاز، والبيانات محفوظة داخل التطبيق نفسه — مفيش حساب ولا لوحة ولا اشتراك.</div>";',
+    '  h += creditBlock();',
+    '  $("main").innerHTML = h; }',
+    'function showView(v){ VIEW=v; document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("on", t.getAttribute("data-view")===v); });',
+    '  if(v==="home") renderHome(); else renderAbout(); window.scrollTo(0,0); }',
+    'document.addEventListener("click", function(e){',
+    '  var o = e.target.closest("[data-open]"); if(o){ renderCalc(+o.getAttribute("data-open")); return; }',
+    '  var t = e.target.closest("[data-view]"); if(t){ showView(t.getAttribute("data-view")); } });',
+    'function tick(){ $("hclock").textContent = clock(); }',
+    '$("hname").textContent = CFG.name; $("htag").textContent = CFG.tagline || "";',
+    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : esc(CFG.letter);',
+    '$("hdate").textContent = dates(); tick(); setInterval(tick, 20000);',
+    'renderHome();',
+    'try{ new MutationObserver(function(){ ensureCredit(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}'
+  ].join('\n');
+}
+
+
 /* ===== project.js ===== */
 /* مشروع الأندرويد الجاهز للبناء + ملف الإعدادات + مولّد ZIP بدون مكتبات */
 
@@ -774,9 +988,16 @@ function shortHash(s) {
   return ('a' + h.toString(36)).slice(0, 6);
 }
 function packageId(cfg) {
+  var custom = String(cfg.packageId || '').trim().toLowerCase().replace(/[^a-z0-9.]/g, '');
+  if (/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(custom) && custom.indexOf('..') < 0) return custom;
   var sl = slugify(cfg.appName);
-  if (sl.length < 3) sl = shortHash(cfg.appName);
-  return 'com.yasin.apps.' + sl;
+  if (sl.length >= 3) return 'com.yasin.apps.' + sl + shortHash(String(cfg.appName)).slice(1, 3);
+  return 'com.yasin.apps.' + shortHash(cfg.appName);
+}
+function randomPackage() {
+  var abc = 'abcdefghijkmnpqrstuvwxyz23456789', s = '';
+  for (var i = 0; i < 6; i++) s += abc.charAt(Math.floor(Math.random() * abc.length));
+  return 'com.yasin.apps.' + s;
 }
 function safeJavaString(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
 
@@ -943,10 +1164,6 @@ name.replace(/&/g, '&amp;').replace(/'/g, "\\'") + '</string>\n</resources>\n' }
 
   files.push({ path: 'app/src/main/assets/app/index.html', data: buildAppHtml(cfg) });
 
-  files.push({ path: 'signing/key.properties', data:
-'# كلمة سر مفتاح التوقيع الخاص بهذا التطبيق (مفتاح ذاتي التوقيع للتثبيت المباشر).\n' +
-'# غيّرها لو حبيت، بس لازم تفضل ثابتة: لو اتغيّرت، مفيش تحديث فوق نسخة متثبتة.\n' +
-'storePassword=' + (cfg.keyPass || 'yasin-' + Math.random().toString(36).slice(2, 10)) + '\n' });
   files.push({ path: 'build.sh', data: buildScript(pkg) });
   files.push({ path: '.github/workflows/build-apk.yml', data: workflowFile(cfg, pkg) });
   files.push({ path: 'README.md', data: readme(cfg, pkg, name) });
@@ -956,8 +1173,31 @@ name.replace(/&/g, '&amp;').replace(/'/g, "\\'") + '</string>\n</resources>\n' }
 function buildScript(PKG) { return '#!/usr/bin/env bash\n' +
 'PKG="' + PKG + '"\n' +
 '# بناء APK بدون Gradle — يحتاج JDK 11+ وأدوات أندرويد (build-tools + platform)\n' +
-'# الاستخدام:  ANDROID_SDK=$HOME/android-sdk ./build.sh\n' +
+'# أول مرة بس:   KS_PASS="كلمة-سر-قوية" ./build.sh --init-key\n' +
+'# بعد كده:      KS_PASS="كلمة-سر-قوية" ANDROID_SDK=$HOME/android-sdk ./build.sh\n' +
 'set -e\n' +
+'KS="${KEYSTORE:-signing/keystore.jks}"\n' +
+'PASS="${KS_PASS:-}"\n' +
+'if [ -z "$PASS" ] && [ -f signing/key.properties ]; then . ./signing/key.properties; PASS="${storePassword:-}"; fi\n' +
+'if [ "$1" = "--init-key" ]; then\n' +
+'  if [ -z "$PASS" ]; then echo "لازم تحدد كلمة سر قوية: KS_PASS=... ./build.sh --init-key"; exit 1; fi\n' +
+'  mkdir -p "$(dirname "$KS")"\n' +
+'  keytool -genkeypair -keystore "$KS" -alias app -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=Yasin Apps, O=Apps, C=EG"\n' +
+'  echo "المفتاح اتعمل: $KS"\n' +
+'  echo "الـbase64 اللي تحطه في سر KEYSTORE_BASE64:"\n' +
+'  base64 -w0 "$KS" 2>/dev/null || base64 "$KS"\n' +
+'  exit 0\n' +
+'fi\n' +
+'if [ ! -f "$KS" ]; then\n' +
+'  echo "خطأ: مفيش مفتاح توقيع في $KS"\n' +
+'  echo "اعمل واحد مرة واحدة:  KS_PASS=كلمة-سر-قوية ./build.sh --init-key"\n' +
+'  echo "وحط الـbase64 في سر KEYSTORE_BASE64 وكلمة السر في KEYSTORE_PASSWORD على GitHub."\n' +
+'  exit 1\n' +
+'fi\n' +
+'if [ -z "$PASS" ]; then\n' +
+'  echo "خطأ: كلمة سر المفتاح مطلوبة. حددها في KS_PASS (أو signing/key.properties)"\n' +
+'  exit 1\n' +
+'fi\n' +
 'SDK="${ANDROID_SDK:-$HOME/android-sdk}"\n' +
 'BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)"\n' +
 'PLAT="$(ls -d "$SDK"/platforms/android-* 2>/dev/null | sort -V | tail -1)"\n' +
@@ -967,7 +1207,7 @@ function buildScript(PKG) { return '#!/usr/bin/env bash\n' +
 'OUT=build\n' +
 'rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"\n' +
 '"$BT/aapt2" compile --dir app/src/main/res -o "$OUT/res.zip"\n' +
-'sed "s|<manifest |<manifest package=\\\"$PKG\\\" |" app/src/main/AndroidManifest.xml > "$OUT/AndroidManifest.xml"\n' +
+'sed "s|<manifest |<manifest package=\\"$PKG\\" |" app/src/main/AndroidManifest.xml > "$OUT/AndroidManifest.xml"\n' +
 '"$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" \\\n' +
 '  --manifest "$OUT/AndroidManifest.xml" -R "$OUT/res.zip" \\\n' +
 '  -A app/src/main/assets --java "$OUT/gen" \\\n' +
@@ -979,19 +1219,8 @@ function buildScript(PKG) { return '#!/usr/bin/env bash\n' +
 '"$BT/d8" --lib "$JAR" --min-api 21 --output "$OUT/dex" $(find "$OUT/classes" -name "*.class")\n' +
 '( cd "$OUT/dex" && zip -q ../base.apk classes.dex )\n' +
 '"$BT/zipalign" -f 4 "$OUT/base.apk" "$OUT/aligned.apk"\n' +
-'KS="${KEYSTORE:-signing/keystore.jks}"\n' +
-'mkdir -p "$(dirname "$KS")"\n' +
-'[ -f signing/key.properties ] && . ./signing/key.properties\n' +
-'KS_PASS="${KS_PASS:-${storePassword:-yasin12345}}"\n' +
-'if [ ! -f "$KS" ]; then\n' +
-'  echo "توليد مفتاح توقيع جديد: $KS"\n' +
-'  keytool -genkeypair -keystore "$KS" -alias app -keyalg RSA -keysize 2048 -validity 10000 \\\n' +
-'    -storepass "$KS_PASS" -keypass "$KS_PASS" \\\n' +
-'    -dname "CN=Yasin Apps, OU=Apps, O=Yasin, L=Cairo, C=EG"\n' +
-'fi\n' +
-'"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$KS_PASS" \\\n' +
-'  --out "$OUT/app-release.apk" "$OUT/aligned.apk"\n' +
-'"$BT/apksigner" verify "$OUT/app-release.apk"\n' +
+'"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$PASS" --out "$OUT/app-release.apk" "$OUT/aligned.apk"\n' +
+'"$BT/apksigner" verify --print-certs "$OUT/app-release.apk" | head -4\n' +
 'echo "تم: $OUT/app-release.apk ($(du -h "$OUT/app-release.apk" | cut -f1))"\n'; }
 
 function readme(cfg, pkg, name) {
@@ -1005,13 +1234,14 @@ function readme(cfg, pkg, name) {
 '**الطريقة ٣ — Gradle:** `gradle assembleRelease` (يحتاج Gradle 8+ و JDK 17).\n\n' +
 '## بناء تلقائي على GitHub (بدون أي بناء يدوي)\n\n' +
 'المشروع فيه `.github/workflows/build-apk.yml`: أول ما تعمل push على main، GitHub بيبني الـAPK، ' +
-'بيوقّعه بنفس المفتاح، وبيحطه في Releases كملف جاهز للتحميل. أول مرة بيعمل مفتاح التوقيع ويحفظه في ' +
-'`signing/keystore.jks` جوه المستودع، وبعد كده بيستخدمه كل مرة.\n\n' +
-'لو عايز المفتاح يفضل بره الكود: حطّه base64 في سر اسمه `KEYSTORE_BASE64` في إعدادات المستودع.\n\n' +
-'**نصيحة:** خلي المستودع Private لو المفتاح محفوظ جواه.\n\n' +
-'## المفتاح\n\n' +
-'`build.sh` بيولّد مفتاح توقيع `keystore.jks` أول مرة. **احتفظ بيه**: لو ضاع، مفيش تحديث فوق نسخة متثبتة.\n' +
-'خزنه في مكانين (Drive + نسخة محلية).\n\n' +
+'المشروع بيبني لوحده على GitHub، بس **من غير ما المفتاح يدخل الكود**: المفتاح بيتحفظ في أسرار المستودع.\n\n' +
+'## المفتاح — خطوة مرة واحدة\n\n' +
+'1. اعمل مفتاح على جهازك: `KS_PASS=\"كلمة-سر-قوية\" ./build.sh --init-key`\n' +
+'2. الأمر بيطبع الـbase64 — حطه في **Settings → Secrets and variables → Actions** باسم `KEYSTORE_BASE64`.\n' +
+'3. حط كلمة السر نفسها في سر تاني باسم `KEYSTORE_PASSWORD`.\n' +
+'4. خلي المستودع **Private**.\n\n' +
+'`build.sh` مش بيولّد مفتاح من نفسه ولا بيستخدم كلمة سر افتراضية: لو المفتاح أو كلمة السر مش موجودين، البناء **يفشل** ويقول السبب.\n\n' +
+'**احتفظ بالمفتاح في مكانين.** لو ضاع، مفيش تحديث فوق نسخة متثبتة.\n' +
 '## البيانات\n\n' +
 'اسم الحزمة: `' + pkg + '`\nالنسخة: ' + (cfg.version || '1.0') + '\n' +
 'الحد الأدنى: أندرويد 5 (API 21)\n\n' +
@@ -1092,12 +1322,14 @@ function configJson(cfg) {
 /* ===== GitHub Actions: بناء وإصدار APK تلقائي ===== */
 function workflowFile(cfg, pkg) {
   var name = safeJavaString(cfg.appName || 'App').replace(/"/g, '');
-  var owner = safeJavaString(cfg.owner || 'Yasin Apps').replace(/"/g, '');
   return [
     'name: بناء APK وإصداره',
     '',
-    '# كل مرة تتعدّل فيها بيانات التطبيق وتعمل push، الـAPK بيتبني ويتوقّع ويتنزل في Releases تلقائيًا.',
-    '# مفيش أي حاجة تتعمل بإيدك بعد كده.',
+    '# كل push على main: يبني الـAPK، يوقّعه بمفتاحك من الأسرار، وينزّله في Releases.',
+    '# لازم قبل أول تشغيل تضيف سرّين في Settings → Secrets and variables → Actions:',
+    '#   KEYSTORE_BASE64     محتوى signing/keystore.jks بعد base64',
+    '#   KEYSTORE_PASSWORD   كلمة سر المفتاح',
+    '# وخلي المستودع Private — المفتاح هو تحكمك في التطبيق.',
     '',
     'on:',
     '  push:',
@@ -1123,36 +1355,27 @@ function workflowFile(cfg, pkg) {
     '      - name: أدوات أندرويد',
     '        run: |',
     '          set -e',
-    '          # الـrunner بييجي فيه أندرويد SDK جاهز؛ بننزّل بس المنصة وأدوات البناء اللي محتاجينها',
     '          SDKMANAGER="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)"',
     '          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true',
     '          "$SDKMANAGER" "platforms;android-34" "build-tools;35.0.0"',
     '',
-    '      - name: مفتاح التوقيع',
+    '      - name: مفتاح التوقيع من الأسرار',
+    '        env:',
+    '          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}',
+    '          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}',
     '        run: |',
     '          set -e',
-    '          mkdir -p signing',
-    '          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then',
-    '            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > signing/keystore.jks',
-    '            echo "استخدمت المفتاح المحفوظ في الأسرار"',
-    '          elif [ ! -f signing/keystore.jks ]; then',
-    '            . ./signing/key.properties',
-    '            keytool -genkeypair -keystore signing/keystore.jks -alias app \\',
-    '              -keyalg RSA -keysize 2048 -validity 10000 \\',
-    '              -storepass "$storePassword" -keypass "$storePassword" \\',
-    '              -dname "CN=' + name + ', O=' + owner + ', C=EG"',
-    '            git config user.name "github-actions[bot]"',
-    '            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
-    '            git add signing/keystore.jks',
-    '            git commit -m "مفتاح توقيع التطبيق (تلقائي) [skip ci]" || true',
-    '            git push || true',
-    '            echo "اتعمل مفتاح جديد واتحفظ في المستودع"',
-    '          else',
-    '            echo "المفتاح موجود في المستودع — هنوقّع بيه زي كل مرة"',
+    '          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then',
+    '            echo "::error::مفيش مفتاح توقيع. ضيف KEYSTORE_BASE64 و KEYSTORE_PASSWORD في Secrets."',
+    '            exit 1',
     '          fi',
+    '          mkdir -p signing',
+    '          printf "%s" "$KEYSTORE_BASE64" | base64 -d > signing/keystore.jks',
+    '          echo "المفتاح جاهز من الأسرار"',
     '',
     '      - name: بناء APK',
     '        env:',
+    '          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}',
     '          VERSION_CODE: ${{ github.run_number }}',
     '          VERSION_NAME: 1.0.${{ github.run_number }}',
     '        run: ANDROID_SDK="$ANDROID_HOME" bash build.sh',
@@ -1280,7 +1503,7 @@ Object.keys(PRESETS_EXTRA).forEach(function (k) { PRESETS[k] = PRESETS_EXTRA[k];
 var S = {
   appName: '', tagline: '', owner: '', phone: '', whatsapp: '', address: '', mapUrl: '',
   primary: '#1E5AA8', logo: '', logoLetter: '', digits: 'latin', type: 'catalog', version: '1.0',
-  sections: []
+  packageId: '', sections: [], calcs: []
 };
 var activeSection = 0;
 var previewTimer = null;
@@ -1293,6 +1516,8 @@ function init() {
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem('yasin-appgen-v1') || 'null'); } catch (e) { saved = null; }
   if (saved && saved.appName) { S = saved; } else { applyPreset('restaurant'); }
+  if (!S.packageId) S.packageId = randomPackage();
+  if (!S.calcs) S.calcs = [];
   fillForm();
   buildSwatches();
   renderSections();
@@ -1325,6 +1550,7 @@ function fillForm() {
   $('f-letter').value = S.logoLetter || '';
   $('f-digits').value = S.digits || 'latin';
   $('f-type').value = S.type || 'catalog';
+  $('f-pkg').value = S.packageId || '';
   drawLogoPreview();
   markSwatch();
 }
@@ -1385,7 +1611,7 @@ function renderSections() {
 
 function bind() {
   ['f-name|appName', 'f-tagline|tagline', 'f-owner|owner', 'f-phone|phone', 'f-wa|whatsapp',
-   'f-address|address', 'f-map|mapUrl', 'f-letter|logoLetter'].forEach(function (pair) {
+   'f-address|address', 'f-map|mapUrl', 'f-letter|logoLetter', 'f-pkg|packageId'].forEach(function (pair) {
     var p = pair.split('|');
     $(p[0]).addEventListener('input', function () { S[p[1]] = $(p[0]).value; drawLogoPreview(); updatePreview(); save(); });
   });
@@ -1393,7 +1619,12 @@ function bind() {
     S.primary = $('f-color').value; $('colorCode').textContent = S.primary; markSwatch(); drawLogoPreview(); updatePreview(); save();
   });
   $('f-digits').addEventListener('change', function () { S.digits = $('f-digits').value; updatePreview(); save(); });
-  $('f-type').addEventListener('change', function () { S.type = $('f-type').value; updatePreview(); save(); });
+  $('f-type').addEventListener('change', function () {
+    S.type = $('f-type').value;
+    if (S.type === 'calc' && !S.calcs.length) { S.calcs.push(JSON.parse(JSON.stringify(CALC_TEMPLATES[0]))); }
+    syncTypeUI();
+    updatePreview(); save();
+  });
 
   $('f-logo').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0]; if (!f) return;
@@ -1492,6 +1723,12 @@ function bind() {
       added++;
     });
     if (added) { $('pasteArea').value = ''; renderSections(); updatePreview(); save(); }
+  });
+
+  $('btnSaveGen').addEventListener('click', function () {
+    var html = '<!doctype html>\n' + document.documentElement.outerHTML;
+    download('yasin-apps.html', html, 'text/html');
+    $('exportOut').innerHTML = 'تم حفظ المولد كملف واحد: <b>yasin-apps.html</b> — افتحه من الجهاز في أي وقت، بيشتغل بدون إنترنت.';
   });
 
   $('btnCompare').addEventListener('click', renderCompare);
@@ -1714,6 +1951,86 @@ function downloadZip() {
 }
 
 init();
+
+/* ===== نوع الحاسبة ===== */
+function syncTypeUI() {
+  var isCalc = S.type === 'calc';
+  $('itemsTitle').textContent = isCalc ? 'الحاسبات' : 'الأقسام والعناصر';
+  $('sections').hidden = isCalc;
+  $('calcs').hidden = !isCalc;
+  document.querySelectorAll('.only-catalog').forEach(function (el) { el.hidden = isCalc; });
+  document.querySelectorAll('.only-calc').forEach(function (el) { el.hidden = !isCalc; });
+  if (isCalc) renderCalcs();
+}
+
+function renderCalcs() {
+  var h = '<div class="tplrow"><span>أضف من قالب:</span>';
+  CALC_TEMPLATES.forEach(function (t, i) {
+    h += '<button class="chipbtn" data-tpl="' + i + '">' + escHtml(t.name) + '</button>';
+  });
+  h += '</div>';
+  S.calcs.forEach(function (c, ci) {
+    h += '<div class="sec" data-ci="' + ci + '">'
+      + '<div class="sec-head">'
+      + '<button class="iconbtn pickbtn" data-act="cpick">' + iconSvg(c.icon || 'star', 18) + '</button>'
+      + '<input type="text" value="' + escHtml(c.name) + '" data-k="name" placeholder="اسم الحاسبة">'
+      + '<div class="tools"><button class="iconbtn" data-act="cup">↑</button>'
+      + '<button class="iconbtn" data-act="cdown">↓</button>'
+      + '<button class="iconbtn" data-act="cdel">✕</button></div></div>'
+      + '<div class="iconpick" hidden>' + Object.keys(APP_ICONS).map(function (k) {
+          return '<button class="ip" data-cicon="' + k + '">' + iconSvg(k, 18) + '</button>';
+        }).join('') + '</div>'
+      + '<label>وصف قصير<input type="text" value="' + escHtml(c.desc || '') + '" data-k="desc" placeholder="مثال: الوزن والطول → BMI"></label>'
+      + '<div class="fields">';
+    (c.fields || []).forEach(function (f, fi) {
+      h += '<div class="frow" data-fi="' + fi + '">'
+        + '<input type="text" value="' + escHtml(f.label || '') + '" data-k="label" placeholder="اسم الحقل">'
+        + '<input type="text" value="' + escHtml(f.unit || '') + '" data-k="unit" placeholder="الوحدة">'
+        + '<input type="text" value="' + escHtml(f.def || '') + '" data-k="def" placeholder="القيمة" dir="ltr">'
+        + '<button class="iconbtn rm" data-act="fdel">✕</button></div>';
+    });
+    h += '</div><button class="btn ghost sm" data-act="fadd">+ حقل</button>'
+      + '<div class="row2" style="margin-top:10px">'
+      + '<label>المعادلة (الحقول f1, f2… بالترتيب)<input type="text" value="' + escHtml(c.formula || '') + '" data-k="formula" dir="ltr" placeholder="f1 / ((f2/100)*(f2/100))"></label>'
+      + '<label>وحدة النتيجة<input type="text" value="' + escHtml(c.resultUnit || '') + '" data-k="resultUnit" placeholder="كجم/م²"></label>'
+      + '</div></div>';
+  });
+  if (!S.calcs.length) h += '<p class="hint">مفيش حاسبات. اختار قالب من فوق.</p>';
+  $('calcs').innerHTML = h;
+}
+
+document.addEventListener('DOMContentLoaded', function () { syncTypeUI(); });
+
+$('calcs').addEventListener('click', function (e) {
+  var tpl = e.target.closest('[data-tpl]');
+  if (tpl) {
+    S.calcs.push(JSON.parse(JSON.stringify(CALC_TEMPLATES[+tpl.getAttribute('data-tpl')])));
+    renderCalcs(); updatePreview(); save(); return;
+  }
+  var ci = e.target.closest('.sec'); if (!ci) return;
+  var idx = +ci.getAttribute('data-ci');
+  var cicon = e.target.closest('[data-cicon]');
+  if (cicon) { S.calcs[idx].icon = cicon.getAttribute('data-cicon'); renderCalcs(); updatePreview(); save(); return; }
+  var btn = e.target.closest('[data-act]'); if (!btn) return;
+  var act = btn.getAttribute('data-act');
+  if (act === 'cpick') { var pk = ci.querySelector('.iconpick'); if (pk) pk.hidden = !pk.hidden; return; }
+  if (act === 'cup' && idx > 0) { var t = S.calcs[idx - 1]; S.calcs[idx - 1] = S.calcs[idx]; S.calcs[idx] = t; }
+  if (act === 'cdown' && idx < S.calcs.length - 1) { var t2 = S.calcs[idx + 1]; S.calcs[idx + 1] = S.calcs[idx]; S.calcs[idx] = t2; }
+  if (act === 'cdel') { if (!confirm('نحذف الحاسبة دي؟')) return; S.calcs.splice(idx, 1); }
+  if (act === 'fadd') { S.calcs[idx].fields.push({ label: '', unit: '', def: '' }); }
+  if (act === 'fdel') { var fi = +e.target.closest('.frow').getAttribute('data-fi'); S.calcs[idx].fields.splice(fi, 1); }
+  renderCalcs(); updatePreview(); save();
+});
+
+$('calcs').addEventListener('input', function (e) {
+  var inp = e.target.closest('[data-k]'); if (!inp) return;
+  var ci = +e.target.closest('.sec').getAttribute('data-ci');
+  var k = inp.getAttribute('data-k');
+  var frow = e.target.closest('.frow');
+  if (frow) { S.calcs[ci].fields[+frow.getAttribute('data-fi')][k] = inp.value; }
+  else { S.calcs[ci][k] = inp.value; }
+  updatePreview(); save();
+});
 
 
 </script>
