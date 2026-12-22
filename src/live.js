@@ -126,7 +126,7 @@
     /* «المفضلة» أول عنصر — القلب موجود في كل صف أصلاً، فده مجرد فلتر عليه */
     var favN = 0;
     for (var fk in state.fav) if (state.fav[fk]) favN++;
-    if (favN) h += '<button class="lv-cat" type="button" data-cat="fav">♥ ' + (uiAr() ? 'المفضلة' : 'Favourites') + '&nbsp;<b class="lv-cat-n">' + arNum(favN) + '</b></button>';
+    if (favN) h += '<button class="lv-cat" type="button" data-cat="fav">♥ ' + (window.AYI18n ? AYI18n.pick('المفضلة', 'Favourites') : (uiAr() ? 'المفضلة' : 'Favourites')) + '&nbsp;<b class="lv-cat-n">' + arNum(favN) + '</b></button>';
     for (i = 0; i < cats.length; i++) {
       var cid = String(cats[i].category_id);
       var c = n[cid] || 0;
@@ -238,7 +238,7 @@
     } else {
       var h = '', i;
       for (i = 0; i < shown.length; i++) h += cardHTML(shown[i], i);
-      if (list.length > shown.length) h += '<button class="lv-more" type="button" id="lv-more">' + (uiAr() ? 'عرض المزيد' : 'Show more') + ' (' + (list.length - shown.length) + ')</button>';
+      if (list.length > shown.length) h += '<button class="lv-more" type="button" id="lv-more">' + (window.AYI18n ? AYI18n.pick('عرض المزيد', 'Show more') : (uiAr() ? 'عرض المزيد' : 'Show more')) + ' (' + (list.length - shown.length) + ')</button>';
       grid.innerHTML = h;
       var moreBtn = document.getElementById('lv-more');
       if (moreBtn) moreBtn.onclick = function () { state.limit = (state.limit || 200) + 200; render(); };

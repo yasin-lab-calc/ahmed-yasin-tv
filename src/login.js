@@ -157,15 +157,16 @@
   var tab = 'xtream';
   var busy = false;
 
-  /* لو مفتاح مش موجود في اللغة الحالية، بنرجع للعربي بدل ما نحط سلسلة فاضية:
-     الأزرار كانت بتفضل فاضية في العربي لما المفاتيح كانت مضافة في en بس */
+  /* المساعد المشترك (src/i18n.js) هو المسؤول عن fallback الترجمة وكتابة
+     النص؛ لو الملف ماوصلش لأي سبب، ده نفس المنطق محليًا */
   function t(k) {
+    if (window.AYI18n) return AYI18n.t(STR[lang], k) || AYI18n.t(STR.ar, k);
     var v = STR[lang] && STR[lang][k];
     if (v === undefined || v === null || v === '') v = STR.ar[k];
     return v === undefined || v === null ? '' : v;
   }
-  /* ما نكتبش نص فاضي على عنصر موجود: لو مفيش قيمة، سيب النص زي ما هو */
   function setTxt(el, v) {
+    if (window.AYI18n) { AYI18n.setTxt(el, v); return; }
     if (!el || v === undefined || v === null || v === '') return;
     el.textContent = v;
   }
