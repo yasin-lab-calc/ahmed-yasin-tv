@@ -60,6 +60,45 @@
   function stGet(k, d) {
     try { var o = JSON.parse(localStorage.getItem(STKEY) || '{}') || {}; return (k in o) ? o[k] : d; } catch (e) { return d; }
   }
+  /* عناوين التابات: الصفحة بتحمل عنوانها العربي في <title>، ففي وضع EN
+     بيتبدّل لعنوان إنجليزي. العنوان العربي بيتحفظ في data-title-ar عشان
+     الرجوع للعربي يرجّعه زي ما كان. */
+  var TITLES = {
+    'الرئيسية': 'Home', 'مباشر': 'Live', 'الأفلام': 'Films', 'أفلام ومسلسلات': 'Films and series',
+    'المسلسلات': 'Series', 'الجدول': 'Guide', 'الدليل': 'Guide', 'المفضلة': 'Favourites',
+    'بحث': 'Search', 'عرض الكل': 'Show all', 'متعدد الشاشات': 'Multi-screen',
+    'قوائم التشغيل': 'Playlists', 'حسابي': 'My account', 'الإعدادات': 'Settings',
+    'إعدادات': 'Settings', 'عام': 'General', 'التشغيل': 'Playback', 'العرض': 'Display',
+    'المظهر': 'Appearance', 'الصوت': 'Sound', 'الترجمة': 'Subtitles', 'الريموت': 'Remote',
+    'ريميت': 'Remote', 'ريموت': 'Remote', 'الريموت من الموبايل': 'Phone remote',
+    'جهاز التحكم': 'Remote control', 'الشبكة': 'Network', 'النسخ الاحتياطي': 'Backup',
+    'متقدم': 'Advanced', 'الرقابة الأبوية': 'Parental control', 'الأشخاص المسموح لهم': 'Allowed people',
+    'إدارة القنوات': 'Channel management', 'قفل القنوات': 'Channel lock', 'قفل': 'Lock',
+    'تفاصيل العمل': 'Title details', 'تفاصيل المسلسل': 'Series details',
+    'عن التطبيق': 'About', 'حول التطبيق': 'About', 'تفعيل النسخة': 'Activation',
+    'المشغّل': 'Player', 'الراديو': 'Radio', 'راديو القرآن': 'Quran radio',
+    'القرآن الكريم': 'Quran', 'المصحف': 'Mushaf', 'خط المصحف': 'Mushaf font',
+    'العبادات': 'Worship', 'مواقيت الصلاة': 'Prayer times', 'الأذان والتلاوة': 'Adhan and recitation',
+    'تحميل التلاوات': 'Download recitations', 'إخفاء الأقسام': 'Hide sections'
+  };
+  function applyTitle() {
+    try {
+      var el = document.documentElement;
+      if (!el.getAttribute('data-title-ar')) el.setAttribute('data-title-ar', document.title);
+      var ar = el.getAttribute('data-title-ar') || document.title;
+      if (window.__ayLang !== 'en') { document.title = ar; return; }
+      var m = /^(.*?)—\s*(.+)$/.exec(ar);
+      if (m) {
+        var tail = TITLES[String(m[2]).trim()];
+        document.title = tail ? (String(m[1]).trim() + ' — ' + tail) : ar;
+        return;
+      }
+      /* «شرح التطبيق والتركيب · ياسين بلاي» */
+      if (ar.indexOf('شرح التطبيق') === 0) { document.title = 'Yasin Play — The app and how to install it'; return; }
+      document.title = ar;
+    } catch (e) {}
+  }
+
   function applyLang() {
     var l = String(stGet('lang', 'ar')) === 'en' ? 'en' : 'ar';
     try { document.documentElement.lang = l; document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl'; } catch (e) {}
@@ -68,6 +107,7 @@
       else document.body.classList.remove('is-en');
     } catch (e) {}
     window.__ayLang = l;
+    try { applyTitle(); } catch (e) {}
     try { applyText(); } catch (e) {}
     try { watchText(); } catch (e) {}
   }
@@ -529,6 +569,13 @@
     "مفيش عنوان حلقة بيرد": "No episode title answers",
     "هفكّرك قبله بدقيقتين": "I'll remind you two minutes before",
     "هيتوقف بعد": "Stops in",
+    "التاريخ والمواقيت": "Date and prayer times",
+    "التفاصيل": "Details",
+    "عرض الكل": "Show all",
+    "تشغيل التنقل التلقائي": "Start auto-scrolling",
+    "إيقاف التنقل التلقائي": "Pause auto-scrolling",
+    "كروت أكتر": "More cards",
+    "كروت قبل كده": "Earlier cards",
     "عام": "General",
     "اللغة والحساب والرقابة": "Language, account and parental control",
     "القوائم وبداية التشغيل": "Playlists and start-up",

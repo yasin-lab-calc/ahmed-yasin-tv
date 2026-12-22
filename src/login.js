@@ -68,7 +68,17 @@
       cleared: 'تم المسح.'
     },
     en: {
-      owner: 'أحمد ياسين',
+      owner: 'Ahmed Yasin',
+      feats: ['Live channels, films and series from your own subscription.',
+        'Your details stay on your device.',
+        'Works on tablet, TV and phone.'],
+      qrHead: 'Or scan the code with your phone',
+      qrNoteLan: 'Pairing from your phone — same Wi-Fi network',
+      qrNotePublic: 'Scan the code — the add form opens on your phone',
+      paste: 'Paste',
+      show: 'Show',
+      hide: 'Hide',
+      test: 'Test connection',
       tabs: ['Xtream', 'M3U', 'Phone', 'TV', 'MAC', 'File'],
       fPick: 'Choose a file from this device',
       fHint: 'A playlist file (m3u or m3u8) or a JSON subscription file. It is read on your device and never uploaded.',
@@ -126,7 +136,14 @@
   /* ?add=1 opens this form to add a second playlist from the playlists panel;
      cancel then returns to the app instead of clearing the form */
   var ADD = /[?&]add=1/.test(location.search);
-  var lang = 'ar';
+  /* اللغة المحفوظة بتتقرا من أول فتحة: الصفحة دي مش بتحمّل الشِل، فكانت
+     بتفتح عربي كل مرة حتى لو المستخدم اختار إنجليزي */
+  var lang = (function () {
+    try {
+      var st = JSON.parse(localStorage.getItem('aytv.settings.v1') || '{}') || {};
+      return String(st.lang || 'ar') === 'en' ? 'en' : 'ar';
+    } catch (e) { return 'ar'; }
+  })();
   var tab = 'xtream';
   var busy = false;
 
@@ -139,7 +156,8 @@
   function applyLang() {
     var s = STR[lang];
     document.documentElement.lang = lang;
-    document.body.className = lang === 'en' ? 'is-en' : '';
+    document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+    try { document.body.classList.toggle('is-en', lang === 'en'); } catch (e) {}
     $('#owner').textContent = s.owner;
     $('#lang').textContent = lang === 'ar' ? 'EN' : 'ع';
     $$('.tab').forEach(function (b, i) { b.textContent = s.tabs[i]; });
@@ -171,6 +189,26 @@
     $$('.steps li').forEach(function (li, i) { li.textContent = s.steps[i]; });
     $('#note').textContent = s.note;
     $('#foot-line').textContent = s.brandLine;
+    /* الميزات التلاتة جانب اللوجو */
+    var feats = document.querySelectorAll('#brand-feats li');
+    if (feats.length && s.feats) for (var fi = 0; fi < feats.length && fi < s.feats.length; fi++) feats[fi].textContent = s.feats[fi];
+    /* بلوك الـQR الجانب الفورم */
+    var qh = $('#h-qr-side');
+    if (qh) qh.textContent = s.qrHead;
+    var pasteBtns = document.querySelectorAll('[data-paste]');
+    for (var pi = 0; pi < pasteBtns.length; pi++) {
+      pasteBtns[pi].textContent = s.paste;
+      pasteBtns[pi].setAttribute('aria-label', s.paste);
+    }
+    var eyeB = $('#x-pass-eye');
+    if (eyeB) {
+      eyeB.textContent = ($('#x-pass') && $('#x-pass').type === 'password') ? s.show : s.hide;
+      eyeB.setAttribute('aria-label', s.show);
+    }
+    var tb = $('#x-test-btn');
+    if (tb) tb.textContent = s.test;
+    /* ملاحظة الـQR بتتكتب في drawCodes، فبنعيد رسمها باللغة الجديدة */
+    try { drawCodes(); } catch (e) {}
     if (lang === 'en') document.body.dir = 'ltr'; else document.body.dir = 'rtl';
   }
 
@@ -290,14 +328,14 @@
     var link = base ? base + '?code=' + encodeURIComponent(code) : '';
     var note = '';
     if (!link) {
-      note = 'الربط المباشر يحتاج نسخة التطبيق على نفس شبكة الواي فاي. استخدم المسار اليدوي الآن.';
+      note = lang === 'en' ? 'Direct pairing needs the app on the same Wi-Fi network. Use the manual path for now.' : 'الربط المباشر يحتاج نسخة التطبيق على نفس شبكة الواي فاي. استخدم المسار اليدوي الآن.';
     } else if (!bridge) {
       /* اللينك اللي على النت بيفتح من أي جهاز: جملة «نفس الشبكة» كانت غلط
          معاه. بنقولها بس لو العنوان عنوان شبكة محلية */
       var lanOnly = /^https?:\/\/(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.|localhost)/i.test(String(base || ''));
       note = lanOnly
-        ? 'الربط المباشر يحتاج نسخة التطبيق على نفس شبكة الواي فاي. يمكنك كتابة العنوان الظاهر في متصفح الهاتف، أو استخدام المسار اليدوي.'
-        : 'افتح اللينك من أي جهاز — مفيش حاجة محتاجة نفس الشبكة.';
+        ? (lang === 'en' ? 'Direct pairing needs the app on the same Wi-Fi network. You can type the address shown in the phone browser, or use the manual path.' : 'الربط المباشر يحتاج نسخة التطبيق على نفس شبكة الواي فاي. يمكنك كتابة العنوان الظاهر في متصفح الهاتف، أو استخدام المسار اليدوي.')
+        : (lang === 'en' ? 'Open the link from any device — nothing needs the same network.' : 'افتح اللينك من أي جهاز — مفيش حاجة محتاجة نفس الشبكة.');
     }
     ['phone', 'tv', 'add'].forEach(function (id) {
       var box = document.getElementById('qr-' + id);
@@ -318,9 +356,7 @@
         if (codeEl) codeEl.textContent = code;
         /* سطر واحد جانب الفورم: الشرح الطويل بيكبّر البلوك ويزحم الشاشة */
         if (ntA) {
-          ntA.textContent = lanOnly
-            ? 'الربط من الموبايل — نفس شبكة الواي فاي'
-            : 'امسح الرمز — يفتح فورم الإضافة على الموبايل';
+          ntA.textContent = lanOnly ? t('qrNoteLan') : t('qrNotePublic');
         }
         if (side) side.hidden = !link;
       }

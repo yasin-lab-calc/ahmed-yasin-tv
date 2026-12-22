@@ -13,6 +13,7 @@
   if (lang !== 'en') return;
 
   window.__ayLang = 'en';
+  try { document.title = 'Yasin Play — Player'; } catch (e) {}
   try {
     document.documentElement.lang = 'en';
     document.documentElement.dir = 'ltr';
@@ -22,6 +23,10 @@
   var EN = {
     'مشاهدة الصفحة': 'Watch page',
     'المزيد': 'More',
+    'خيارات': 'Options',
+    'تدوير': 'Rotate',
+    'السابق': 'Previous',
+    'التالي': 'Next',
     'العودة': 'Back',
     'رجوع للقنوات': 'Back to channels',
     'متوقف': 'Off air',
