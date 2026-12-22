@@ -22,7 +22,7 @@
     { key: 'films',    label: 'أفلام', en: 'Movies', enDock: 'Movies',           dockLabel: 'الأفلام', dock: 'more', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>' },
     { key: 'series',   label: 'مسلسلات', en: 'Series', enDock: 'Series',         dockLabel: 'المسلسلات', dock: null,   icon: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M18 8v8M21 10v4"/>' },
     { key: 'guide',    label: 'الجدول', en: 'Guide',          dock: 'show', icon: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>' },
-    { key: 'fav',      label: 'المفضلة', en: 'Favorites',         dock: 'show', icon: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>' },
+    { key: 'fav',      label: 'المفضلة', en: 'Favourites',         dock: 'show', icon: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>' },
     { key: 'account',  label: 'الملف الشخصي', en: 'Account',    dock: 'show', icon: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>' },
     { key: 'radio',    label: 'الراديو', en: 'Radio',         dock: 'more', icon: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="m7 9 9-4"/><circle cx="8" cy="14.5" r="2.2"/>' },
     { key: 'quran',    label: 'القرآن', en: 'Quran',          dock: null,   icon: '<path d="M5 5h6a2 2 0 0 1 2 2v12H5zM19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4z"/>' },
@@ -126,7 +126,7 @@
     "أفلام": "Movies",
     "مسلسلات": "Series",
     "الجدول": "Guide",
-    "المفضلة": "Favorites",
+    "المفضلة": "Favourites",
     "الراديو": "Radio",
     "متعدد الشاشات": "Multi-screen",
     "قائمتي والبحث": "My list and search",
@@ -195,7 +195,7 @@
     "مش متأكد من شاشتك؟": "Not sure about your screen?",
     "اتنسخ ✓": "Copied ✓",
     "لا توجد قنوات محفوظة": "No saved channels",
-    "لا توجد قنوات في المفضلة بعد": "No favorites yet",
+    "لا توجد قنوات في المفضلة بعد": "No favourites yet",
     "دوس على القلب في أي قناة وهيظهر هنا.": "Tap the heart on any channel and it appears here.",
     "افتح القنوات": "Open channels",
     "مش قادر أجيب القائمة من السيرفر.": "Could not get the list from the server.",
@@ -216,7 +216,7 @@
     "عن التطبيق": "About",
     "الإصدار والمساعدة": "Version and help",
     "أقسام إضافية": "Extra sections",
-    "الجدول والمفضلة والراديو والعبادات": "Guide, favorites, radio and worship",
+    "الجدول والمفضلة والراديو والعبادات": "Guide, favourites, radio and worship",
     "حسابي": "My account",
     "الاشتراك والمزوّد والأرقام": "Subscription, provider and numbers",
     "حفظ": "Save",
@@ -242,6 +242,7 @@
     "الكل": "All",
     "مساء الخير": "Good evening",
     "صباح الخير": "Good morning",
+    "طاب يومك": "Good afternoon",
     "لا توجد قنوات في المفضلة بعد": "No channels in your favourites yet",
     "لا توجد أعمال في المفضلة بعد": "Nothing in your favourites yet",
     "دوس على القلب في أي قناة وهيظهر هنا.": "Tap the heart on any channel and it will show up here.",
@@ -578,7 +579,7 @@
 
     "الاثنين 21 ديسمبر · 12 رجب 1448 هـ": "Monday 21 December · 12 Rajab 1448 AH",
     "عرض المزيد (892)": "Show more",
-    "مفضلة": "Favorites",
+    "مفضلة": "Favourites",
     "قناة واحدة": "1 channel",
     "قنوات تقدر تبدأ بيها": "Channels to start with",
     "صف أضيف حديثًا": "“Recently added” row",
@@ -2342,7 +2343,7 @@
          يفضل في الرئيسية بس (قرار أحمد) */
       (function () {
         var SCREENS = { 'detail.html': 'صفحة العمل', 'series.html': 'مسلسلات', 'search.html': 'بحث',
-          'guide.html': 'دليل البرامج', 'live.html': 'قنوات', 'favs.html': 'مفضلة', 'films.html': 'كل الأفلام',
+          'guide.html': 'دليل البرامج', 'live.html': 'قنوات', 'favs.html': 'المفضلة', 'films.html': 'كل الأفلام',
           'manage.html': 'إدارة القنوات' };
         var pg = (location.pathname.split('/').pop() || '');
         var nm2 = SCREENS[pg];

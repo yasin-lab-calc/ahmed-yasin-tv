@@ -116,7 +116,7 @@
 
   function renderHub() {
     var nx = nextPrayer();
-    $('#w-next-name').textContent = nx.p.t + (nx.tomorrow ? ' (بكرة)' : '');
+    $('#w-next-name').textContent = (isEn() ? T(nx.p.t) : nx.p.t) + (nx.tomorrow ? (isEn() ? ' (tomorrow)' : ' (بكرة)') : '');
     $('#w-next-time').textContent = arNum(nx.p.at) + ' ' + nx.p.ampm;
     $('#w-next-left').textContent = (isEn() ? '' : 'باقي ') + leftText(nx.left);
 
