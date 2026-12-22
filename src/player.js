@@ -2541,6 +2541,8 @@
     aspect: String(stg('aspect', 'fit'))
   };
   var sheetTab = 'more';
+  /* حالة شيت التنقل: القسم الحالي والعناصر اللي اتجابت */
+  var NAV = { mode: '', items: [], busy: false, cur: '' };
 
   var LISTS = {
     qual: [['auto', 'تلقائي'], ['1080p', '1080p'], ['720p', '720p'], ['480p', '480p'], ['360p', '360p']],
@@ -2549,7 +2551,7 @@
     subs: [['off', 'بدون ترجمة'], ['Arabic', 'عربي'], ['English', 'إنجليزي']],
     audio: [['off', 'إيقاف'], ['Arabic', 'عربي'], ['English', 'إنجليزي']]
   };
-  var MORE = [['qual', 'الجودة'], ['speed', 'سرعة التشغيل'], ['aspect', 'نسبة العرض'],
+  var MORE = [['qual', 'الجودة'], ['speed', 'سرعة التشغيل'], ['aspect', 'نسبة العرض'], ['nav', 'التنقل'],
     ['subs', 'الترجمة'], ['audio', 'الصوت'], ['cast', 'الكاست'], ['lock', 'قفل الشاشة']];
 
   /* كل سطر في «المزيد» بيقول حالته الحقيقية دلوقتي، مش كلمة عامة زي
@@ -2854,6 +2856,38 @@
       h += '<div class="sheet-info" id="cast-box"><span>بندوّر على أجهزة على الشبكة…</span></div>' +
         '<button class="opt row" type="button" data-k="cast-scan"><span>دوّر تاني</span><b>تحديث</b></button>';
       setTimeout(castPaint, 30);
+    } else if (sheetTab === 'nav') {
+      /* بند ٧١: التنقل من جوه المشغّل — قائمة التشغيل · القنوات · الأفلام.
+         المشغّل نفسه هو اللي بيتغيّر، مش بنقفل ونروح للتطبيق. */
+      $('#sheet-title').textContent = 'التنقل';
+      if (NAV.mode === 'pl') {
+        var pls = (window.AYStore && window.AYStore.list) ? window.AYStore.list() : [];
+        for (i = 0; i < pls.length; i++) {
+          h += '<button class="opt row' + (pls[i].id === (NAV.cur || '') ? ' is-on' : '') + '" type="button" data-nav="pl" data-id="' +
+            pls[i].id + '"><span>' + (pls[i].name || 'قائمة') + '</span><b>' + (pls[i].type === 'xtream' ? 'Xtream' : 'M3U') + '</b></button>';
+        }
+        if (!pls.length) h += '<p class="sheet-note">مفيش قوائم متسجلة.</p>';
+      } else if (NAV.mode === 'live') {
+        if (NAV.busy) h += '<p class="sheet-note">بنجيب القنوات…</p>';
+        for (i = 0; i < NAV.items.length; i++) {
+          h += '<button class="opt row" type="button" data-nav="live" data-id="' + NAV.items[i].id + '" data-name="' +
+            String(NAV.items[i].name || '').replace(/"/g, '&quot;') + '"><span>' + NAV.items[i].name + '</span></button>';
+        }
+        if (!NAV.busy && !NAV.items.length) h += '<p class="sheet-note">مفيش قنوات في القائمة دي.</p>';
+      } else if (NAV.mode === 'vod') {
+        if (NAV.busy) h += '<p class="sheet-note">بنجيب الأفلام…</p>';
+        for (i = 0; i < NAV.items.length; i++) {
+          h += '<button class="opt row" type="button" data-nav="vod" data-id="' + NAV.items[i].id + '" data-name="' +
+            String(NAV.items[i].name || '').replace(/"/g, '&quot;') + '"><span>' + NAV.items[i].name + '</span></button>';
+        }
+        if (!NAV.busy && !NAV.items.length) h += '<p class="sheet-note">مفيش أفلام في القائمة دي.</p>';
+      } else {
+        h += '<button class="opt row" type="button" data-nav="go" data-id="live"><span>القنوات</span><b>مباشر</b></button>';
+        h += '<button class="opt row" type="button" data-nav="go" data-id="vod"><span>الأفلام</span><b>فيديو</b></button>';
+        h += '<button class="opt row" type="button" data-nav="go" data-id="pl"><span>قائمة التشغيل</span><b>' +
+          ((window.AYStore && window.AYStore.list) ? window.AYStore.list().length : 0) + '</b></button>';
+      }
+      h += '<button class="opt row back" type="button" data-k="back"><span>رجوع</span></button>';
     } else if (sheetTab === 'lock') {
       $('#sheet-title').textContent = 'قفل الشاشة';
       h += '<p class="sheet-note">القفل بيمنع أي لمسة تفتح حاجة بالغلط. المس الشاشة مرتين أو اضغط «فتح».</p>' +
@@ -2912,6 +2946,7 @@
     showUI();
   }
   function closeSheet() {
+    NAV.mode = ''; NAV.items = []; NAV.busy = false;
     $('#sheet').classList.remove('is-on');
     $('#sheet').setAttribute('aria-hidden', 'true');
     try { document.body.classList.remove('sheet-open'); } catch (e) {}
@@ -2922,12 +2957,46 @@
   /* The controls at the top of the screen. They were drawn and never
      connected: he pressed all three and nothing happened, which is exactly
      what he reported. */
-  on($('#btn-rotate'), 'click', function () {
+  /* بند ٧٣ (قرار main ٢٢ ديسمبر): زرار «تدوير» نفسه بيعمل ملء شاشة + تثبيت
+     أفقي في نفس الدوسة — مفيش زرار تالت في الصف العلوي.
+     - موبايل: fullscreen، ولو الجهاز رفضه بنرجع للدوران بالـCSS زي الأول.
+     - كمبيوتر: fullscreen بس (الدوران ملهوش معنى هناك).
+     - الخروج من fullscreen بيرجّع المشغّل زي ما هو: نفس الموضع ونفس التشغيل. */
+  function say(m) {
+    if (window.AYShell && window.AYShell.toast) window.AYShell.toast(m);
+    else if (window.AYToast) window.AYToast(m);
+  }
+  function isPhone() {
+    try {
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints || 0) > 1;
+    } catch (e) { return false; }
+  }
+  function cssRotate() {
     document.body.classList.toggle('is-rot');
+    say(document.body.classList.contains('is-rot') ? 'الصورة مدوّرة' : 'الصورة في وضعها');
+  }
+  on($('#btn-rotate'), 'click', function () {
     showUI();
-    if (window.AYShell && window.AYShell.toast) {
-      window.AYShell.toast(document.body.classList.contains('is-rot') ? 'الصورة مدوّرة' : 'الصورة في وضعها');
+    var el = document.documentElement;
+    if (document.fullscreenElement) {
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      var ex = document.exitFullscreen && document.exitFullscreen();
+      if (ex && ex.catch) ex.catch(function () {});
+      return;
     }
+    if (!el.requestFullscreen) { cssRotate(); return; }          /* متصفح بلا fullscreen */
+    var pr = el.requestFullscreen();
+    if (!pr || !pr.then) { cssRotate(); return; }
+    pr.then(function () {
+      if (!isPhone()) return;                                     /* كمبيوتر: fullscreen بس */
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          var lk = screen.orientation.lock('landscape');
+          if (lk && lk.catch) lk.catch(function () {});
+        }
+      } catch (e) {}
+      say('ملء الشاشة');
+    }).catch(function () { cssRotate(); });                       /* رفض fullscreen: دوران CSS */
   });
   on($('#btn-pip'), 'click', function () {
     showUI();
@@ -2968,6 +3037,47 @@
   on($('#sheet-opts'), 'click', function (e) {
     var tabBtn = e.target.closest ? e.target.closest('.stab') : null;
     if (tabBtn) { openSheet(tabBtn.getAttribute('data-tab')); return; }
+    /* شيت التنقل (بند ٧١) */
+    var navBtn = e.target.closest ? e.target.closest('[data-nav]') : null;
+    if (navBtn) {
+      var nk = navBtn.getAttribute('data-nav'), nid = navBtn.getAttribute('data-id') || '';
+      if (nk === 'go') {
+        NAV.mode = nid; NAV.items = []; NAV.busy = true;
+        var plx = window.AYStore ? window.AYStore.active() : null;
+        NAV.cur = plx ? plx.id : '';
+        paintSheet();
+        if (nid === 'live' && window.AYData) {
+          window.AYData.live(plx, function (er, list) {
+            NAV.busy = false; NAV.items = (list || []).slice(0, 40).map(function (x) { return { id: x.stream_id || x.id, name: x.name || '' }; });
+            if (sheetTab === 'nav') paintSheet();
+          });
+        } else if (nid === 'vod' && window.AYData) {
+          window.AYData.vod(plx, function (er, list) {
+            NAV.busy = false; NAV.items = (list || []).slice(0, 40).map(function (x) { return { id: x.stream_id || x.id, name: x.name || '' }; });
+            if (sheetTab === 'nav') paintSheet();
+          });
+        } else { NAV.busy = false; paintSheet(); }
+        return;
+      }
+      if (nk === 'pl') {
+        if (window.AYStore && window.AYStore.use) window.AYStore.use(nid);
+        NAV.mode = 'live'; NAV.items = []; NAV.busy = true; NAV.cur = nid;
+        paintSheet();
+        if (window.AYData) {
+          window.AYData.live(window.AYStore ? window.AYStore.active() : null, function (er, list) {
+            NAV.busy = false; NAV.items = (list || []).slice(0, 40).map(function (x) { return { id: x.stream_id || x.id, name: x.name || '' }; });
+            if (sheetTab === 'nav') paintSheet();
+          });
+        }
+        return;
+      }
+      if (nk === 'live' || nk === 'vod') {
+        /* نفس المشغّل بيفتح العنصر الجديد — من غير ما نقفل ونرجع للتطبيق */
+        location.href = 'player.html?id=' + encodeURIComponent(nid) +
+          '&title=' + encodeURIComponent(navBtn.getAttribute('data-name') || '') + (nk === 'live' ? '&live=1' : '');
+        return;
+      }
+    }
     var b = e.target.closest ? e.target.closest('.opt') : null;
     if (!b) return;
     var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
