@@ -57,6 +57,17 @@
     box.querySelector('.ipl-x span').textContent = isEn() ? 'Back' : 'رجوع';
     box.querySelector('.ipl-t').textContent = title || '';
     frame = box.querySelector('.ipl-f');
+    /* القفل عندنا فوق («رجوع») — زرار «العودة» بتاع المشغّل جوه الشيت بيعمل
+       رجوع في تاريخ الـiframe نفسه ويطلع صفحة فاضية، فبيتخفي جوه الشيت بس */
+    frame.addEventListener('load', function () {
+      try {
+        var d = frame.contentDocument;
+        if (!d || !d.head) return;
+        var st = d.createElement('style');
+        st.textContent = '#btn-menu{display:none !important}';
+        d.head.appendChild(st);
+      } catch (e) {}
+    }, false);
     frame.src = url;
 
     box.querySelector('.ipl-x').addEventListener('click', close, false);
