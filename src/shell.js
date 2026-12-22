@@ -1661,14 +1661,18 @@
     h += '<a class="drawer-item" href="about.html">' +
       '<svg ' + MENU_ICON + '><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4"/></svg>' +
       '<span class="dw-l">مساعدة</span></a>';
-    /* آخر عنصر في القايم وبخط أصغر: اسم القائمة الشغّالة (المستند، البند ١٦) */
+    /* آخر عنصر في القايم وبخط أصغر: اسم القائمة الشغّالة والأيام الباقية
+       واسم المطوّر (المستند، البند ١٦). الأيام بتتحسب من نفس المصدر اللي
+       بيغذّي القايمة المنسدلة، فمفيش رقمين مختلفين على نفس الشاشة. */
     try {
       var plNow = window.AYStore ? window.AYStore.active() : null;
       var nmPl = plNow && (plNow.name || plNow.host);
       if (nmPl) {
-        h += '<div class="drawer-item small dw-pl-name" title="' + String(nmPl).replace(/"/g, '&quot;') + '">' +
+        var leftTxt = daysLeft(plNow);
+        var parts = [String(nmPl), leftTxt, L('أحمد ياسين', 'Ahmed Yasin')].filter(Boolean);
+        h += '<div class="drawer-item small dw-pl-name" title="' + String(parts.join(' · ')).replace(/"/g, '&quot;') + '">' +
           '<svg ' + MENU_ICON + '><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/></svg>' +
-          '<span class="dw-l">' + String(nmPl) + '</span></div>';
+          '<span class="dw-l">' + parts.join(' · ') + '</span></div>';
       }
     } catch (e) {}
     return h + '</nav>';
