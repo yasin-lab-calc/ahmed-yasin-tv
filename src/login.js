@@ -141,6 +141,9 @@
       note: 'Your details stay on this device and go only to your own server.',
       brandLine: 'An IPTV player for your own subscription, on all your devices.',
       cleared: 'Cleared.',
+      macGen: 'Device code',
+      macGenOk: 'This is your fixed device code. Send it to your provider to activate it, then sign in with it.',
+      macGenCopy: 'Code copied',
       pairGot: 'The playlist arrived from your phone and was saved.'
     }
   };

@@ -190,8 +190,8 @@
     "التطبيق مش تبع LG. مجاني ومفتوح المصدر من مجتمع webOSbrew.": "The app is not by LG. It is free and open source from the webOSbrew community.",
     "الطريقة التانية: من الكمبيوتر (لو مش عندك موبايل أندرويد)": "Second way: from the computer (if you have no Android phone)",
     "شاشتك مش سامسونج ولا LG؟ دي الحالتين اللي بتقابلنا:": "Your screen is not Samsung or LG? These are the two cases we see:",
-    "أندرويد TV أو جوجل TV أو Fire TV:": "Android TV, Google TV or Fire TV:",
-    "Roku أو أي نظام مش أندرويد ومش webOS": "Roku or any system that is not Android and not webOS",
+    "أندرويد TV أو جوجل TV أو Fire TV:": "<b>Android TV, Google TV or Fire TV:</b>",
+    "Roku أو أي نظام مش أندرويد ومش webOS": "<b>Roku or any system that is not Android and not webOS</b>",
     "مش متأكد من شاشتك؟": "Not sure about your screen?",
     "اتنسخ ✓": "Copied ✓",
     "لا توجد قنوات محفوظة": "No saved channels",
@@ -426,7 +426,7 @@
     "مش عارف؟ ابعت موديل الشاشة (الاستيكر اللي ورا) وأنا أقولك تنزّل إيه.": "Not sure? Send me the screen model (the sticker on the back) and I'll tell you what to download.",
     "ملاحظة: ملف الـ WGT المتاح دلوقتي إصدار ٢.٠.٠. النسخة الويب أحدث، فلو مش محتاج تثبيت على الشاشة استخدمها.": "Note: the WGT file available now is version 2.0.0. The web version is newer, so use it if you don't need the app installed on the TV.",
     "جهّز التلفزيون مرة واحدة: Home ← Apps ← اضغط ١٢٣٤٥ ← شغّل Developer Mode ← في Host PC IP اكتب IP الموبايل أو الكمبيوتر ← OK، وبعدها افصل الفيشة ٣٠ ثانية.": "Set the TV up once: Home, then Apps, press 12345, turn on Developer Mode, type your phone's or computer's IP in Host PC IP, press OK, then unplug the TV for 30 seconds.",
-    "من Settings ← Installing ← Your sources اضغط إضافة مصدر.": "In Settings, then Installing, then Your sources, tap Add source.",
+    "من Settings ← Installing ← Your sources اضغط إضافة مصدر.": "In <b>Settings ← Installing ← Your sources</b>, tap Add source.",
     "ارجع لتبويب Install، هتلاقي A.Yasin TV في القايمة. اختاره وثبّته على الشاشة.": "Go back to the Install tab and you'll find A.Yasin TV in the list. Pick it and install it on the TV.",
     "جهّز التلفزيون زي الخطوة الأولى فوق (Developer Mode وIP، وبعدين افصل الفيشة ٣٠ ثانية).": "Set the TV up as in the first step above (Developer Mode and IP, then unplug it for 30 seconds).",
     "لو لغة التلفزيون عربي: ساعات التلفزيون بيحفظ الـ IP معكوس (١٩٢.١٦٨.١.٢ يظهر ٢.١.١٦٨.١٩٢). لو Apps٢Samsung مش لاقي الشاشة، اكتب الـ IP بالشكل اللي التلفزيون بيعرضه. وفي مشاكل التثبيت شوف آخر الصفحة.": "If the TV language is Arabic: the TV sometimes stores the IP reversed (192.168.1.2 shows as 2.1.168.192). If Apps2Samsung can't find the TV, type the IP the way the TV displays it. For install problems see the end of the page.",
@@ -783,7 +783,23 @@
       if (en) {
         if (bt2) {
           be.__enHtml = bt2;
-          if (be.textContent.replace(/\s+/g, ' ').trim() !== bt2) be.textContent = bt2;
+          /* الترجمة بتكتب الجملة كنص واحد، فالوسوم اللي جوّه الجملة العربية
+             (<b> على أسماء المنتجات) كانت بتضيع في الإنجليزي. بنرجّع التغميق
+             على نفس الكلمات لو موجودة حرفيًا في الترجمة */
+          var html2 = bt2;
+          try {
+            if (html2.indexOf('<') < 0) {
+              var marks = be.querySelectorAll('b,strong');
+              for (var mi = 0; mi < marks.length; mi++) {
+                var mw = String(marks[mi].textContent || '').trim();
+                if (mw.length < 2) continue;
+                if (html2.indexOf(mw) >= 0) html2 = html2.split(mw).join('<b>' + mw + '</b>');
+              }
+            }
+          } catch (e2) { html2 = bt2; }
+          var cur2 = be.textContent.replace(/\s+/g, ' ').trim();
+          if (html2 !== bt2) { if (be.innerHTML !== html2) be.innerHTML = html2; }
+          else if (cur2 !== bt2) be.textContent = bt2;
         }
       } else if (be.__arHtml !== undefined) {
         /* نرجّع العربي بس لو اللي على الشاشة لسه الترجمة بتاعتنا. لو الصفحة
