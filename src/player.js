@@ -2444,12 +2444,22 @@
   }, false);
 
   /* ---------- controls hide after 8s ---------- */
+  /* بند ٧٥ (قرار main ٢٣ ديسمبر): شريط المعلومات `.pinfo` كان بيفضل ثابت
+     بخلفية صلبة والناس بتختفي — بقى بيختفي ويرجع **مع نفس اللمسة** اللي
+     بترجّع الباقي، ومابيتغيّرش أي مقاس في الصفحة (شفافية بس، مش display)
+     فالفيديو مابيتحركش ولا بيتقفّل وهو مخفي. */
+  function pinfoEl() { return document.getElementById('pinfo'); }
+  function setPinfoHidden(h) {
+    var p = pinfoEl();
+    if (p) p.classList.toggle('hidden', !!h);
+  }
   function showUI() {
     ui.classList.remove('hidden');
+    setPinfoHidden(false);
     state.hideAt = Date.now() + 8000;
   }
   function maybeHide() {
-    if (Date.now() >= state.hideAt && state.playing) ui.classList.add('hidden');
+    if (Date.now() >= state.hideAt && state.playing) { ui.classList.add('hidden'); setPinfoHidden(true); }
   }
   setInterval(maybeHide, 400);
   on($('#stage'), 'pointerdown', function (e) {

@@ -486,6 +486,8 @@ body[data-orient="portrait"] .pinfo {
   max-height: calc(100vh - var(--pl-top) - var(--pl-sh));
   padding: 12px 14px 18px; overflow: auto; background: #0b0b0d;
 }
+.pinfo { transition: opacity .18s ease; }
+.pinfo.hidden { opacity: 0; pointer-events: none; }
 .pinfo-title { font-size: 15px; font-weight: 600; line-height: 1.5; }
 .pinfo-sub { font-size: 12.5px; opacity: .7; margin-top: 2px; }
 .pinfo-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
