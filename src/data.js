@@ -723,6 +723,11 @@
       try { _adultOff = !!(window.AYShell && window.AYShell.setting && window.AYShell.setting('hideAdult', false)); } catch (eA) {}
       if (window.AYKids && (window.AYKids.on() || _adultOff) &&
           (window.AYKids.adult(x.name) || window.AYKids.adult(x.category_name))) continue;
+      /* شارة HD: البانل مابيبعتش جودة، والاسم هو اللي بيقولها. قبل كده
+         live.js كان بيقرا ch.hd ومفيش حاجة بتحطها، فالشارة عمرها ما ظهرت */
+      if (x.hd === undefined) {
+        x.hd = /(^|[^a-z0-9])(hd|fhd|uhd|4k)([^a-z0-9]|$)/i.test(String(x.name || ''));
+      }
       out.push(x);
     }
     return out;

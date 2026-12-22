@@ -121,7 +121,7 @@
   margin-top: 6px; height: 17px; line-height: 17px;
   /* the same caption type as the film cards: 12.5px, reading from the start
      edge of the tile instead of centred under it */
-  font-size: 12.5px; font-weight: 500; color: var(--fg);
+  font-size: 12.5px; font-weight: 500; color: var(--meta);
   text-align: start; padding-inline: 2px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
