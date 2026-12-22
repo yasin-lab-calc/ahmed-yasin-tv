@@ -20,6 +20,10 @@
   align-items: center;
   justify-content: space-between;
 }
+/* بند ٥٦: الهيدر بيختفي في التزحلق لتحت ويرجع لفوق — الصفحات اللي بتضيف
+   .is-hidden بنفسها (صفحة الفيلم وصفحة المسلسل). */
+.top { transition: transform .22s ease; }
+.top.is-hidden { transform: translateY(-110%); }
 .top .brand-name { font-size: 17px; }
 /* اللوجو الرسمي جنب الاسم في كل الشاشات — نفس الأصل (icon.svg) مش رسم جديد */
 .top .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }

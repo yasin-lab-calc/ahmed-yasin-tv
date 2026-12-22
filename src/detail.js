@@ -575,6 +575,21 @@
     if (window.AYApplyText) { try { window.AYApplyText(); } catch (e) {} }
   }
 
+  /* بند ٥٦: صفحة المسلسل كانت الهيدر فيها ثابت في التزحلق في الاتجاهين.
+     نفس سلوك صفحة الفيلم: يختفي لما تنزل ويرجع لما تطلع، وبيتجاهل
+     الحركة أقل من ٤px عشان مايرفّش مع أول لمسة. */
+  (function () {
+    var top = document.getElementById('topbar'), sc = document.getElementById('scroll');
+    if (!top || !sc) return;
+    var last = sc.scrollTop || 0;
+    sc.addEventListener('scroll', function () {
+      var y = sc.scrollTop;
+      if (Math.abs(y - last) < 4) return;
+      if (y > last && y > 40) top.classList.add('is-hidden'); else top.classList.remove('is-hidden');
+      last = y;
+    }, false);
+  })();
+
   if (!q.id || !/^\d+$/.test(String(q.id))) { unavailable(); return; }
   loadInfo();
   similar();
