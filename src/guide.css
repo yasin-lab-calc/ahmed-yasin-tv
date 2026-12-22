@@ -138,7 +138,10 @@
 
 .g-row { display: flex; height: 58px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
 .g-ch {
-  position: sticky; left: 0; z-index: 3;
+  /* في RTL العمود لازم يلزق على حرف البداية (يمين). left:0 كان بيلزقه على
+     الشمال فكان بيمشي مع الزمن بدل ما يثبت (مقاس: العمود اتحرك ٣٠٠ بكسل
+     مع السحب الأفقي) */
+  position: sticky; inset-inline-start: 0; z-index: 3;
   flex: 0 0 auto;
   width: 138px;
   overflow: hidden;
