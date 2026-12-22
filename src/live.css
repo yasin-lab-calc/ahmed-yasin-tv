@@ -283,6 +283,15 @@ body[data-chview="rows"] .ch-num { grid-column: 2; grid-row: 1; }
 body[data-chview="rows"] .ch-name { grid-column: 2; grid-row: 2; margin-top: 0; height: auto; font-size: 13.5px; }
 body[data-chview="rows"] .ch-fav { position: static; grid-column: 3; grid-row: 1 / span 2; justify-self: end; }
 
+/* the three name sizes have to work in every view. The rows and side rules
+   below carry one more selector than .names-s/.names-l, so they won the
+   cascade and the size buttons did nothing in those two views (measured:
+   13.5px at all three sizes). */
+body[data-chview="rows"].names-s .ch-name,
+body[data-chview="side"].names-s .ch-name { font-size: 11.5px; }
+body[data-chview="rows"].names-l .ch-name,
+body[data-chview="side"].names-l .ch-name { font-size: 15px; }
+
 /* جنب: from 700 up the picture is a column of its own beside the list and
    stays in view while the list scrolls. On a phone there is no room for two
    columns, so it stays exactly the stacked screen */
