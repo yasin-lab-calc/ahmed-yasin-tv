@@ -538,7 +538,7 @@ body.is-en .top-end { gap: 4px; }
 body.is-en .top-clock { margin-inline-end: 4px; }
 body.is-en .top-clock b { font-size: 11px; }
 body.is-en .top-clock i { display: none; }
-body.is-en .ay-screen { max-width: 74px; padding-inline: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.is-en .ay-screen { max-width: 150px; padding-inline: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* الاسم في الهيدر بياخد مساحة اسم القائمة: في الإنجليزي بنحدّه */
 body.is-en .brand { max-width: 152px; }
 .brand { min-width: 0; overflow: hidden; }

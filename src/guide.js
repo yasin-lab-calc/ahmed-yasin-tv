@@ -130,8 +130,13 @@
           '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
           '<path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 13 6 9z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></svg></span>';
       }
-      h += '<button class="g-prog' + (isNow ? ' is-now' : '') + (bell ? ' has-bell' : '') + '" type="button" data-open="' + ch.stream_id + '"' +
-        ' style="left:' + left.toFixed(1) + 'px;width:' + Math.max(24, right - left - 5).toFixed(1) + 'px">' +
+      /* مربع أضيق من ٦٤ بكسل مايشيلش عنوان: بيظهر «…» ومكسور. الضيق بياخد
+         الوقت بس، والعنوان بيتشال منه بدل ما يتقص. */
+      var wpx = Math.max(24, right - left - 5);
+      var tiny = wpx < 64;
+      h += '<button class="g-prog' + (isNow ? ' is-now' : '') + (bell ? ' has-bell' : '') + (tiny ? ' is-tiny' : '') + '" type="button" data-open="' + ch.stream_id + '"' +
+        ' data-title="' + String(p.title || '').replace(/"/g, '&quot;') + '"' +
+        ' style="left:' + left.toFixed(1) + 'px;width:' + wpx.toFixed(1) + 'px">' +
         '<b>' + p.title + '</b>' + timeSpan(hhmm(s), hhmm(e)) + bell + '</button>';
     }
     cells.innerHTML = h;
@@ -202,8 +207,16 @@
 
   function scrollToNow() {
     var box = $('#g-epg');
+    if (!box) return;
     var offset = (Date.now() / 1000 - winStart) / 60 * PM;
-    box.scrollLeft = Math.max(0, offset - 60);
+    var target = Math.max(0, offset - 60);
+    /* بنقرّب لأقرب نص ساعة عشان حد الشاشة يقع على علامة وقت كاملة،
+       مايبانش عمود أو وش وقت مقطوع في نصّه */
+    /* العربي زي ما هو بالظبط (اللي كان شغال ومحدش اشتكى منه) */
+    if (document.documentElement.dir === 'rtl') { box.scrollLeft = Math.max(0, offset - 60); return; }
+    var step = PM * 30;
+    if (step > 0) target = Math.round(target / step) * step;
+    box.scrollLeft = target;
   }
 
   /* ---------- data ---------- */

@@ -31,6 +31,7 @@
 .g-epg-badge {
   position: absolute; top: 10px; right: 10px;
   height: 22px; padding: 0 9px;
+  white-space: nowrap; max-width: none;   /* النص مايتقصش: «Progr…» مش مقبول */
   border-radius: 6px;
   background: var(--bg-a78);
   color: var(--gold);
@@ -183,6 +184,12 @@
 }
 .g-prog b { display: block; font-size: 11.5px; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .g-prog i { display: block; margin-top: 3px; font-size: 10px; color: var(--meta); font-style: normal; direction: ltr; text-align: right; }
+
+/* مربع ضيق: الوقت بس، من غير عنوان مقصوص بـ«…» */
+.g-prog.is-tiny { padding: 6px 3px; }
+.g-prog.is-tiny b { display: none; }
+.g-prog.is-tiny i { margin-top: 0; font-size: 9.5px; text-align: center; }
+
 .g-prog.is-now { background: var(--accent-a13); border-color: var(--accent-a42); }
 .g-prog.is-now b { color: var(--gold); }
 
@@ -242,10 +249,13 @@ body.tv .g-prog.has-bell b { padding-left: 22px; }
     grid-template-rows: auto auto minmax(0, 1fr);
     column-gap: 14px;
   }
-  .g-prev { grid-column: 1; grid-row: 1; height: min(30dvh, 250px); margin: 0 0 0 var(--pad); }
+  .g-prev { grid-column: 1; grid-row: 1; height: min(30dvh, 250px); margin-inline-start: var(--pad); }
   .g-meta { grid-column: 1; grid-row: 2; padding: 10px var(--pad) 0 0; }
   .g-chips { grid-column: 1; grid-row: 3; align-self: start; }
-  .g-epg { grid-column: 2; grid-row: 1 / span 3; margin: 0 var(--pad) 0 0; }
+  .g-epg { grid-column: 2; grid-row: 1 / span 3; }
+  /* الإنجليزي بس: العرض ١٠٠٪ بيخلّي الهامش يطلع برّه الشاشة بـ١٤px،
+     فحد اللوحة كان بيتقص. العربي متلمسش — كان مضبوط. */
+  html[dir="ltr"] .g-epg { margin-inline-end: 14px; width: auto; }
 }
 
 /* ---------- هيكل تحميل دليل البرامج ---------- */
