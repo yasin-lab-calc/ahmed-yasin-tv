@@ -122,15 +122,15 @@
 
   function chipsHTML(cats) {
     var n = catCounts();
-    var h = '<button class="lv-cat is-on" type="button" data-cat="all">الكل<b class="lv-cat-n">' + arNum(state.all.length) + '</b></button>', i;
+    var h = '<button class="lv-cat is-on" type="button" data-cat="all">الكل&nbsp;<b class="lv-cat-n">' + arNum(state.all.length) + '</b></button>', i;
     /* «المفضلة» أول عنصر — القلب موجود في كل صف أصلاً، فده مجرد فلتر عليه */
     var favN = 0;
     for (var fk in state.fav) if (state.fav[fk]) favN++;
-    if (favN) h += '<button class="lv-cat" type="button" data-cat="fav">♥ ' + (uiAr() ? 'المفضلة' : 'Favourites') + '<b class="lv-cat-n">' + arNum(favN) + '</b></button>';
+    if (favN) h += '<button class="lv-cat" type="button" data-cat="fav">♥ ' + (uiAr() ? 'المفضلة' : 'Favourites') + '&nbsp;<b class="lv-cat-n">' + arNum(favN) + '</b></button>';
     for (i = 0; i < cats.length; i++) {
       var cid = String(cats[i].category_id);
       var c = n[cid] || 0;
-      h += '<button class="lv-cat" type="button" data-cat="' + cid + '">' + cats[i].category_name +
+      h += '<button class="lv-cat" type="button" data-cat="' + cid + '">' + cats[i].category_name + '&nbsp;' +
         '<b class="lv-cat-n">' + arNum(c) + '</b></button>';
     }
     return h;

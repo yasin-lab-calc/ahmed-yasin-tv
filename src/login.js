@@ -12,6 +12,16 @@
   var STR = {
     ar: {
       owner: 'أحمد ياسين',
+      feats: ['قنوات مباشرة وأفلام ومسلسلات من اشتراكك.',
+        'تبقى بياناتك على جهازك.',
+        'شغال على التابلت والتليفزيون والموبايل.'],
+      qrHead: 'أو امسح الرمز بالموبايل',
+      qrNoteLan: 'الربط من الموبايل — نفس شبكة الواي فاي',
+      qrNotePublic: 'امسح الرمز — يفتح فورم الإضافة على الموبايل',
+      paste: 'لصق',
+      show: 'إظهار',
+      hide: 'إخفاء',
+      test: 'اختبار الاتصال',
       tabs: ['Xtream', 'M3U', 'هاتفك', 'تلفاز', 'ماك', 'ملف'],
       fPick: 'اختيار ملف من الجهاز',
       fHint: 'اقبل ملف قائمة (m3u أو m3u8) أو ملف بيانات اشتراك بصيغة JSON. الملف بيتقرأ على جهازك ومش بيتبعت لأي حتة.',
@@ -147,7 +157,18 @@
   var tab = 'xtream';
   var busy = false;
 
-  function t(k) { return STR[lang][k]; }
+  /* لو مفتاح مش موجود في اللغة الحالية، بنرجع للعربي بدل ما نحط سلسلة فاضية:
+     الأزرار كانت بتفضل فاضية في العربي لما المفاتيح كانت مضافة في en بس */
+  function t(k) {
+    var v = STR[lang] && STR[lang][k];
+    if (v === undefined || v === null || v === '') v = STR.ar[k];
+    return v === undefined || v === null ? '' : v;
+  }
+  /* ما نكتبش نص فاضي على عنصر موجود: لو مفيش قيمة، سيب النص زي ما هو */
+  function setTxt(el, v) {
+    if (!el || v === undefined || v === null || v === '') return;
+    el.textContent = v;
+  }
 
   var PANEL = { xtream: 'p-xtream', m3u: 'p-m3u', phone: 'p-phone', tv: 'p-tv', mac: 'p-mac', file: 'p-file' };
   var STATUS = { xtream: 'st-xtream', m3u: 'st-m3u', phone: 'st-phone', tv: 'st-tv' };
@@ -191,22 +212,24 @@
     $('#foot-line').textContent = s.brandLine;
     /* الميزات التلاتة جانب اللوجو */
     var feats = document.querySelectorAll('#brand-feats li');
-    if (feats.length && s.feats) for (var fi = 0; fi < feats.length && fi < s.feats.length; fi++) feats[fi].textContent = s.feats[fi];
+    var featsAr = t('feats');
+    if (feats.length && featsAr && featsAr.length) {
+      for (var fi = 0; fi < feats.length && fi < featsAr.length; fi++) setTxt(feats[fi], featsAr[fi]);
+    }
     /* بلوك الـQR الجانب الفورم */
-    var qh = $('#h-qr-side');
-    if (qh) qh.textContent = s.qrHead;
+    setTxt($('#h-qr-side'), t('qrHead'));
     var pasteBtns = document.querySelectorAll('[data-paste]');
     for (var pi = 0; pi < pasteBtns.length; pi++) {
-      pasteBtns[pi].textContent = s.paste;
-      pasteBtns[pi].setAttribute('aria-label', s.paste);
+      setTxt(pasteBtns[pi], t('paste'));
+      if (t('paste')) pasteBtns[pi].setAttribute('aria-label', t('paste'));
     }
     var eyeB = $('#x-pass-eye');
     if (eyeB) {
-      eyeB.textContent = ($('#x-pass') && $('#x-pass').type === 'password') ? s.show : s.hide;
-      eyeB.setAttribute('aria-label', s.show);
+      var eyeWord = ($('#x-pass') && $('#x-pass').type === 'password') ? t('show') : t('hide');
+      setTxt(eyeB, eyeWord);
+      if (eyeWord) eyeB.setAttribute('aria-label', eyeWord);
     }
-    var tb = $('#x-test-btn');
-    if (tb) tb.textContent = s.test;
+    setTxt($('#x-test-btn'), t('test'));
     /* ملاحظة الـQR بتتكتب في drawCodes، فبنعيد رسمها باللغة الجديدة */
     try { drawCodes(); } catch (e) {}
     if (lang === 'en') document.body.dir = 'ltr'; else document.body.dir = 'rtl';
