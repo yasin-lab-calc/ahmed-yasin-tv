@@ -176,7 +176,7 @@
   g.AYStore = {
     list: function () {
       return read().items.map(function (it) {
-        return { id: it.id, type: it.type, name: it.name, host: it.host, user: it.user, mac: it.mac || '', local: it.local || 0, epg: it.epg || '', exp: it.exp || '' };
+        return { id: it.id, type: it.type, name: it.name, host: it.host, user: it.user, mac: it.mac || '', local: it.local || 0, epg: it.epg || '', exp: it.exp || '', since: it.since || '' };
       });
     },
     active: function () {

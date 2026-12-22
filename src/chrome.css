@@ -345,6 +345,7 @@ body.tv .dw-prof:focus .dw-prof-av { border-color: var(--accent); box-shadow: 0 
 .sh-badge { font-size: 10px; font-weight: 600; color: var(--bg); background: var(--accent-2); border-radius: 20px; padding: 1px 7px; margin-inline-start: 5px; }
 .sh-url { font-size: 11px; color: var(--meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sh-meta { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-range { font-size: 11px; color: var(--dim); white-space: normal; line-height: 1.5; margin-top: 3px; }
 .sh-meta bdi { color: var(--fg-2); }
 .sh-edit { width: 34px; height: 34px; border-radius: 11px; background: var(--card-2); border: 1px solid var(--line-2); color: var(--fg); }
 .sh-add {

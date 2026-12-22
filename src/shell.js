@@ -136,6 +136,9 @@
     "البحث": "Search",
     "إدارة التصنيفات": "Manage categories",
     "قائمة واحدة": "One playlist",
+    "قائمتان": "Two playlists",
+    "قوائم التشغيل": "Playlists",
+    "المستخدم": "User",
     "متصل": "Connected",
     "عند تبديل القائمة يعيد التطبيق التحميل من السيرفر الجديد.": "Switching playlists reloads from the new server.",
     "تعمل الآن": "Playing now",
@@ -917,6 +920,7 @@
   var RE_CNT = [
     [/^(\d+)\s*قنوات$/, '$1 channels'],
     [/^(\d+)\s*قناة$/, '$1 channels'],
+    [/^(\d+)\s*قوائم$/, '$1 playlists'],
     [/^(\d+)\s*محطات$/, '$1 stations'],
     [/^(\d+)\s*محطة$/, '$1 stations'],
     [/^(\d+)\s*خيارات$/, '$1 options'],
@@ -1243,6 +1247,10 @@
     return s + ' ' + (h < 12 ? 'AM' : 'PM');
   }
   var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var EN_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  /* the month follows the interface language: an English screen with «يناير» on
+     it is the same defect as an Arabic sentence on that screen */
+  function monthName(i) { return window.__ayLang === 'en' ? EN_MONTHS[i] : AR_MONTHS[i]; }
 
   /* «أضيف حديثًا»: the add date in whatever shape the panel sends it — unix
      seconds, milliseconds, or a date string. A value that cannot be read is 0,
@@ -1285,9 +1293,12 @@
 
   /* «٢٨ أكتوبر ٢٠٢٥»: the shape a person reads */
   function fmtDate(ts) {
-    var d = new Date(ts * 1000);
+    var raw = String(Math.trunc(Number(ts) || 0)).replace(/[^0-9]/g, '');
+    var n = Number(raw) || 0;
+    if (raw.length <= 10) n *= 1000;   /* the panel sends seconds, the store may hold ms */
+    var d = new Date(n);
     if (isNaN(d.getTime())) return '—';
-    return arNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()] + ' ' + arNum(d.getFullYear());
+    return arNum(d.getDate()) + ' ' + monthName(d.getMonth()) + ' ' + arNum(d.getFullYear());
   }
 
   var active = 'home', toastEl = null, toastTimer = 0;
@@ -1833,8 +1844,11 @@
         /* the facts he needs to know which list this is before switching:
            the kind, the user it signs in with, and when it runs out */
         '<span class="sh-meta">' + (it.type === 'm3u' ? 'M3U' : 'Xtream') +
-          (it.user ? ' · المستخدم <bdi dir="ltr">' + String(it.user).slice(0, 2) + '•••</bdi>' : '') +
-          (expDate(it) ? ' · ينتهي ' + expDate(it) : '') + '</span>' +
+          (it.user ? ' · ' + L('المستخدم', 'User') + ' <bdi dir="ltr">' + String(it.user).slice(0, 2) + '•••</bdi>' : '') + '</span>' +
+        /* the dates get their own line: on one line the end date was cut at
+           148px and the row showed «ينتهي …» with the date missing */
+        (expDate(it) ? '<span class="sh-range">' + L('من ', 'From ') + (sinceDate(it) || '—') +
+          L(' إلى ', ' to ') + expDate(it) + '</span>' : '') +
         (daysLeft(it) ? '<span class="sh-days">' + daysLeft(it) + '</span>' : '') + '</span>' +
         '<button class="sh-edit" type="button" data-editpl="' + it.id + '" aria-label="تعديل">' +
         '<svg ' + MENU_ICON + '><path d="M4 20h4l10-10-4-4L4 16z"/></svg></button></div>';
@@ -1949,12 +1963,32 @@
     if (raw.length <= 10) end *= 1000;
     if (!end) return '';
     var d = Math.ceil((end - Date.now()) / 86400000);
-    if (d < 0) return 'انتهى الاشتراك';
-    if (d === 0) return 'ينتهي اليوم';
-    if (d === 1) return 'يوم واحد متبقي';
-    if (d === 2) return 'يومان متبقيان';
-    if (d <= 10) return arNum(d) + ' أيام متبقية';
-    return arNum(d) + ' يومًا متبقيًا';
+    if (d < 0) return L('انتهى الاشتراك', 'Subscription ended');
+    if (d === 0) return L('ينتهي اليوم', 'Ends today');
+    if (d === 1) return L('يوم واحد متبقي', '1 day left');
+    if (d === 2) return L('يومان متبقيان', '2 days left');
+    if (d <= 10) return arNum(d) + L(' أيام متبقية', ' days left');
+    return arNum(d) + L(' يومًا متبقيًا', ' days left');
+  }
+
+  /* unix seconds (the panel's shape) or milliseconds (the store's), one answer */
+  function tsMs(v) {
+    var raw = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    if (!raw) return 0;
+    var n = Number(raw);
+    if (raw.length <= 10) n *= 1000;
+    return n;
+  }
+
+  /* the first day of the subscription, same rules as expDate */
+  function sinceDate(pl) {
+    var raw = pl && (pl.since || pl.created || pl.created_at);
+    if (!raw) return '';
+    var st = tsMs(raw);
+    if (!st) return '';
+    var d = new Date(st);
+    if (isNaN(d.getTime())) return '';
+    return arNum(d.getDate()) + ' ' + monthName(d.getMonth()) + ' ' + arNum(d.getFullYear());
   }
 
   /* the last day of the subscription as a date, not only as a count of days */
@@ -1966,7 +2000,7 @@
     if (!end) return '';
     var d = new Date(end);
     if (isNaN(d.getTime())) return '';
-    return arNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()] + ' ' + arNum(d.getFullYear());
+    return arNum(d.getDate()) + ' ' + monthName(d.getMonth()) + ' ' + arNum(d.getFullYear());
   }
 
   /* ---------- a remote with four arrows ----------
@@ -2156,7 +2190,8 @@
       try { sessionStorage.setItem('aytv.acct.at', String(Date.now())); } catch (e) {}
       try {
         g.AYStore.save({ type: 'xtream', name: pl.name, host: pl.host, user: pl.user,
-          exp: String(ui.exp_date || ''), since: String(ui.created_at || '') });
+          exp: String(ui.exp_date || (pl && pl.exp) || ''),
+          since: String(ui.created_at || (pl && pl.since) || '') });
       } catch (e) {}
       /* the drawer and the settings row read the stored copy: repaint them */
       try { fillSub(); } catch (e) {}
@@ -2170,15 +2205,17 @@
     if (!owner) return;
     owner.textContent = 'أحمد ياسين';
     document.getElementById('sub-list').textContent = (pl && pl.name) ? pl.name : '—';
-    var exp = Number((pl && pl.exp) || 0);
-    var since = Number((pl && pl.since) || 0);
+    var exp = tsMs(pl && pl.exp);
+    var since = tsMs(pl && pl.since);
     var days = document.getElementById('sub-days');
     var range = document.getElementById('sub-range');
     if (exp > 0) {
-      var left = Math.ceil((exp * 1000 - Date.now()) / 86400000);
-      days.textContent = left > 0 ? 'باقي ' + arNum(left) + ' يوم' : 'انتهى الاشتراك';
+      var left = Math.ceil((exp - Date.now()) / 86400000);
+      days.textContent = left > 0
+        ? L('باقي ' + arNum(left) + ' يوم', left === 1 ? '1 day left' : left + ' days left')
+        : L('انتهى الاشتراك', 'Subscription ended');
       days.style.display = '';
-      range.textContent = 'من ' + (since > 0 ? fmtDate(since) : '—') + ' إلى ' + fmtDate(exp);
+      range.textContent = L('من ', 'From ') + (since > 0 ? fmtDate(since) : '—') + L(' إلى ', ' to ') + fmtDate(exp);
       range.style.display = '';
     } else {
       days.style.display = 'none';
