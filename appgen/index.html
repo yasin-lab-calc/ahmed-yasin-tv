@@ -208,7 +208,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p);background:#fff;bo
           <select id="f-type">
             <option value="catalog">كتالوج / قائمة (منتجات أو خدمات أو أسعار)</option>
             <option value="calc">حاسبة (حاسبات جاهزة)</option>
-            <option value="note" disabled>مذكرة (قريبًا)</option>
+            <option value="note">مذكرة (ملاحظات بتتحفظ على الجهاز)</option>
             <option value="quiz" disabled>كويز (قريبًا)</option>
             <option value="gallery" disabled>معرض صور (قريبًا)</option>
             <option value="guide" disabled>دليل / بطاقة نشاط (قريبًا)</option>
@@ -259,6 +259,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p);background:#fff;bo
       <p class="hint">كل قسم بيظهر كشريط، وكل عنصر بيظهر كارت بصورة واسم وسعر. الصور اختيارية.</p>
       <div id="sections"></div>
       <div id="calcs" hidden></div>
+      <div id="notes" hidden></div>
       <div class="addrow">
         <input id="newSectionName" type="text" placeholder="اسم قسم جديد… مثال: المشويات">
         <input id="newSectionIcon" type="text" placeholder="رمز" maxlength="2" value="🍽">
@@ -572,6 +573,7 @@ function creditFor(cfg) {
 
 function buildAppHtml(cfg) {
   if (cfg.type === 'calc' && typeof buildCalcHtml === 'function') return buildCalcHtml(cfg);
+  if (cfg.type === 'note' && typeof buildNoteHtml === 'function') return buildNoteHtml(cfg);
   var P = palette(cfg.primary || '#1E5AA8');
   var data = {
     name: cfg.appName || 'تطبيقي',
@@ -1047,6 +1049,230 @@ function calcRuntime() {
     '$("hname").textContent = CFG.name; $("htag").textContent = CFG.tagline || "";',
     '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : esc(CFG.letter);',
     '$("hdate").textContent = dates(); tick(); setInterval(tick, 20000);',
+    'renderHome();',
+    'try{ new MutationObserver(function(){ ensureCredit(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}'
+  ].join('\n');
+}
+
+
+/* ===== build-note.js ===== */
+/* النوع الثالث: مذكرة — تطبيق ملاحظات أوفلاين بيحفظ على الجهاز نفسه */
+
+var NOTE_TEMPLATES = [
+  { title: 'قائمة مشتريات', cat: 'بيت', body: 'عيش\nجبنة\nلبن\nبيض\nشاي' },
+  { title: 'مواعيد الأسبوع', cat: 'شغل', body: 'السبت ١٠ص — اجتماع\nالاثنين ١٢م — مكالمة العميل\nالخميس ٤م — تسليم' },
+  { title: 'أفكار تطبيقات', cat: 'أفكار', body: 'حاسبة أسعار للورش\nدليل عيادات الحي\nكويز للمراجعة قبل الامتحان' }
+];
+
+function buildNoteHtml(cfg) {
+  var P = palette(cfg.primary || '#1E5AA8');
+  var notes = (cfg.notes || []).filter(function (n) { return (n.title || '').trim() || (n.body || '').trim(); })
+    .map(function (n) {
+      return { title: n.title || 'بدون عنوان', cat: n.cat || '', body: n.body || '' };
+    });
+  var data = {
+    name: cfg.appName || 'مذكرتي', tagline: cfg.tagline || '', owner: cfg.owner || '',
+    phone: cfg.phone || '', whatsapp: (cfg.whatsapp || '').replace(/[^0-9]/g, ''),
+    address: cfg.address || '', mapUrl: cfg.mapUrl || '',
+    digits: cfg.digits === 'arabic' ? 'arabic' : 'latin',
+    logo: cfg.logo || '', letter: (cfg.logoLetter || (cfg.appName || 'م').trim().charAt(0)),
+    version: cfg.version || '1.0', buildDate: cfg.buildDate || new Date().toISOString().slice(0, 10),
+    pkg: (typeof packageId === 'function' ? packageId(cfg) : 'app'),
+    notes: notes
+  };
+  var json = JSON.stringify(data).replace(/</g, '\\u003c');
+
+  return '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+    + '<meta name="theme-color" content="' + P.p + '">\n'
+    + '<meta name="generator" content="Yasin Apps v1">\n'
+    + '<!-- Yasin Apps · generated ' + (cfg.buildDate || '') + ' · fingerprint ' + fingerprint(cfg) + ' -->\n'
+    + '<title>' + escHtml(data.name) + '</title>\n<style>\n'
+    + ':root{--p:' + P.p + ';--p2:' + P.p2 + ';--soft:' + P.soft + ';--line:' + P.line + ';--bg:#f4f6fb;--card:#fff;--ink:#16223a;--muted:#64748b;--gold:#c8891a;--goldsoft:#fdf3dc;}\n'
+    + '*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n'
+    + "html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic','Droid Arabic Naskh',Arial,sans-serif}\n"
+    + 'body{padding-bottom:78px}\nbutton{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}\n'
+    + '.hdr{background:linear-gradient(140deg,var(--p),var(--p2));color:#fff;padding:16px 16px 28px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}\n'
+    + '.hdr:after{content:"";position:absolute;inset:auto -40px -70px auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.1)}\n'
+    + '.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}\n'
+    + '.logo{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}\n'
+    + '.logo img{width:100%;height:100%;object-fit:cover}\n.brand h1{margin:0;font-size:19px}\n.tag{margin:2px 0 0;font-size:12px;opacity:.85}\n'
+    + '.meta{display:flex;gap:10px;margin-top:10px;font-size:11px;opacity:.9;position:relative;z-index:1}\n'
+    + 'main{padding:14px}\n'
+    + '.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}\n'
+    + '.search input{flex:1;border:0;outline:none;background:none;font-size:14px;color:var(--ink)}\n'
+    + '.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}\n'
+    + '.chip{font-size:11.5px;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}\n'
+    + '.chip.on{background:var(--p);color:#fff;border-color:transparent;font-weight:700}\n'
+    + '.ncard{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 3px 10px rgba(20,40,80,.06);text-align:right;width:100%;display:block;transition:transform .08s}\n'
+    + '.ncard:active{transform:scale(.985)}\n'
+    + '.ncard b{display:block;font-size:15px;margin-bottom:4px}\n'
+    + '.ncard p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6;max-height:44px;overflow:hidden}\n'
+    + '.ncard .foot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--muted)}\n'
+    + '.ncard .cat{background:var(--soft);color:var(--p);border-radius:999px;padding:2px 9px;font-weight:700}\n'
+    + '.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--p);font-weight:700;margin-bottom:10px;padding:6px 10px;border-radius:10px;background:var(--soft)}\n'
+    + '.panel{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 3px 12px rgba(20,40,80,.07)}\n'
+    + '.panel h2{margin:0 0 6px;font-size:18px}\n.panel .cat{display:inline-block;background:var(--soft);color:var(--p);border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;margin-bottom:10px}\n'
+    + '.body{white-space:pre-wrap;font-size:14.5px;line-height:1.9}\n'
+    + '.acts{display:flex;gap:8px;margin-top:14px}\n'
+    + '.acts button{flex:1;border-radius:12px;padding:11px;font-size:13px;font-weight:700;background:var(--soft);color:var(--p)}\n'
+    + '.acts button.danger{background:#fdeceb;color:#b42318}\n'
+    + '.acts button:active{transform:scale(.97)}\n'
+    + 'label.fld{display:block;font-size:12.5px;font-weight:600;color:#334155;margin-bottom:12px}\n'
+    + 'input.txt,textarea.txt{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;font-size:14px;color:var(--ink);font-family:inherit}\n'
+    + 'textarea.txt{min-height:180px;line-height:1.8;resize:vertical}\n'
+    + 'input.txt:focus,textarea.txt:focus{outline:none;border-color:var(--p);background:#fff;box-shadow:0 0 0 3px rgba(30,90,168,.1)}\n'
+    + '.btn{display:block;width:100%;text-align:center;border-radius:14px;padding:14px;font-size:15px;font-weight:700;background:var(--p);color:#fff;margin-top:4px}\n'
+    + '.btn:active{transform:scale(.98)}\n.btn.ghost{background:var(--soft);color:var(--p);margin-top:8px}\n'
+    + '.empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 10px}\n'
+    + '.fab{position:fixed;inset-inline-start:16px;bottom:88px;width:56px;height:56px;border-radius:18px;background:var(--p);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(20,40,80,.25);z-index:45}\n'
+    + '.fab:active{transform:scale(.94)}\n'
+    + '.toast{position:fixed;inset-inline:16px;bottom:84px;background:#16223a;color:#fff;font-size:12.5px;padding:11px 14px;border-radius:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}\n'
+    + '.toast.on{opacity:1}\n'
+    + '.tabbar{position:fixed;bottom:0;right:0;left:0;background:var(--card);display:flex;border-top:1px solid var(--line);padding:6px 4px 10px;z-index:40}\n'
+    + '.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;color:var(--muted);border-radius:12px}\n'
+    + '.tab.on{color:var(--p);background:var(--soft);font-weight:700}\n.tab:active{transform:scale(.94)}\n'
+    + '.about{background:var(--card);border-radius:18px;padding:18px;text-align:center;box-shadow:0 3px 10px rgba(20,40,80,.07)}\n'
+    + '.about .big{width:74px;height:74px;border-radius:20px;background:var(--soft);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;margin:0 auto 10px;overflow:hidden}\n'
+    + '.about .big img{width:100%;height:100%;object-fit:cover}\n.about h2{margin:0 0 4px;font-size:18px}\n.about p{margin:0;font-size:12px;color:var(--muted)}\n'
+    + '.rows{margin-top:14px;text-align:right}\n.row{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px}\n'
+    + '.row:last-child{border-bottom:0}\n.row span{color:var(--muted);direction:ltr}\n'
+    + '.credit{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0 0;text-align:center}\n'
+    + '.credit .cprod{font-size:11px;color:var(--muted);margin-bottom:4px}\n.credit .cline{font-size:12px;font-weight:700;color:var(--p);line-height:1.6}\n'
+    + '.credit .cphone{font-size:11px;color:var(--muted);margin-top:6px}\n.credit a{color:var(--p);text-decoration:none;font-weight:700}\n'
+    + '.creditline{text-align:center;font-size:10.5px;color:var(--muted);padding:12px 6px 4px;line-height:1.6}\n'
+    + '.note{background:var(--soft);color:var(--p);border-radius:14px;padding:12px;font-size:12px;line-height:1.6;margin:12px 0}\n'
+    + '.ico{display:inline-flex;align-items:center;justify-content:center;line-height:0}\n'
+    + '</style>\n</head>\n<body>\n'
+    + '<header class="hdr"><div class="brand"><div class="logo" id="hlogo"></div>'
+    + '<div><h1 id="hname"></h1><p class="tag" id="htag"></p></div></div>'
+    + '<div class="meta"><span id="hclock"></span><span id="hdate"></span></div></header>'
+    + '<main id="main"></main>'
+    + '<div class="toast" id="toast"></div>'
+    + '<nav class="tabbar">'
+    + '<button class="tab on" data-view="home"><span class="ico">' + iconSvg('book', 20) + '</span><span>المذكرات</span></button>'
+    + '<button class="tab" data-view="about"><span class="ico">' + iconSvg('info', 20) + '</span><span>عن التطبيق</span></button>'
+    + '</nav>'
+    + '<script>\nvar CFG=' + json + ';\nvar CREDIT=' + JSON.stringify(creditFor(cfg)) + ';\nvar ICONS=' + JSON.stringify(APP_ICONS) + ';\n'
+    + noteRuntime() + '\n<\/script>\n</body>\n</html>';
+}
+
+function noteRuntime() {
+  return [
+    'var AR = CFG.digits === "arabic";',
+    'var VIEW = "home", OPEN = -1, EDITING = -1, Q = "", CAT = "";',
+    'var KEY = "yasin_notes_" + (CFG.pkg || "app");',
+    'function dg(s){ s = String(s==null?"":s); return AR ? s.replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];}) : s; }',
+    'function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }',
+    'function $(id){ return document.getElementById(id); }',
+    'function ico(k,s){ var d=ICONS[k]; if(!d) return ""; var segs=d.match(/M[^M]+/g)||[d];',
+    '  return "<svg viewBox=\\"0 0 24 24\\" width=\\""+(s||18)+"\\" height=\\""+(s||18)+"\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"1.8\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\">" + segs.map(function(p){ return "<path d=\\""+p.trim()+"\\"/>"; }).join("") + "</svg>"; }',
+    'function clock(){ var d=new Date(),h=d.getHours(),m=d.getMinutes(),ap=h<12?"ص":"م"; h=h%12; if(h===0)h=12; return dg(h+":"+(m<10?"0":"")+m+" "+ap); }',
+    'function dates(){ var d=new Date(),g="",h="";',
+    '  var GL = AR ? "ar-EG" : "ar-EG-u-nu-latn";',
+    '  var HL = AR ? "ar-SA-u-ca-islamic-umalqura" : "ar-SA-u-ca-islamic-umalqura-nu-latn";',
+    '  try{ g=d.toLocaleDateString(GL,{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }catch(e){ g=d.toDateString(); }',
+    '  try{ h=d.toLocaleDateString(HL,{day:"numeric",month:"long",year:"numeric"}); }catch(e){ h=""; }',
+    '  return dg(g) + (h ? " · " + dg(h) + " هـ" : ""); }',
+    'function creditBlock(){',
+    '  return "<div class=\\"credit\\" data-credit=\\"1\\"><div class=\\"cprod\\">صُنع بمولّد "+esc(CREDIT.product)+"</div>"',
+    '    + "<div class=\\"cline\\">"+esc(CREDIT.line)+"</div>"',
+    '    + (CREDIT.phone ? "<div class=\\"cphone\\">للتواصل: <a href=\\"tel:"+CREDIT.phone+"\\">"+CREDIT.phone+"</a>"+(CREDIT.intl ? " · <a href=\\"https://wa.me/"+CREDIT.intl+"\\">واتساب</a>" : "")+"</div>" : "") + "</div>"; }',
+    'function creditLine(){ return "<div class=\\"creditline\\" data-credit=\\"1\\">تطبيق مُنشأ بمولّد "+esc(CREDIT.product)+" · "+esc(CREDIT.line)+"</div>"; }',
+    'function ensureCredit(){ if(document.querySelector("[data-credit]")) return;',
+    '  var d=document.createElement("div"); d.innerHTML=creditLine(); document.body.appendChild(d.firstChild); }',
+    'function fmtDate(d){ var m=String(d||"").match(/^(\\\\d{4})-(\\\\d{2})-(\\\\d{2})$/); return m ? m[3]+"/"+m[2]+"/"+m[1] : (d||""); }',
+    'function load(){',
+    '  try{ var raw = localStorage.getItem(KEY); if(raw){ var arr = JSON.parse(raw); if(Object.prototype.toString.call(arr)==="[object Array]") return arr; } }catch(e){}',
+    '  return JSON.parse(JSON.stringify(CFG.notes)); }',
+    'var NOTES = load();',
+    'function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(NOTES)); }catch(e){} }',
+    'function toast(msg){ var t=$("toast"); if(!t) return; t.textContent = msg; t.classList.add("on"); setTimeout(function(){ t.classList.remove("on"); }, 1800); }',
+    'function cats(){ var m={}, out=[]; NOTES.forEach(function(n){ var c=(n.cat||"").trim(); if(c && !m[c]){ m[c]=1; out.push(c); } }); return out; }',
+    'function matches(n){',
+    '  if(CAT && (n.cat||"") !== CAT) return false;',
+    '  if(!Q) return true;',
+    '  var q = Q.toLowerCase();',
+    '  return (n.title||"").toLowerCase().indexOf(q) >= 0 || (n.body||"").toLowerCase().indexOf(q) >= 0; }',
+    'function renderHome(){',
+    '  var list = NOTES.filter(matches);',
+    '  var h = "<div class=\\"search\\"><span class=\\"ico\\">"+ico("search",18)+"</span><input id=\\"q\\" placeholder=\\"ابحث في المذكرات\\" value=\\""+esc(Q)+"\\"></div>";',
+    '  var cs = cats();',
+    '  if(cs.length){ h += "<div class=\\"chips\\"><button class=\\"chip"+(CAT===""?" on":"")+"\\" data-cat=\\"\\">الكل</button>";',
+    '    cs.forEach(function(c){ h += "<button class=\\"chip"+(CAT===c?" on":"")+"\\" data-cat=\\""+esc(c)+"\\">"+esc(c)+"</button>"; });',
+    '    h += "</div>"; }',
+    '  if(!list.length){ h += "<div class=\\"empty\\">مفيش مذكرات مطابقة.<br>دوس + لإضافة مذكرة.</div>"; }',
+    '  else { list.forEach(function(n){ var i = NOTES.indexOf(n);',
+    '    h += "<button class=\\"ncard\\" data-open=\\""+i+"\\"><b>"+esc(n.title||"بدون عنوان")+"</b>"',
+    '      + "<p>"+esc((n.body||"").slice(0,140))+"</p><div class=\\"foot\\">"',
+    '      + (n.cat ? "<span class=\\"cat\\">"+esc(n.cat)+"</span>" : "")',
+    '      + "<span>"+dg(String((n.body||"").length))+" حرف</span></div></button>"; }); }',
+    '  $("main").innerHTML = h + creditLine();',
+    '  var q = $("q");',
+    '  if(q){ q.addEventListener("input", function(){ Q = q.value; var pos = q.selectionStart; renderHome(); var nq=$("q"); if(nq){ nq.focus(); try{ nq.setSelectionRange(pos,pos); }catch(e){} } }); }',
+    '}',
+    'function renderNote(i){',
+    '  var n = NOTES[i]; if(!n){ renderHome(); return; } OPEN = i;',
+    '  var h = "<button class=\\"back\\" id=\\"back\\">› كل المذكرات</button><div class=\\"panel\\">";',
+    '  if(n.cat) h += "<span class=\\"cat\\">"+esc(n.cat)+"</span>";',
+    '  h += "<h2>"+esc(n.title||"بدون عنوان")+"</h2><div class=\\"body\\">"+esc(n.body||"")+"</div>";',
+    '  h += "<div class=\\"acts\\"><button id=\\"edit\\">تعديل</button><button id=\\"copy\\">نسخ</button><button class=\\"danger\\" id=\\"del\\">حذف</button></div>";',
+    '  h += "</div>" + creditLine();',
+    '  $("main").innerHTML = h;',
+    '  $("back").addEventListener("click", function(){ renderHome(); });',
+    '  $("edit").addEventListener("click", function(){ renderEditor(i); });',
+    '  $("copy").addEventListener("click", function(){',
+    '    var txt = (n.title? n.title+"\\n\\n" : "") + (n.body||"");',
+    '    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); toast("اتنسخت"); return; } }catch(e){}',
+    '    var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select();',
+    '    try{ document.execCommand("copy"); toast("اتنسخت"); }catch(e2){ toast("مش قادر ينسخ"); }',
+    '    document.body.removeChild(ta); });',
+    '  $("del").addEventListener("click", function(){',
+    '    if(!confirm("نحذف المذكرة دي؟")) return;',
+    '    NOTES.splice(i,1); persist(); toast("اتحذفت"); renderHome(); });',
+    '}',
+    'function renderEditor(i){',
+    '  EDITING = i; var n = (i>=0 && NOTES[i]) ? NOTES[i] : { title:"", cat:"", body:"" };',
+    '  var h = "<button class=\\"back\\" id=\\"cancel\\">› رجوع</button><div class=\\"panel\\"><h2>"+(i>=0?"تعديل مذكرة":"مذكرة جديدة")+"</h2>";',
+    '  h += "<label class=\\"fld\\">العنوان<input class=\\"txt\\" id=\\"t\\" value=\\""+esc(n.title||"")+"\\" placeholder=\\"عنوان المذكرة\\"></label>";',
+    '  h += "<label class=\\"fld\\">التصنيف (اختياري)<input class=\\"txt\\" id=\\"c\\" value=\\""+esc(n.cat||"")+"\\" placeholder=\\"بيت · شغل · أفكار\\"></label>";',
+    '  h += "<label class=\\"fld\\">النص<textarea class=\\"txt\\" id=\\"b\\" placeholder=\\"اكتب هنا…\\">"+esc(n.body||"")+"</textarea></label>";',
+    '  h += "<button class=\\"btn\\" id=\\"save\\">حفظ</button></div>";',
+    '  $("main").innerHTML = h;',
+    '  $("cancel").addEventListener("click", function(){ if(i>=0) renderNote(i); else renderHome(); });',
+    '  $("save").addEventListener("click", function(){',
+    '    var title = $("t").value.trim(), cat = $("c").value.trim(), body = $("b").value;',
+    '    if(!title && !body.trim()){ toast("اكتب عنوان أو نص"); return; }',
+    '    if(i>=0){ NOTES[i] = { title:title||"بدون عنوان", cat:cat, body:body }; }',
+    '    else { NOTES.unshift({ title:title||"بدون عنوان", cat:cat, body:body }); i = 0; }',
+    '    persist(); toast("اتحفظت"); renderNote(i); });',
+    '  var t = $("t"); if(t && !i && !t.value) { try{ t.focus(); }catch(e){} }',
+    '}',
+    'function renderAbout(){',
+    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":esc(CFG.letter))+"</div>";',
+    '  h += "<h2>"+esc(CFG.name)+"</h2><p>"+esc(CFG.tagline||"")+"</p><div class=\\"rows\\">";',
+    '  if(CFG.owner) h += "<div class=\\"row\\"><b>صاحب التطبيق</b><span>"+esc(CFG.owner)+"</span></div>";',
+    '  if(CFG.phone) h += "<div class=\\"row\\"><b>تليفون</b><span>"+dg(esc(CFG.phone))+"</span></div>";',
+    '  if(CFG.whatsapp) h += "<div class=\\"row\\"><b>واتساب</b><span>"+dg(esc(CFG.whatsapp))+"</span></div>";',
+    '  h += "<div class=\\"row\\"><b>عدد المذكرات</b><span>"+dg(NOTES.length)+"</span></div>";',
+    '  h += "<div class=\\"row\\"><b>الإصدار</b><span>"+dg(CFG.version)+"</span></div>";',
+    '  h += "<div class=\\"row\\"><b>تاريخ البناء</b><span>"+dg(fmtDate(CFG.buildDate))+"</span></div>";',
+    '  h += "</div></div>";',
+    '  h += "<div class=\\"note\\">التطبيق يعمل بدون إنترنت. المذكرات بتتحفظ على جهازك نفسه، ومفيش حساب ولا سيرفر ولا اشتراك — ومفيش أي بيانات بتطلع من الموبايل.</div>";',
+    '  h += creditBlock();',
+    '  $("main").innerHTML = h; }',
+    'function showView(v){ VIEW=v; document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("on", t.getAttribute("data-view")===v); });',
+    '  if(v==="home") renderHome(); else renderAbout(); window.scrollTo(0,0); }',
+    'document.addEventListener("click", function(e){',
+    '  var c = e.target.closest("[data-cat]"); if(c){ CAT = c.getAttribute("data-cat"); renderHome(); return; }',
+    '  var o = e.target.closest("[data-open]"); if(o){ renderNote(+o.getAttribute("data-open")); return; }',
+    '  var t = e.target.closest("[data-view]"); if(t){ showView(t.getAttribute("data-view")); return; }',
+    '  if(e.target.closest("#fab")){ renderEditor(-1); } });',
+    'function tick(){ $("hclock").textContent = clock(); }',
+    '$("hname").textContent = CFG.name; $("htag").textContent = CFG.tagline || "";',
+    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : esc(CFG.letter);',
+    '$("hdate").textContent = dates(); tick(); setInterval(tick, 20000);',
+    'var fab = document.createElement("button"); fab.className = "fab"; fab.id = "fab"; fab.setAttribute("aria-label","مذكرة جديدة"); fab.textContent = "+"; document.body.appendChild(fab);',
     'renderHome();',
     'try{ new MutationObserver(function(){ ensureCredit(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}'
   ].join('\n');
@@ -1700,6 +1926,7 @@ function bind() {
   $('f-type').addEventListener('change', function () {
     S.type = $('f-type').value;
     if (S.type === 'calc' && !S.calcs.length) { S.calcs.push(JSON.parse(JSON.stringify(CALC_TEMPLATES[0]))); }
+    if (S.type === 'note' && !(S.notes || []).length) { S.notes = JSON.parse(JSON.stringify(NOTE_TEMPLATES)); }
     syncTypeUI();
     updatePreview(); save();
   });
@@ -2033,13 +2260,61 @@ init();
 /* ===== نوع الحاسبة ===== */
 function syncTypeUI() {
   var isCalc = S.type === 'calc';
-  $('itemsTitle').textContent = isCalc ? 'الحاسبات' : 'الأقسام والعناصر';
-  $('sections').hidden = isCalc;
+  var isNote = S.type === 'note';
+  $('itemsTitle').textContent = isCalc ? 'الحاسبات' : (isNote ? 'المذكرات' : 'الأقسام والعناصر');
+  $('sections').hidden = isCalc || isNote;
   $('calcs').hidden = !isCalc;
-  document.querySelectorAll('.only-catalog').forEach(function (el) { el.hidden = isCalc; });
+  if ($('notes')) $('notes').hidden = !isNote;
+  document.querySelectorAll('.only-catalog').forEach(function (el) { el.hidden = isCalc || isNote; });
   document.querySelectorAll('.only-calc').forEach(function (el) { el.hidden = !isCalc; });
   if (isCalc) renderCalcs();
+  if (isNote) renderNotes();
 }
+
+function renderNotes() {
+  S.notes = S.notes || [];
+  var h = '<div class="tplrow"><span>أضف من قالب:</span>';
+  NOTE_TEMPLATES.forEach(function (t, i) {
+    h += '<button class="chipbtn" data-ntpl="' + i + '">' + escHtml(t.title) + '</button>';
+  });
+  h += '</div>';
+  S.notes.forEach(function (n, ni) {
+    h += '<div class="sec" data-ni="' + ni + '">'
+      + '<div class="sec-head">'
+      + '<input type="text" value="' + escHtml(n.title || '') + '" data-k="title" placeholder="عنوان المذكرة">'
+      + '<div class="tools"><button class="iconbtn" data-act="nup">↑</button>'
+      + '<button class="iconbtn" data-act="ndown">↓</button>'
+      + '<button class="iconbtn" data-act="ndel">✕</button></div></div>'
+      + '<label>التصنيف (اختياري)<input type="text" value="' + escHtml(n.cat || '') + '" data-k="cat" placeholder="بيت · شغل · أفكار"></label>'
+      + '<label>النص<textarea rows="4" data-k="body" placeholder="اكتب نص المذكرة">' + escHtml(n.body || '') + '</textarea></label>'
+      + '</div>';
+  });
+  if (!S.notes.length) h += '<p class="hint">مفيش مذكرات. اختار قالب من فوق أو أضف واحدة.</p>';
+  $('notes').innerHTML = h;
+}
+
+$('notes').addEventListener('click', function (e) {
+  var tpl = e.target.closest('[data-ntpl]');
+  if (tpl) {
+    S.notes.push(JSON.parse(JSON.stringify(NOTE_TEMPLATES[+tpl.getAttribute('data-ntpl')])));
+    renderNotes(); updatePreview(); save(); return;
+  }
+  var sec = e.target.closest('.sec'); if (!sec) return;
+  var idx = +sec.getAttribute('data-ni');
+  var btn = e.target.closest('[data-act]'); if (!btn) return;
+  var act = btn.getAttribute('data-act');
+  if (act === 'nup' && idx > 0) { var t = S.notes[idx - 1]; S.notes[idx - 1] = S.notes[idx]; S.notes[idx] = t; }
+  if (act === 'ndown' && idx < S.notes.length - 1) { var t2 = S.notes[idx + 1]; S.notes[idx + 1] = S.notes[idx]; S.notes[idx] = t2; }
+  if (act === 'ndel') { if (!confirm('نحذف المذكرة دي؟')) return; S.notes.splice(idx, 1); }
+  renderNotes(); updatePreview(); save();
+});
+
+$('notes').addEventListener('input', function (e) {
+  var inp = e.target.closest('[data-k]'); if (!inp) return;
+  var idx = +e.target.closest('.sec').getAttribute('data-ni');
+  S.notes[idx][inp.getAttribute('data-k')] = inp.value;
+  updatePreview(); save();
+});
 
 function renderCalcs() {
   var h = '<div class="tplrow"><span>أضف من قالب:</span>';
