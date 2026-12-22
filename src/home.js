@@ -501,6 +501,7 @@
     }
     try {
       window.AYData.live(pl, function (e0, chans) {
+        updMark('live', true);
         if (!e0 && chans && chans.length) { whenRowsPainted(function () { paintLiveRow(chans); }); return; }
         /* an empty answer is said out loud: a server with no channels and an app
            that does not draw them are two different faults */
@@ -516,6 +517,16 @@
        بس. وعند ٢٠ ثانية بنقول الحقيقة — «السيرفر بطيء» — بزرار إعادة محاولة
        مايمسحش أي حاجة اترسمت. كارت الفشل بقى للحالات اللي بترجع فشل فعلًا. */
     var slowStop = 0, slowSaid = false;
+    /* three seconds, not nine: the document says the screen shows when loading
+       passes three seconds, and the nine-second timer was the only thing that
+       opened it */
+    var updTimer = setTimeout(function () {
+      if (paintedRows || rowsFailed) return;
+      if (document.body.getAttribute('data-failed') === '1') return;
+      var u0 = document.getElementById('upd');
+      if (u0) u0.hidden = false;
+      updMark('live', false); updMark('vod', false); updMark('ser', false);
+    }, 3000);
     var hardStop = setTimeout(function () {
       slowSay(false);
       slowStop = setTimeout(function () { slowSay(true); }, 11000);
@@ -759,6 +770,7 @@
         state.sCats = sCats;
       });
       window.AYData.series(pl, function (e3, sers) {
+        updMark('ser', true);
         heroDone = true;
         state.series = Array.isArray(sers) ? sers : [];
         if (state.series.length && window.AYShell && window.AYShell.saveCounts) {
@@ -785,6 +797,7 @@
        and that is one round trip instead of twenty. The per-category walk is
        the fallback for a panel that refuses or times out on the big one. */
     window.AYData.vod(pl, function (eOne, one) {
+      updMark('vod', true);
       if (!eOne && one && one.length) {
         rowsDone = true;
         if (!catsNow.length) window.AYData.vodCats(pl, function (e5, c5) { catsNow = c5 || catsNow; finishRows(one); allDone(); });
