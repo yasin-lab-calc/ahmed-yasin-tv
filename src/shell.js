@@ -23,7 +23,7 @@
     { key: 'series',   label: 'مسلسلات', en: 'Series', enDock: 'Series',         dockLabel: 'المسلسلات', dock: null,   icon: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M18 8v8M21 10v4"/>' },
     { key: 'guide',    label: 'الجدول', en: 'Guide',          dock: 'show', icon: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>' },
     { key: 'fav',      label: 'المفضلة', en: 'Favourites',         dock: 'show', icon: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>' },
-    { key: 'account',  label: 'الملف الشخصي', en: 'Account',    dock: 'show', icon: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>' },
+    { key: 'account',  label: 'الملف الشخصي', en: 'Account', enDock: 'Account', dockLabel: 'حسابي', dock: 'show', icon: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>' },
     { key: 'radio',    label: 'الراديو', en: 'Radio',         dock: 'more', icon: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="m7 9 9-4"/><circle cx="8" cy="14.5" r="2.2"/>' },
     { key: 'quran',    label: 'القرآن', en: 'Quran',          dock: null,   icon: '<path d="M5 5h6a2 2 0 0 1 2 2v12H5zM19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4z"/>' },
     { key: 'worship',  label: 'العبادات', en: 'Worship', enDock: 'Quran & Worship',        dockLabel: 'القرآن والعبادات', dock: 'more', icon: '<path d="M12 3v18M8 21h8M9 10a3 3 0 0 1 6 0v11"/>' },

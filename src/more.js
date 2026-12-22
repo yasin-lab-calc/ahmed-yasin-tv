@@ -258,13 +258,20 @@
       return;
     }
     var list = items.map(function (v) {
+      var yv = v.year || v.releaseDate || v.release_date || v.releasedate || '';
+      var ym = String(yv).match(/(19|20)[0-9]{2}/);
       return { id: v.stream_id, name: v.name, poster: v.stream_icon, cat: String(v.category_id),
-        rating: v.rating, added: window.AYShell.addedTs(v.added) };
+        rating: v.rating, year: ym ? ym[0] : '', added: window.AYShell.addedTs(v.added) };
     });
     var byNew = window.AYShell.byAdded;
 
     if (kind === 'cat') {
       render(list.filter(function (x) { return x.cat === String(catId); }).sort(byNew));
+      return;
+    }
+    /* «عرض الكل» بتاع صف سنة: نفس السنة بالظبط، من غير ما يظهر فيلم من سنة تانية */
+    if (kind === 'year' && q.y) {
+      render(list.filter(function (x) { return String(x.year) === String(q.y); }).sort(byNew));
       return;
     }
     if (kind === 'rate') {

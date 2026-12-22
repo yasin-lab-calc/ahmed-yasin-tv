@@ -104,7 +104,9 @@
   color: var(--meta); font-size: 10px;
 }
 .d-more { display: none; }              /* the dock is these four at every width */
-.dock-item span { white-space: nowrap; }
+/* a label wider than its cell used to run into the next one: «الملف الشخصي»
+   was 80px inside a 72px cell on a 390 screen */
+.dock-item span { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .dock-item svg { width: 21px; height: 21px; }
 .dock-item.is-on { color: var(--gold); }
 .dock-item:disabled { opacity: 0.42; }

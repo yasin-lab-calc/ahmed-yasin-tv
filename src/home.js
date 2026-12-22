@@ -984,6 +984,28 @@
         queueRow(secs[used], 'أُضيف حديثًا', byNew.slice(0, nNew), 'more.html?k=new&t=' + encodeURIComponent('أُضيف حديثًا'));
         used++;
 
+        /* item 38: صفوف بعنوان السنة («أفلام 2026»). بتتحسب من حقل year اللي
+           البانل بيبعته، وبس الصفوف اللي فيها ٨ أفلام أو أكتر، واثنين بالكتير
+           عشان الصفحة ماتبقاش كلها صفوف سنين. */
+        (function () {
+          var byY = {}, years = [], i, y;
+          for (i = 0; i < items.length; i++) {
+            y = yrOf(items[i]);
+            if (!y || y < 1950) continue;
+            if (!byY[y]) { byY[y] = []; years.push(y); }
+            byY[y].push(items[i]);
+          }
+          years.sort(function (a, b) { return b - a; });
+          var made = 0;
+          for (i = 0; i < years.length && made < 2 && used < ROWS; i++) {
+            var arr = byY[years[i]];
+            if (arr.length < 8) continue;
+            var ttl = 'أفلام ' + years[i];
+            slot(ttl, arr, 'more.html?k=year&y=' + years[i] + '&t=' + encodeURIComponent(ttl), 'mix');
+            made++;
+          }
+        })();
+
         /* «لأنك شاهدت…»: من آخر حاجة اتفرج عليها، نفس القسم ونفس النوع، ومن غير اللي شافه.
            الصف مايتعملش خالص لو مفيش حاجة مشاهدة أو مفيش رفيق في نفس القسم. */
         (function () {
