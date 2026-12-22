@@ -46,7 +46,9 @@
       if (!ch || !st || st < lo || st > hi) continue;
       var en = tsOf(p.getAttribute('stop')) || (st + 3600);
       var list = by[ch] || (by[ch] = []);
-      list.push({ title: txt(p.getElementsByTagName('title')[0]), start: String(st), end: String(en), description: txt(p.getElementsByTagName('desc')[0]) });
+      /* نفس شكل get_short_epg بالظبط: الدليل بيقرا start_timestamp/stop_timestamp */
+      list.push({ id: ch + '-' + st, epg_id: ch, title: txt(p.getElementsByTagName('title')[0]), description: txt(p.getElementsByTagName('desc')[0]),
+        start: String(st), end: String(en), start_timestamp: String(st), stop_timestamp: String(en), channel_id: ch });
     }
     var cs = doc.getElementsByTagName('channel');
     for (i = 0; i < cs.length; i++) {
