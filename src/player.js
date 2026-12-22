@@ -2916,7 +2916,7 @@
   });
   on($('#btn-pip'), 'click', function () {
     showUI();
-    var say = function (m) { if (window.AYShell && window.AYShell.toast) window.AYShell.toast(m); };
+    var say = function (m) { if (window.AYShell && window.AYShell.toast) window.AYShell.toast(m); else if (window.AYToast) window.AYToast(m); };
     if (!vid) { say('التصغير يعمل داخل التطبيق فقط'); return; }
     try {
       if (document.pictureInPictureElement) { document.exitPictureInPicture(); return; }

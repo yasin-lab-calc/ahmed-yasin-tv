@@ -47,9 +47,44 @@
     });
   }
 
-  /* ---------- ٦) كاست وPiP مش متأكدين إنهم شغالين في WebView: يتشالوا ---------- */
-  var pip = $('#btn-pip');
-  if (pip && pip.parentNode) pip.parentNode.removeChild(pip);
+  /* ---------- ٦) PiP: زرار ظاهر دايمًا ----------
+     كان بيتشال بالكامل لأننا مش متأكدين إنه شغال في WebView. قرار main
+     (٢٢ ديسمبر): أي زرار يفضل ظاهر؛ لو المتصفح مش داعمه يبقى معطّل بشكل
+     واضح ومكتوب جنبه السبب لما يدوس، مش يختفي من غير تفسير. */
+  /* المشغّل مابيحمّلش shell.js، فـ window.AYShell.toast مش موجود هنا وكل
+     رسالة كانت بتضيع. الدالة دي بتعرض الرسالة بنفسها لو الشل مش موجود. */
+  function toast(m) {
+    if (!m) return;
+    if (window.AYShell && window.AYShell.toast) { window.AYShell.toast(m); return; }
+    try {
+      var old = document.getElementById('ay-toast');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var d = document.createElement('div');
+      d.id = 'ay-toast';
+      d.className = 'ay-toast';
+      d.textContent = m;
+      document.body.appendChild(d);
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
+    } catch (e) {}
+  }
+  window.AYToast = toast;
+
+  var pipBtn = $('#btn-pip');
+  function pipOk() {
+    try {
+      return !!(document.pictureInPictureEnabled &&
+        window.HTMLVideoElement && HTMLVideoElement.prototype.requestPictureInPicture);
+    } catch (e) { return false; }
+  }
+  function syncPip() {
+    if (!pipBtn) return;
+    var ok = pipOk();
+    pipBtn.classList.toggle('is-off', !ok);
+    pipBtn.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    pipBtn.setAttribute('title', ok ? 'تصغير المشغّل' : 'التصغير مش مدعوم في المتصفح ده');
+  }
+  syncPip();
+  setTimeout(syncPip, 1500);
 
   /* ---------- ٥) ميل الشاشة: التخطيط يتبع الاتجاه ---------- */
   function orient() {

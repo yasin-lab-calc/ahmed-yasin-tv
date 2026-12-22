@@ -44,6 +44,13 @@ body.is-player { overflow: hidden; background: #000; }
 }
 .top .chip { direction: rtl; }
 .top .time { direction: ltr; unicode-bidi: isolate; }
+/* بند ٦٠: الوقت بقى جنب الشيب فوق، بنفس لون الشيب وحجمه */
+.top .time { margin-inline-start: 2px; font-size: 12.5px; padding: 6px 10px; }
+/* زرار معطّل لأنه مش مدعوم في المتصفح: باين ومقروء، ولسه بيدّي السبب لما تدوس */
+.rbtn.is-off { opacity: .42; }
+/* الوقت طلع من صف الشريط، فالصف بقى الشريط لوحده: مفيش فراغ ولا محاذاة غلط */
+.prow { align-items: center; gap: 0; }
+.prow .pbar { flex: 1 1 auto; }
 .chip {
   display: flex; align-items: center; gap: 7px;
   height: 34px; padding: 0 10px 0 4px;
@@ -875,3 +882,15 @@ body[data-orient="portrait"] .play-wait { margin-top: 0; }
 .play-err .pe-vlc .pe-vlc-copy { background: transparent; border: 1px solid var(--line-2); color: var(--fg); }
 #mkv-card .pe-vlc { display: flex; gap: 8px; margin-top: 14px; }
 #mkv-card .pe-vlc .mkv-btn, #mkv-card .pe-vlc .mkv-back { flex: 1 1 0; margin-top: 0; min-height: 44px; text-decoration: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+
+/* رسالة قصيرة جوه المشغّل (الشل مش موجود هنا) */
+.ay-toast {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
+  max-width: 84vw; padding: 9px 16px; border-radius: 999px;
+  background: rgba(12, 14, 20, .92); color: var(--fg);
+  font-size: 13px; line-height: 1.35; text-align: center;
+  border: 1px solid rgba(255, 255, 255, .12);
+  z-index: 99999; pointer-events: none;
+  animation: ay-toast-in .16s ease-out;
+}
+@keyframes ay-toast-in { from { opacity: 0; transform: translate(-50%, 6px) } to { opacity: 1; transform: translate(-50%, 0) } }

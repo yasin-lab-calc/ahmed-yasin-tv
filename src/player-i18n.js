@@ -22,6 +22,8 @@
 
   var EN = {
     'مشاهدة الصفحة': 'Watch page',
+    'التصغير مش مدعوم في المتصفح ده': 'Picture-in-picture is not supported in this browser',
+    'التصغير غير مدعوم على هذا الجهاز': 'Picture-in-picture is not supported on this device',
     'المزيد': 'More',
     'خيارات': 'Options',
     'تدوير': 'Rotate',
