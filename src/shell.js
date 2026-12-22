@@ -1643,12 +1643,23 @@
         '<svg ' + MENU_ICON + '><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>' +
         '<span class="dw-l">وضع الأطفال شغّال · خروج بالكود</span></a>';
     } else {
-      h += '<button class="drawer-item small" type="button" data-go="settings">' +
+      /* الإعدادات ومساعدة بحجمهم العادي — المستند بيحط الصغير لاسم القائمة بس */
+      h += '<button class="drawer-item" type="button" data-go="settings">' +
         '<svg ' + MENU_ICON + '>' + iconOf('settings') + '</svg><span class="dw-l">الإعدادات</span></button>';
     }
-    h += '<a class="drawer-item small" href="about.html">' +
+    h += '<a class="drawer-item" href="about.html">' +
       '<svg ' + MENU_ICON + '><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4"/></svg>' +
       '<span class="dw-l">مساعدة</span></a>';
+    /* آخر عنصر في القايم وبخط أصغر: اسم القائمة الشغّالة (المستند، البند ١٦) */
+    try {
+      var plNow = window.AYStore ? window.AYStore.active() : null;
+      var nmPl = plNow && (plNow.name || plNow.host);
+      if (nmPl) {
+        h += '<div class="drawer-item small dw-pl-name" title="' + String(nmPl).replace(/"/g, '&quot;') + '">' +
+          '<svg ' + MENU_ICON + '><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/></svg>' +
+          '<span class="dw-l">' + String(nmPl) + '</span></div>';
+      }
+    } catch (e) {}
     return h + '</nav>';
   }
 

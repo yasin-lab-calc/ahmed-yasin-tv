@@ -543,3 +543,7 @@ body.is-en .ay-screen { max-width: 150px; padding-inline: 6px; overflow: hidden;
 body.is-en .brand { max-width: 152px; }
 .brand { min-width: 0; overflow: hidden; }
 body.is-en .brand .brand-name, body.is-en .brand b { white-space: nowrap; }
+
+/* اسم القائمة الشغّالة: آخر عنصر في القايم وبخط أصغر (البند ١٦) */
+.dw-pl-name { opacity: .72; cursor: default; }
+.dw-pl-name .dw-l { font-size: 11.5px; }
