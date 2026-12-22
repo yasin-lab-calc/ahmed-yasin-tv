@@ -22,6 +22,9 @@
 
   var EN = {
     'مشاهدة الصفحة': 'Watch page',
+    'ترجمة': 'Subtitles',
+    'صوت': 'Audio',
+    'جودة': 'Quality',
     'التصغير مش مدعوم في المتصفح ده': 'Picture-in-picture is not supported in this browser',
     'التصغير غير مدعوم على هذا الجهاز': 'Picture-in-picture is not supported on this device',
     'المزيد': 'More',

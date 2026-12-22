@@ -201,7 +201,10 @@ body.is-player { overflow: hidden; background: #000; }
   border: 1px solid var(--line);
   padding: 12px;
 }
-.sheet-tabs { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.sheet-tabs { display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.sheet-tabs::-webkit-scrollbar { display: none; }
+.sheet-tabs .stab { flex: 0 0 auto; white-space: nowrap; }
 .stab {
   height: 32px; padding: 0 14px; border-radius: 999px;
   background: var(--card-2); border: 1px solid var(--line-2);

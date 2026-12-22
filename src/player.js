@@ -2805,6 +2805,18 @@
     if (box) box.innerHTML = '<span>مقدرناش نكمّل مع الشاشة دي. جرّب شاشة تانية.</span>';
   };
 
+  /* بند ٦٩: تبويبات الشيت كأزرار مدوّرة — الترجمات · الصوت · جودة الفيديو ·
+     المزيد. الشيت كان قائمة مسطّحة طويلة (٨ سطور) وده اللي كان ناقص. */
+  var SHEET_TABS = [['subs', 'ترجمة'], ['audio', 'صوت'], ['qual', 'جودة'], ['more', 'المزيد']];
+  function tabsHTML(active) {
+    var out = '<div class="sheet-tabs">', i;
+    for (i = 0; i < SHEET_TABS.length; i++) {
+      out += '<button class="stab' + (SHEET_TABS[i][0] === active ? ' is-on' : '') + '" type="button" data-tab="' +
+        SHEET_TABS[i][0] + '">' + SHEET_TABS[i][1] + '</button>';
+    }
+    return out + '</div>';
+  }
+
   function paintSheet() {
     var h = '', i, list;
     try { document.body.setAttribute('data-sheet', sheetTab); } catch (e) {}
@@ -2814,6 +2826,7 @@
         h += '<button class="opt row next-ep" type="button" data-k="next-ep"><span>الحلقة التالية</span>' +
           '<b>' + (EPS[EPI + 1].episode_num || EPI + 2) + '</b></button>';
       }
+      h += tabsHTML('more');
       h += '<button class="opt row sub-file" type="button" data-k="subfile"><span>ترجمة من ملف</span><b>srt / vtt</b></button>';
       for (i = 0; i < MORE.length; i++) {
         var k = MORE[i][0];
@@ -2823,6 +2836,7 @@
       }
     } else if (sheetTab === 'audio') {
       $('#sheet-title').textContent = 'الصوت';
+      h += tabsHTML('audio');
       var at = audioTracks();
       if (!at.length) {
         h += '<p class="sheet-note">البث ده فيه مسار صوت واحد.</p>';
@@ -2866,6 +2880,7 @@
         if (!tr.ar && !tr.en) list = offRow ? [offRow] : [];
         else list = list.filter(function (r) { return r[0] === 'off' || (r[0] === 'Arabic' && tr.ar) || (r[0] === 'English' && tr.en); });
       }
+      if (sheetTab === 'subs' || sheetTab === 'qual') h += tabsHTML(sheetTab);
       for (i = 0; i < list.length; i++) {
         var v = list[i][0], lb = list[i][1];
         h += '<button class="opt' + (String(chosen[sheetTab]) === v ? ' is-on' : '') + '" type="button" data-v="' + v + '">' +
@@ -2951,6 +2966,8 @@
   on($('#sheet-x'), 'click', closeSheet);
   on($('#sheet'), 'click', function (e) { if (e.target === $('#sheet')) closeSheet(); });
   on($('#sheet-opts'), 'click', function (e) {
+    var tabBtn = e.target.closest ? e.target.closest('.stab') : null;
+    if (tabBtn) { openSheet(tabBtn.getAttribute('data-tab')); return; }
     var b = e.target.closest ? e.target.closest('.opt') : null;
     if (!b) return;
     var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
