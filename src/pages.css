@@ -132,3 +132,7 @@ html,body{overflow:hidden}
   height: 42px; padding: 0 18px; border-radius: 999px; border: 0;
   background: var(--accent); color: var(--bg); font: inherit; font-weight: 700; font-size: 13.5px;
 }
+
+/* بند ٨٤: عنوان «إعدادات متقدمة» فوق صفوفه */
+.ac-adv-h { margin: 18px 2px 8px; font-size: 13px; font-weight: 700; color: var(--meta); }
+a.pg-row { text-decoration: none; }
