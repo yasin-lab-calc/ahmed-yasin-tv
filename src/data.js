@@ -329,6 +329,19 @@
 
   /* how many listings to ask for per channel: a guide row shows a few hours,
      and six entries rarely covers them */
+  /* panels send the listing title and description base64-encoded; printed raw
+     they read as a block of letters. Decode when the bytes really are text and
+     keep the original when they are not. */
+  function epgText(v) {
+    var s = String(v == null ? '' : v);
+    if (!/^[A-Za-z0-9+\/=]{8,}$/.test(s)) return s;
+    try {
+      var bin = atob(s), out = '';
+      for (var i = 0; i < bin.length; i++) out += '%' + ('00' + bin.charCodeAt(i).toString(16)).slice(-2);
+      var t = decodeURIComponent(out);
+      return /[\u0600-\u06FFA-Za-z]/.test(t) && t.indexOf('\uFFFD') < 0 ? t : s;
+    } catch (e) { return s; }
+  }
   var EPG_LIMIT = 24;
 
   /* the same address from the channel id alone, for a player that arrived
@@ -975,7 +988,14 @@
       api(pl, 'get_short_epg', function (err, j) {
         if (err) { cb(err); return; }
         var list = (j && j.epg_listings) || (Array.isArray(j) ? j : []);
-        cb(null, Array.isArray(list) ? list : []);
+        if (!Array.isArray(list)) list = [];
+        cb(null, list.map(function (r) {
+          if (!r || typeof r !== 'object') return r;
+          var t = epgText(r.title), d = epgText(r.description);
+          if (t === r.title && d === r.description) return r;
+          var c = {}, k; for (k in r) c[k] = r[k];
+          c.title = t; c.description = d; return c;
+        }));
       }, { extra: '&stream_id=' + encodeURIComponent(id) + '&limit=' + EPG_LIMIT, tries: 1, obj: true, priority: true, budget: 'play' });
     },
     vod: vod,

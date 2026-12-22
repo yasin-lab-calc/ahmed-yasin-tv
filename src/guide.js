@@ -210,12 +210,22 @@
       while (running < MAX && i < list.length) {
         (function (ch) {
           running++;
-          window.AYData.epg(pl, ch.stream_id, function (err, rows) {
+          /* الدليل بيجرّب XMLTV الأول (لو القائمة فيها رابط)، وبيرجع
+             لـget_short_epg لو مفيش ملف أو الملف مافيهوش برامج للقناة */
+          var take = function (err, rows) {
             state.epg[ch.stream_id] = (!err && rows) ? rows : [];
             running--;
             if (i >= list.length && running === 0) { done(); return; }
             next();
-          });
+          };
+          var viaShort = function () { window.AYData.epg(pl, ch.stream_id, take); };
+          try {
+            if (window.AYEpgXmltv && window.AYEpgXmltv.has(pl)) {
+              window.AYEpgXmltv.forChannel(pl, ch, function (list) {
+                if (list && list.length) take(null, list); else viaShort();
+              });
+            } else viaShort();
+          } catch (e) { viaShort(); }
         })(list[i]);
         i++;
       }
