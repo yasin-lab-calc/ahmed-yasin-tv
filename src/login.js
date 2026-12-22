@@ -456,7 +456,12 @@
       window.AYStore.save({
         type: pl.type === 'm3u' ? 'm3u' : 'xtream',
         name: pl.name || host.replace(/^https?:\/\//, ''),
-        host: host, user: pl.user || '', pass: pl.pass || '', epg: pl.epg || ''
+        /* الـWorker بيرجّع username/password، والمسار المحلي user/pass —
+           قائمة من غير بيانات دخول مش بتشغّل ولا قناة */
+        host: host,
+        user: pl.user || pl.username || '',
+        pass: pl.pass || pl.password || '',
+        epg: pl.epg || ''
       });
     } catch (e0) { return false; }
     /* شاشة الإضافة مابتحمّلش shell.js، فالتوست هنا لوحده لو AYShell مش موجود */
