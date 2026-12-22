@@ -1,26 +1,21 @@
 {
-  "updated": "2026-12-22T03:25:17.052Z",
+  "updated": "2026-12-20T01:46:45Z",
   "platforms": {
     "android": {
-      "versionCode": 1736,
-      "version": "1736",
+      "versionCode": 1835,
+      "version": "1835",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk",
-      "sha256": "14c8e413845e613ce779adcccdaf20c561460d31bf8a7f02866b70c59d4a196d",
-      "size": 23698505,
-      "notes": "العنوان اللي بيتسلّم للفيلم بقى لكل نوع عنوانه، والعنوان اللي جاي من نوع تاني بيترفض، فالمشغّل مش هيرفض الفيلم بخطأ 3003؛ والشاشة الرئيسية والسكرول بقوا بيشتغلوا أخف فمش هيتلجلجوا."
+      "sha256": "3635f2b85d97cbe7a00bc057d27e7a469c01c888313b98bd2585766507cc3ea5",
+      "size": 67800037,
+      "notes": "1835"
     },
     "web": {
-      "version": "3.9.15",
-      "code": 1644,
-      "notes": "7db22a2 2102",
+      "version": "3.9.71",
+      "code": 1700,
+      "notes": "build 661 — q121: تصميم السينما وإيماءات اللمس",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
       "sha256": "",
-      "size": 0,
-      "build": 1151,
-      "date": "2026-12-22T03:25:17.052Z",
-      "stamp": "aeb8bc3 0525",
-      "batch": "q170",
-      "download": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/"
+      "size": 0
     },
     "windows": {
       "version": "2.2.6",
