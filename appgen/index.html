@@ -384,32 +384,94 @@ var CATALOG = {
       note:'وكالة تنفيذ مش مولّد — بتدفع وتستنى.', src:'waai.net' }
   ],
   references: [
-    { id:'talabat', name:'طلبات (Talabat)', type:'catalog', design:5, features:5, org:5,
-      note:'بحث فوري، أقسام أفقية، كارت صنف بصورة وسعر، سلة، واتساب/دعم. أحسن تنظيم قائمة في السوق المصري.', src:'تطبيق حقيقي' },
-    { id:'elmenus', name:'إلمينوس (Elmenus)', type:'catalog', design:4, features:4, org:5,
-      note:'قوائم مطاعم بأقسام وسعر واضح، صور كبيرة، وتنظيم قوي للفئات.', src:'تطبيق حقيقي' },
-    { id:'carrefour', name:'كارفور مصر', type:'catalog', design:3, features:5, org:4,
-      note:'كتالوج ضخم بالبحث والفلاتر؛ التنظيم جيد بس الشاشة زحمة.', src:'تطبيق حقيقي' },
-    { id:'yasin-lab-calc', name:'حاسبة ياسين لاب', type:'calc', design:4, features:5, org:4,
-      note:'قائمة يمين بأسماء، أقسام ملونة، ونتيجة فوق الزرار — قواعده هو مطبقة.', src:'تطبيق من تصميمه' },
-    { id:'google-keep', name:'Google Keep', type:'note', design:4, features:4, org:4,
-      note:'مذكرة سريعة بألوان وتثبيت وبحث؛ مفيش تصدير مستقل.', src:'تطبيق حقيقي' },
-    { id:'kahoot', name:'Kahoot', type:'quiz', design:4, features:4, org:3,
-      note:'كويز بأزرار كبيرة وتغذية لمس واضحة؛ محتاج نت.', src:'تطبيق حقيقي' },
-    { id:'google-photos', name:'Google Photos', type:'gallery', design:4, features:5, org:4,
-      note:'معرض بشبكة صور وتكبير سلس؛ مرتبط بحساب.', src:'تطبيق حقيقي' }
+    /* تطبيقات مرجعية حقيقية لكل نوع. الدرجات تقدير تحليلي من ٥، مش أرقام رسمية. */
+    { id:'talabat', name:'طلبات (Talabat)', types:['catalog','food'], tags:['مطعم','مطاعم','اكل','طعام','توصيل','منيو','قائمة','وجبات'],
+      design:5, features:5, org:5, note:'بحث فوري، أقسام أفقية، كارت صنف بصورة وسعر، سلة. أحسن تنظيم قائمة في السوق المصري.' },
+    { id:'elmenus', name:'إلمينوس (Elmenus)', types:['catalog','food'], tags:['مطعم','منيو','قائمة','اكل','توصيل'],
+      design:4, features:4, org:5, note:'قوائم مطاعم بأقسام وسعر واضح وصور كبيرة وتنظيم قوي للفئات.' },
+    { id:'carrefour', name:'كارفور مصر', types:['catalog'], tags:['سوبر','بقالة','منتجات','متجر','اسعار','تسوق'],
+      design:3, features:5, org:4, note:'كتالوج ضخم بالبحث والفلاتر؛ التنظيم جيد بس الشاشة زحمة.' },
+    { id:'jumia', name:'Jumia', types:['catalog'], tags:['متجر','منتجات','موبايلات','اسعار','تسوق','اونلاين'],
+      design:3, features:5, org:4, note:'كتالوج تجارة إلكترونية: فلاتر ومراجعات وتقييمات.' },
+    { id:'yasin-lab-calc', name:'حاسبة ياسين لاب', types:['calc'], tags:['حاسبة','معادلات','تحويل','وحدات','كيمياء','معمل','حساب'],
+      design:4, features:5, org:4, note:'قائمة يمين بأسماء، أقسام ملونة، ونتيجة فوق الزرار — قواعد تصميمه هو مطبقة.' },
+    { id:'calc-plus', name:'Calculator Plus', types:['calc'], tags:['حاسبة','حساب','رياضيات','عمليات'],
+      design:3, features:3, org:3, note:'حاسبة علمية بأزرار كبيرة وتاريخ حسابات.' },
+    { id:'photomath', name:'Photomath', types:['calc','edu'], tags:['حاسبة','رياضيات','معادلات','شرح','طلاب','مدرسة'],
+      design:4, features:5, org:3, note:'بيصور المسألة ويحلها بخطوات — مرجع قوي لشاشة النتيجة والشرح.' },
+    { id:'google-keep', name:'Google Keep', types:['note'], tags:['مذكرة','ملاحظات','تذكير','قايمة','مهام','تدوين'],
+      design:4, features:4, org:4, note:'مذكرة سريعة بألوان وتثبيت وبحث؛ مرتبطة بحساب.' },
+    { id:'notion', name:'Notion', types:['note','guide'], tags:['مذكرة','ملاحظات','تنظيم','مشروع','قاعدة'],
+      design:4, features:5, org:5, note:'تنظيم قوي جدًا بس معقّد على مستخدم عادي.' },
+    { id:'yasin-voice', name:'مذكرة ياسين الصوتية', types:['note'], tags:['مذكرة','صوت','تسجيل','ملاحظات','مصاريف'],
+      design:4, features:3, org:4, note:'تسجيل بضغطة، تصنيف تلقائي، وتاريخ ميلادي وهجري مع كل ملاحظة.' },
+    { id:'kahoot', name:'Kahoot', types:['quiz'], tags:['كويز','اختبار','اسئلة','مسابقة','طلاب','تعليم'],
+      design:4, features:4, org:3, note:'أزرار كبيرة وتغذية لمس واضحة؛ محتاج نت.' },
+    { id:'quizizz', name:'Quizizz', types:['quiz'], tags:['كويز','اختبار','اسئلة','مراجعة','طلاب'],
+      design:3, features:4, org:4, note:'بنك أسئلة ونتائج تفصيلية بعد كل اختبار.' },
+    { id:'google-photos', name:'Google Photos', types:['gallery'], tags:['صور','معرض','البوم','تصوير','ذكريات'],
+      design:4, features:5, org:4, note:'معرض بشبكة صور وتكبير سلس؛ مرتبط بحساب.' },
+    { id:'gallery-go', name:'Gallery Go', types:['gallery'], tags:['صور','معرض','البوم','خفيف'],
+      design:3, features:3, org:4, note:'معرض خفيف أوفلاين — أقرب مرجع لحجم صغير.' },
+    { id:'gbp', name:'Google Business Profile', types:['guide'], tags:['نشاط','دليل','بطاقة','عنوان','خريطة','مواعيد','تقييم'],
+      design:3, features:4, org:4, note:'بطاقة نشاط: عنوان ومواعيد وصور وتقييمات وزر اتصال.' },
+    { id:'yelp', name:'Yelp', types:['guide'], tags:['دليل','تقييم','نشاط','مطاعم','خدمات'],
+      design:3, features:4, org:4, note:'دليل أعمال بالتقييمات والصور.' },
+    { id:'vezeeta', name:'Vezeeta', types:['clinic','guide'], tags:['عيادة','دكتور','طبيب','حجز','مواعيد','معمل','تحاليل','صيدلية'],
+      design:4, features:4, org:5, note:'حجز دكاترة بمواعيد وتخصصات وأسعار كشف — مرجع قوي للعيادات.' },
+    { id:'clinic-app', name:'عيادة / معمل (تطبيقات مصرية)', types:['clinic'], tags:['عيادة','معمل','تحاليل','نتائج','دكتور'],
+      design:3, features:3, org:3, note:'غالبًا بسيطة: خدمات وأسعار وزر واتساب — ده اللي بنعمله أحسن منه.' },
+    { id:'classroom', name:'Google Classroom', types:['edu'], tags:['تعليم','مدرسة','دروس','طلاب','واجب','كورس'],
+      design:3, features:4, org:4, note:'تنظيم كورسات وواجبات؛ محتاج حساب.' },
+    { id:'duolingo', name:'Duolingo', types:['edu','quiz'], tags:['تعليم','لغة','انجليزي','تدريب','دروس','كويز'],
+      design:5, features:5, org:4, note:'أحسن تحفيز وتغذية بصرية في تطبيقات التعلم.' },
+    { id:'myfitnesspal', name:'MyFitnessPal', types:['fitness','calc'], tags:['رياضة','دايت','سعرات','وزن','جيم','صحة','حاسبة'],
+      design:3, features:5, org:4, note:'حسابات سعرات ووزن — مرجع لحاسبات الصحة.' },
+    { id:'fiton', name:'FitOn', types:['fitness'], tags:['رياضة','تمارين','جيم','فيديو','تدريب'],
+      design:4, features:3, org:3, note:'تمارين بفيديو وجداول أسبوعية.' },
+    { id:'property-finder', name:'Property Finder', types:['realestate'], tags:['عقارات','شقة','ايجار','بيع','عقار','مكتب'],
+      design:4, features:4, org:5, note:'فلاتر قوية وخرائط وصور — مرجع للعقارات.' },
+    { id:'aqarmap', name:'Aqarmap', types:['realestate'], tags:['عقارات','شقة','ايجار','بيع','مصر'],
+      design:3, features:3, org:4, note:'قوائم عقارات بأسعار ومساحات — مصري.' },
+    { id:'urban-company', name:'Urban Company', types:['services'], tags:['خدمات','صيانة','سباك','كهربائي','تنظيف','فني','تكييف'],
+      design:4, features:4, org:4, note:'خدمات منزلية بأسعار واضحة وحجز — مرجع للصيانة.' },
+    { id:'olx', name:'OLX', types:['services','catalog','realestate'], tags:['اعلانات','بيع','شراء','مستعمل','خدمات','عقارات'],
+      design:2, features:4, org:3, note:'إعلانات مبوبة: قوائم وبحث وتواصل مباشر.' },
+    { id:'aramix', name:'Aramex', types:['guide','services'], tags:['شحن','توصيل','تتبع','ارسال'],
+      design:3, features:3, org:3, note:'تتبع شحنة وخطوات واضحة.' }
   ]
 };
 
-/* محرك المقارنة: فكرة → أقرب ٣ منافسين + درجة + مواصفات مقترحة */
+/* محرك المقارنة: فكرة → أقرب ٣ منافسين (بكلمات مفتاحية) + درجة + مواصفات مقترحة */
+function ideaText(cfg) {
+  var parts = [cfg.appName || '', cfg.tagline || ''];
+  (cfg.sections || []).forEach(function (s) {
+    parts.push(s.name || '');
+    (s.items || []).forEach(function (i) { if (i.name) parts.push(i.name); });
+  });
+  (cfg.calcs || []).forEach(function (c) { parts.push(c.name || ''); });
+  return parts.join(' ').toLowerCase();
+}
+function entryTypes(e) { return e.types || (e.type ? [e.type] : []); }
+function baseScore(e) { return e.design * 0.4 + e.features * 0.4 + e.org * 0.2; }
+function keywordBoost(e, text) {
+  var hits = 0;
+  (e.tags || []).forEach(function (t) { if (t && text.indexOf(String(t).toLowerCase()) >= 0) hits++; });
+  return Math.min(hits, 3) * 1.2;
+}
+
 function compareIdea(cfg) {
   var type = cfg.type || 'catalog';
-  var pool = CATALOG.builders.filter(function (b) { return b.types.indexOf(type) >= 0; });
-  var refs = CATALOG.references.filter(function (r) { return r.type === type; });
-  function total(o) { return o.design * 0.4 + o.features * 0.4 + o.org * 0.2; }
-  var top = pool.slice().sort(function (a, b) { return total(b) - total(a); }).slice(0, 3);
-  var topRefs = refs.slice().sort(function (a, b) { return total(b) - total(a); }).slice(0, 3);
-  var best = top[0];
+  var text = ideaText(cfg);
+  var pool = CATALOG.builders.filter(function (b) { return entryTypes(b).indexOf(type) >= 0; });
+  var refs = CATALOG.references.filter(function (r) {
+    return entryTypes(r).indexOf(type) >= 0 || keywordBoost(r, text) >= 2.4;
+  });
+
+  var top = pool.slice().sort(function (a, b) { return baseScore(b) - baseScore(a); }).slice(0, 3);
+  var rankedRefs = refs.map(function (r) { return { r: r, s: baseScore(r) + keywordBoost(r, text) }; })
+    .sort(function (a, b) { return b.s - a.s; }).slice(0, 3).map(function (x) { return x.r; });
+
   var gaps = [];
   top.forEach(function (b) {
     var g = [];
@@ -417,19 +479,25 @@ function compareIdea(cfg) {
     if (b.offline === 'لا') g.push('محتاج إنترنت');
     if (g.length) gaps.push(b.name + ': ' + g.join(' و'));
   });
+
   var specs = [
-    { title: 'بحث فوري داخل كل الأقسام', why: 'موجود في ' + topRefs.map(function (r) { return r.name; }).join(' و') + ' — وأول حاجة بتفرق في القوائم الكبيرة.' },
-    { title: 'أقسام كشرائط أفقية فوق القائمة', why: 'تنظيم ' + (topRefs[0] ? topRefs[0].name : 'المنافس') + ' هو الأعلى تقييمًا في التنظيم.' },
+    { title: 'بحث فوري داخل كل الأقسام', why: 'موجود في ' + (rankedRefs.map(function (r) { return r.name; }).join(' و') || 'أغلب التطبيقات المرجعية') + ' — وأول حاجة بتفرق في القوائم الكبيرة.' },
+    { title: 'أقسام كشرائط أفقية فوق القائمة', why: 'تنظيم ' + (rankedRefs[0] ? rankedRefs[0].name : 'المنافس') + ' هو الأعلى تقييمًا في التنظيم.' },
     { title: 'كارت لكل عنصر: صورة + اسم + سعر', why: 'أساس أي كتالوج محترم؛ السعر لازم يبان من غير ما يفتح العنصر.' },
-    { title: 'زر واتساب جوه العنصر نفسه', why: 'دي حاجة مفيش ولا مولّد أجنبي بيعملها، وهي أهم قناة بيع في مصر.' },
+    { title: 'زر واتساب جوه العنصر نفسه', why: 'حاجة مفيش ولا مولّد أجنبي بيعملها، وهي أهم قناة بيع في مصر.' },
     { title: 'يعمل بدون إنترنت بالكامل', why: 'كل المنصات المقارنة (وTatbeek كمان) تطبيقها بيقرأ من لوحة أونلاين؛ إحنا البيانات جوه الملف.' }
   ];
+
   var notes = [];
+  var best = top[0];
   if (best) {
-    notes.push('أقوى منافس في الفئة: ' + best.name + ' بدرجة ' + total(best).toFixed(1) + '/5 — ' + best.price + '.');
+    notes.push('أقوى منافس في الفئة: ' + best.name + ' بدرجة ' + baseScore(best).toFixed(1) + '/5 — ' + best.price + '.');
     notes.push('الفرق اللي نكسب بيه: ' + (gaps.length ? gaps.join(' · ') + ' — ' : '') + 'وإحنا أوفلاين ومفيش اشتراك ولا حساب ولا لوحة.');
   }
-  return { builders: top, references: topRefs, specs: specs, notes: notes, updated: CATALOG.updated };
+  if (rankedRefs.length) {
+    notes.push('أقرب تطبيقات لنفس فكرتك: ' + rankedRefs.map(function (r) { return r.name; }).join(' · ') + '.');
+  }
+  return { builders: top, references: rankedRefs, specs: specs, notes: notes, updated: CATALOG.updated };
 }
 
 
