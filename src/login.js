@@ -234,6 +234,10 @@
     /* ملاحظة الـQR بتتكتب في drawCodes، فبنعيد رسمها باللغة الجديدة */
     try { drawCodes(); } catch (e) {}
     if (lang === 'en') document.body.dir = 'ltr'; else document.body.dir = 'rtl';
+    /* قلب الاتجاه بيغيّر مكان عمود الفورم، فالسطر والأزرار (اللي بياخدوا
+       مكانه بالقياس) لازم يتحسبوا من جديد بعد القلب — قبل كده كانوا بيفضلوا
+       على إزاحة قديمة فتطلع برة الشاشة على الديسكتوب */
+    try { fitActions(); } catch (e) {}
   }
 
   /* ---------- tabs ---------- */
@@ -835,12 +839,25 @@
          the card's x. */
       el.style.width = Math.round(c.width) + 'px';
       var r = el.getBoundingClientRect();
-      el.style.transform = 'translateX(' + Math.round(c.left - r.left) + 'px)';
+      var dx = Math.round(c.left - r.left);
+      /* حراسة: إزاحة تطلّع الصندوق برة الشاشة معناها قياس غلط — سيبها زي ما هي */
+      if (!isFinite(dx) || Math.abs(dx) > window.innerWidth) { el.style.width = ''; el.style.transform = ''; return; }
+      el.style.transform = 'translateX(' + dx + 'px)';
     };
     fix(noteEl);
     fix(actEl);
   }
   fitActions();
+
+  /* الشاشة بتتغير (نافذة أصغر/أكبر، دوران الموبايل): نعيد القياس */
+  var fitT = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(fitT);
+    fitT = setTimeout(function () { try { fitActions(); } catch (e) {} }, 120);
+  }, false);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { try { fitActions(); } catch (e) {} }, 250);
+  }, false);
 
   applyLang();
   setTab('xtream');
