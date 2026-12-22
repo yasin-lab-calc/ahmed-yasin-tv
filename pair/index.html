@@ -58,8 +58,8 @@
   </div>
 
   <label for="codeIn">رمز التلفاز</label>
-  <input id="codeIn" dir="ltr" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="6" placeholder="000000">
-  <p class="hint">الستة أرقام اللي على شاشة التلفاز.</p>
+  <input id="codeIn" dir="ltr" inputmode="latin" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9" placeholder="ABCDEFGHJ">
+  <p class="hint">الكود الـ٩ حروف اللي على شاشة التلفاز.</p>
 
   <form id="f" novalidate>
     <div id="xfields">
@@ -94,7 +94,7 @@
   var codeIn = $('codeIn'), msg = $('msg'), go = $('go'), f = $('f');
   var AR_D = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
   function asciiDigits(v) { return String(v || '').replace(/[\u0660-\u0669]/g, function (d) { return String(AR_D.indexOf(d)); }).replace(/[\uff1a\ufe55]/g, ':'); }
-  if (m) codeIn.value = asciiDigits(decodeURIComponent(m[1])).replace(/\D/g, '').slice(0, 6);
+  if (m) codeIn.value = String(decodeURIComponent(m[1]) || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 9);
 
   var type = 'xtream';
   function setType(t) {
@@ -120,7 +120,7 @@
 
   /* رسايل عربية لكل حالة بترجع من الشاشة، مش رسالة عامة */
   var ERR = {
-    code: 'رمز التلفاز غلط أو انتهت صلاحيته. بص على الشاشة واكتب الستة أرقام من جديد.',
+    code: 'كود التلفاز غلط أو انتهت صلاحيته. بص على الشاشة واكتب الكود الـ٩ حروف من جديد.',
     missing: 'فيه بيانات ناقصة. كمّل الحقول المطلوبة وجرب تاني.',
     bad_m3u: 'الرابط ده مش قائمة M3U. اتأكد إنه رابط القائمة الكامل (بينتهي بـ .m3u أو فيه type=m3u).',
     save_failed: 'التلفاز استلم البيانات بس مش قادر يحفظها. جرّب تاني، ولو كررت يبقى فيه مشكلة في مساحة التخزين على التلفاز.',
@@ -145,10 +145,10 @@
 
   f.addEventListener('submit', function (e) {
     e.preventDefault();
-    var code = asciiDigits(codeIn.value).replace(/\D/g, '');
+    var code = String(codeIn.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     var name = String($('lname').value || '').trim();
     var body = null;
-    if (code.length !== 6) { say('err', 'رمز التلفاز ٦ أرقام. اكتبه من شاشة التلفاز.'); codeIn.focus(); return; }
+    if (code.length !== 9) { say('err', 'كود التلفاز ٩ حروف. اكتبه من شاشة التلفاز.'); codeIn.focus(); return; }
 
     if (type === 'm3u') {
       var url = norm($('m3u').value);

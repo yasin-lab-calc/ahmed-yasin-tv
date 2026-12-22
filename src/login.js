@@ -75,7 +75,8 @@
       eM3uEmpty: 'لم يُرجع الرابط أي قنوات.',
       note: 'بياناتك بتتحفظ على جهازك، ومش بتتبعت لأي حتة غير سيرفرك.',
       brandLine: 'مشغّل IPTV ببيانات اشتراكك على جميع أجهزتك.',
-      cleared: 'تم المسح.'
+      cleared: 'تم المسح.',
+      pairGot: 'القائمة وصلت من الموبايل واتحفظت.'
     },
     en: {
       owner: 'Ahmed Yasin',
@@ -139,7 +140,8 @@
       eM3uEmpty: 'That URL came back with no channels.',
       note: 'Your details stay on this device and go only to your own server.',
       brandLine: 'An IPTV player for your own subscription, on all your devices.',
-      cleared: 'Cleared.'
+      cleared: 'Cleared.',
+      pairGot: 'The playlist arrived from your phone and was saved.'
     }
   };
 
@@ -351,16 +353,19 @@
 
   function drawCodes() {
     var code = window.AYStore ? window.AYStore.deviceCode() : 'ABCDEFGHJ';
-    var bridge = !!(window.YasinPair && (window.YasinPair.url || window.YasinPair.link));
+    var bridge = pairBridge();
     var base = pairBase();
-    var link = base ? base + '?code=' + encodeURIComponent(code) : '';
+    /* اللينك: جلسة الـWorker لو موجودة، وإلا مسار الـPairServer المحلي.
+       على الويب من غير جلسة مابنعرضش لينك وهمي — المسار اليدوي شغال */
+    var link = pairLink || (bridge && base ? base + '?code=' + encodeURIComponent(code) : '');
     var note = '';
     if (!link) {
       note = lang === 'en' ? 'Direct pairing needs the app on the same Wi-Fi network. Use the manual path for now.' : 'الربط المباشر يحتاج نسخة التطبيق على نفس شبكة الواي فاي. استخدم المسار اليدوي الآن.';
     } else if (!bridge) {
       /* اللينك اللي على النت بيفتح من أي جهاز: جملة «نفس الشبكة» كانت غلط
          معاه. بنقولها بس لو العنوان عنوان شبكة محلية */
-      var lanOnly = /^https?:\/\/(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.|localhost)/i.test(String(base || ''));
+      /* الجلسة السحابية بتفتح من أي نت، فالحكم على اللينك نفسه مش على عنوان الصفحة */
+      var lanOnly = /^https?:\/\/(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.|localhost)/i.test(String(pairLink || base || ''));
       note = lanOnly
         ? (lang === 'en' ? 'Direct pairing needs the app on the same Wi-Fi network. You can type the address shown in the phone browser, or use the manual path.' : 'الربط المباشر يحتاج نسخة التطبيق على نفس شبكة الواي فاي. يمكنك كتابة العنوان الظاهر في متصفح الهاتف، أو استخدام المسار اليدوي.')
         : (lang === 'en' ? 'Open the link from any device — nothing needs the same network.' : 'افتح اللينك من أي جهاز — مفيش حاجة محتاجة نفس الشبكة.');
@@ -381,7 +386,12 @@
         var side = document.getElementById('qr-side');
         var codeEl = document.getElementById('code-add');
         var ntA = document.getElementById('note-add');
-        if (codeEl) codeEl.textContent = code;
+        /* في فرع الويب الكود مابيتكتبش في أي مكان — الموبايل بيمسح الرمز وبس،
+           فعرضه كان بيوهم إن حد لازم يكتبه */
+        if (codeEl) {
+          codeEl.textContent = pairLink ? '' : code;
+          codeEl.style.display = pairLink ? 'none' : '';
+        }
         /* سطر واحد جانب الفورم: الشرح الطويل بيكبّر البلوك ويزحم الشاشة */
         if (ntA) {
           ntA.textContent = lanOnly ? t('qrNoteLan') : t('qrNotePublic');
@@ -401,6 +411,172 @@
       } catch (e) {}
     });
   }
+
+  /* ---------- استقبال قائمة الموبايل (الاقتران) ----------
+     الموبايل بيبعت القائمة على POST /api/pair بالكود، والشاشة بتسأل بنفس
+     الكود على GET /api/pair?code=… — لو فيه قائمة مستنية بتتحفظ هنا وتظهر
+     في القائمة على طول. السؤال كل ٤ ثواني، وبيقف أول ما يحصل خطأ متكرر. */
+  var PAIR_WORKER = 'https://yasin-play-qr.yasinplaytv.workers.dev';
+  var PAIR_SESSION_MS = 300000;   /* الجلسة ٣٠٠ ثانية على الـWorker */
+  var pairLink = '';              /* اللينك اللي بيتحول لـQR */
+  var pairTimer = null, pairBusy = false, pairDone = '', pairTries = 0, pairHard = 0, pairSoft = 0;
+  var pairSession = null;         /* {sid, token, t0} — جلسة الـWorker */
+  var PAIR_MAX_TRIES = 45;
+
+  function pairBridge() {
+    try { return !!(window.YasinPair && (window.YasinPair.url || window.YasinPair.link)); } catch (e) { return false; }
+  }
+  /* عنوان الـPairServer المحلي جوه تطبيق الأندرويد */
+  function pairApiBase() {
+    var b = '';
+    try {
+      var B = window.YasinPair;
+      if (B) {
+        if (typeof B.url === 'function') b = B.url() || '';
+        else if (typeof B.url === 'string') b = B.url;
+        if (!b && typeof B.link === 'string') b = B.link;
+        else if (!b && typeof B.link === 'function') b = B.link() || '';
+      }
+    } catch (e) { b = ''; }
+    b = String(b || '').replace(/\/+$/, '');
+    if (/^https?:\/\//i.test(b)) return b;
+    if (/^https?:$/.test(location.protocol)) return location.origin;
+    return '';
+  }
+  function pairStop() {
+    if (pairTimer) { clearInterval(pairTimer); pairTimer = null; }
+  }
+  function pairSave(pl, code) {
+    if (!pl || typeof pl !== 'object') return false;
+    var host = pl.host || pl.m3u || pl.url || '';
+    if (!host) return false;
+    pairDone = code || 'web';
+    pairStop();
+    try {
+      window.AYStore.save({
+        type: pl.type === 'm3u' ? 'm3u' : 'xtream',
+        name: pl.name || host.replace(/^https?:\/\//, ''),
+        host: host, user: pl.user || '', pass: pl.pass || '', epg: pl.epg || ''
+      });
+    } catch (e0) { return false; }
+    /* شاشة الإضافة مابتحمّلش shell.js، فالتوست هنا لوحده لو AYShell مش موجود */
+    try {
+      var msg = t('pairGot');
+      if (msg) {
+        if (window.AYShell && AYShell.toast) AYShell.toast(msg);
+        else {
+          var d = document.createElement('div');
+          d.className = 'toast is-on';
+          d.textContent = msg;
+          d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b1b1f;color:#f5e6c8;border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:10px 16px;font:600 14px/1.5 system-ui,Tahoma,sans-serif;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:90vw;text-align:center';
+          document.body.appendChild(d);
+          setTimeout(function () { try { d.remove(); } catch (e3) {} }, 4000);
+        }
+      }
+    } catch (e1) {}
+    setTimeout(function () { try { location.replace('home.html'); } catch (e2) {} }, 1600);
+    return true;
+  }
+
+  /* ---------- الفرع المحلي: تطبيق الأندرويد على نفس الواي فاي ---------- */
+  function pairPollLocal() {
+    if (pairBusy || pairDone || !window.AYStore) return;
+    var base = pairApiBase();
+    if (!base) { pairStop(); return; }
+    var code = window.AYStore.deviceCode();
+    if (!code || (code.length !== 9 && code.length !== 6)) return;
+    if (++pairTries > PAIR_MAX_TRIES) { pairStop(); return; }
+    pairBusy = true;
+    var done = function () { pairBusy = false; };
+    try {
+      fetch(base + '/api/pair?code=' + encodeURIComponent(code), { cache: 'no-store' })
+        .then(function (r) {
+          if (r.status === 404 || r.status === 405 || r.status === 501) { pairHard += 3; return null; }
+          if (!r.ok) { pairHard++; return null; }
+          pairHard = 0;
+          return r.json();
+        })
+        .then(function (j) {
+          done();
+          if (pairHard >= 3) { pairStop(); return; }
+          if (!j || typeof j !== 'object') { if (++pairSoft >= 3) pairStop(); return; }
+          pairSoft = 0;
+          var pl = j.playlist || j.pair || j.data || null;
+          if (!pl || typeof pl !== 'object') return;
+          if (pl.code && String(pl.code).toUpperCase() !== code) return;
+          pairSave(pl, code);
+        })
+        .catch(function () { done(); if (++pairHard >= 3) pairStop(); });
+    } catch (e) { done(); }
+  }
+  function pairStartLocal() {
+    if (pairTimer || pairDone) return;
+    var base = pairApiBase();
+    if (!base) return;
+    try { pairPollLocal(); } catch (e) {}
+    pairTimer = setInterval(pairPollLocal, 4000);
+  }
+
+  /* ---------- فرع الويب: جلسة على الـWorker + استطلاع بـX-Poll-Token ---------- */
+  function pairEndSession() {
+    if (!pairSession) return;
+    var s0 = pairSession; pairSession = null;
+    try { fetch(PAIR_WORKER + '/qr/session/' + encodeURIComponent(s0.sid), { method: 'DELETE', headers: { 'X-Poll-Token': s0.token } }); } catch (e) {}
+  }
+  function pairPollWeb() {
+    if (pairBusy || pairDone || !pairSession) return;
+    if (Date.now() - pairSession.t0 > PAIR_SESSION_MS) { pairStop(); pairEndSession(); return; }
+    pairBusy = true;
+    var done = function () { pairBusy = false; };
+    try {
+      fetch(PAIR_WORKER + '/qr/session/' + encodeURIComponent(pairSession.sid), {
+        cache: 'no-store', headers: { 'X-Poll-Token': pairSession.token }
+      })
+        .then(function (r) {
+          /* الجلسة خلصت أو اتمسحت: نقف بهدوء */
+          if (r.status === 404 || r.status === 410 || r.status === 401 || r.status === 403) { pairHard = 99; return null; }
+          if (!r.ok) { pairHard++; return null; }
+          pairHard = 0;
+          return r.json();
+        })
+        .then(function (j) {
+          done();
+          if (pairHard >= 12) { pairStop(); pairEndSession(); return; }
+          if (!j || typeof j !== 'object') return;
+          var stt = String(j.status || '');
+          if (stt === 'gone' || stt === 'expired') { pairStop(); pairEndSession(); return; }
+          if (stt === 'ready' && j.playlist) { pairSave(j.playlist, 'web'); }
+        })
+        .catch(function () { done(); if (++pairHard >= 12) { pairStop(); pairEndSession(); } });
+    } catch (e) { done(); }
+  }
+  function pairStartWeb() {
+    if (pairTimer || pairDone || pairSession) return;
+    if (!/^https?:$/.test(location.protocol)) return;   /* ملف محلي: مفيش نت */
+    pairBusy = true;
+    try {
+      fetch(PAIR_WORKER + '/qr/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) {
+          pairBusy = false;
+          if (!j || !j.session_id || !j.poll_token) { pairStop(); return; }
+          pairSession = { sid: String(j.session_id), token: String(j.poll_token), t0: Date.now() };
+          if (j.qr_url) { pairLink = String(j.qr_url); try { drawCodes(); } catch (e) {} }
+          pairTimer = setInterval(pairPollWeb, 4000);
+          try { pairPollWeb(); } catch (e) {}
+        })
+        .catch(function () { pairBusy = false; pairStop(); });
+    } catch (e) { pairBusy = false; }
+  }
+
+  function pairStart() {
+    if (pairTimer || pairDone) return;
+    if (pairBridge()) { pairStartLocal(); return; }
+    pairStartWeb();      /* لو فشل: مفيش QR، والشاشة والكتابة اليدوية زي ما هما */
+  }
+  try {
+    window.addEventListener('pagehide', function () { try { pairEndSession(); } catch (e) {} });
+  } catch (e) {}
 
   /* The connection test: exactly the call that saving makes, without saving,
      so he knows the panel answers before he commits the list. Green when it
@@ -862,5 +1038,6 @@
   applyLang();
   setTab('xtream');
   drawCodes();
+  try { pairStart(); } catch (e) {}
   setTimeout(function () { window.__clsLoad = +window.__cls.toFixed(4); }, 900);
 })();
