@@ -79,7 +79,8 @@
     if (!body) return;
     body.innerHTML = '<div class="fm-wrap"><div class="fm-in">' +
       '<p class="fm-err">' + msg + '</p>' +
-      '<button class="fm-play" id="fm-retry" type="button"><span>إعادة المحاولة</span></button>' +
+      '<button class="fm-play" id="fm-retry" type="button"><span>' +
+        (window.__ayLang === 'en' ? 'Try again' : 'إعادة المحاولة') + '</span></button>' +
       '</div></div>';
     document.body.setAttribute('data-loaded', '1');
     document.body.setAttribute('data-failed', '1');

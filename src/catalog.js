@@ -14,7 +14,7 @@
   var kind = document.body.getAttribute('data-catalog') || 'films';
   var isSeries = kind === 'series';
   var SKELETON = 18;
-  var state = { all: [], cat: 'all', sort: 'new', cats: [], chunks: 0, shown: 0, win: 0 };
+  var state = { all: [], cat: 'all', sort: 'new', year: '', cats: [], chunks: 0, shown: 0, win: 0 };
   /* the two settings this screen honours, read once */
   var SET = function (k, d) { return (window.AYShell && window.AYShell.setting) ? window.AYShell.setting(k, d) : d; };
   if (kind === 'films') {
@@ -101,7 +101,13 @@
   function cardHTML(it) {
     var meta = '';
     if (isSeries) {
-      meta = '<span class="pc-meta">' + seasonsText(it.seasons) + ' · ' + episodesText(it.episodes) + '</span>';
+      /* what the panel actually said. A series list that carries no counts
+         used to print «موسم واحد · 0 حلقات» — a claim that the series has no
+         episodes, which is not what «البانل مابيبعتش» means. */
+      var bits = [];
+      if (Number(it.seasons) > 0) bits.push(seasonsText(it.seasons));
+      if (Number(it.episodes) > 0) bits.push(episodesText(it.episodes));
+      if (bits.length) meta = '<span class="pc-meta">' + bits.join(' · ') + '</span>';
     }
     return '<article class="pc" tabindex="0" role="button" data-id="' + it.id + '">' +
       '<div class="pc-poster">' +
@@ -158,9 +164,31 @@
     return h;
   }
 
+  /* سنوات الإنتاج اللي عندها أفلام فعلًا، الأحدث الأول. أقل من سنتين مش
+     فلتر — زرار واحد مالوش معنى */
+  function yearsHTML(items) {
+    var seen = {}, years = [], i, y;
+    for (i = 0; i < items.length; i++) {
+      y = yr(items[i].year);
+      if (y > 0 && !seen[y]) { seen[y] = 1; years.push(y); }
+    }
+    if (years.length < 2) return '';
+    years.sort(function (a, b) { return b - a; });
+    var en = window.__ayLang === 'en';
+    var h = '<button class="cat-chip is-on" type="button" data-year="">' + (en ? 'All years' : 'كل السنوات') + '</button>';
+    for (i = 0; i < years.length; i++) {
+      h += '<button class="cat-chip" type="button" data-year="' + years[i] + '">' + arNum(years[i]) + '</button>';
+    }
+    return h;
+  }
+
   function visible() {
     var list = state.all.filter(function (it) {
-      return state.cat === 'all' || String(it.cat) === state.cat;
+      if (!(state.cat === 'all' || String(it.cat) === state.cat)) return false;
+      /* سنة الإنتاج فلتر حقيقي على القايمة، مش ترتيب بس: الأرقام جاية من
+         عناوين البانل نفسها، ومفيش سنة مخترعة */
+      if (state.year !== '' && String(yr(it.year)) !== String(state.year)) return false;
+      return true;
     });
     /* المسلسلات بقت تتبع نفس الترتيب بالحرف: «الأحدث» = بالإضافة تنازلي،
        زي الأفلام — المستخدم بيدور على اللي اتضاف جديد على البانل، مش على سنة
@@ -392,7 +420,9 @@
     var box = sectionsEl();
     /* sections need the panel's categories: with none (a failed category
        call) the grid is the screen, never a hidden grid and an empty box */
-    if (state.cat === 'all' && state.all.length && (state.cats || []).length) {
+    /* a chosen year is a filter over the whole list: showing the category
+       sections instead would ignore it and leave the count unchanged */
+    if (state.cat === 'all' && state.year === '' && state.all.length && (state.cats || []).length) {
       if (box) box.hidden = false;
       paintSections();
       var g0 = $('#cat-grid');
@@ -463,6 +493,16 @@
     if (!t || t === this) return;
     state.cat = t.getAttribute('data-cat');
     $$('.cat-chip').forEach(function (c) { c.classList.toggle('is-on', c === t); });
+    renderSoon();
+  });
+
+  var yearsBox = document.getElementById('cat-years');
+  if (yearsBox) on(yearsBox, 'click', function (e) {
+    var t = e.target;
+    while (t && t !== this && !(t.hasAttribute && t.hasAttribute('data-year'))) t = t.parentNode;
+    if (!t || t === this) return;
+    state.year = t.getAttribute('data-year') || '';
+    $$('#cat-years .cat-chip').forEach(function (c) { c.classList.toggle('is-on', c === t); });
     renderSoon();
   });
 
@@ -739,6 +779,8 @@
         state.all = kidsItems(state.all);
         state.cats = cats;
         $('#cat-chips').innerHTML = chipsHTML(cats, state.all);
+        var yb = document.getElementById('cat-years');
+        if (yb) yb.innerHTML = yearsHTML(state.all);
       }
       if (done) done();
     });

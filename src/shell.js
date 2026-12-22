@@ -137,6 +137,8 @@
     "إدارة التصنيفات": "Manage categories",
     "قائمة واحدة": "One playlist",
     "قائمتان": "Two playlists",
+    "إعادة المحاولة": "Try again",
+    "المتصفح منع التشغيل لوحده — دوس تشغيل": "The browser blocked autoplay — tap play",
     "قوائم التشغيل": "Playlists",
     "المستخدم": "User",
     "متصل": "Connected",
