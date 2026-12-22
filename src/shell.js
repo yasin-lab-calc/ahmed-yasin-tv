@@ -374,8 +374,8 @@
     "الطريقة الأسهل: Apps٢Samsung (مصدر التطبيق)": "Easiest way: Apps2Samsung",
     "تنزيل Apps٢Samsung": "Download Apps2Samsung",
     "افتح Apps٢Samsung واختار التلفزيون من القايمة.": "Open Apps2Samsung and pick your TV from the list.",
-    "إصدار ٢.٠.٠": "Version 2.0.0",
-    "نزّل ملف التطبيق من الزرار اللي تحت (إصدار ٢.٠.٠).": "Download the app file from the button below (version 2.0.0).",
+    "إصدار": "Version",
+    "نزّل ملف التطبيق من الزرار اللي تحت، والإصدار مكتوب جنبه.": "Download the app file from the button below; the version is written next to it.",
     "ares-install --device tv com.yasinlab.aytv_٢.٠.٠_all.ipk": "ares-install --device tv com.yasinlab.aytv_2.0.0_all.ipk",
     "ابحث باسم القناة": "Search by channel name",
     "تكبير": "Maximize",
@@ -384,13 +384,13 @@
     "ياسين بلاي مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. اختار جهازك من تحت وامشي على الخطوات.": "Yasin Play is a simple, fast player. You enter your own subscription details inside the app, and it just shows your content in order. Pick your device below and follow the steps.",
     "بيانات الاشتراك بتتحفظ على جهازك بس، ومش بتتبعت لأي حد غير سيرفر الاشتراك بتاعك.": "Your subscription details are saved on your device only, and are not sent anywhere except your own subscription server.",
     "لينك الويب واحد وثابت، وأي تحديث بيوصل عليه لوحده. على الآيفون: افتحه في سفاري ← زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».": "The web link is one fixed address, and every update lands on it automatically. On iPhone: open it in Safari, tap Share, then \"Add to Home Screen\".",
-    "ملفات التثبيت: ويندوز ٢.٢.٦، وأندرويد / سامسونج / LG إصدار ٢.٠.٠ — وكل ملف مكتوب جنبه إصداره، والنسخة الويب أحدث منها.": "Install files: Windows 2.2.6, and Android / Samsung / LG version 2.0.0. Each file shows its version next to it, and the web version is newer.",
-    "النسخة الويب شغالة على أي جهاز فيه متصفح. ملفات التثبيت المتاحة: ويندوز ٢.٢.٦، وأندرويد والتلفزيون ٢.٠.٠، وكل ملف مكتوب جنبه إصداره.": "The web version runs on any device with a browser. Install files: Windows 2.2.6, and Android and TV 2.0.0, each showing its version next to it.",
+    "ملفات التثبيت المتاحة تحت، وكل ملف مكتوب جنبه إصداره، والنسخة الويب أحدث منها.": "Install files are below, each showing its version, and the web version is newer.",
+    "النسخة الويب شغالة على أي جهاز فيه متصفح. ملفات التثبيت المتاحة تحت، وكل ملف مكتوب جنبه إصداره.": "The web version runs on any device with a browser. Install files are below, each showing its version.",
     "لو في قايمة التطبيقات عندك": "If your app list has",
     "لو مش متأكد: الإعدادات ← «حول» أو «معلومات التلفاز» ← هتلاقي الموديل ونظام التشغيل مكتوبين.": "Not sure? Settings, then \"About\" or \"TV information\": the model and system are written there.",
     "ابعت موديل الشاشة (الاستيكر اللي ورا) وأنا أقولك تنزّل إيه.": "Send me the screen model (the sticker on the back) and I'll tell you what to download.",
     "فيه طريقتين. الأسهل إنك تضيف التطبيق كمصدر في Apps٢Samsung. الطريقة التانية إنك تنزّل ملف WGT وتثبّته بنفسك.": "There are two ways. The easiest is adding the app as a source in Apps2Samsung. The second is downloading the WGT file and installing it yourself.",
-    "ملف الـ WGT المتاح دلوقتي إصدار ٢.٠.٠. النسخة الويب أحدث، فلو مش محتاج تثبيت على الشاشة استخدمها.": "The WGT file available now is version 2.0.0. The web version is newer, so use it if you don't need the app on the TV.",
+    "ملف الـ WGT المتاح دلوقتي مكتوب جنبه إصداره. النسخة الويب أحدث، فلو مش محتاج تثبيت على الشاشة استخدمها.": "The WGT file available now shows its version next to it. The web version is newer, so use it if you don't need the app on the TV.",
     "افتح Apps٢Samsung على الموبايل أو الكمبيوتر (على نفس واي فاي التلفزيون).": "Open Apps2Samsung on your phone or computer, on the same Wi-Fi as the TV.",
     "من تبويب Install اختار «Install a file» واختار ملف الـ WGT، واستنى لحد ما ينجح. سيب التطبيق مفتوح أثناء التثبيت.": "In the Install tab choose \"Install a file\" and pick the WGT file, then wait until it succeeds. Keep the app open while it installs.",
     "تحميل التطبيق لتلفزيون سامسونج (ملف WGT)": "Download the app for Samsung TVs (WGT file)",
@@ -453,8 +453,8 @@
     "مهم: وضع المطوّر بيقفل لوحده بعد فترة (الجلسة بتنتهي)، ولما يقفل التطبيق بيتمسح من الشاشة. افتح تطبيق Developer Mode ودوس Extend من وقت للتاني، ولو اتمسح ثبّته تاني بنفس الخطوات.": "Important: Developer Mode expires on its own (the session ends), and when it does the app is removed from the TV. Open the Developer Mode app and tap Extend from time to time; if the app is removed, install it again with the same steps.",
     "التحكم بالريموت (الأسهم وOK ورجوع) متظبط لريموت LG، بس مش مجرّب على شاشة حقيقية.": "Remote control (arrows, OK and back) is set up for the LG remote, but hasn't been tried on a real TV.",
     "مهم: الملف ده لـ webOS من ٢٠١٦ وطالع. الشاشات الأقدم (NetCast أو webOS ١/٢) مش هتاخد الملف، استخدم النسخة الويب.": "Important: this file is for webOS 2016 and later. Older TVs (NetCast or webOS 1/2) won't take it; use the web version.",
-    "أندرويد TV أو جوجل TV أو Fire TV: نفس ملف الأندرويد اللي فوق (APK)، وبنفس خطوات التثبيت.": "Android TV, Google TV or Fire TV: the same Android file above (APK), with the same install steps.",
-    "Roku أو أي نظام مش أندرويد ومش webOS — زي شاشات توشيبا اللي شغّالة بـ Roku: مفيش ملف بيتثبّت على الشاشة. الحل: افتح النسخة الويب من متصفح الشاشة نفسها، أو هات رسيفر أندرويد بسيط أو كروم كاست وثبّت عليه ملف الـ APK.": "Roku, or any system that isn't Android or webOS, such as Toshiba TVs running Roku: there's no file that installs on the TV. The way round it: open the web version in the TV's own browser, or get a cheap Android box or a Chromecast and install the APK on that.",
+    "أندرويد TV أو جوجل TV أو Fire TV: نفس ملف الأندرويد اللي فوق (APK)، وبنفس خطوات التثبيت.": "<b>Android TV, Google TV or Fire TV:</b> the same Android file above (APK), with the same install steps.",
+    "Roku أو أي نظام مش أندرويد ومش webOS — زي شاشات توشيبا اللي شغّالة بـ Roku: مفيش ملف بيتثبّت على الشاشة. الحل: افتح النسخة الويب من متصفح الشاشة نفسها، أو هات رسيفر أندرويد بسيط أو كروم كاست وثبّت عليه ملف الـ APK.": "<b>Roku, or any system that isn't Android or webOS, such as Toshiba TVs running Roku</b>: there's no file that installs on the TV. The way round it: open the web version in the TV's own browser, or get a cheap Android box or a Chromecast and install the APK on that.",
     "مش متأكد من شاشتك؟ ابعت موديلها (الاستيكر اللي ورا الشاشة) وأنا أقولك تنزّل إيه.": "Not sure about your TV? Send me its model (the sticker on the back) and I'll tell you what to download.",
     "«Could not read a valid TV DUID» أو «Connection reset by peer» . معناها إن الاتصال بين الجهاز والتلفزيون اتقطع في النص، وغالبًا السبب إن الـ IP اتغيّر.": "\"Could not read a valid TV DUID\" or \"Connection reset by peer\" means the connection between your device and the TV dropped halfway, usually because the IP changed.",
     "شوف IP الموبايل دلوقتي: إعدادات الواي فاي ← دوس على اسم الشبكة ← «عنوان IP» (شكله ١٩٢.١٦٨.١.٧).": "Check the phone's IP now: Wi-Fi settings, tap the network name, then \"IP address\" (it looks like 192.168.1.7).",
@@ -773,6 +773,9 @@
       /* الروابط والتشديد جوه الجملة مش مانع: الجملة بتترجم كلها.
          الأزرار والصور بتوقف — دي عناصر ليها وظيفة مش نص */
       if (be.querySelector && be.querySelector('button,input,select,textarea,svg,img,video')) continue;
+      /* بلوك أمر أو كود جوّه الجملة: الترجمة على مستوى العنصر بتكتب نص واحد
+         فبتمسح البلوك. نسيبها لنودات النص (خطوة ٣) عشان البلوك يفضل مكانه */
+      if (be.querySelector && be.querySelector('pre,code,.urlbox,[data-no-i18n]')) continue;
       var bt = String(be.textContent || '').replace(/\s+/g, ' ').trim();
       if (!bt) continue;
       if (be.__arHtml === undefined) {
@@ -798,7 +801,8 @@
             }
           } catch (e2) { html2 = bt2; }
           var cur2 = be.textContent.replace(/\s+/g, ' ').trim();
-          if (html2 !== bt2) { if (be.innerHTML !== html2) be.innerHTML = html2; }
+          if (/<[a-z][^>]*>/i.test(bt2)) { if (be.innerHTML !== bt2) be.innerHTML = bt2; }
+          else if (html2 !== bt2) { if (be.innerHTML !== html2) be.innerHTML = html2; }
           else if (cur2 !== bt2) be.textContent = bt2;
         }
       } else if (be.__arHtml !== undefined) {
