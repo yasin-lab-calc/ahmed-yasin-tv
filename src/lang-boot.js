@@ -100,6 +100,15 @@
     if (EN[k]) return EN[k];
     var m = /^عايز أفعّل Yasin Play — كود الجهاز:/.exec(k);
     if (m) return 'I want to activate Yasin Play — device code:';
+    /* نصوص مركّبة: الجزء الثابت بيتترجم والكود/الرسالة بتفضل زي ما هي */
+    m = /^متوصل ·\s*(.*)$/.exec(k);
+    if (m) return 'Connected · ' + m[1];
+    m = /^مش متوصل:\s*(.*)$/.exec(k);
+    if (m) return 'Not connected: ' + m[1];
+    m = /^الزرار مابوصلش \((.*)$/.exec(k);
+    if (m) return "The button didn't arrive (" + m[1];
+    m = /^اتبعت ·\s*(.*)$/.exec(k);
+    if (m) return 'Sent · ' + m[1];
     return '';
   }
 
