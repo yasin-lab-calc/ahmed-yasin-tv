@@ -284,9 +284,11 @@
       var host = document.getElementById('st-body');
       if (!host || document.getElementById('trial-row')) return;
       var s = g.AYTrial.status();
-      var txt = s.owner ? 'نسخة المالك — مفتوحة على الجهاز ده'
-        : s.active ? ('مفعّلة' + (s.exp ? ' لحد ' + new Date(s.exp).toLocaleDateString('ar-EG') : ' بدون حد'))
-        : ('تجريبي — باقي ' + s.daysLeft + ' يوم');
+      var EN = window.__ayLang === 'en';
+      var txt = s.owner ? (EN ? 'Owner build — unlocked on this device' : 'نسخة المالك — مفتوحة على الجهاز ده')
+        : s.active ? (EN ? ('Active' + (s.exp ? ' until ' + new Date(s.exp).toLocaleDateString('en-GB') : ' with no limit'))
+                       : ('مفعّلة' + (s.exp ? ' لحد ' + new Date(s.exp).toLocaleDateString('ar-EG') : ' بدون حد')))
+        : (EN ? ('Trial — ' + s.daysLeft + ' days left') : ('تجريبي — باقي ' + s.daysLeft + ' يوم'));
       var row = document.createElement('div');
       row.id = 'trial-row';
       row.className = 'st-row';

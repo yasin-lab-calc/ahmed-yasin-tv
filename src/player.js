@@ -1290,10 +1290,17 @@
         if (m) { code = m[1]; break; }
       }
     }
-    if (!code) return 'مفيش رد من السيرفر';
-    if (code === '509') return 'السيرفر رد بالكود 509 — الخط مشغول على البانل';
-    if (code.charAt(0) === '4') return 'السيرفر رد بالكود ' + code + ' — الرابط مرفوض';
-    return 'السيرفر رد بالكود ' + code;
+    if (!code) return L('مفيش رد من السيرفر', 'No response from the server');
+    if (code === '509') return L('السيرفر رد بالكود 509 — الخط مشغول على البانل', 'Server answered 509 — the line is busy on the panel');
+    if (code.charAt(0) === '4') return L('السيرفر رد بالكود ' + code + ' — الرابط مرفوض', 'Server answered ' + code + ' — the link was rejected');
+    return L('السيرفر رد بالكود ' + code, 'Server answered ' + code);
+  }
+
+  /* نص ثنائي اللغة لرسائل الخطأ: الإنجليزي بياخده من هنا مباشرة عشان
+     المستخدم لما الحاجة تبوظ يبقى فاهم، مش قدام جملة عربية. */
+  function L(ar, en) {
+    try { if (window.AYL) return window.AYL(ar, en); } catch (e) {}
+    return (window.__ayLang === 'en' && en) ? en : ar;
   }
 
   function plainWhy(w) {
@@ -1722,7 +1729,7 @@
       showWaiting();
       window.AYData.vodById(pl0, q.id, function (url, it) {
         if (!url) {
-          showPlayErr('مفيش رابط تشغيل للعمل ده', 'البانل ما رجّعش عنوانًا للفيلم <bdi dir="ltr">' + String(q.id) + '</bdi>.');
+          showPlayErr(L('مفيش رابط تشغيل للعمل ده', 'No play link for this title'), L('البانل ما رجّعش عنوانًا للفيلم', 'The panel returned no address for title') + ' <bdi dir="ltr">' + String(q.id) + '</bdi>.');
           return;
         }
         q.src = url;
@@ -1731,7 +1738,7 @@
       });
     } else {
       /* no address and no id: say it instead of drawing a clock over the poster */
-      showPlayErr('مفيش رابط تشغيل للعمل ده', 'الصفحة وصلت بلا عنوان بث.');
+      showPlayErr(L('مفيش رابط تشغيل للعمل ده', 'No play link for this title'), L('الصفحة وصلت بلا عنوان بث.', 'The page opened without a stream address.'));
     }
   }
 

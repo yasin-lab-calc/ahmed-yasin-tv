@@ -295,13 +295,18 @@
   var ids = loadIds();
   /* الرسالة الساكنة كانت بتقول «جرّب من شاشة تانية» ومفيش فعل جوه الشاشة:
      بقى فيه إعادة محاولة حقيقية + سبب + رجوع للبث المباشر */
+  function L(ar, en) {
+    try { if (window.AYL) return window.AYL(ar, en); } catch (e) {}
+    return (window.__ayLang === 'en' && en) ? en : ar;
+  }
+
   function mvFail(err) {
-    var why = (err && /net|fetch|network/i.test(String(err.message || err))) ? 'النت مش واصل للسيرفر.'
-      : (pl && pl.type === 'm3u') ? 'القائمة دي مش راجعة قنوات.' : 'السيرفر مش بيرد دلوقتي.';
+    var why = (err && /net|fetch|network/i.test(String(err.message || err))) ? L('النت مش واصل للسيرفر.', 'The network cannot reach the server.')
+      : (pl && pl.type === 'm3u') ? L('القائمة دي مش راجعة قنوات.', 'This playlist returned no channels.') : L('السيرفر مش بيرد دلوقتي.', 'The server is not answering right now.');
     $('#mv-grid').innerHTML = '<div class="mv-hint" style="text-align:center">' +
-      '<p style="margin:0 0 10px">مش قادرين نجيب قنوات من البوابة دلوقتي. ' + why + '</p>' +
-      '<button type="button" class="load-retry" id="mv-retry">جرّب تاني</button>' +
-      '<button type="button" class="load-retry" id="mv-back" style="margin-inline-start:8px">رجوع للبث المباشر</button></div>';
+      '<p style="margin:0 0 10px">' + L('مش قادرين نجيب قنوات من البوابة دلوقتي.', 'We cannot get channels from the portal right now.') + ' ' + why + '</p>' +
+      '<button type="button" class="load-retry" id="mv-retry">' + L('جرّب تاني', 'Try again') + '</button>' +
+      '<button type="button" class="load-retry" id="mv-back" style="margin-inline-start:8px">' + L('رجوع للبث المباشر', 'Back to live TV') + '</button></div>';
     var r = $('#mv-retry'), b = $('#mv-back');
     if (r) r.onclick = function () { r.textContent = 'بنجرّب…'; r.disabled = true; mvLoad(); };
     if (b) b.onclick = function () { location.href = 'live.html'; };

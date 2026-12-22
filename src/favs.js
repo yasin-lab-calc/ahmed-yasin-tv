@@ -61,7 +61,7 @@
     if (!LOADED) {
       /* لسه بنجيب: مفيش عدّاد ولا «لا توجد» قبل ما نعرف */
       $('#fv-empty').hidden = true;
-      $('#fv-count').textContent = 'بنجيب المفضلة…';
+      $('#fv-count').textContent = (window.AYL && window.AYL('بنجيب المفضلة…')) || 'بنجيب المفضلة…';
       $('#fv-n-ch').textContent = '…';
       $('#fv-n-wk').textContent = '…';
       document.body.setAttribute('data-tab', TAB);
@@ -229,7 +229,7 @@
     var grid = $('#fv-grid');
     if (!grid) return;
     $('#fv-empty').hidden = true;
-    $('#fv-count').textContent = 'بنجيب المفضلة…';
+    $('#fv-count').textContent = (window.AYL && window.AYL('بنجيب المفضلة…')) || 'بنجيب المفضلة…';
     var h = '', i;
     for (i = 0; i < 6; i++) {
       h += '<article class="fv"><div class="fv-tile sk"></div>' +

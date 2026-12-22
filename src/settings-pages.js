@@ -234,8 +234,17 @@
   var def0 = PAGES[PAGE];
   if (!def0) { location.replace('settings.html'); return; }
 
-  $('#st-title').textContent = def0.title;
-  $('#st-sub').textContent = def0.sub;
+  $('#st-title').textContent = T(def0.title);
+  $('#st-sub').textContent = T(def0.sub);
+
+  /* الترجمة بمفتاح = النص العربي نفسه: لو المفتاح موجود بيرجع الإنجليزي،
+     ولو ناقص بيرجع العربي زي ما هو (مفيش نص فاضي ومفيش مفتاح بيتوه). */
+  function T(ar) {
+    var s0 = String(ar == null ? '' : ar);
+    if (!s0) return '';
+    try { if (window.AYL) return window.AYL(s0) || s0; } catch (e) {}
+    return s0;
+  }
 
   function rowHTML(r) {
     var h = '', i, key = r.k || '';
@@ -258,9 +267,9 @@
       (tag === 'button' ? ' type="button" data-act="' + (r.act || ('go:' + r.go)) + '"' : '') +
       (isSwitch ? ' data-k="' + key + '"' : '') + soon + '>' +
       '<span class="st-row-ic">' + svg(r.ic || IC.info) + '</span>' +
-      '<span class="st-row-txt"><span class="st-row-t">' + r.t +
-      (r.mark ? '<span class="st-soon">' + r.mark + '</span>' : (live ? '' : '<span class="st-soon">لسه مش جاهز</span>')) + '</span>' +
-      (r.s ? '<span class="st-row-s"' + (r.ver ? ' data-ver="1"' : '') + '>' + r.s + '</span>' : '') + '</span>';
+      '<span class="st-row-txt"><span class="st-row-t">' + T(r.t) +
+      (r.mark ? '<span class="st-soon">' + T(r.mark) + '</span>' : (live ? '' : '<span class="st-soon">' + T('لسه مش جاهز') + '</span>')) + '</span>' +
+      (r.s ? '<span class="st-row-s"' + (r.ver ? ' data-ver="1"' : '') + '>' + T(r.s) + '</span>' : '') + '</span>';
 
     if (isSwitch) {
       /* a switch that does nothing is drawn off, never armed */
@@ -272,7 +281,7 @@
       for (i = 0; i < r.opts.length; i++) {
         /* a control that does nothing shows nothing as chosen */
         h += '<button class="st-seg-b' + (live && String(r.opts[i].v) === cur ? ' is-on' : '') +
-          '" type="button" data-v="' + r.opts[i].v + '">' + r.opts[i].l + '</button>';
+          '" type="button" data-v="' + r.opts[i].v + '">' + T(r.opts[i].l) + '</button>';
       }
       h += '</span>';
     } else if (r.type === 'order') {
@@ -291,7 +300,7 @@
   fillOrder();
 
   /* the account line stays on every settings page, small, under the title */
-  if (pl && pl.user) $('#st-sub').textContent = def0.sub;
+  if (pl && pl.user) $('#st-sub').textContent = T(def0.sub);
 
   on($('#st-back'), 'click', function () {
     if (history.length > 1) history.back(); else location.href = 'settings.html';
@@ -398,7 +407,7 @@
     if (!v) return 'مش عارفين نجيب رقم الإصدار';
     /* رقم واحد للعميل: رقم البناء. النسخة (3.9.x) والاستامب التقني بيقعدوا
        في build.json للتقارير، مش على الشاشة */
-    if (v.b) return 'بناء ' + v.b;
+    if (v.b) return (window.__ayLang === 'en' ? 'Build ' : 'بناء ') + v.b;
     return 'مش عارفين نجيب رقم الإصدار';
   }
   function fillVer() {

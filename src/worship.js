@@ -92,17 +92,33 @@
   }
   function leftText(m) {
     var h = Math.floor(m / 60), mm = m % 60;
+    if (isEn()) {
+      var bits = [];
+      if (h > 0) bits.push(h + (h === 1 ? ' hour' : ' hours'));
+      bits.push(mm + (mm === 1 ? ' minute' : ' minutes'));
+      return bits.join(' and ');
+    }
     var parts = [];
     if (h > 0) parts.push(unit(h, 'ساعة', 'ساعتان', 'ساعات', 'ساعة'));
     parts.push(unit(mm, 'دقيقة', 'دقيقتان', 'دقائق', 'دقيقة'));
     return parts.join(' و');
   }
 
+  /* واجهة الصفحات الدينية تترجم، والمحتوى (أسماء السور والقرّاء والإذاعات
+     والمدن) بيفضل عربي. المفتاح هو النص العربي، ولو ناقص بيرجع العربي. */
+  function T(x) {
+    var s0 = String(x == null ? '' : x);
+    if (!s0) return '';
+    try { if (window.AYL) return window.AYL(s0) || s0; } catch (e) {}
+    return s0;
+  }
+  function isEn() { return window.__ayLang === 'en'; }
+
   function renderHub() {
     var nx = nextPrayer();
     $('#w-next-name').textContent = nx.p.t + (nx.tomorrow ? ' (بكرة)' : '');
     $('#w-next-time').textContent = arNum(nx.p.at) + ' ' + nx.p.ampm;
-    $('#w-next-left').textContent = 'باقي ' + leftText(nx.left);
+    $('#w-next-left').textContent = (isEn() ? '' : 'باقي ') + leftText(nx.left);
 
     var cards = [
       { t: 'القرآن الكريم', s: 'قراءة وتلاوة', go: 'w_quran', ic: '<path d="M5 5h6a2 2 0 0 1 2 2v12H5zM19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4z"/>' },
@@ -117,8 +133,8 @@
       var soon = cards[i].go === 'adhkar' || cards[i].go === 'dua' || cards[i].go === 'qibla';
       h += '<button class="w-card' + (soon ? ' is-soon' : '') + '" type="button" data-go="' + cards[i].go + '">' +
         '<span class="w-card-ic">' + ic(cards[i].ic, 20) + '</span>' +
-        '<span class="w-card-t">' + cards[i].t + (soon ? '<span class="w-soon">لسه مش جاهز</span>' : '') + '</span>' +
-        '<span class="w-card-s">' + cards[i].s + '</span></button>';
+        '<span class="w-card-t">' + T(cards[i].t) + (soon ? '<span class="w-soon">' + T('لسه مش جاهز') + '</span>' : '') + '</span>' +
+        '<span class="w-card-s">' + T(cards[i].s) + '</span></button>';
     }
     var extra = [
       { go: 'w_display', t: 'العرض', s: 'خط المصحف', ic: '<path d="M5 6h14M12 6v13M9 19h6"/>' },
@@ -148,7 +164,7 @@
         (isNext ? '<span class="w-pray-chip">الجاية</span>' : '') + '</div>';
     }
     $('#w-prays').innerHTML = h;
-    $('#w-left').textContent = 'باقي ' + leftText(nx.left) + ' على ' + nx.p.t;
+    $('#w-left').textContent = (isEn() ? leftText(nx.left) + ' until ' : 'باقي ' + leftText(nx.left) + ' على ') + T(nx.p.t);
     var chips = '', list = window.AYPrayer.cities, i2;
     for (i2 = 0; i2 < list.length; i2++) {
       chips += '<button class="w-chip' + (list[i2].k === city().k ? ' is-on' : '') +
@@ -238,8 +254,8 @@
     host.style.display = '';
     host.innerHTML = '<button class="w-resume" type="button" data-ayah="' + p.s + ':' + p.a + '">' +
       '<span class="w-resume-ic">' + ic('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/>', 17) + '</span>' +
-      '<span class="w-resume-txt"><span class="w-resume-t">كمّل من سورة ' + esc(p.name || '') + '</span>' +
-      '<span class="w-resume-s">آية ' + num(p.a) + ' · آخر ما قرأت</span></span>' +
+      '<span class="w-resume-txt"><span class="w-resume-t">' + (isEn() ? 'Continue from Surah ' : 'كمّل من سورة ') + esc(p.name || '') + '</span>' +
+      '<span class="w-resume-s">' + (isEn() ? 'Verse ' : 'آية ') + num(p.a) + (isEn() ? ' · last read' : ' · آخر ما قرأت') + '</span></span>' +
       '<span class="w-row-arrow">' + ic('<path d="M15 5l-7 7 7 7"/>', 14) + '</span></button>';
   }
 
@@ -252,11 +268,11 @@
       shown++;
       h += '<button class="w-row" type="button" data-sura="' + s.n + '">' +
         '<span class="w-num">' + num(s.n) + '</span>' +
-        '<span class="w-row-txt"><span class="w-row-t">سورة ' + s.t + '</span>' +
-        '<span class="w-row-s">' + s.a + ' · ' + num(s.v) + ' آية</span></span>' +
+        '<span class="w-row-txt"><span class="w-row-t">' + (isEn() ? 'Surah ' : 'سورة ') + s.t + '</span>' +
+        '<span class="w-row-s">' + (isEn() ? (s.a === 'مدنية' ? 'Medinan' : 'Meccan') : s.a) + ' · ' + num(s.v) + (isEn() ? ' verses' : ' آية') + '</span></span>' +
         '<span class="w-row-arrow">' + ic('<path d="M15 5l-7 7 7 7"/>', 14) + '</span></button>';
     }
-    if (!shown) h = term ? '' : '<p class="w-notice">لا توجد سورة بهذا الاسم أو الرقم.</p>';
+    if (!shown) h = term ? '' : '<p class="w-notice">' + T('لا توجد سورة بهذا الاسم أو الرقم.') + '</p>';
 
     /* البحث في نص الآيات: بيبدأ من ٣ حروف عشان كل حرفين هيرجّعوا مئات */
     var hits = 0, cap = 40;

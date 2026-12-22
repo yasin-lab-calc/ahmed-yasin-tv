@@ -14,7 +14,7 @@
   function paint() {
     var h = '', i;
     if (!pinOn()) {
-      note.innerHTML = 'مفيش كود مضبوط. اضبط «قفل بكلمة سر» الأول من الرقابة الأبوية، وبعدها اختار القنوات.';
+      note.innerHTML = (window.AYL && window.AYL('مفيش كود مضبوط. اضبط «قفل بكلمة سر» الأول من الرقابة الأبوية، وبعدها اختار القنوات.')) || 'مفيش كود مضبوط. اضبط «قفل بكلمة سر» الأول من الرقابة الأبوية، وبعدها اختار القنوات.';
       note.className = 'cl-note is-warn';
     } else {
       note.textContent = 'المقفول: ' + String(locked.length) + ' قناة';
@@ -26,7 +26,7 @@
         '<span class="cl-name">' + ch.name + '</span>' +
         '<span class="cl-sw"></span></button>';
     }
-    box.innerHTML = h || '<p class="cl-empty">مفيش قنوات.</p>';
+    box.innerHTML = h || ('<p class="cl-empty">' + ((window.AYL && window.AYL('مفيش قنوات.')) || 'مفيش قنوات.') + '</p>');
   }
 
   on(box, 'click', function (e) {

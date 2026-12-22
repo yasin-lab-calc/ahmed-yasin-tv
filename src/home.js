@@ -297,8 +297,15 @@
     b.setAttribute('data-href', url);
   }
 
+  /* حرف واحد مكان البوستر. في الإنجليزي بناخد أول حرف لاتيني لو الاسم فيه
+     حروف لاتينية؛ الاسم العربي اللي مالوش حرف لاتيني بيفضل بحرفه العربي
+     (مفيش ترجمة مخترعة لحرف). */
   function firstLetter(n) {
     n = String(n || '').replace(/^[^\u0621-\u064A\u0600-\u06FFA-Za-z0-9]+/, '');
+    if (window.__ayLang === 'en') {
+      var m = /[A-Za-z]/.exec(n);
+      if (m) return m[0].toUpperCase();
+    }
     return n.charAt(0).toUpperCase();
   }
 
@@ -326,7 +333,10 @@
     if (t) t.textContent = mid.name;
     var m = document.getElementById('hero-meta');
     if (m) {
-      var bits = [mid.genre || (mid.kind === 'series' ? 'مسلسل' : 'فيلم')];
+      var kindLbl = mid.kind === 'series' ? 'مسلسل' : 'فيلم';
+      var head = mid.genre ? String(mid.genre) : kindLbl;
+      if (window.AYL) head = window.AYL(head) || head;
+      var bits = [head];
       if (mid.year) bits.push(String(mid.year));
       /* التقييم بيتكتب بس لو البانل بعته فعلاً، مش «★ —» */
       if (mid.rating && String(mid.rating) !== '0') bits.push('★ ' + arNum(mid.rating));

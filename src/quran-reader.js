@@ -66,9 +66,14 @@
   }
 
   var typeAr = { Meccan: 'مكية', Medinan: 'مدنية' };
-  $('#q-title').textContent = 'سورة ' + surah.name;
-  $('#q-sub').textContent = (typeAr[surah.type] || '') + ' · ' + num(surah.ayahs_count) +
-    ' آية · الجزء ' + num(surah.juz_from) + ' · صفحة ' + num(surah.page_from);
+  /* الواجهة تترجم، واسم السورة والنص بيفضلوا عربي */
+  var EN = window.__ayLang === 'en';
+  $('#q-title').textContent = (EN ? 'Surah ' : 'سورة ') + surah.name;
+  $('#q-sub').textContent = EN
+    ? ((surah.type === 'Medinan' ? 'Medinan' : 'Meccan') + ' · ' + num(surah.ayahs_count) + ' verses · Juz ' +
+       num(surah.juz_from) + ' · page ' + num(surah.page_from))
+    : ((typeAr[surah.type] || '') + ' · ' + num(surah.ayahs_count) +
+       ' آية · الجزء ' + num(surah.juz_from) + ' · صفحة ' + num(surah.page_from));
 
   /* Tanzil writes the basmala inside the first ayah of every surah but the
      ninth, and the flag says when to draw it as a header instead: drawing it
@@ -107,7 +112,7 @@
   on(prev, 'click', function () { location.href = 'quran.html?n=' + (n - 1); });
   on(next, 'click', function () { location.href = 'quran.html?n=' + (n + 1); });
   prev.textContent = n > 1 ? 'السورة السابقة: ' + Q.surahs[n - 2].name : '';
-  next.textContent = n < Q.surahs.length ? 'السورة التالية: ' + Q.surahs[n].name : '';
+  next.textContent = n < Q.surahs.length ? ((window.__ayLang === 'en' ? 'Next surah: ' : 'السورة التالية: ') + Q.surahs[n].name) : '';
 
   /* وصل من البحث أو من «كمّل من»: ننزل على الآية نفسها ونعلّمها شوية */
   var jump = Number(param('a')) || 0;

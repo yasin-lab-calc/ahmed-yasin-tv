@@ -73,7 +73,10 @@
   function tickClock() {
     var d = new Date();
     var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-    $('#g-date').textContent = DAYS[d.getDay()] + ' ' + arNum(d.getDate()) + ' ' + MONTHS[d.getMonth()];
+    /* التاريخ واجهة: إنجليزي في الإنجليزي، وعربي في العربي */
+    $('#g-date').textContent = (window.__ayLang === 'en')
+      ? d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+      : DAYS[d.getDay()] + ' ' + arNum(d.getDate()) + ' ' + MONTHS[d.getMonth()];
     $('#g-time').textContent = window.AYShell && window.AYShell.clock12
       ? window.AYShell.clock12(d, true)
       : arNum(p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()));
