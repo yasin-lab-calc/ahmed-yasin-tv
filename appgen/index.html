@@ -726,7 +726,7 @@ function buildAppHtml(cfg) {
     + '<div class="shprice" id="shprice"></div><p class="shdesc" id="shdesc"></p>'
     + '<a class="btn wa" id="shwa">اطلب على واتساب</a>'
     + '<button class="btn ghost" id="shclose">إغلاق</button></div></div>'
-    + '<script>\nvar CFG=' + json + ';\nvar CREDIT=' + JSON.stringify(CREDIT) + ';\nvar ICONS=' + JSON.stringify(APP_ICONS) + ';\n' + appRuntime() + '\n<\/script>\n</body>\n</html>';
+    + '<script>\nvar CFG=' + json + ';\nvar CREDIT=' + JSON.stringify(creditFor(cfg)) + ';\nvar ICONS=' + JSON.stringify(APP_ICONS) + ';\n' + appRuntime() + '\n<\/script>\n</body>\n</html>';
 }
 
 function fingerprint(cfg) {
@@ -964,7 +964,7 @@ function buildCalcHtml(cfg) {
     + '<button class="tab on" data-view="home"><span class="ico">' + iconSvg('star', 20) + '</span><span>الحاسبات</span></button>'
     + '<button class="tab" data-view="about"><span class="ico">' + iconSvg('info', 20) + '</span><span>عن التطبيق</span></button>'
     + '</nav>'
-    + '<script>\nvar CFG=' + json + ';\nvar CREDIT=' + JSON.stringify(CREDIT) + ';\nvar ICONS=' + JSON.stringify(APP_ICONS) + ';\n'
+    + '<script>\nvar CFG=' + json + ';\nvar CREDIT=' + JSON.stringify(creditFor(cfg)) + ';\nvar ICONS=' + JSON.stringify(APP_ICONS) + ';\n'
     + calcRuntime() + '\n<\/script>\n</body>\n</html>';
 }
 
