@@ -93,13 +93,79 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 
 
 <div class="chips">
-  <a href="#avail">النسخ المتاحة</a><a href="#which">بأنهي ملف؟</a><a href="#knowos">نظام شاشتي</a><a href="#samsung">سامسونج</a><a href="#android">أندرويد (تلفزيون)</a><a href="#touch">موبايل وتابلت</a><a href="#iphone">آيفون</a><a href="#windows">ويندوز</a><a href="#lg">LG</a><a href="#other">شاشات تانية</a><a href="#trouble">مشاكل التثبيت</a>
+  <a href="#avail">النسخ المتاحة</a><a href="#devtable">بأنهي ملف؟</a><a href="#knowos">نظام شاشتي</a><a href="#samsung">سامسونج</a><a href="#android">أندرويد (تلفزيون)</a><a href="#touch">موبايل وتابلت</a><a href="#iphone">آيفون</a><a href="#windows">ويندوز</a><a href="#lg">LG</a><a href="#other">شاشات تانية</a>
 </div>
 <div class="card" id="about">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></span>إيه هو التطبيق؟</div>
   <div class="sub2">ياسين بلاي مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. اختار جهازك من تحت وامشي على الخطوات.</div>
   <div class="note">بيانات الاشتراك بتتحفظ على جهازك بس، ومش بتتبعت لأي حد غير سيرفر الاشتراك بتاعك.</div>
 </div>
+
+<style>
+/* ===== الجزء أ: كارت الحقيقة ===== */
+#truth .big{font-size:13px;font-weight:900;color:#eaf1ff;margin:2px 0 8px}
+#truth .split{display:grid;gap:8px;margin-top:10px}
+#truth .half{background:#0d2136;border:1px solid #1f4a5e;border-radius:14px;padding:10px 12px}
+#truth .half .h{font-size:12.5px;font-weight:900;color:#8ff0e0;margin-bottom:4px}
+#truth .half p{margin:0 0 6px;font-size:12px;font-weight:800;color:#bcd0ee;line-height:1.85}
+#truth .half p:last-child{margin-bottom:0}
+#truth .half b{color:#fff}
+#truth .src{font-size:11px;font-weight:800;color:#7f93b5;margin-top:8px;line-height:1.7}
+#truth .src a{color:#8ff0e0;text-decoration:underline}
+#truth .plain{background:#0e2a25;border:1px solid #1e6b5c;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:12.5px;font-weight:800;color:#bff3e6}
+
+/* ===== الجزء ب: جدول الأجهزة ===== */
+#devtable .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;font-weight:900;color:#9fb2d4}
+#devtable .legend span{display:inline-flex;align-items:center;gap:5px}
+#devtable .grid{margin:10px 0 0;border:1px solid #22304f;border-radius:14px;overflow:hidden}
+#devtable .grow{display:grid;grid-template-columns:1.35fr .55fr 1.35fr .8fr;gap:8px;padding:8px 10px;border-top:1px solid #1b2740;align-items:center}
+#devtable .grow:first-child{border-top:0;background:#0b1a2c}
+#devtable .grow.h{font-size:10.5px;font-weight:900;color:#8fa7c9;letter-spacing:.2px}
+#devtable .c{font-size:11.5px;font-weight:800;color:#dce7fb;line-height:1.6}
+#devtable .c.mono{direction:ltr;text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;color:#bfe9ff}
+#devtable .ok{color:#8ff0e0}
+#devtable .wait{color:#ffcf70}
+#devtable .no{color:#9fb2d4}
+@media (max-width:560px){
+  #devtable .grow{grid-template-columns:1fr .9fr;grid-template-areas:"d s" "f s" "m m";gap:4px 8px}
+  #devtable .grow.h{display:none}
+  #devtable .c.d{grid-area:d;font-weight:900}
+  #devtable .c.f{grid-area:f;color:#bfe9ff}
+  #devtable .c.s{grid-area:s;justify-self:start;text-align:center;font-size:10.5px;padding:3px 7px;border-radius:8px;background:#ffffff10}
+  #devtable .c.m{grid-area:m;color:#9fb2d4;font-size:11px}
+}
+
+/* ===== الجزء ج: كروت المنصات ===== */
+#android ol.steps, #touch ol.steps, #iphone ol.steps, #windows ol.steps{margin-top:8px}
+</style>
+
+<div class="card" id="truth">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></span>قبل أي خطوة: إحنا بنثبّت إزاي، وإيه حدود الطريقة</div>
+  <div class="big">التطبيق مش في متجر سامسونج ولا متجر LG، فالتثبيت على الشاشات دي تثبيت يدوي من برّه المتجر، وبيعتمد على «وضع المطوّر».</div>
+  <div class="sub2">على سامسونج: وضع المطوّر + شهادة تثبيت، وده نفس المسار اللي صفحة مطوّري سامسونج بتشرحه لاختبار تطبيق على شاشة حقيقية. على LG: تطبيق Developer Mode الرسمي من LG، ومحتاج حساب LG Developer مجاني. الأندرويد (تلفزيون أو موبايل) وآيفون والويندوز مالهمش علاقة بوضع المطوّر.</div>
+
+  <div class="split">
+    <div class="half">
+      <div class="h">LG: وضع المطوّر بيقفل، والتطبيق بيتشال</div>
+      <p>صفحة مطوّري LG بتقول إن وضع المطوّر بيتقفل في حالتين: بعد ما الشاشة تعمل ريستارت <b>١٠ مرات</b> وهي مش متوصّلة بشبكة، أو لما وقت الجلسة يخلص ويعمل ريستارت.</p>
+      <p>ولما يتقفل: <b>التطبيقات اللي كنت مثبّتها في وضع المطوّر بتتشال</b>، وبترجع لشاشة تسجيل الدخول. يعني لو التطبيق اختفى من شاشتك، السبب غالبًا إن وضع المطوّر قفل، والحل تعيد التثبيت بنفس الخطوات وتدوس <b>Extend</b> قبل ما الجلسة تخلص.</p>
+    </div>
+    <div class="half">
+      <div class="h">سامسونج: نفس الفكرة، بس مش موثّقة رسميًا</div>
+      <p>صفحة مطوّري سامسونج اللي قريتها مابتقولش إيه اللي بيحصل للتطبيق لما وضع المطوّر يتقفل. أدلة مجتمع المطوّرين بتقول إن الشاشة <b>بتشيل التطبيقات المثبّتة من برّه لما وضع المطوّر يتقفل</b>، وإن تحديث سوفتوير ساعات بيعمل كده.</p>
+      <p>العملي: سيب وضع المطوّر شغّال، ولو التطبيق اختفى بعد تحديث أو ريستارت، أعِد التثبيت بنفس الخطوات. مفيش هنا تحديث تلقائي مضمون زي المتجر.</p>
+    </div>
+  </div>
+
+  <div class="plain">يعني باختصار: ده مسار <b>تجربة وتثبيت يدوي</b>، مش مسار متجر. مفيش وعد إن التطبيق يفضل على الشاشة بعد ريستارت مصنع أو تحديث نظام أو قفل وضع المطوّر، وده مش عيب في التطبيق، ده نظام الشاشة نفسه. النسخة الويب مش متأثرة بأي حاجة من دي.</div>
+
+  <div class="src">المصادر: وضع المطوّر في LG <a href="https://webostv.developer.lge.com/develop/getting-started/developer-mode-app" target="_blank" rel="noopener">webostv.developer.lge.com</a> · مسار الاختبار على شاشة سامسونج <a href="https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html" target="_blank" rel="noopener">developer.samsung.com</a> · ملاحظة اختفاء التطبيق على سامسونج من دليل مجتمعي <a href="https://github.com/AscendedStarr/samsung-tv-iptv-guide/blob/main/docs/11-troubleshooting.md" target="_blank" rel="noopener">github.com/AscendedStarr/samsung-tv-iptv-guide</a></div>
+</div>
+
+
+<!-- ============================================================
+     الجزء ب ، يتحط مكان كارت id="which" بالكامل
+     ============================================================ -->
 
 <div class="card" id="avail">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>النسخ المتاحة دلوقتي<span class="tag" id="vertag">—</span></div>
@@ -115,19 +181,48 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   <div class="note"><b>ملاحظة:</b> ملفات التثبيت: ويندوز، وأندرويد وسامسونج و LG — وكل ملف مكتوب جنبه إصداره، والنسخة الويب أحدث منها.</div>
 </div>
 
-<div class="card" id="which">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>شاشتك تشتغل بأنهي ملف؟</div>
-  <div class="sub2">بص على النوع بتاع جهازك، وخد الملف اللي قصاده.</div>
-  <div class="tbl">
-    <div class="tr"><span class="d">سامسونج (Tizen)</span><span class="f">WGT</span></div>
-    <div class="tr"><span class="d">LG بنظام webOS (٢٠١٦ وطالع)</span><span class="f">IPK</span></div>
-    <div class="tr"><span class="d">أندرويد TV / جوجل TV / Fire TV / رسيفر أندرويد</span><span class="f">APK</span></div>
-    <div class="tr"><span class="d">آيفون وآيباد</span><span class="f no">من Safari: إضافة إلى الشاشة الرئيسية</span></div>
-    <div class="tr"><span class="d">موبايل وتابلت أندرويد</span><span class="f">APK</span></div>
-    <div class="tr"><span class="d">أي حاجة تانية (Roku، أو نظام زي شاشات توشيبا القديمة)</span><span class="f no">النسخة الويب</span></div>
+<div class="card" id="devtable">
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>جهازك ياخد أنهي ملف وأنهي طريقة</div>
+  <div class="sub2">دور على جهازك في الجدول، وخد الملف والطريقة اللي قصاده. «مجرّب» معناها إن الطريقة نفسها اشتغلت على الجهاز ده قبل كده، مش إن كل إصدار جديد متجرّب عليه.</div>
+
+  <div class="grid">
+    <div class="grow h"><div class="c">الجهاز (الموديل والسنة)</div><div class="c">الملف</div><div class="c">الطريقة</div><div class="c">الحالة</div></div>
+
+    <div class="grow"><div class="c d">سامسونج Tizen، موديل ٢٠٢٠ (AU7000)</div><div class="c f mono">WGT</div><div class="c">وضع المطوّر + Apps2Samsung (مصدر أو ملف)</div><div class="c s ok">مجرّب</div></div>
+
+    <div class="grow"><div class="c d">سامسونج Tizen، ٢٠١٨ – ٢٠١٩</div><div class="c f mono">WGT</div><div class="c">نفس الطريقة</div><div class="c s wait">محتاج تجربة</div></div>
+
+    <div class="grow"><div class="c d">سامسونج Tizen، ٢٠١٥ – ٢٠١٧</div><div class="c f mono">WGT</div><div class="c">نفس الطريقة. الملف مكتوب عليه Tizen 2.3 كحد أدنى</div><div class="c s wait">محتاج تجربة</div></div>
+
+    <div class="grow"><div class="c d">سامسونج أقدم من كده، أو مش Tizen</div><div class="c f mono">مفيش ملف</div><div class="c">النسخة الويب من متصفح الشاشة، أو رسيفر أندرويد</div><div class="c s no">مفيش ملف</div></div>
+
+    <div class="grow"><div class="c d">LG webOS ٢٠١٦ وطالع (مثال 43LM6370PVA، webOS 4)</div><div class="c f mono">IPK</div><div class="c">Developer Mode من LG + webOS Dev Manager أو CLI</div><div class="c s wait">محتاج تجربة على شاشة حقيقية</div></div>
+
+    <div class="grow"><div class="c d">LG NetCast أو webOS ١ – ٢</div><div class="c f mono">مفيش ملف</div><div class="c">النسخة الويب من متصفح الشاشة</div><div class="c s no">مفيش ملف</div></div>
+
+    <div class="grow"><div class="c d">أندرويد TV / جوجل TV / Fire TV / رسيفر أندرويد (زي Orca)</div><div class="c f mono">APK</div><div class="c">تطبيق Downloader + لينك الـAPK</div><div class="c s ok">مجرّب على أندرويد ٧ · الأقدم محتاج تجربة</div></div>
+
+    <div class="grow"><div class="c d">موبايل وتابلت أندرويد</div><div class="c f mono">APK</div><div class="c">تثبيت عادي للملف</div><div class="c s ok">مجرّب على أندرويد ١٣ · الأقدم محتاج تجربة</div></div>
+
+    <div class="grow"><div class="c d">آيفون وآيباد</div><div class="c f mono">ويب</div><div class="c">سفاري + إضافة إلى الشاشة الرئيسية</div><div class="c s ok">مجرّب</div></div>
+
+    <div class="grow"><div class="c d">ويندوز ١٠ / ١١</div><div class="c f mono">EXE</div><div class="c">مثبّت عادي</div><div class="c s wait">محتاج تجربة</div></div>
+
+    <div class="grow"><div class="c d">ويندوز ٧ / ٨ / ٨.١</div><div class="c f mono">EXE</div><div class="c">مثبّت عادي</div><div class="c s wait">محتاج تجربة</div></div>
+
+    <div class="grow"><div class="c d">Roku، أو شاشة توشيبا اللي بـ Roku، أو أي نظام تاني</div><div class="c f mono">مفيش ملف</div><div class="c">النسخة الويب، أو رسيفر أندرويد أو كروم كاست</div><div class="c s no">مفيش ملف</div></div>
   </div>
-  <div class="note">النسخة الويب شغالة على أي جهاز فيه متصفح. ملفات التثبيت المتاحة: ويندوز، وأندرويد والتلفزيون، وكل ملف مكتوب جنبه إصداره.</div>
+
+  <div class="legend"><span>✔ مجرّب</span><span>⏳ محتاج تجربة</span><span>✖ مفيش ملف</span></div>
+
+  <div class="note"><b>المنطقة:</b> مفيش اختلاف معروف بين المناطق في الملفات ولا في الطرق. اللي بيفرق فعليًا: <b>لغة الشاشة</b> (التلفزيون العربي ساعات بيعرض خانة الـIP معكوسة، وفيه حل جاهز في Apps2Samsung)، وحساب Samsung أو LG لو احتجناه في خطوة التوقيع. الأندرويد وآيفون والويندوز مالهمش علاقة بأي منطقة.</div>
+  <div class="note"><b>مش لاقي موديلك؟</b> ابعت موديل الشاشة (الاستيكر اللي وراها) وأنا أقولك تاخد إيه، وهل محتاج تجربة ولا لأ.</div>
 </div>
+
+
+<!-- ============================================================
+     الجزء ج ، كروت المنصات: تتحط بعد كارت سامسونج وقبل كارت id="lg"
+     ============================================================ -->
 
 <div class="card" id="knowos">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></span>إزاي أعرف نظام شاشتي؟</div>
@@ -236,66 +331,65 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
 </div>
 
 <div class="card" id="android">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>أندرويد: تلفزيون أو ريسيفر<span class="tag">APK</span></div>
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>أندرويد: تلفزيون أو رسيفر<span class="tag">APK</span></div>
+  <div class="sub2">لأجهزة أندرويد اللي بتتحكم فيها بالريموت: أندرويد TV، جوجل TV، Fire TV، رسيفر أو بوكس. التثبيت من الجهاز نفسه، من غير موبايل ولا كمبيوتر، ونحو دقيقتين.</div>
   <ol class="steps">
-    <li>الملف ده لأجهزة أندرويد اللي بتتحكم فيها بالريموت: تلفزيون أندرويد أو ريسيفر أو بوكس.</li>
-    <li>نزّل تطبيق <b>Downloader</b> من متجر التطبيقات، افتحه، واكتب رابط الـ APK (الزرار اللي تحت بينسخه) في خانة العنوان، واختار Install.</li>
-    <li>لو ظهر «التثبيت محظور»: اختار «الإعدادات» ← «السماح من هذا المصدر» ← ارجع وثبّت.</li>
-    <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
+    <li>نزّل تطبيق <b>Downloader</b> من متجر التطبيقات على الشاشة (على Fire TV من متجر أمازون).</li>
+    <li>افتح Downloader، واكتب في خانة العنوان اللينك اللي الزرار اللي تحت بينسخه، واضغط <b>Go</b>، وبعدها <b>Install</b>.</li>
+    <li>لو ظهر «التثبيت محظور»: <b>Settings</b> ← فعّل <b>Downloader</b> ← ارجع. وعلى <b>Fire TV</b>: الإعدادات ← <b>My Fire TV</b> ← <b>Developer Options</b> ← <b>Install Unknown Apps</b> ← فعّل Downloader.</li>
+    <li>بعد ما يخلص، Downloader ممكن يعرض تحذف الملف اللي نزّلته، امسحه عادي والتطبيق بيفضل مثبّت.</li>
+    <li>افتح التطبيق واكتب بيانات اشتراكك، أو امسح كود QR من موبايلك.</li>
   </ol>
-  <div class="urlbox" id="apkurl" data-asset="apk">https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v٢.٠.٠/A.Yasin-TV-٢.٠.٠.apk</div>
+  <div class="urlbox" id="apkurl">https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk</div>
   <div class="row">
-    <a class="btn" data-asset="apk" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق لأندرويد TV (ملف APK)<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.٠.٠</span></a>
-    <button class="btn ghost" id="copy2"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ الرابط</button>
+    <a class="btn" data-asset="apk" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل APK لأندرويد TV<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap"></span></a>
+    <button class="btn ghost" id="copy2"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ اللينك</button>
   </div>
-  <div class="note"><b>مهم:</b> لو هتستخدم مشغّل خارجي، لازم تثبّت تطبيق <b>VLC</b> على الجهاز من متجر التطبيقات.</div>
-  <div class="note">تطبيق Downloader مش موجود على شاشات سامسونج (تيزن)، فاستخدم قسم سامسونج فوق.</div>
-  <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
+  <div class="note"><b>اللينك ده دايمًا بيجيب آخر إصدار.</b> لو عندك كود Downloader قديم من قبل كده، استخدم اللينك ده بدله عشان يوصلك آخر نسخة.</div>
+  <div class="note"><b>رسيفر أندرويد قديم (زي Orca):</b> لو القنوات المباشرة فتحت على مشغّل خارجي، لازم يكون <b>VLC</b> مثبّت على الجهاز من المتجر.</div>
 </div>
 
 <div class="card" id="touch">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>موبايل وتابلت (أندرويد)<span class="tag">APK</span></div>
-  <div class="sub2">نسخة مخصوصة للموبايل والتابلت. أو استخدم النسخة الويب من المتصفح لو مش عايز تنزّل حاجة.</div>
+  <div class="sub2">نفس ملف الأندرويد، بس بيتثبّت عادي من الموبايل. لو مش عايز تنزّل حاجة، النسخة الويب شغالة على المتصفح.</div>
   <ol class="steps">
-    <li>نزّل ملف التطبيق من الزرار اللي تحت، والإصدار مكتوب جنبه.</li>
+    <li>نزّل الملف من الزرار اللي تحت.</li>
     <li>افتح الملف، ولو ظهر «التثبيت محظور» اختار «السماح بالتثبيت من هذا المصدر».</li>
-    <li>دوس تثبيت.</li>
+    <li>دوس تثبيت، وبعدها افتح التطبيق واكتب بيانات اشتراكك.</li>
   </ol>
-  
   <div class="row">
-    <a class="btn" data-asset="touch" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق للموبايل والتابلت (ملف APK)<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.٠.٠</span></a>
-    <a class="btn ghost" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>نسخة الويب</a>
+    <a class="btn" data-asset="touch" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق للموبايل والتابلت<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap"></span></a>
   </div>
   <div class="note">لو عندك التطبيق قبل كده، هيتحدّث فوق القديم من غير ما تمسحه.</div>
 </div>
 
 <div class="card" id="iphone">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>آيفون وآيباد<span class="tag b">متصفح</span></div>
-  <div class="sub2">مفيش حاجة تتنزّل. بتفتح رابط التطبيق في المتصفح وبس.</div>
+  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>آيفون وآيباد<span class="tag g">متصفح</span></div>
+  <div class="sub2">مفيش حاجة تتنزّل. بتفتح رابط التطبيق في سفاري وبس.</div>
   <ol class="steps">
-    <li>افتح الرابط ده في متصفح سفاري.</li>
-    <li>اختياري: دوس على زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».</li>
-    <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
+    <li>افتح اللينك ده في <b>سفاري</b>.</li>
+    <li>اختياري: زرار المشاركة ← <b>«إضافة إلى الشاشة الرئيسية»</b> ← «إضافة».</li>
+    <li>افتح التطبيق واكتب بيانات اشتراكك.</li>
   </ol>
   <div class="urlbox" id="appurl">https://yasin-lab-calc.github.io/ahmed-yasin-tv/</div>
   <div class="row">
-    <a class="btn" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>افتح التطبيق</a>
-    <button class="btn ghost" id="copy1"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ الرابط</button>
+    <a class="btn" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/" target="_blank" rel="noopener">افتح التطبيق</a>
+    <button class="btn ghost" id="copy1"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ اللينك</button>
   </div>
 </div>
 
 <div class="card" id="windows">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>ويندوز<span class="tag">EXE</span></div>
-  <div class="sub2">ملفين: اختار اللي بيطابق نسخة الويندوز عندك. بيتثبّت كبرنامج عادي، تقدر تثبّته في شريط المهام وتفتحه زي أي تطبيق.</div>
+  <div class="sub2">ملفين: اختار اللي بيطابق نسخة الويندوز عندك. بيتثبّت كبرنامج عادي، وتقدر تثبّته في شريط المهام وتفتحه زي أي تطبيق.</div>
+  <div class="note"><b>مش عارف نسختك؟</b> دوس <b>Windows + R</b>، اكتب <b>winver</b>، واضغط Enter.</div>
   <ol class="steps">
-    <li>مش عارف نسختك؟ دوس Windows + R، اكتب <b>winver</b> واضغط Enter.</li>
     <li>ويندوز ٧ / ٨ / ٨.١: نزّل الملف الأول. ويندوز ١٠ / ١١: نزّل الملف التاني.</li>
-    <li>افتح الملف اللي نزل واتبع خطوات التثبيت. لو ظهرت شاشة تحذير من ويندوز، اختار «مزيد من المعلومات» ← «تشغيل على أي حال».</li>
-    <li>افتح ياسين بلاي من قائمة ابدأ، واكتب بيانات الاشتراك بتاعتك.</li>
+    <li>افتح الملف اللي نزل واتبع خطوات التثبيت. لو ظهرت شاشة تحذير من ويندوز، اختار <b>«مزيد من المعلومات»</b> ← <b>«تشغيل على أي حال»</b>.</li>
+    <li>افتح ياسين بلاي من قائمة ابدأ، واكتب بيانات اشتراكك.</li>
   </ol>
   <div class="row">
-    <a class="btn" data-asset="win7" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.6/A.Yasin-TV-Setup-Windows7-8.exe" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل لويندوز ٧ / ٨ / ٨.١<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.٠.٠</span></a>
-    <a class="btn" data-asset="win10" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.6/A.Yasin-TV-Setup-Windows10-11.exe" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل لويندوز ١٠ / ١١<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.٠.٠</span></a>
+    <a class="btn" data-asset="win7" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل لويندوز ٧ / ٨ / ٨.١<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap"></span></a>
+    <a class="btn" data-asset="win10" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل لويندوز ١٠ / ١١<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap"></span></a>
   </div>
 </div>
 
