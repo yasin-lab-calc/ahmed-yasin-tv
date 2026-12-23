@@ -2223,6 +2223,53 @@
     while (wrap.firstChild) document.body.appendChild(wrap.firstChild);
   }
 
+  /* سهم رجوع موحّد للشاشات اللي مفيهاش واحد في الـHTML */
+  function ensureBack(key) {
+    if (!document.body) return;
+    /* بس الشاشات اللي معندهاش سهم أصلًا (الإعدادات وصفحاتها والمزيد):
+       الشاشات التانية بترسم سهمها بنفسها بعد التحميل، فلو زوّدنا هنا
+       بيبقى عندها سهمين. */
+    /* الشاشات دي بترسم سهمها بنفسها بعد التحميل — لو زوّدنا هنا يبقى سهمين */
+    var SELF = { 'live.html': 1, 'films.html': 1, 'series.html': 1, 'search.html': 1, 'detail.html': 1,
+      'favs.html': 1, 'guide.html': 1, 'film.html': 1, 'home.html': 1, 'index.html': 1,
+      'player.html': 1, 'splash.html': 1, 'lock.html': 1, 'chanlock.html': 1 };
+    var fname = String(location.pathname).split('/').pop() || 'index.html';
+    if (SELF[fname]) return;
+    /* لازم سهم ظاهر فعلًا: عنصر مخفي في الدراور مش رجوع */
+    var cands = ['.w-back', '#pg-back', '.ay-back', '#fm-back'], vis = false, ci, ce, cr;
+    for (ci = 0; ci < cands.length; ci++) {
+      ce = document.querySelector(cands[ci]);
+      if (!ce) continue;
+      cr = ce.getBoundingClientRect();
+      if (cr.width > 0 && cr.height > 0) { vis = true; break; }
+    }
+    if (vis) return;
+    var head = document.querySelector('header.top,#topbar,.top');
+    if (!head) return;
+    if (head.querySelector('#top-back')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'top-back';
+    b.className = 'top-back';
+    b.setAttribute('aria-label', window.__ayLang === 'en' ? 'Back' : 'رجوع');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+    b.addEventListener('click', function () {
+      if (history.length > 1) history.back();
+      else location.href = 'settings.html';
+    }, false);
+    head.appendChild(b);
+    head.classList.add('has-top-back');
+    /* تعديل main على ١١٥: سهم الشمال هو الرجوع الوحيد. البِل القديم اللي
+       جوّه الهيدر الداخلي (الإعدادات وصفحاتها: .st-back) بيتشال من العرض
+       بدل ما يبقى فيه زرارين رجوع. الهاندلر بتاعه بيفضل مربوط ومش بيتنده. */
+    var olds = document.querySelectorAll('.st-back, .w-back, #pg-back'), oi;
+    for (oi = 0; oi < olds.length; oi++) {
+      olds[oi].style.display = 'none';
+      olds[oi].setAttribute('aria-hidden', 'true');
+    }
+  }
+
   function saveCounts(live, vod, series) {
     var c = {};
     try { c = JSON.parse(localStorage.getItem('aytv.counts.v1')) || {}; } catch (e) { c = {}; }
@@ -2378,6 +2425,9 @@
   g.AYShell = {
     init: function (key) {
       active = key || 'home';
+      /* بند ١١٥ (قرار main): كل شاشة داخلية ليها سهم رجوع على الشمال. الشاشات
+         اللي مفيهاش سهم في الـHTML (الإعدادات وصفحاتها والمزيد) بتاخده هنا. */
+      try { ensureBack(key); } catch (e) {}
       applyAllSettings();
       detectDevice();
       keysInit();
