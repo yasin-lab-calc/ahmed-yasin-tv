@@ -326,18 +326,19 @@ body.tv .dw-prof:focus .dw-prof-av { border-color: var(--accent); box-shadow: 0 
   background: var(--card-2); border: 1px solid var(--line-2);
   color: var(--fg); font-size: 18px; line-height: 1;
 }
-.sh-title { font-size: 15px; font-weight: 700; margin: 0; }
+.sh-title { font-size: 13.5px; font-weight: 700; margin: 0; flex: 1 1 auto; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sh-dot, .sh-n { color: var(--meta); font-weight: 600; }
 .sh-search {
   width: 100%; height: 42px; border-radius: 12px; padding: 0 12px;
   background: var(--card-2); border: 1px solid var(--line-2);
   color: var(--fg); font-size: 13px; margin-bottom: 10px;
 }
-.sh-state { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.sh-pill { font-size: 10.5px; color: var(--accent); border: 1px solid var(--accent); border-radius: 20px; padding: 2px 9px; }
-.sh-from { font-size: 12.5px; color: var(--meta); }
+.sh-state { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 12px; }
+.sh-pill { font-size: 10.5px; color: var(--accent); border: 1px solid var(--accent); border-radius: 20px; padding: 3px 9px; flex: 0 0 auto; }
+.sh-from { font-size: 12.5px; color: var(--meta); line-height: 1.6; min-width: 0; }
 .sh-from b { color: var(--fg); }
-.sh-note { font-size: 11.5px; color: var(--meta); margin: 0 0 10px; }
+.sh-note { font-size: 11.5px; color: var(--meta); margin: 0 0 12px; line-height: 1.6; }
 .sh-rows { display: flex; flex-direction: column; gap: 8px; }
 .sh-row {
   display: flex; align-items: center; gap: 10px;
@@ -348,7 +349,7 @@ body.tv .dw-prof:focus .dw-prof-av { border-color: var(--accent); box-shadow: 0 
 .sh-ic { color: var(--accent); display: grid; place-items: center; }
 .sh-txt { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
 .sh-name { font-size: 13.5px; font-weight: 700; }
-.sh-badge { font-size: 10px; font-weight: 600; color: var(--bg); background: var(--accent-2); border-radius: 20px; padding: 1px 7px; margin-inline-start: 5px; }
+.sh-badge { font-size: 10px; font-weight: 600; color: #06210f; background: #35d07f; border-radius: 20px; padding: 1px 7px; margin-inline-start: 5px; }
 .sh-url { font-size: 11px; color: var(--meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sh-meta { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sh-range { font-size: 11px; color: var(--dim); white-space: normal; line-height: 1.5; margin-top: 3px; }
@@ -406,7 +407,7 @@ body.tv .dw-prof:focus .dw-prof-av { border-color: var(--accent); box-shadow: 0 
 
 /* the playlist name on the bar, and the days left in the list */
 .pl-name { font-size: 12.5px; font-weight: 600; color: var(--fg); max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sh-badge { display: block; margin-top: 2px; }
+.sh-badge { display: inline-block; width: fit-content; margin-top: 3px; }
 .sh-days { display: block; font-size: 11px; color: var(--accent-2, var(--accent)); margin-top: 2px; }
 
 /* the two quiet rows under the five big buttons */

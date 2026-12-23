@@ -1467,7 +1467,8 @@
     var sec = document.createElement('section');
     sec.className = 'row';
     sec.id = 'home-hint';
-    sec.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name">قائمتك قنوات بس</span></h3></div>' +
+    var hintTitle = isM3U ? 'قائمتك قنوات بس' : 'مفيش محتوى كفاية لسه';
+    sec.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name">' + hintTitle + '</span></h3></div>' +
       '<div class="row-track" style="display:block;padding:14px;border-radius:16px;background:rgba(255,255,255,.05)">' +
       '<p style="margin:0 0 10px;font:600 13px/1.7 system-ui,Tahoma,sans-serif">' + hintMsg + '</p>' +
       '<button type="button" class="load-retry" id="home-hint-btn">إضافة قائمة</button></div></section>';

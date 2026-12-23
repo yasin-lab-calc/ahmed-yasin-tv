@@ -125,6 +125,15 @@
     "مباشر": "Live",
     "أفلام": "Movies",
     "مسلسلات": "Series",
+    /* بند ١٣٥: صيغ العدد (١ · ٢ · ١١+) اللي بقت تظهر جنب الرقم في كارت الحساب
+       وكروت «عن التطبيق» — من غير المفاتيح دي البوابة بتلقطها عربي في الوضع الإنجليزي */
+    "قناة": "Channel",
+    "قناتان": "2 channels",
+    "قنوات": "Channels",
+    "فيلم": "Film",
+    "فيلمان": "2 films",
+    "مسلسل": "Series",
+    "مسلسلان": "2 series",
     "الجدول": "Guide",
     "المفضلة": "Favourites",
     "الراديو": "Radio",
@@ -932,6 +941,13 @@
     "القرآن والعبادات": "Quran and worship",
     "المصحف والمواقيت": "Mushaf and prayer times",
     "قائمتك قنوات بس": "Your playlist has channels only",
+    "الأذكار": "Adhkar",
+    "الصباح والمساء والنوم — من غير نت": "Morning, evening and sleep — works offline",
+    "الصباح والمساء": "Morning and evening",
+    "النوم": "Sleep",
+    "تم": "Done",
+    "تمّ": "Done",
+    "مفيش محتوى كفاية لسه": "Not enough content yet",
     "إضافة قائمة": "Add a playlist",
     "القائمة دي فيها قنوات بس، فمفيش أفلام ولا مسلسلات تتعرض. ضيف قائمة فيها أفلام ومسلسلات وهتلاقيها هنا.": "This playlist has channels only, so there are no films or series to show. Add a playlist with films and series and they appear here.",
     "لسه مفيش محتوى كفاية في القائمة دي. جرّب تحديث القائمة من الإعدادات، أو ضيف قائمة تانية.": "There isn't enough content in this playlist yet. Try refreshing it from settings, or add another playlist.",
@@ -1711,6 +1727,9 @@
       h += '<button class="drawer-item" type="button" data-go="settings">' +
         '<svg ' + MENU_ICON + '>' + iconOf('settings') + '</svg><span class="dw-l">الإعدادات</span></button>';
     }
+    h += '<a class="drawer-item" href="adhkar.html">' +
+      '<svg ' + MENU_ICON + '><path d="M12 4v16M6 9h12M8 15h8"/></svg>' +
+      '<span class="dw-l">' + L('الأذكار', 'Adhkar') + '</span></a>';
     h += '<a class="drawer-item" href="about.html">' +
       '<svg ' + MENU_ICON + '><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4"/></svg>' +
       '<span class="dw-l">مساعدة</span></a>';
@@ -1901,7 +1920,7 @@
       h += '<div class="sh-row' + (on ? ' is-on' : '') + '" data-pl="' + it.id + '">' +
         '<span class="sh-ic"><svg ' + MENU_ICON + '><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>' +
         '<span class="sh-txt"><span class="sh-name">' + (it.name || it.host || 'قائمة') +
-        '</span>' + (on ? '<span class="sh-badge">تعمل الآن</span>' : '') +
+        '</span>' + (on ? '<span class="sh-badge">' + L('يعمل الآن', 'Active now') + '</span>' : '') +
         '<span class="sh-url" dir="ltr">' + String(it.host || '') + '</span>' +
         /* the facts he needs to know which list this is before switching:
            the kind, the user it signs in with, and when it runs out */

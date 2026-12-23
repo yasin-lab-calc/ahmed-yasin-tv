@@ -233,17 +233,28 @@
 .cont-wrap:empty { display: none; }
 
 /* the content-update screen: only after three seconds, never as a decoration */
-.upd { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4,10,19,0.82); }
+/* بند ١٤٦: كان كارت الشاشة الكاملة (inset:0 + خلفية معتمة + كارت في النص) بيغطي
+   المحتوى. بقى شريط رفيع تحت الهيدر على طول الشاشة، وبيشيل نفسه أول ما المحتوى
+   يظهر (نفس السلوك، شكل مختلف). */
+.upd { position: fixed; left: 0; right: 0; top: var(--h-top, 52px); z-index: 40;
+  min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 8px 12px; background: var(--bg); border-bottom: 1px solid var(--line);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35); }
 .upd[hidden] { display: none; }
-.upd-card { width: min(300px, 86vw); padding: 16px; border-radius: 16px; background: var(--card);
-  border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
-.upd-t { font-size: 14px; font-weight: 700; color: var(--fg); }
-.upd-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--meta); }
-.upd-row i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-2, rgba(255,255,255,.2)); border-top-color: var(--accent); animation: updspin .8s linear infinite; }
+/* while the strip is up the page starts below it, so no line is cut in half;
+   the moment the strip hides the page goes back to the top */
+#scroll:has(#upd:not([hidden])) > .greet { margin-top: 68px; }
+.upd-card { display: flex; align-items: center; justify-content: center; gap: 6px 10px;
+  width: auto; max-width: 100%; padding: 0; border-radius: 0; background: none; border: 0;
+  flex-wrap: wrap; }
+.upd-t { font-size: 12.5px; font-weight: 700; color: var(--fg); white-space: nowrap; }
+.upd-row { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--meta); white-space: nowrap; }
+.upd-row i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--line-2, rgba(255,255,255,.2)); border-top-color: var(--accent); animation: updspin .8s linear infinite; }
 .upd-row.is-done i { animation: none; border-color: var(--accent); background: var(--accent); }
 @keyframes updspin { to { transform: rotate(360deg); } }
-.upd-x { margin-top: 4px; height: 36px; border-radius: 999px; border: 1px solid var(--line-2, rgba(255,255,255,.2));
-  background: transparent; color: var(--fg); font: inherit; font-size: 12.5px; }
+.upd-x { flex: 0 0 auto; white-space: nowrap; margin: 0; height: 30px; padding: 0 10px;
+  border-radius: 999px; border: 1px solid var(--line-2, rgba(255,255,255,.2));
+  background: transparent; color: var(--fg); font: inherit; font-size: 11.5px; }
 
 /* ---------- the hero, the way a television expects it ----------
    A cinematic scrim under the words: the artwork stays the picture, and the
