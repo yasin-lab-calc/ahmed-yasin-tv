@@ -358,6 +358,8 @@
     "الأجهزة والأمان": "Devices & security",
     "حول التشغيل النشطة": "Active playback",
     "أقسام": "Sections",
+    "أضف للمفضلة": "Add to favorites",
+    "شيل من المفضلة": "Remove from favorites",
     "القسم": "Section",
     "بيانات الواجهة": "Interface details",
     "البروتوكول": "Protocol",

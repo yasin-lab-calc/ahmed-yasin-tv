@@ -150,7 +150,9 @@
     }
     h += '<div class="fm-headin">';
     h += '<h1 class="fm-title">' + ar(info.name || '—') +
-      '<button class="fm-fav' + (favOn ? ' is-on' : '') + '" id="fm-fav" type="button" aria-label="' + (window.__ayT ? window.__ayT('المفضلة') : 'المفضلة') + '">' +
+      '<button class="fm-fav' + (favOn ? ' is-on' : '') + '" id="fm-fav" type="button"' +
+      ' aria-label="' + (favOn ? (window.__ayT ? window.__ayT('شيل من المفضلة') : 'شيل من المفضلة') : (window.__ayT ? window.__ayT('أضف للمفضلة') : 'أضف للمفضلة')) + '"' +
+      ' title="' + (favOn ? 'شيل من المفضلة' : 'أضف للمفضلة') + '">' +
       (favOn ? '♥' : '♡') + '</button></h1>';
     /* only what the panel said: a missing duration or year leaves no empty
        separator behind */
@@ -264,7 +266,9 @@
         var onNow = window.AYShell.workFav.toggle({ id: id, name: (WORK && WORK.name) || '', poster: (WORK && WORK.poster) || '', kind: 'film' });
         favBtn.classList.toggle('is-on', !!onNow);
         favBtn.textContent = onNow ? '♥' : '♡';
-        window.AYShell.toast(onNow ? 'اتحفظ في المفضلة' : 'اتشال من المفضلة');
+        /* مفيش توست: كان بيغطي أسماء طاقم العمل. الحالة والـtitle كفاية */
+        favBtn.setAttribute('title', onNow ? 'شيل من المفضلة' : 'أضف للمفضلة');
+        favBtn.setAttribute('aria-label', onNow ? 'شيل من المفضلة' : 'أضف للمفضلة');
       });
     }
     on($('#fm-go'), 'click', function () {
