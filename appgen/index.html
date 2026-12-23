@@ -399,6 +399,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p);background:#fff;bo
 
 </div>
 
+
 <script>
 
 /* ===== catalog.js ===== */
@@ -561,6 +562,7 @@ function compareIdea(cfg) {
 }
 
 
+
 /* ===== build-app.js ===== */
 /* يبني تطبيق الأندرويد النهائي كملف HTML واحد: التصميم + البيانات + المنطق.
    نفس الدالة بتغذي المعاينة جوه المولّد، فالمعاينة = المخرَج بالحرف. */
@@ -577,6 +579,28 @@ function mix(a, b, t) {
 }
 function palette(p) {
   return { p: p, p2: mix(p, '#000000', 0.22), p3: mix(p, '#ffffff', 0.16), soft: mix(p, '#ffffff', 0.9), line: mix(p, '#ffffff', 0.78) };
+}
+
+
+/* أيقونة التطبيق حسب النوع — بتُستخدم بدل الحرف في الهيدر وفي شاشة «عن التطبيق» وفي أيقونة التطبيق نفسها */
+var APP_TYPE_ICON = {
+  catalog: 'M4 9h16 M5 9V6h14v3 M6 9v10h12V9 M9 19v-5h6v5',
+  calc: 'M6 3h12v18H6z M9 7h6 M9 11h.6 M12 11h.6 M15 11h.6 M9 14h.6 M12 14h.6 M15 14h.6 M9 17h6.6',
+  note: 'M7 3h7l4 4v14H7z M14 3v4h4 M10 12h6 M10 16h4',
+  quiz: 'M4 13l5 5L20 7',
+  gallery: 'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M8.5 9.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4',
+  guide: 'M7 3h11v18H7z M7 7H5 M7 12H5 M7 17H5 M10 8h5 M10 12h5 M10 16h3'
+};
+function typeIconPath(type) { return APP_TYPE_ICON[type] || APP_TYPE_ICON.catalog; }
+function typeIconSvg(type) {
+  return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + typeIconPath(type) + '"/></svg>';
+}
+
+function typeIconSvgMuted(type, size) {
+  var sz = size || 46;
+  return '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" fill="none" stroke="currentColor" '
+    + 'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.32" aria-hidden="true">'
+    + '<path d="' + typeIconPath(type) + '"/></svg>';
 }
 
 var APP_ICONS = {
@@ -652,6 +676,8 @@ function buildAppHtml(cfg) {
     digits: cfg.digits === 'arabic' ? 'arabic' : 'latin',
     logo: cfg.logo || '',
     letter: (cfg.logoLetter || (cfg.appName || 'ي').trim().charAt(0)),
+    logoIcon: typeIconSvg(cfg.type === 'catalog' ? 'catalog' : (cfg.type || 'catalog')),
+    thumbIcon: typeIconSvgMuted(cfg.type === 'catalog' ? 'catalog' : (cfg.type || 'catalog')),
     version: cfg.version || '1.0',
     buildDate: cfg.buildDate || new Date().toISOString().slice(0, 10),
     sections: (cfg.sections || []).map(function (s) {
@@ -836,7 +862,7 @@ function appRuntime() {
     '  var d=document.createElement("div"); d.innerHTML=creditLine(); document.body.appendChild(d.firstChild); }',
     'function fmtDate(d){ var m=String(d||"").match(/^(\\d{4})-(\\d{2})-(\\d{2})$/); return m ? m[3]+"/"+m[2]+"/"+m[1] : (d||""); }',
     'function letterOf(s){ s=(s||"").trim(); return s ? s.charAt(0) : "ي"; }',
-    'function thumb(it, cls){ var l=esc(letterOf(it.name)); return it.img ? "<img src=\\""+it.img+"\\" alt=\\""+esc(it.name)+"\\">" : l; }',
+    'function thumb(it, cls){ return it.img ? "<img src=\\""+it.img+"\\" alt=\\""+esc(it.name)+"\\">" : CFG.thumbIcon; }',
     'function match(it){ if(!Q) return true; var q=Q.toLowerCase(); return (it.name||"").toLowerCase().indexOf(q)>=0 || (it.desc||"").toLowerCase().indexOf(q)>=0; }',
     'function card(secIdx, itIdx, it){',
     '  return "<button class=\\"card\\" data-s=\\""+secIdx+"\\" data-i=\\""+itIdx+"\\"><div class=\\"thumb\\">"+thumb(it)+"</div>"',
@@ -866,7 +892,7 @@ function appRuntime() {
     '  $("main").innerHTML=h+creditLine(); }',
     'function renderAbout(){',
     '  var h="<div class=\\"about\\">";',
-    '  h += "<div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":esc(CFG.letter))+"</div>";',
+    '  h += "<div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":CFG.logoIcon)+"</div>";',
     '  h += "<h2>"+esc(CFG.name)+"</h2><p>"+esc(CFG.tagline||"")+"</p>";',
     '  h += "<div class=\\"rows\\">";',
     '  if(CFG.owner) h += "<div class=\\"row\\"><b>صاحب التطبيق</b><span>"+esc(CFG.owner)+"</span></div>";',
@@ -887,7 +913,7 @@ function appRuntime() {
     '  window.scrollTo(0,0); }',
     'function openSheet(si, ii){',
     '  var it=CFG.sections[si].items[ii]; SHEET=[si,ii];',
-    '  $("shimg").innerHTML = it.img ? "<img src=\\""+it.img+"\\" alt=\\"\\">" : esc(letterOf(it.name));',
+    '  $("shimg").innerHTML = it.img ? "<img src=\\""+it.img+"\\" alt=\\"\\">" : CFG.thumbIcon;',
     '  $("shname").textContent = it.name;',
     '  $("shprice").textContent = it.price ? dg(it.price) : "";',
     '  $("shprice").style.display = it.price ? "inline-block" : "none";',
@@ -907,12 +933,13 @@ function appRuntime() {
     'window.addEventListener("popstate", function(){ if(SHEET){ closeSheet(true); } else if(VIEW!=="home"){ showView("home"); } });',
     'function tick(){ $("hclock").textContent = clock(); }',
     '$("hname").textContent = CFG.name; $("htag").textContent = CFG.tagline || "";',
-    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : esc(CFG.letter);',
+    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : CFG.logoIcon;',
     '$("hdate").textContent = dates(); tick(); setInterval(tick, 20000);',
     'renderChips(); renderHome();',
     'try{ new MutationObserver(function(){ ensureCredit(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}'
   ].join('\n');
 }
+
 
 
 /* ===== build-calc.js ===== */
@@ -971,6 +998,7 @@ function buildCalcHtml(cfg) {
     address: cfg.address || '', mapUrl: cfg.mapUrl || '',
     digits: cfg.digits === 'arabic' ? 'arabic' : 'latin',
     logo: cfg.logo || '', letter: (cfg.logoLetter || (cfg.appName || 'ح').trim().charAt(0)),
+    logoIcon: typeIconSvg('calc'),
     version: cfg.version || '1.0', buildDate: cfg.buildDate || new Date().toISOString().slice(0, 10),
     calcs: calcs
   };
@@ -1094,7 +1122,7 @@ function calcRuntime() {
     '  } catch(e){ out.textContent = "تأكد من الأرقام"; box.classList.add("on"); }',
     '}',
     'function renderAbout(){',
-    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":esc(CFG.letter))+"</div>";',
+    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":CFG.logoIcon)+"</div>";',
     '  h += "<h2>"+esc(CFG.name)+"</h2><p>"+esc(CFG.tagline||"")+"</p><div class=\\"rows\\">";',
     '  if(CFG.owner) h += "<div class=\\"row\\"><b>صاحب التطبيق</b><span>"+esc(CFG.owner)+"</span></div>";',
     '  if(CFG.phone) h += "<div class=\\"row\\"><b>تليفون</b><span>"+dg(esc(CFG.phone))+"</span></div>";',
@@ -1113,12 +1141,13 @@ function calcRuntime() {
     '  var t = e.target.closest("[data-view]"); if(t){ showView(t.getAttribute("data-view")); } });',
     'function tick(){ $("hclock").textContent = clock(); }',
     '$("hname").textContent = CFG.name; $("htag").textContent = CFG.tagline || "";',
-    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : esc(CFG.letter);',
+    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : CFG.logoIcon;',
     '$("hdate").textContent = dates(); tick(); setInterval(tick, 20000);',
     'renderHome();',
     'try{ new MutationObserver(function(){ ensureCredit(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}'
   ].join('\n');
 }
+
 
 
 /* ===== build-note.js ===== */
@@ -1142,6 +1171,7 @@ function buildNoteHtml(cfg) {
     address: cfg.address || '', mapUrl: cfg.mapUrl || '',
     digits: cfg.digits === 'arabic' ? 'arabic' : 'latin',
     logo: cfg.logo || '', letter: (cfg.logoLetter || (cfg.appName || 'م').trim().charAt(0)),
+    logoIcon: typeIconSvg('note'),
     version: cfg.version || '1.0', buildDate: cfg.buildDate || new Date().toISOString().slice(0, 10),
     pkg: (typeof packageId === 'function' ? packageId(cfg) : 'app'),
     notes: notes
@@ -1315,7 +1345,7 @@ function noteRuntime() {
     '  var t = $("t"); if(t && !i && !t.value) { try{ t.focus(); }catch(e){} }',
     '}',
     'function renderAbout(){',
-    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":esc(CFG.letter))+"</div>";',
+    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":CFG.logoIcon)+"</div>";',
     '  h += "<h2>"+esc(CFG.name)+"</h2><p>"+esc(CFG.tagline||"")+"</p><div class=\\"rows\\">";',
     '  if(CFG.owner) h += "<div class=\\"row\\"><b>صاحب التطبيق</b><span>"+esc(CFG.owner)+"</span></div>";',
     '  if(CFG.phone) h += "<div class=\\"row\\"><b>تليفون</b><span dir=\\"ltr\\" style=\\"unicode-bidi:isolate\\">"+dg(esc(CFG.phone))+"</span></div>";',
@@ -1336,13 +1366,14 @@ function noteRuntime() {
     '  if(e.target.closest("#fab")){ renderEditor(-1); } });',
     'function tick(){ $("hclock").textContent = clock(); }',
     '$("hname").textContent = CFG.name; $("htag").textContent = CFG.tagline || "";',
-    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : esc(CFG.letter);',
+    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : CFG.logoIcon;',
     '$("hdate").textContent = dates(); tick(); setInterval(tick, 20000);',
     'var fab = document.createElement("button"); fab.className = "fab"; fab.id = "fab"; fab.setAttribute("aria-label","مذكرة جديدة"); fab.textContent = "+"; document.body.appendChild(fab);',
     'renderHome();',
     'try{ new MutationObserver(function(){ ensureCredit(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}'
   ].join('\n');
 }
+
 
 
 /* ===== build-quiz.js ===== */
@@ -1387,6 +1418,7 @@ function buildQuizHtml(cfg) {
     address: cfg.address || '', mapUrl: cfg.mapUrl || '',
     digits: cfg.digits === 'arabic' ? 'arabic' : 'latin',
     logo: cfg.logo || '', letter: (cfg.logoLetter || (cfg.appName || 'ك').trim().charAt(0)),
+    logoIcon: typeIconSvg('quiz'),
     version: cfg.version || '1.0', buildDate: cfg.buildDate || new Date().toISOString().slice(0, 10),
     pkg: (typeof packageId === 'function' ? packageId(cfg) : 'app'),
     quizzes: quizzes
@@ -1538,7 +1570,7 @@ function quizRuntime() {
     'function startQuiz(i){ QZ = i; IDX = 0; SCORE = 0; PICKED = -1; renderQuestion(); window.scrollTo(0,0); }',
     'function renderAbout(){',
     '  var totalQ = 0; CFG.quizzes.forEach(function(q){ totalQ += q.questions.length; });',
-    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":esc(CFG.letter))+"</div>";',
+    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":CFG.logoIcon)+"</div>";',
     '  h += "<h2>"+esc(CFG.name)+"</h2><p>"+esc(CFG.tagline||"")+"</p><div class=\\"rows\\">";',
     '  if(CFG.owner) h += "<div class=\\"row\\"><b>صاحب التطبيق</b><span>"+esc(CFG.owner)+"</span></div>";',
     '  if(CFG.phone) h += "<div class=\\"row\\"><b>تليفون</b><span dir=\\"ltr\\" style=\\"unicode-bidi:isolate\\">"+dg(esc(CFG.phone))+"</span></div>";',
@@ -1559,12 +1591,13 @@ function quizRuntime() {
     '  var t = e.target.closest("[data-view]"); if(t){ showView(t.getAttribute("data-view")); } });',
     'function tick(){ $("hclock").textContent = clock(); }',
     '$("hname").textContent = CFG.name; $("htag").textContent = CFG.tagline || "";',
-    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : esc(CFG.letter);',
+    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : CFG.logoIcon;',
     '$("hdate").textContent = dates(); tick(); setInterval(tick, 20000);',
     'renderHome();',
     'try{ new MutationObserver(function(){ ensureCredit(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}'
   ].join('\n');
 }
+
 
 
 /* ===== build-gallery.js ===== */
@@ -1586,6 +1619,7 @@ function buildGalleryHtml(cfg) {
     address: cfg.address || '', mapUrl: cfg.mapUrl || '',
     digits: cfg.digits === 'arabic' ? 'arabic' : 'latin',
     logo: cfg.logo || '', letter: (cfg.logoLetter || (cfg.appName || 'م').trim().charAt(0)),
+    logoIcon: typeIconSvg('gallery'),
     version: cfg.version || '1.0', buildDate: cfg.buildDate || new Date().toISOString().slice(0, 10),
     pkg: (typeof packageId === 'function' ? packageId(cfg) : 'app'),
     albums: albums
@@ -1720,7 +1754,7 @@ function galleryRuntime() {
     '}',
     'function renderAbout(){',
     '  var total = 0; CFG.albums.forEach(function(a){ total += a.items.length; });',
-    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":esc(CFG.letter))+"</div>";',
+    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":CFG.logoIcon)+"</div>";',
     '  h += "<h2>"+esc(CFG.name)+"</h2><p>"+esc(CFG.tagline||"")+"</p><div class=\\"rows\\">";',
     '  if(CFG.owner) h += "<div class=\\"row\\"><b>صاحب التطبيق</b><span>"+esc(CFG.owner)+"</span></div>";',
     '  if(CFG.phone) h += "<div class=\\"row\\"><b>تليفون</b><span dir=\\"ltr\\" style=\\"unicode-bidi:isolate\\">"+dg(esc(CFG.phone))+"</span></div>";',
@@ -1741,12 +1775,13 @@ function galleryRuntime() {
     '  var t = e.target.closest("[data-view]"); if(t){ showView(t.getAttribute("data-view")); } });',
     'function tick(){ $("hclock").textContent = clock(); }',
     '$("hname").textContent = CFG.name; $("htag").textContent = CFG.tagline || "";',
-    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : esc(CFG.letter);',
+    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : CFG.logoIcon;',
     '$("hdate").textContent = dates(); tick(); setInterval(tick, 20000);',
     'renderHome();',
     'try{ new MutationObserver(function(){ ensureCredit(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}'
   ].join('\n');
 }
+
 
 
 /* ===== build-guide.js ===== */
@@ -1770,6 +1805,7 @@ function buildGuideHtml(cfg) {
     address: cfg.address || '', mapUrl: cfg.mapUrl || '',
     digits: cfg.digits === 'arabic' ? 'arabic' : 'latin',
     logo: cfg.logo || '', letter: (cfg.logoLetter || (cfg.appName || 'ن').trim().charAt(0)),
+    logoIcon: typeIconSvg('guide'),
     version: cfg.version || '1.0', buildDate: cfg.buildDate || new Date().toISOString().slice(0, 10),
     pkg: (typeof packageId === 'function' ? packageId(cfg) : 'app'),
     about: g.about || '', hours: hours, services: services, photos: photos,
@@ -1916,7 +1952,7 @@ function guideRuntime() {
     '    alert(txt); });',
     '}',
     'function renderAbout(){',
-    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":esc(CFG.letter))+"</div>";',
+    '  var h = "<div class=\\"about\\"><div class=\\"big\\">"+(CFG.logo?"<img src=\\""+CFG.logo+"\\" alt=\\"\\">":CFG.logoIcon)+"</div>";',
     '  h += "<h2>"+esc(CFG.name)+"</h2><p>"+esc(CFG.tagline||"")+"</p><div class=\\"rows\\">";',
     '  if(CFG.owner) h += "<div class=\\"row\\"><b>صاحب النشاط</b><span>"+esc(CFG.owner)+"</span></div>";',
     '  if(CFG.phone) h += "<div class=\\"row\\"><b>تليفون</b><span dir=\\"ltr\\" style=\\"unicode-bidi:isolate\\">"+dg(esc(CFG.phone))+"</span></div>";',
@@ -1934,7 +1970,7 @@ function guideRuntime() {
     '  var t = e.target.closest("[data-view]"); if(t){ showView(t.getAttribute("data-view")); } });',
     'function tick(){ $("hclock").textContent = clock(); }',
     '$("hname").textContent = CFG.name; $("htag").textContent = CFG.tagline || "";',
-    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : esc(CFG.letter);',
+    '$("hlogo").innerHTML = CFG.logo ? "<img src=\\""+CFG.logo+"\\" alt=\\"\\">" : CFG.logoIcon;',
     'var st = openState(); $("hstatustext").textContent = st.text;',
     'if(!st.open) $("hstatus").classList.add("closed");',
     '$("hdate").textContent = dates(); tick(); setInterval(tick, 20000);',
@@ -1942,6 +1978,7 @@ function guideRuntime() {
     'try{ new MutationObserver(function(){ ensureCredit(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}'
   ].join('\n');
 }
+
 
 
 /* ===== project.js ===== */
@@ -2361,6 +2398,7 @@ function workflowFile(cfg, pkg) {
     ''
   ].join('\n');
 }
+
 
 
 /* ===== apk.js ===== */
@@ -2851,6 +2889,36 @@ function apkDbPut(id, value) {
   });
 }
 
+/* ---------- رقم الإصدار (versionCode / versionName) ---------- */
+function apkPatchVersion(axml, versionCode, versionName) {
+  var out = new Uint8Array(axml);
+  var dv = new DataView(out.buffer);
+  var codeIdx = apkPoolIndex(out, 8, 'versionCode');
+  var nameIdx = apkPoolIndex(out, 8, 'versionName');
+  if (codeIdx < 0) throw new Error('مفيش versionCode في مانيفست الهيكل');
+  var gotCode = false, gotName = false, nameValue = -1;
+  for (var i = 0; i + 20 <= out.length; i++) {
+    if (dv.getUint16(i + 12, true) !== 8) continue;     // حجم typedValue
+    var nm = dv.getUint32(i + 4, true);
+    if (!gotCode && nm === codeIdx && dv.getUint32(i + 8, true) === 0xFFFFFFFF) {
+      dv.setUint8(i + 15, 0x10);                        // TYPE_INT_DEC
+      dv.setUint32(i + 16, versionCode >>> 0, true);
+      gotCode = true;
+    } else if (!gotName && nm === nameIdx && dv.getUint8(i + 15) === 0x03) {
+      nameValue = dv.getUint32(i + 16, true);           // فهرس السلسلة في الـpool
+      gotName = true;
+    }
+    if (gotCode && (gotName || !versionName)) break;
+  }
+  if (!gotCode) throw new Error('مش لاقي سمة versionCode');
+  if (versionName && nameValue >= 0) {
+    var rep = {};
+    rep[nameValue] = String(versionName);
+    out = apkPatchStrings(out, 8, rep);
+  }
+  return out;
+}
+
 /* ---------- الهيكل (shell) ---------- */
 async function apkFetchShell() {
   if (apkShellCache) return apkShellCache;
@@ -2877,6 +2945,9 @@ async function apkBuildBytes(cfg, keys, iconBlobs) {
       var rep = {};
       rep[axIdx] = pkg;
       f.data = apkPatchStrings(f.data, 8, rep);
+      if (cfg.versionCode || cfg.version) {
+        f.data = apkPatchVersion(f.data, Number(cfg.versionCode) || 1, cfg.version || '1.0');
+      }
     } else if (f.name === 'resources.arsc') {
       var arIdx = apkPoolIndex(f.data, 12, 'تطبيق ياسين');
       if (arIdx < 0) throw new Error('لافتة الهيكل مش متوقعة');
@@ -2895,6 +2966,7 @@ async function apkBuildBytes(cfg, keys, iconBlobs) {
   var zip = await apkZip(signed);
   return await apkSignV2(zip, keys.privateKey, keys.certDer);
 }
+
 
 
 /* ===== apkkey.js ===== */
@@ -3128,6 +3200,7 @@ async function apkKeyRestore(bytes, pass) {
   await apkDbPut(APK_KEY_ID, obj.record);
   return payload.info || null;
 }
+
 
 
 /* ===== ui.js ===== */
@@ -3687,17 +3760,24 @@ function drawIcon(size) {
         x.drawImage(img, pad, pad, size - pad * 2, size - pad * 2);
         x.restore(); finish();
       };
-      img.onerror = function () { letter(); finish(); };
+      img.onerror = function () { typeIcon(); finish(); };
       img.src = S.logo;
       return;
     }
-    letter(); finish();
-    function letter() {
-      var ch = (S.logoLetter || S.appName || 'ي').trim().charAt(0) || 'ي';
-      x.fillStyle = '#fff';
-      x.font = '700 ' + Math.round(size * 0.52) + 'px "Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif';
-      x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillText(ch, size / 2, size * 0.54);
+    typeIcon(); finish();
+    function typeIcon() {
+      // أيقونة معنى حسب نوع التطبيق — مش حرف (الحرف العربي في مربع بيتقري رقم)
+      var d = typeIconPath(S.type);
+      x.save();
+      x.translate(size * 0.22, size * 0.22);
+      x.scale((size * 0.56) / 24, (size * 0.56) / 24);
+      x.strokeStyle = '#fff';
+      x.lineWidth = 1.7;
+      x.lineCap = 'round';
+      x.lineJoin = 'round';
+      var p = new Path2D(d);
+      x.stroke(p);
+      x.restore();
     }
   });
 }
@@ -4177,6 +4257,7 @@ $('calcs').addEventListener('input', function (e) {
   else { S.calcs[ci][k] = inp.value; }
   updatePreview(); save();
 });
+
 
 
 </script>
