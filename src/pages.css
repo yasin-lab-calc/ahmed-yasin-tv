@@ -136,3 +136,20 @@ html,body{overflow:hidden}
 /* بند ٨٤: عنوان «إعدادات متقدمة» فوق صفوفه */
 .ac-adv-h { margin: 18px 2px 8px; font-size: 13px; font-weight: 700; color: var(--meta); }
 a.pg-row { text-decoration: none; }
+
+/* بند ٩٠/٩١: «حول التشغيل النشطة» و«بيانات الواجهة» في «عن التطبيق» */
+.ab-blk{margin-top:18px}
+.ab-h{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--fg)}
+.ab-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:var(--surface-1);
+ border:1px solid var(--surface-3);border-radius:14px;padding:12px 10px}
+.ab-tot>div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ab-tot b{font-size:17px;font-weight:700;color:var(--fg)}
+.ab-tot span{font-size:11px;color:var(--fg-dim)}
+.ab-card{margin-top:8px;background:var(--surface-1);border:1px solid var(--surface-3);border-radius:14px;padding:10px 12px}
+.ab-card-t{font-size:13px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.ab-card-n{display:flex;gap:14px}
+.ab-card-n span{display:flex;flex-direction:column;font-size:11px;color:var(--fg-dim)}
+.ab-card-n b{font-size:15px;color:var(--fg)}
+.ab-card-u{margin-top:6px;font-size:11px;color:var(--fg-dim)}
+.ab-empty{margin:0;padding:12px;font-size:12px;color:var(--fg-dim)}
+@media (max-width:420px){.ab-tot{grid-template-columns:repeat(2,1fr);gap:10px}}

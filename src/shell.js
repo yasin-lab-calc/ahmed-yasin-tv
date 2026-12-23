@@ -356,6 +356,12 @@
     "تنبيه قبل الأذان": "Reminder before the adhan",
     "مقفول": "Locked",
     "الأجهزة والأمان": "Devices & security",
+    "حول التشغيل النشطة": "Active playback",
+    "بيانات الواجهة": "Interface details",
+    "البروتوكول": "Protocol",
+    "المنطقة الزمنية": "Timezone",
+    "العنوان": "Address",
+    "لسه مفيش أرقام مقاسة — افتح الرئيسية مرة وهتتقاس.": "No measured numbers yet — open Home once and they will be counted.",
     "الاتصالات": "Connections",
     "من": "of",
     "القفل مفعّل": "Lock is on",
@@ -2207,6 +2213,21 @@
     if (live) c.live = live;
     if (vod) c.vod = vod;
     if (series) c.series = series;
+    /* بند ٩٠: نفس الأرقام بتتحفظ لكل قائمة لوحدها مع وقت القياس، عشان
+       شاشة «عن التطبيق» تعرض كارت لكل قائمة وأرقام إجمالية حقيقية */
+    try {
+      var a = window.AYStore && window.AYStore.active();
+      if (a && a.id) {
+        c.byId = c.byId || {};
+        var b = c.byId[a.id] || {};
+        if (live) b.live = live;
+        if (vod) b.vod = vod;
+        if (series) b.series = series;
+        b.at = Date.now();
+        c.byId[a.id] = b;
+      }
+    } catch (e2) {}
+    c.at = Date.now();
     try { localStorage.setItem('aytv.counts.v1', JSON.stringify(c)); } catch (e) {}
   }
 
