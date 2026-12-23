@@ -357,6 +357,8 @@
     "مقفول": "Locked",
     "الأجهزة والأمان": "Devices & security",
     "حول التشغيل النشطة": "Active playback",
+    "أقسام": "Sections",
+    "القسم": "Section",
     "بيانات الواجهة": "Interface details",
     "البروتوكول": "Protocol",
     "المنطقة الزمنية": "Timezone",

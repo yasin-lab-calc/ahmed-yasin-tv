@@ -12,7 +12,7 @@
   if (!pl) { location.replace('index.html'); return; }
 
   var arNum = window.AYShell.arNum;
-  var state = { ch: [], vod: [], ser: [], q: '' };
+  var state = { ch: [], vod: [], ser: [], q: '', cats: { live: [], vod: [], ser: [] }, cat: null };
 
   /* one shape for both sides of the comparison: Arabic letters that are
      written differently and typed the same way collapse to one, the marks and
@@ -205,12 +205,40 @@
       paintRecent();
       return;
     }
+    /* أقسام: مطابقة اسم التصنيف — النتايج في قسم مستقل فوق المحتوى */
+    var catHits = [];
+    (function () {
+      var sets = [['live', state.cats.live, 'قنوات'], ['vod', state.cats.vod, 'أفلام'], ['ser', state.cats.ser, 'مسلسلات']], i, j;
+      var seen = {};
+      for (i = 0; i < sets.length; i++) {
+        var list = sets[i][1] || [];
+        for (j = 0; j < list.length; j++) {
+          var nm = String(list[j].category_name == null ? '' : list[j].category_name);
+          if (!nm) continue;
+          if (norm(nm).indexOf(q) === -1) continue;
+          var key = sets[i][0] + ':' + String(list[j].category_id);
+          if (seen[key]) continue;
+          seen[key] = 1;
+          catHits.push({ type: sets[i][0], id: String(list[j].category_id), name: nm, kind: sets[i][2] });
+        }
+      }
+    })();
+    var catHTML = '';
+    if (catHits.length) {
+      catHTML = group('أقسام', arNum(catHits.length),
+        '<div class="sr-cats">' + catHits.map(function (c) {
+          return '<button class="sr-cat" type="button" data-cat="' + c.type + ':' + c.id + '" data-catn="' + c.name.replace(/"/g, '&quot;') + '">' +
+            '<span class="sr-cat-n">' + c.name + '</span><span class="sr-cat-k">' + c.kind + '</span></button>';
+        }).join('') + '</div>');
+    }
     var chs = match(state.ch, q);
     var vods = match(state.vod, q);
     var sers = match(state.ser, q);
     var total = chs.total + vods.total + sers.total;
 
-    $('#sr-hint').textContent = total ? '' : 'لا توجد نتائج لـ «' + state.q + '».';
+    /* لو فيه أقسام مطابقة، مفيش «لا توجد نتائج» — القسم نفسه نتيجة */
+    var anyCat = !!(catHits && catHits.length);
+    $('#sr-hint').textContent = (total || anyCat) ? '' : 'لا توجد نتائج لـ «' + state.q + '».';
     $('#sr-hint').style.display = total ? 'none' : '';
 
     var h = '';
@@ -226,6 +254,23 @@
     if (sers.total) {
       h += group('مسلسلات', arNum(sers.total),
         '<div class="sr-row">' + sers.list.map(function (it) { return cardHTML(it, 'ser'); }).join('') + '</div>');
+    }
+    if (state.cat) {
+      var cl = state.cat, only = [];
+      if (cl.type === 'live') only = (state.ch || []).filter(function (it) { return String(it.category_id) === cl.id; });
+      else if (cl.type === 'vod') only = (state.vod || []).filter(function (it) { return it.cat === cl.id; });
+      else only = (state.ser || []).filter(function (it) { return it.cat === cl.id; });
+      var fh = '<button class="sr-cat sr-cat-on" type="button" data-cat-clear="1">' +
+        (window.__ayT ? window.__ayT('القسم') : 'القسم') + ': ' + cl.name + ' ✕</button>';
+      var body = '';
+      if (cl.type === 'live') body = '<div class="sr-chans">' + only.map(chHTML).join('') + '</div>';
+      else body = '<div class="sr-row">' + only.map(function (it) { return cardHTML(it, cl.type === 'vod' ? 'vod' : 'ser'); }).join('') + '</div>';
+      h = '<section class="sr-group"><div class="sr-group-head"><span class="sr-group-title">' + cl.name +
+        '</span><span class="sr-group-count">' + arNum(only.length) + '</span></div>' +
+        '<div class="sr-cats">' + fh + '</div>' + body + '</section>';
+      total = only.length;
+    } else if (catHTML) {
+      h = catHTML + h;
     }
     box.innerHTML = h;
     document.body.setAttribute('data-results', String(total));
@@ -311,6 +356,8 @@
   }
   var rt = 0;
   on($('#sr-input'), 'input', function () {
+    /* كتابة جديدة = فلتر القسم يتمسح، النتايج ترجع لكل حاجة */
+    state.cat = null;
     /* الشرائح بتتخفي على طول أول ما يكتب، والتسجيل بيحصل بعد ما يهدى */
     clearTimeout(rt);
     paintRecent();
@@ -343,6 +390,13 @@
   on($('#sr-results'), 'click', function (e) {
     var t = e.target;
     while (t && t !== this) {
+      /* قسم: دوسة بتفلتر النتايج على القسم ده، والزرار التاني بيمسح الفلتر */
+      if (t.getAttribute && t.getAttribute('data-cat-clear')) { state.cat = null; render(); return; }
+      if (t.getAttribute && t.getAttribute('data-cat')) {
+        var cv = String(t.getAttribute('data-cat')).split(':');
+        state.cat = { type: cv[0], id: cv[1], name: t.getAttribute('data-catn') || '' };
+        render(); return;
+      }
       if (t.getAttribute && t.getAttribute('data-ch')) {
         var id = t.getAttribute('data-ch'), ch = null, i;
         for (i = 0; i < state.ch.length; i++) if (String(state.ch[i].stream_id) === String(id)) ch = state.ch[i];
@@ -404,13 +458,19 @@
     state.ch = list || [];
     window.AYData.vod(pl, function (e2, vods) {
       state.vod = (vods || []).map(function (it) {
-        return { id: it.stream_id, name: it.name, alt: it.name_original || it.o_name || '', cover: it.stream_icon, direct: it.direct_source || '', meta: it.genre || '' };
+        return { id: it.stream_id, name: it.name, alt: it.name_original || it.o_name || '', cover: it.stream_icon, direct: it.direct_source || '', meta: it.genre || '', cat: String(it.category_id == null ? '' : it.category_id) };
       });
       window.AYData.series(pl, function (e3, sers) {
         state.ser = (sers || []).map(function (it) {
-          return { id: it.series_id, name: it.name, alt: it.name_original || it.o_name || '', cover: it.cover, meta: arNum(it.seasons) + ' مواسم' };
+          return { id: it.series_id, name: it.name, alt: it.name_original || it.o_name || '', cover: it.cover, meta: arNum(it.seasons) + ' مواسم', cat: String(it.category_id == null ? '' : it.category_id) };
         });
         document.body.setAttribute('data-loaded', '1');
+        /* بند «أقسام»: أسماء التصنيفات من البانل، عشان «عربي» تلاقي قسمها */
+        try {
+          if (window.AYData.liveCats) window.AYData.liveCats(pl, function (e, l) { state.cats.live = l || []; render(); });
+          if (window.AYData.vodCats) window.AYData.vodCats(pl, function (e, l) { state.cats.vod = l || []; render(); });
+          if (window.AYData.seriesCats) window.AYData.seriesCats(pl, function (e, l) { state.cats.ser = l || []; render(); });
+        } catch (eC) {}
         render();          /* الاقتراحات محتاجة القوائم، فتترسم أول ما توصل */
         $('#sr-input').focus();
       });

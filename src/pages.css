@@ -153,3 +153,10 @@ a.pg-row { text-decoration: none; }
 .ab-card-u{margin-top:6px;font-size:11px;color:var(--fg-dim)}
 .ab-empty{margin:0;padding:12px;font-size:12px;color:var(--fg-dim)}
 @media (max-width:420px){.ab-tot{grid-template-columns:repeat(2,1fr);gap:10px}}
+
+/* بند «أقسام» في البحث: شرائح التصنيفات فوق المحتوى */
+.sr-cats{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}
+.sr-cat{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--surface-3);
+ background:var(--surface-1);color:var(--fg);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.sr-cat-k{font-size:11px;color:var(--fg-dim)}
+.sr-cat-on{border-color:var(--acc,#e9b949);color:var(--acc,#e9b949)}

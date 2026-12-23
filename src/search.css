@@ -178,3 +178,12 @@
 @media (min-width: 900px) {
   body.has-results.kb-open .sr-keys { display: flex; }
 }
+
+/* بند «أقسام»: شرائح التصنيفات فوق المحتوى */
+.sr-cats { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 6px; }
+.sr-cat { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.06); color: inherit; border-radius: 999px; padding: 7px 12px;
+  font: inherit; font-size: 13px; line-height: 1; cursor: pointer; }
+.sr-cat-n { font-weight: 600; }
+.sr-cat-k { font-size: 11px; opacity: .7; }
+.sr-cat-on { border-color: #e9b949; color: #e9b949; }
