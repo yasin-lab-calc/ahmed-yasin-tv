@@ -54,11 +54,15 @@
     { n: 112, t: 'الإخلاص', a: 'مكية', v: 4 }
   ];
 
+  /* بند ١٠١: محطات حقيقية. كل لينك اتفحص (HTTP 200 + نوع المحتوى صوت) —
+     تاريخ الفحص مكتوب في BUILD-LOG، وأي محطة تقع وقت التشغيل بنقول وننقل
+     للي بعدها بدل ما التطبيق يعلّق. */
+  function EN() { return window.__ayLang === 'en'; }
   var RADIO = [
-    { t: 'إذاعة القرآن الكريم', s: 'بث مباشر من القاهرة', on: true },
-    { t: 'راديو القرآن — تلاوات', s: 'تلاوات متتابعة', on: false },
-    { t: 'إذاعة التفسير', s: 'تفسير متجدد', on: false },
-    { t: 'إذاعة الأدعية', s: 'أدعية وأذكار', on: false }
+    { t: 'إذاعة القرآن الكريم', en: 'Egyptian Quran Radio', s: 'بث مباشر من القاهرة', sEn: 'Live from Cairo', u: 'https://stream.radiojar.com/8s5u5tpdtwzuv' },
+    { t: 'راديو القرآن — تلاوات', en: 'Quran Radio — recitations', s: 'تلاوات متتابعة', sEn: 'Continuous recitations', u: 'https://qurango.net/radio/tarateel' },
+    { t: 'المصحف المجوّد', en: 'Mujawwad Quran', s: 'تلاوة مجوّدة', sEn: 'Mujawwad recitation', u: 'https://qurango.net/radio/abdulbasit_abdulsamad_mojawwad' },
+    { t: 'تلاوة مشاري العفاسي', en: 'Mishary Alafasy', s: 'مرتّل', sEn: 'Murattal', u: 'https://qurango.net/radio/mishary_alafasi' }
   ];
 
   function ic(p, w) {
@@ -301,16 +305,70 @@
       (hits ? ' · <bdi dir="ltr">' + num(hits) + '</bdi> آية' : '') : '';
   }
 
+  /* مشغّل الراديو: عنصر صوت واحد، محطة واحدة في المرة. لو المحطة وقعت:
+     رسالة قصيرة والانتقال للي بعدها — مفيش تعليق ومفيش شاشة ميتة. */
+  var rEl = null, RADIO_ON = -1, rTries = 0, rAuto = 0, rMsgText = '';
+  function radioStop() {
+    if (rEl) {
+      try { rEl.pause(); } catch (e) {}
+      try { rEl.removeAttribute('src'); rEl.load(); } catch (e) {}
+      try { if (rEl.parentNode) rEl.parentNode.removeChild(rEl); } catch (e) {}
+      rEl = null;
+    }
+    RADIO_ON = -1;
+  }
+  /* الرسالة بتتحفظ في متغيّر، لأن إعادة رسم القايمة بتعمل عنصر جديد —
+     الرسالة اللي بتتحط على عنصر قديم بتضيع مع الرسم */
+  function radioMsg(t) {
+    rMsgText = t || '';
+    var m = document.getElementById('w-radio-msg');
+    if (!m) return;
+    m.textContent = rMsgText;
+    m.hidden = !rMsgText;
+  }
+  function radioPlay(i) {
+    var r = RADIO[i];
+    if (!r || !r.u) return;
+    radioStop();
+    RADIO_ON = i;
+    rEl = new Audio();
+    rEl.id = 'w-radio-audio';
+    rEl.preload = 'none';
+    rEl.src = r.u;
+    document.body.appendChild(rEl);
+    rEl.addEventListener('error', function () {
+      if (RADIO_ON !== i) return;
+      var nx = (i + 1) % RADIO.length;
+      rTries++;
+      rAuto = 1;
+      renderRadio();
+      radioMsg('المحطة مش بترد — بننقلك للتالية');
+      if (rTries < RADIO.length) setTimeout(function () { radioPlay(nx); }, 700);
+      else { radioStop(); renderRadio(); radioMsg('كل المحطات مش بترد دلوقتي — جرّب تاني بعد شوية'); }
+      return;
+    }, false);
+    var pr = rEl.play();
+    if (pr && pr.catch) pr.catch(function () {
+      /* المحطة اللي وقعت بترمي هنا كمان — بنسيب رسالة الوقوع هي اللي تظهر */
+      if (RADIO_ON !== i || rMsgText) return;
+      radioMsg('دوس مرة كمان عشان الصوت يشتغل');
+    });
+    renderRadio();
+    /* لو جاي من محطة وقعت، سيب رسالتها ظاهرة شوية بدل ما تختفي فورًا */
+    if (rAuto) { rAuto = 0; setTimeout(function () { radioMsg(''); }, 6000); }
+    else radioMsg('');
+  }
+
   function renderRadio() {
-    var h = '<p class="w-notice">بث المحطات لسه مش جاهز: الأسماء معروضة، والتشغيل قيد الإعداد.</p>', i;
+    var h = '<p class="w-notice" id="w-radio-msg"' + (rMsgText ? '' : ' hidden') + '>' + rMsgText + '</p>', i;
     for (i = 0; i < RADIO.length; i++) {
       var r = RADIO[i];
-      /* مش أزرار: البث لسه مش جاهز، فالصفوف معلومات مش زراير بتوعد بحاجة */
-      h += '<div class="w-row w-station' + (r.on ? ' is-on' : '') + '" data-st="' + i + '">' +
+      var playing = RADIO_ON === i;
+      h += '<button class="w-row w-station' + (playing ? ' is-on' : '') + '" type="button" data-st="' + i + '">' +
         '<span class="w-eq"><i></i><i></i><i></i></span>' +
-        '<span class="w-row-txt"><span class="w-row-t">' + r.t + '</span>' +
-        '<span class="w-row-s">' + r.s + '</span></span>' +
-        '<span class="w-play">' + ic(r.on ? '<rect x="7" y="5" width="3.5" height="14"/><rect x="13.5" y="5" width="3.5" height="14"/>' : '<path d="M8 5.5v13l11-6.5z"/>', 16) + '</span></div>';
+        '<span class="w-row-txt"><span class="w-row-t">' + (EN() && r.en ? r.en : r.t) + '</span>' +
+        '<span class="w-row-s">' + (EN() && r.sEn ? r.sEn : r.s) + '</span></span>' +
+        '<span class="w-play">' + ic(playing ? '<rect x="7" y="5" width="3.5" height="14"/><rect x="13.5" y="5" width="3.5" height="14"/>' : '<path d="M8 5.5v13l11-6.5z"/>', 16) + '</span></button>';
     }
     $('#w-list').innerHTML = h;
   }
@@ -433,7 +491,13 @@
       location.href = 'quran.html?n=' + encodeURIComponent(parts[0]) + '&a=' + encodeURIComponent(parts[1]) + '#a' + encodeURIComponent(parts[1]);
       return;
     }
-    if (t.getAttribute('data-st')) window.AYShell.toast('لسه مش جاهز');
+    if (t.getAttribute('data-st') != null) {
+      var si = Number(t.getAttribute('data-st'));
+      rTries = 0;
+      if (RADIO_ON === si) { radioStop(); renderRadio(); return; }
+      radioPlay(si);
+      return;
+    }
   });
   var optBody = $('#w-main');
   if (optBody) on(optBody, 'click', function (e) {
