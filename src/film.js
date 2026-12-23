@@ -143,12 +143,15 @@
        wide backdrop says what it looks like, the poster says what it is */
     var posterArt = info.cover || info.cover_big || '';
     var posterSrc = posterArt && window.AYShell && window.AYShell.poster ? (window.AYShell.poster(posterArt) || posterArt) : posterArt;
+    var favOn = !!(window.AYShell && window.AYShell.workFav && window.AYShell.workFav.has(id));
     h += '<div class="fm-head">';
     if (posterSrc) {
       h += '<span class="fm-poster"><img referrerpolicy="no-referrer" src="' + posterSrc + '" alt="" onerror="this.parentNode.style.display=\'none\'"></span>';
     }
     h += '<div class="fm-headin">';
-    h += '<h1 class="fm-title">' + ar(info.name || '—') + '</h1>';
+    h += '<h1 class="fm-title">' + ar(info.name || '—') +
+      '<button class="fm-fav' + (favOn ? ' is-on' : '') + '" id="fm-fav" type="button" aria-label="' + (window.__ayT ? window.__ayT('المفضلة') : 'المفضلة') + '">' +
+      (favOn ? '♥' : '♡') + '</button></h1>';
     /* only what the panel said: a missing duration or year leaves no empty
        separator behind */
     var metaBits = [];
@@ -253,6 +256,17 @@
     }
     resolveSrc(function () {});
 
+    /* بند ٩٦: المفضلة من صفحة التفاصيل */
+    var favBtn = document.getElementById('fm-fav');
+    if (favBtn) {
+      on(favBtn, 'click', function () {
+        if (!(window.AYShell && window.AYShell.workFav)) return;
+        var onNow = window.AYShell.workFav.toggle({ id: id, name: (WORK && WORK.name) || '', poster: (WORK && WORK.poster) || '', kind: 'film' });
+        favBtn.classList.toggle('is-on', !!onNow);
+        favBtn.textContent = onNow ? '♥' : '♡';
+        window.AYShell.toast(onNow ? 'اتحفظ في المفضلة' : 'اتشال من المفضلة');
+      });
+    }
     on($('#fm-go'), 'click', function () {
       var pos = window.AYShell.savedPos ? window.AYShell.savedPos(id) : 0;
       var dur = Math.round(Number(String(info.duration || mv.duration || '').replace(/[^0-9]/g, '')) || 0);
