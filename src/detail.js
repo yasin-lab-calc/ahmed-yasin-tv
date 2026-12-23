@@ -541,7 +541,7 @@
     var msg = (window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err, 'مش قادر أحمّل الحلقات.') : 'مش قادر أحمّل الحلقات.';
     if (box) {
       box.innerHTML = '<div class="load-box"><p class="load-card">' + msg + '</p>' +
-        '<button class="load-retry" type="button" id="dt-retry">إعادة المحاولة</button></div>';
+        '<button class="load-retry" type="button" id="dt-retry">' + (window.__ayT ? window.__ayT('إعادة المحاولة') : 'إعادة المحاولة') + '</button></div>';
       var b = document.getElementById('dt-retry');
       if (b) b.onclick = function () {
         box.innerHTML = '';

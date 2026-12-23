@@ -559,7 +559,7 @@
         if (ttl) ttl.textContent = 'السيرفر بطيء — لسه بنستنى الرد';
         var bx = document.getElementById('upd-x');
         if (bx) {
-          bx.textContent = 'إعادة المحاولة';
+          bx.textContent = (window.__ayT ? window.__ayT('إعادة المحاولة') : 'إعادة المحاولة');
           bx.onclick = function () { u.hidden = true; load(); };
         }
         return;
@@ -571,7 +571,7 @@
       n.id = 'slow-note';
       n.className = 'slow-note';
       n.innerHTML = '<span>السيرفر بطيء — لسه بنستنى الرد، ومفيش حاجة اتلغت.</span>' +
-        '<button class="slow-retry" type="button" id="slow-retry">إعادة المحاولة</button>';
+        '<button class="slow-retry" type="button" id="slow-retry">' + (window.__ayT ? window.__ayT('إعادة المحاولة') : 'إعادة المحاولة') + '</button>';
       rows.parentNode.insertBefore(n, rows);
       var b = document.getElementById('slow-retry');
       if (b) b.onclick = function () { if (n.parentNode) n.parentNode.removeChild(n); load(); };
@@ -631,7 +631,7 @@
       var msg = (window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'مش قادر أحمّل المحتوى.';
       rowsEl.innerHTML = '<div class="load-box">' +
         '<p class="load-card">' + msg + '</p>' +
-        '<button class="load-retry" type="button" id="btn-retry">إعادة المحاولة</button></div>';
+        '<button class="load-retry" type="button" id="btn-retry">' + (window.__ayT ? window.__ayT('إعادة المحاولة') : 'إعادة المحاولة') + '</button></div>';
       var b = document.getElementById('btn-retry');
       if (b) b.onclick = function () {
         rowsEl.innerHTML = '';

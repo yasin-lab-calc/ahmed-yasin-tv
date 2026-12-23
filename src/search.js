@@ -200,7 +200,7 @@
          القوائم المحمّلة — بيانات حقيقية بس، مفيش حاجة مخترعة */
       box.innerHTML = sugHTML();
       document.body.classList.remove('has-results');
-      $('#sr-hint').textContent = 'اكتب حرفين على الأقل.';
+      $('#sr-hint').textContent = (window.__ayT ? window.__ayT('اكتب حرفين على الأقل.') : 'اكتب حرفين على الأقل.');
       $('#sr-hint').style.display = '';
       paintRecent();
       return;

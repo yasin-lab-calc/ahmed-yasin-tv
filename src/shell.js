@@ -228,6 +228,10 @@
     "قنوات": "Channels",
     "إعدادات الحساب": "Account settings",
     "إعدادات متقدمة": "Advanced settings",
+    "نوع الخط": "Font",
+    "أميري": "Amiri",
+    "الافتراضي أو أميري": "Default or Amiri",
+    "الافتراضي": "Default",
     "الاتصالات النشطة": "Active connections",
     "الحد الأقصى للاتصالات": "Maximum connections",
     "الاتصالات المتاحة": "Available connections",
@@ -965,6 +969,10 @@
     for (i = 0; i < s.length; i++) { c = s.charAt(i); var k = AR_D.indexOf(c); o += (k >= 0 ? String(k) : c); }
     return o;
   }
+  /* نص بيتكتب بعد الترجمة (زرار إعادة محاولة، تلميح): لازم يترجم وقت الكتابة،
+     وإلا بيفضل عربي في الواجهة الإنجليزية لحد ما حاجة تانية تحرّك المراقب */
+  function ayT(s) { try { return (window.__ayLang === 'en' && trOf(String(s).trim())) || s; } catch (e) { return s; } }
+  window.__ayT = ayT;
   function trOf(key) {
     var t = EN_OF[key];
     if (t) return t;
@@ -1203,6 +1211,13 @@
   function homeHidden() { return stg('showHome', true) === false; }
   /* name size: three steps, one place. The old «أسماء محتوى أكبر» switch is
      read as «كبير» so a device that already has it on keeps its look. */
+  /* بند ٨٩ (قرار main): نوع خط الواجهة — الافتراضي أو أميري المرفق مع التطبيق
+     (SIL OFL 1.1، ملف واحد جوه البناء). مفيش تحميل من النت، ولو الخط مش
+     متاح بيرجع لخط النظام. */
+  function applyUiFont() {
+    try { document.body.classList.toggle('font-amiri', stg('uiFont', 'sys') === 'amiri'); } catch (e) {}
+  }
+
   function nameSize() {
     var v = stg('nameSize', null);
     if (v === 's' || v === 'm' || v === 'l') return v;
@@ -1323,7 +1338,7 @@
     if (!el) return false;
     if (!force && el.querySelector('.pc, .lv, .card, .hero-slot, img, article:not(.ch)')) return false;
     el.innerHTML = '<div class="load-box"><p class="load-card">' + msg + '</p>' +
-      '<button class="load-retry" type="button" onclick="location.reload()">إعادة المحاولة</button></div>';
+      '<button class="load-retry" type="button" onclick="location.reload()">' + ayT('إعادة المحاولة') + '</button></div>';
     document.body.setAttribute('data-failed', '1');
     return true;
   }
@@ -2365,10 +2380,10 @@
           b.id = 'ay-net';
           b.className = 'ay-net';
           var sp = document.createElement('span');
-          sp.textContent = 'الشبكة قطعت';
+          sp.textContent = ayT('الشبكة قطعت');
           var rb = document.createElement('button');
           rb.type = 'button';
-          rb.textContent = 'إعادة المحاولة';
+          rb.textContent = ayT('إعادة المحاولة');
           rb.onclick = function () {
             if (navigator.onLine === false) { toast('لسه مفيش شبكة'); return; }
             location.reload();
@@ -2584,6 +2599,7 @@
       /* الشل هو اللي بينفّذ حجم الكاش ومستوى التسجيل: بنبلّغه لو فيه دالة */
       try { if (window.AYNative && typeof window.AYNative.setSetting === 'function') window.AYNative.setSetting(String(k), String(v)); } catch (e) {}
       /* the size he picked takes effect on this screen, not on the next open */
+      if (k === 'uiFont') applyUiFont();
       if (k === 'nameSize' || k === 'bigNames') {
         document.body.classList.remove('names-s', 'names-l', 'big-names');
         var ns2 = nameSize();
@@ -2598,7 +2614,7 @@
   /* صفحة مستقلة مش بتتنادى عليها init (زي install.html): اللغة لازم تتطبق
      عليها هي كمان، وإلا تفضل عربي في الوضع الإنجليزي */
   try {
-    if (document.body) applyLang();
-    else document.addEventListener('DOMContentLoaded', function () { try { applyLang(); } catch (e) {} }, false);
+    if (document.body) { applyLang(); applyUiFont(); }
+    else document.addEventListener('DOMContentLoaded', function () { try { applyLang(); applyUiFont(); } catch (e) {} }, false);
   } catch (e) {}
 })(window);

@@ -73,6 +73,8 @@
     appearance: { title: 'المظهر', sub: 'الثيم والخط والأقسام الظاهرة', rows: [
       /* one size for the whole app, not only for card names: the screens read
          at the size he picks */
+      { t: 'نوع الخط', s: 'الافتراضي أو أميري', ic: IC.type, type: 'seg', k: 'uiFont', v: 'sys',
+        opts: [{ v: 'sys', l: 'الافتراضي' }, { v: 'amiri', l: 'أميري' }] },
       { t: 'حجم الخط', s: 'صغير أو عادي أو كبير', ic: IC.type, type: 'seg', k: 'nameSize', v: 'm',
         opts: [{ v: 's', l: 'صغير' }, { v: 'm', l: 'عادي' }, { v: 'l', l: 'كبير' }] },
       { t: 'عدد الأعمدة', s: 'عدد الكروت في الصف — تلقائي يعني حسب عرض الشاشة', ic: IC.grid, type: 'seg', k: 'cols', v: '0',
@@ -220,7 +222,7 @@
     lang: 1, autoplay: 1, quality: 1, resume: 1, subs: 1, subSize: 1, subPos: 1, subLang: 1,
     showNums: 1, numFmt: 1, hideOff: 1, streamIface: 1, aspect: 1, epgHours: 1,
     qFont: 1, qFace: 1, qBg: 1, qNight: 1, qAyahNums: 1,
-    startAt: 1, showHome: 1, bigNames: 1, liveBadge: 1, nameSize: 1 };
+    startAt: 1, showHome: 1, bigNames: 1, liveBadge: 1, nameSize: 1, uiFont: 1 };
   var WIRED_ACT = { wa: 1, tel: 1, reload: 1, logout: 1, cache: 1, clearpos: 1, copyver: 1, pinlock: 1, pin: 1, kids: 1, chanlock: 1,
     export: 1, import: 1, report: 1, speed: 1, checklive: 1, epg: 1, remotetest: 1, exportlog: 1 };
   function actLive(act) {

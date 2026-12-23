@@ -585,3 +585,13 @@ body.cols-2 .cat-grid, body.cols-2 .fv-grid, body.cols-2 .fv-works { grid-templa
 body.cols-3 .cat-grid, body.cols-3 .fv-grid, body.cols-3 .fv-works { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 body.cols-4 .cat-grid, body.cols-4 .fv-grid, body.cols-4 .fv-works { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 body.cols-5 .cat-grid, body.cols-5 .fv-grid, body.cols-5 .fv-works { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+
+/* بند ٨٩: نوع الخط — «أميري» بيستخدم الخط المرفق جوه التطبيق، وخط النظام وراه */
+@font-face {
+  font-family: 'Amiri UI';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/AmiriQuran-arabic.woff2') format('woff2');
+}
+body.font-amiri { --font: 'Amiri UI', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Naskh Arabic', sans-serif; }
