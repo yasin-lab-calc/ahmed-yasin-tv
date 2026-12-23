@@ -554,3 +554,10 @@ body.is-en .brand .brand-name, body.is-en .brand b { white-space: nowrap; }
 /* اسم القائمة الشغّالة: آخر عنصر في القايم وبخط أصغر (البند ١٦) */
 .dw-pl-name { opacity: .72; cursor: default; }
 .dw-pl-name .dw-l { font-size: 11.5px; }
+
+/* بند ١٢٠ (مقاس): «البث المباشر» في الدوك كان بيفضل له بكسل زيادة عن الخانة
+   (sw=64 في خانة 63) فبيتقصّ بـ«…» على ٣٩٠ — والشكل بيوحش على «حجم الخط:
+   كبير». نصف بكسل في المقاس بيدّي المساحة وبيخلي الكلمة كاملة. */
+@media (max-width: 430px) {
+  .dock-item span { font-size: 11.5px; letter-spacing: 0; }
+}

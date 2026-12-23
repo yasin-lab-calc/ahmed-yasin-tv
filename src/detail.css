@@ -178,3 +178,13 @@ body:not([data-loaded="1"]):not([data-failed="1"]) #dt-plot {
 }
 .dt-person span { display: block; margin-top: 6px; font-size: 11px; color: var(--fg-2);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* بند ١١٦: هيكل صفحة العمل — نفس أحجام العناصر الحقيقية عشان مفيش قفزة */
+.dt-sk-name { display: block; width: 62%; height: 26px; border-radius: 7px; background: rgba(255,255,255,.07); }
+.dt-sk-info { display: block; width: 38%; height: 13px; border-radius: 6px; background: rgba(255,255,255,.06); }
+.dt-sk-line { display: block; height: 11px; border-radius: 6px; background: rgba(255,255,255,.06); margin: 7px 0; }
+.dt-sk-line.w2 { width: 86%; }
+.dt-sk-line.w3 { width: 64%; }
+.dt-ep-sk { pointer-events: none; }
+.dt-ep-sk .dt-ep-t { width: 70%; height: 12px; border-radius: 6px; background: rgba(255,255,255,.07); }
+.dt-ep-sk .dt-ep-d { width: 45%; height: 10px; border-radius: 6px; background: rgba(255,255,255,.05); margin-top: 7px; }

@@ -135,6 +135,8 @@
   }
 
   function fill() {
+    var skMore = document.getElementById('dt-more');
+    if (skMore) skMore.style.display = '';
     var info = (state.data && state.data.info) || {};
     var eps = info.episodes || 0, seasons = info.seasons || 0;
     /* لو البانل مبعتش بوستر، مكانه مايفضلش فاضي: خلفية بلون مشتق من اسم
@@ -477,6 +479,30 @@
     });
   }
 
+  /* بند ١١٦: هيكل تحميل بشكل الصفحة نفسها (اسم · سطر معلومات · ملخص ·
+     صفوف حلقات) بدل شاشة فاضية فيها زرار «تشغيل» على لا شيء. بيتبني قبل
+     النداء، وأول ما البيانات توصل fill() بتكتب فوقه. */
+  function skeleton() {
+    var name = document.getElementById('dt-name'),
+        info = document.getElementById('dt-info'),
+        plot = document.getElementById('dt-plot'),
+        eps = document.getElementById('dt-eps'),
+        more = document.getElementById('dt-more'), i, h = '';
+    if (name) name.innerHTML = '<span class="sk dt-sk-name"></span>';
+    if (info) info.innerHTML = '<span class="sk dt-sk-info"></span>';
+    if (plot) plot.innerHTML = '<span class="sk dt-sk-line"></span>' +
+      '<span class="sk dt-sk-line w2"></span><span class="sk dt-sk-line w3"></span>';
+    if (more) more.style.display = 'none';
+    if (eps && KIND !== 'vod') {
+      for (i = 0; i < 3; i++) {
+        h += '<div class="dt-ep dt-ep-sk"><span class="dt-ep-th sk"></span>' +
+          '<span class="dt-ep-txt"><span class="dt-ep-t sk"></span>' +
+          '<span class="dt-ep-d sk"></span></span></div>';
+      }
+      eps.innerHTML = h;
+    }
+  }
+
   function loadInfo() {
     if (KIND === 'vod') { loadFilm(); return; }
     window.AYData.seriesInfo(pl, state.id, function (err, data) {
@@ -534,9 +560,26 @@
     epAddress(ep, go);
   }
 
+  /* الهيكل بيتشال لما النداء يفشل: كارت خطأ جنب شرايط تحميل لامعة بيقول
+     للمستخدم إن حاجة لسه بتحمّل وهو شايف رسالة فشل في نفس الوقت */
+  function clearSkeleton() {
+    ['dt-name', 'dt-info', 'dt-plot'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e && e.querySelector && e.querySelector('.sk')) e.innerHTML = '';
+    });
+    var more = document.getElementById('dt-more');
+    if (more && more.style.display === 'none') more.style.display = '';
+    var eps = document.getElementById('dt-eps');
+    if (eps) {
+      var rows = eps.querySelectorAll('.dt-ep-sk');
+      for (var k = 0; k < rows.length; k++) eps.removeChild(rows[k]);
+    }
+  }
+
   /* an empty season list is not "this series has no episodes": it is a call
      that did not answer, and it has to say so and offer the retry */
   function seasonsFailed(err) {
+    clearSkeleton();
     var box = document.getElementById('dt-eps');
     var msg = (window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err, 'مش قادر أحمّل الحلقات.') : 'مش قادر أحمّل الحلقات.';
     if (box) {
@@ -591,6 +634,7 @@
   })();
 
   if (!q.id || !/^\d+$/.test(String(q.id))) { unavailable(); return; }
+  skeleton();
   loadInfo();
   similar();
 })();
