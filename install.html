@@ -364,8 +364,8 @@ bindCopy('copy1','appurl');bindCopy('copy2','apkurl');bindCopy('copy3','a2surl')
     }
     var aUrl = a.url || FB.android, aLab = lab(a.version);
     wire('apk', aUrl, aLab); wire('touch', aUrl, aLab);
-    wire('wgt', tv.url || relUrl('wgt', tv.version), lab(tv.version));
-    wire('ipk', tv.url || relUrl('ipk', tv.version), lab(tv.version));
+    wire('wgt', (tv.samsung && tv.samsung.url) || relUrl('wgt', tv.version), lab(tv.version));
+    wire('ipk', (tv.lg && tv.lg.url) || relUrl('ipk', tv.version), lab(tv.version));
     wire('win7', win.url || relUrl('win7', win.version), lab(win.version));
     wire('win10', win.url || relUrl('win10', win.version), lab(win.version));
     var cmd = document.querySelector('[data-asset="ipkcmd"]');
