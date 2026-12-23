@@ -107,8 +107,8 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   <div class="tbl">
     <div class="tr"><span class="d">الويب — أي متصفح: كمبيوتر، أندرويد، آيفون</span><span class="f"><a href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/" target="_blank" rel="noopener" style="color:#2ee6c5">افتح <span id="veropen">—</span></a></span></div>
     <div class="tr" data-asset="apk"><span class="d">أندرويد TV وموبايل أندرويد — APK</span><span class="f"><a href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk" target="_blank" rel="noopener" style="color:inherit">٢.٠.٠ ↓</a></span></div>
-    <div class="tr" data-asset="wgt"><span class="d">سامسونج (Tizen) — WGT</span><span class="f"><a href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/A.Yasin-TV-2.0.0.wgt" target="_blank" rel="noopener" style="color:inherit">٢.٠.٠ ↓</a></span></div>
-    <div class="tr" data-asset="ipk"><span class="d">LG webOS — IPK</span><span class="f"><a href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk" target="_blank" rel="noopener" style="color:inherit">٢.٠.٠ ↓</a></span></div>
+    <div class="tr" data-asset="wgt"><span class="d">سامسونج (Tizen) — WGT</span><span class="f"><a href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/A.Yasin-TV-2.1.0.wgt" target="_blank" rel="noopener" style="color:inherit">٢.١.٠ ↓</a></span></div>
+    <div class="tr" data-asset="ipk"><span class="d">LG webOS — IPK</span><span class="f"><a href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/com.yasinlab.aytv_2.1.0_all.ipk" target="_blank" rel="noopener" style="color:inherit">٢.١.٠ ↓</a></span></div>
     <div class="tr" data-asset="win7"><span class="d">ويندوز ٧ / ٨ / ٨.١ — EXE</span><span class="f"><a href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.6/A.Yasin-TV-Setup-Windows7-8.exe" target="_blank" rel="noopener" style="color:inherit">٢.٢.٦ ↓</a></span></div><div class="tr" data-asset="win10"><span class="d">ويندوز ١٠ / ١١ — EXE</span><span class="f"><a href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.6/A.Yasin-TV-Setup-Windows10-11.exe" target="_blank" rel="noopener" style="color:inherit">٢.٢.٦ ↓</a></span></div>
   </div>
   <div class="note">لينك الويب واحد وثابت، وأي تحديث بيوصل عليه لوحده. على الآيفون: افتحه في سفاري ← زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</div>
@@ -138,104 +138,101 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   <div class="note"><b>مش عارف؟</b> ابعت موديل الشاشة (الاستيكر اللي ورا) وأنا أقولك تنزّل إيه.</div>
 </div>
 
+<style>
+#samsung .pre{background:#0d2136;border:1px solid #1f4a5e;border-radius:14px;padding:11px 12px;margin-top:12px}
+#samsung .pre-h{font-size:12.5px;font-weight:900;color:#8ff0e0;margin-bottom:6px}
+#samsung ul.chk{margin:0;padding:0;list-style:none}
+#samsung ul.chk li{position:relative;padding-inline-start:22px;margin-bottom:6px;font-size:12.5px;font-weight:800;color:#c3d3ef;line-height:1.8}
+#samsung ul.chk li:last-child{margin-bottom:0}
+#samsung ul.chk li:before{content:"";position:absolute;inset-inline-start:3px;top:8px;width:9px;height:5px;border-inline-start:2px solid var(--teal);border-bottom:2px solid var(--teal);transform:rotate(-45deg)}
+#samsung .path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;padding:10px 11px;background:#0a1526;border:1px solid #24334f;border-radius:12px}
+#samsung .path span{background:#ffffff10;border:1px solid #2b3b58;border-radius:9px;padding:3px 9px;font-size:11.5px;font-weight:900;color:#dbe7fb;white-space:nowrap}
+#samsung .path span.hot{background:#2ee6c51a;border-color:#2ee6c566;color:#8ff0e0}
+#samsung .path i{font-style:normal;color:#5f7699;font-weight:900;font-size:11px}
+#samsung .sub{font-size:12px;font-weight:900;color:#8ff0e0;margin:12px 0 2px}
+#samsung ol.steps li ul.mini{margin:5px 0 0;padding:0;list-style:none}
+#samsung ol.steps li ul.mini li{padding-inline-start:14px;font-size:12.5px;color:#c3d3ef;margin-bottom:4px;position:relative}
+#samsung ol.steps li ul.mini li:before{content:"–";position:absolute;inset-inline-start:0;color:#5f7699}
+#samsung .done{background:#0e2a25;border:1px solid #1e6b5c;border-radius:14px;padding:10px 12px;margin-top:12px;font-size:12.5px;font-weight:800;color:#bff3e6}
+#samsung .done b{color:#8ff0e0;display:block;margin-bottom:3px;font-size:13px}
+#samsung .warn{background:#2a1f0e;border:1px solid #6b5220;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:12.5px;font-weight:800;color:#f0dfb8}
+#samsung .warn b{color:#ffcf70;display:block;margin-bottom:3px;font-size:13px}
+#samsung .warn p{margin:0 0 7px}
+#samsung .warn p:last-child{margin-bottom:0}
+#samsung .warn span.t{color:#ffe4a3;font-weight:900}
+</style>
+
 <div class="card" id="samsung">
   <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>تلفزيون سامسونج (Tizen)<span class="tag b">ملف WGT</span></div>
-  <div class="sub2">فيه طريقتين. الأسهل إنك تضيف التطبيق كمصدر في Apps٢Samsung. الطريقة التانية إنك تنزّل ملف WGT وتثبّته بنفسك.</div>
-  <div class="note"><b>ملاحظة:</b> ملف الـ WGT المتاح دلوقتي مكتوب جنبه إصداره. النسخة الويب أحدث، فلو مش محتاج تثبيت على الشاشة استخدمها.</div>
+  <div class="sub2">فيه طريقتين. الأسهل إنك تضيف التطبيق كمصدر في <b>Apps2Samsung</b>، والتانية إنك تنزّل ملف WGT وتثبّته بنفسك. الوقت: نحو <b>١٠ دقايق</b> أول مرة، وبعد كده مفيش أي إعداد بتعمله تاني.</div>
 
-  <div class="k" style="margin-top:12px">الطريقة الأسهل: Apps٢Samsung (مصدر التطبيق)</div>
+  <div class="pre">
+    <div class="pre-h">قبل ما تبدأ: جهّز الحاجات دي</div>
+    <ul class="chk">
+      <li>تلفزيون سامسونج ذكي. مش عارف موديله؟ الإعدادات ← الدعم ← حول هذا التلفزيون، أو الاستيكر اللي ورا الشاشة.</li>
+      <li>الموبايل أو الكمبيوتر والتلفزيون على <b>نفس الواي فاي</b>.</li>
+      <li><b>مش محتاج حساب سامسونج</b> في الحالة العادية. لو الشاشة رفضت الشهادة فيه بديل بحساب، وهو في كارت الأعطال تحت.</li>
+      <li>ريموت التلفزيون في إيدك.</li>
+    </ul>
+  </div>
+
+  <div class="sub">الطريقة الأولى (الأسهل): Apps2Samsung كمصدر للتطبيق</div>
+
   <ol class="steps">
-    <li>جهّز التلفزيون مرة واحدة: Home ← Apps ← دوس <b>١٢٣٤٥</b> ← شغّل Developer Mode ← في Host PC IP اكتب IP الموبايل أو الكمبيوتر ← OK، وبعدها افصل الفيشة ٣٠ ثانية.</li>
-    <li>افتح Apps٢Samsung على الموبايل أو الكمبيوتر (على نفس واي فاي التلفزيون).</li>
-    <li>من <b>Settings ← Installing ← Your sources</b> اضغط إضافة مصدر.</li>
-    <li>الصق رابط المصدر (الزرار اللي تحت بينسخه).</li>
-    <li>ارجع لتبويب Install، هتلاقي <b>A.Yasin TV</b> في القايمة. اختاره وثبّته على الشاشة.</li>
+    <li>فعّل <b>وضع المطوّر</b> على التلفزيون مرة واحدة بس، بالترتيب ده:
+      <ul class="mini">
+        <li>من الريموت: <b>Home</b> ← <b>Apps</b>.</li>
+        <li>انزل لآخر القايمة لحد ما <b>App Settings</b> يبقى متحدّد ، <b>من غير ما تدوس عليه</b>.</li>
+        <li>وهو متحدّد، اكتب <b>١ ٢ ٣ ٤ ٥</b> على الريموت.</li>
+        <li>شاشة وضع المطوّر: اختار <b>Developer Mode</b> ← <b>On</b>، وفي <b>Host PC IP</b> اكتب العنوان (منين تجيبه في الخطوة ٣)، وبعدها <b>OK</b>.</li>
+        <li>ريستارت حقيقي للتلفزيون: اضغط زرار التشغيل <b>مطوّل</b> لحد ما الشاشة تنطفي وتفتح تاني (أو افصل الفيشة ٣٠ ثانية).</li>
+      </ul>
+    </li>
   </ol>
+  <div class="path"><span>Home</span><i>←</i><span>Apps</span><i>←</i><span>App Settings (متحدّد)</span><i>←</i><span class="hot">١ ٢ ٣ ٤ ٥</span><i>←</i><span>Developer Mode: On</span><i>←</i><span>Host PC IP</span><i>←</i><span>OK</span><i>←</i><span>ريستارت</span></div>
+
+  <ol class="steps" start="2" style="counter-reset:s 1">
+    <li>نزّل <b>Apps2Samsung</b> على الموبايل أو الكمبيوتر (لازم إصدار <b>٣.٢</b> أو أحدث عشان المصادر تشتغل).</li>
+    <li>من <b>Settings ← Advanced ← Local IP</b> هتلاقي عنوان الجهاز اللي التلفزيون عايزه. اكتبه في <b>Host PC IP</b> على التلفزيون (لو كتبته في الخطوة ١ خلاص، فاتت).</li>
+    <li>من <b>Settings ← Installing ← Your sources</b> اضغط إضافة مصدر، والصق رابط المصدر اللي تحت.</li>
+    <li>ارجع لتبويب <b>Install</b>، هتلاقي <b>A.Yasin TV</b> في القايمة. اختاره وثبّته على الشاشة.</li>
+  </ol>
+
   <div class="urlbox" id="a2surl">https://github.com/yasin-lab-calc/ahmed-yasin-tv</div>
   <div class="row">
     <button class="btn" id="copy3"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ رابط المصدر</button>
-    <a class="btn ghost" href="https://github.com/Apps2Samsung/Apps2Samsung/releases" target="_blank" rel="noopener">تنزيل Apps٢Samsung</a>
   </div>
+  <div class="row">
+    <a class="btn" href="https://github.com/Apps2Samsung/Apps2Samsung/releases/download/v3.3.1/Apps2Samsung-v3.3.1-win-x64.msi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Apps2Samsung لويندوز</a>
+    <a class="btn" href="https://github.com/Apps2Samsung/Apps2Samsung/releases/download/v3.3.1/Apps2Samsung-v3.3.1-android.apk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Apps2Samsung للموبايل (أندرويد)</a>
+  </div>
+  <div class="note">على الماك أو اللينكس؟ نزّله من <a href="https://github.com/Apps2Samsung/Apps2Samsung/releases" target="_blank" rel="noopener" style="color:#8ff0e0">صفحة إصدارات Apps2Samsung</a> وامشي على نفس الخطوات.</div>
 
-  <div class="k" style="margin-top:16px">الطريقة التانية: ملف WGT</div>
+  <div class="sub">الطريقة التانية: ملف WGT</div>
   <ol class="steps">
+    <li>جهّز التلفزيون بنفس خطوات <b>وضع المطوّر</b> اللي فوق (واحدة واحدة، ومتنساش الريستارت).</li>
     <li>نزّل ملف WGT من الزرار اللي تحت على الموبايل أو الكمبيوتر.</li>
-    <li>جهّز التلفزيون زي الخطوة الأولى فوق (Developer Mode وIP، وبعدين افصل الفيشة ٣٠ ثانية).</li>
-    <li>افتح Apps٢Samsung واختار التلفزيون من القايمة.</li>
-    <li>من تبويب Install اختار «Install a file» واختار ملف الـ WGT، واستنى لحد ما ينجح. سيب التطبيق مفتوح أثناء التثبيت.</li>
-    <li>التطبيق هيظهر في قائمة تطبيقات الشاشة.</li>
+    <li>افتح Apps2Samsung واختار التلفزيون من القايمة.</li>
+    <li>من تبويب <b>Install</b> اختار <b>Install a file</b>، واختار ملف الـWGT، واستنى لحد ما ينجح. سيب التطبيق مفتوح أثناء التثبيت.</li>
+    <li>التطبيق هيظهر في قايمة تطبيقات الشاشة.</li>
   </ol>
   <div class="row">
-    <a class="btn" data-asset="wgt" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/A.Yasin-TV-2.0.0.wgt" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق لتلفزيون سامسونج (ملف WGT)<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.٠.٠</span></a>
+    <a class="btn" data-asset="wgt" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق لتلفزيون سامسونج (ملف WGT)<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap"></span></a>
   </div>
-  <div class="note"><b>لو لغة التلفزيون عربي:</b> ساعات التلفزيون بيحفظ الـ IP معكوس (١٩٢.١٦٨.١.٢ يظهر ٢.١.١٦٨.١٩٢). لو Apps٢Samsung مش لاقي الشاشة، اكتب الـ IP بالشكل اللي التلفزيون بيعرضه. وفي مشاكل التثبيت شوف آخر الصفحة.</div>
-  <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
-</div>
 
-<div class="sub2" id="relline" style="text-align:center;margin:8px 0">آخر إصدار: <b id="reltag">—</b></div>
-
-<div class="card" id="android">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>أندرويد: تلفزيون أو ريسيفر<span class="tag">APK</span></div>
-  <ol class="steps">
-    <li>الملف ده لأجهزة أندرويد اللي بتتحكم فيها بالريموت: تلفزيون أندرويد أو ريسيفر أو بوكس.</li>
-    <li>نزّل تطبيق <b>Downloader</b> من متجر التطبيقات، افتحه، واكتب رابط الـ APK (الزرار اللي تحت بينسخه) في خانة العنوان، واختار Install.</li>
-    <li>لو ظهر «التثبيت محظور»: اختار «الإعدادات» ← «السماح من هذا المصدر» ← ارجع وثبّت.</li>
-    <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
-  </ol>
-  <div class="urlbox" id="apkurl" data-asset="apk">https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/v٢.٠.٠/A.Yasin-TV-٢.٠.٠.apk</div>
-  <div class="row">
-    <a class="btn" data-asset="apk" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق لأندرويد TV (ملف APK)<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.٠.٠</span></a>
-    <button class="btn ghost" id="copy2"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ الرابط</button>
+  <div class="done">
+    <b>خلصت؟ كده التطبيق على الشاشة.</b>
+    هتلاقيه في قايمة تطبيقات الشاشة، اسمها <b>Apps</b>. أول ما تفتحه اكتب بيانات اشتراكك، أو امسح كود QR من موبايلك بدل الكتابة بالريموت. ولو نزّلت إصدار أحدث بعد كده، بيتثبّت فوق القديم من غير ما تمسح حاجة.
   </div>
-  <div class="note"><b>مهم:</b> لو هتستخدم مشغّل خارجي، لازم تثبّت تطبيق <b>VLC</b> على الجهاز من متجر التطبيقات.</div>
-  <div class="note">تطبيق Downloader مش موجود على شاشات سامسونج (تيزن)، فاستخدم قسم سامسونج فوق.</div>
-  <div class="sub2" style="margin-top:8px">بعد ما تفتح التطبيق: تقدر تدخل بمسح كود QR من موبايلك بدل ما تكتب بيانات الاشتراك بالريموت.</div>
-</div>
 
-<div class="card" id="touch">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>موبايل وتابلت (أندرويد)<span class="tag">APK</span></div>
-  <div class="sub2">نسخة مخصوصة للموبايل والتابلت. أو استخدم النسخة الويب من المتصفح لو مش عايز تنزّل حاجة.</div>
-  <ol class="steps">
-    <li>نزّل ملف التطبيق من الزرار اللي تحت، والإصدار مكتوب جنبه.</li>
-    <li>افتح الملف، ولو ظهر «التثبيت محظور» اختار «السماح بالتثبيت من هذا المصدر».</li>
-    <li>دوس تثبيت.</li>
-  </ol>
-  
-  <div class="row">
-    <a class="btn" data-asset="touch" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق للموبايل والتابلت (ملف APK)<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.٠.٠</span></a>
-    <a class="btn ghost" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>نسخة الويب</a>
+  <div class="warn">
+    <b>لو حصلت مشكلة</b>
+    <p><span class="t">مش لاقي التلفزيون في Apps2Samsung؟</span> اتأكد إن التلفزيون شغّال، وإن الموبايل/الكمبيوتر والتلفزيون على نفس الشبكة، وإن العنوان اللي في وضع المطوّر هو عنوان الجهاز الحالي (ولو غيّرته، اعمل ريستارت للتلفزيون). وفي بيوت فيها راوترين: لازم الجهازين يكونوا ورا <b>نفس الراوتر.</b></p>
+    <p><span class="t">الشاشة رفضت الشهادة أو التثبيت وقف عند التوقيع؟</span> من Apps2Samsung: <b>Settings ← Installing ← Signing</b>، وبدّل من <b>Tizen certificate</b> لـ<b>Samsung certificate</b>. ده بيطلب تسجيل دخول بحساب سامسونج مرة واحدة، وبعدها كل الشاشات بتقبله.</p>
+    <p><span class="t">«Could not read a valid TV DUID» أو «Connection reset by peer»؟</span> معناها إن الـIP اتغيّر في النص: هات الـLocal IP من Apps2Samsung (Settings ← Advanced)، اكتبه في Host PC IP على التلفزيون، ريستارت بالفيشة ٣٠ ثانية، وجرّب تاني.</p>
+    <p><span class="t">خانة الـIP ظاهرة بالمقلوب؟</span> عادي مع لغة تلفزيون عربي (١٩٢.١٦٨.١.٧ تظهر ٧.١.١٦٨.١٩٢). Apps2Samsung فيه خيار جاهز للحالة دي: <b>Settings ← Language ← Reverse IP (for Arabic/Hebrew).</b></p>
   </div>
-  <div class="note">لو عندك التطبيق قبل كده، هيتحدّث فوق القديم من غير ما تمسحه.</div>
-</div>
 
-<div class="card" id="iphone">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>آيفون وآيباد<span class="tag b">متصفح</span></div>
-  <div class="sub2">مفيش حاجة تتنزّل. بتفتح رابط التطبيق في المتصفح وبس.</div>
-  <ol class="steps">
-    <li>افتح الرابط ده في متصفح سفاري.</li>
-    <li>اختياري: دوس على زرار المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».</li>
-    <li>افتح التطبيق واكتب بيانات الاشتراك بتاعتك.</li>
-  </ol>
-  <div class="urlbox" id="appurl">https://yasin-lab-calc.github.io/ahmed-yasin-tv/</div>
-  <div class="row">
-    <a class="btn" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>افتح التطبيق</a>
-    <button class="btn ghost" id="copy1"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ الرابط</button>
-  </div>
-</div>
-
-<div class="card" id="windows">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>ويندوز<span class="tag">EXE</span></div>
-  <div class="sub2">ملفين: اختار اللي بيطابق نسخة الويندوز عندك. بيتثبّت كبرنامج عادي، تقدر تثبّته في شريط المهام وتفتحه زي أي تطبيق.</div>
-  <ol class="steps">
-    <li>مش عارف نسختك؟ دوس Windows + R، اكتب <b>winver</b> واضغط Enter.</li>
-    <li>ويندوز ٧ / ٨ / ٨.١: نزّل الملف الأول. ويندوز ١٠ / ١١: نزّل الملف التاني.</li>
-    <li>افتح الملف اللي نزل واتبع خطوات التثبيت. لو ظهرت شاشة تحذير من ويندوز، اختار «مزيد من المعلومات» ← «تشغيل على أي حال».</li>
-    <li>افتح ياسين بلاي من قائمة ابدأ، واكتب بيانات الاشتراك بتاعتك.</li>
-  </ol>
-  <div class="row">
-    <a class="btn" data-asset="win7" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.6/A.Yasin-TV-Setup-Windows7-8.exe" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل لويندوز ٧ / ٨ / ٨.١<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.٠.٠</span></a>
-    <a class="btn" data-asset="win10" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/windows-2.2.6/A.Yasin-TV-Setup-Windows10-11.exe" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل لويندوز ١٠ / ١١<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.٠.٠</span></a>
-  </div>
 </div>
 
 <div class="card" id="lg">
@@ -261,9 +258,9 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
     <li>نزّل ملف الـ IPK من الزرار اللي تحت، وافتح الـ Terminal في المكان اللي نزل فيه الملف، ثم نفّذ:<div class="urlbox" data-asset="ipkcmd" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-install --device tv com.yasinlab.aytv_all.ipk</div></li>
     <li>شغّله من الأمر ده، أو افتح «A.Yasin TV» من قائمة التطبيقات في الشاشة:<div class="urlbox" style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;word-break:break-all">ares-launch --device tv com.yasinlab.aytv</div></li>
   </ol>
-  <div class="urlbox" id="ipkurl" data-asset="ipk">https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-٢.٠.٠/com.yasinlab.aytv_٢.٠.٠_all.ipk</div>
+  <div class="urlbox" id="ipkurl" data-asset="ipk">https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/com.yasinlab.aytv_2.1.0_all.ipk</div>
   <div class="row">
-    <a class="btn" data-asset="ipk" href="https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق لتلفزيون LG (ملف IPK)<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.٠.٠</span></a>
+    <a class="btn" data-asset="ipk" href="https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/com.yasinlab.aytv_2.1.0_all.ipk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>تحميل التطبيق لتلفزيون LG (ملف IPK)<span style="font-weight:800;font-size:10.5px;opacity:.85;margin-inline-start:6px;white-space:nowrap">إصدار ٢.١.٠</span></a>
     <button class="btn ghost" id="copy4"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>انسخ رابط الـ IPK</button>
   </div>
   <div class="note"><b>مهم:</b> وضع المطوّر بيقفل لوحده بعد فترة (الجلسة بتنتهي)، ولما يقفل التطبيق بيتمسح من الشاشة. افتح تطبيق Developer Mode ودوس <b>Extend</b> من وقت للتاني، ولو اتمسح ثبّته تاني بنفس الخطوات.</div>
@@ -286,17 +283,6 @@ ul.feat li:before{content:"";position:absolute;inset-inline-start:2px;top:10px;w
   <div class="note"><b>مش متأكد من شاشتك؟</b> ابعت موديلها (الاستيكر اللي ورا الشاشة) وأنا أقولك تنزّل إيه.</div>
 </div>
 
-<div class="card" id="trouble">
-  <div class="k"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></span>لو حصلت مشكلة في تثبيت سامسونج</div>
-  <div class="sub2"><b>«Could not read a valid TV DUID»</b> أو <b>«Connection reset by peer»</b>. معناها إن الاتصال بين الجهاز والتلفزيون اتقطع في النص، وغالبًا السبب إن الـ IP اتغيّر.</div>
-  <ol class="steps">
-    <li>شوف IP الموبايل دلوقتي: إعدادات الواي فاي ← دوس على اسم الشبكة ← «عنوان IP» (شكله ١٩٢.١٦٨.١.٧).</li>
-    <li>على التلفزيون: Apps ← ١٢٣٤٥ ← Developer Mode ← اكتب نفس الرقم في Host PC IP ← OK.</li>
-    <li>اعمل ريستارت حقيقي للتلفزيون بعد أي تغيير في الرقم: افصل الكهربا ٣٠ ثانية (مش standby).</li>
-    <li>ارجع لـ Apps٢Samsung وجرّب التثبيت تاني. خلّي الموبايل على نفس الواي فاي طول الوقت.</li>
-  </ol>
-  <div class="note"><b>ملاحظة:</b> خانة الـ IP في التلفزيون ممكن تتعرض معكوسة، مثلاً ١٩٢.١٦٨.١.٧ تظهر ٧.١.١٦٨.١٩٢، خصوصًا لو لغة التلفزيون عربي.</div>
-</div>
 <div class="foot">
   المالك والمطوّر والمصمم: <b>أحمد ياسين</b><br>
   A.Yasin TV
@@ -389,11 +375,11 @@ bindCopy('copy1','appurl');bindCopy('copy2','apkurl');bindCopy('copy3','a2surl')
     wire('wgt', null); wire('ipk', null); wire('win7', null); wire('win10', null);
   });
 })();</script>
-  <script src="src/i18n.js?v=d4f8d98"></script>
-<script src="src/update-bar.js?v=d4f8d98"></script>
-  <script src="src/tv-focus.js?v=d4f8d98"></script>
-<script src="src/build-owner.js?v=d4f8d98"></script>
-<script src="src/trial.js?v=d4f8d98"></script>
-<script src="src/shell.js?v=d4f8d98"></script>
+  <script src="src/i18n.js?v=88712d6"></script>
+<script src="src/update-bar.js?v=88712d6"></script>
+  <script src="src/tv-focus.js?v=88712d6"></script>
+<script src="src/build-owner.js?v=88712d6"></script>
+<script src="src/trial.js?v=88712d6"></script>
+<script src="src/shell.js?v=88712d6"></script>
 </body>
 </html>

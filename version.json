@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T18:32:00Z",
+  "updated": "2026-12-23T18:46:00Z",
   "platforms": {
     "android": {
       "versionCode": 1881,
@@ -32,17 +32,17 @@
       }
     },
     "tv": {
-      "version": "2.0.0",
+      "version": "2.1.0",
       "notes": "شاشة المشاهدة بقت نضيفة من غير زراير، وشريط التحكم بقى رفيع والفيديو بياخد الشاشة كلها، والتحديث بقى بيوصلك لوحده.",
       "lg": {
-        "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/com.yasinlab.aytv_2.0.0_all.ipk",
-        "sha256": "74532cb7c5fa2f6654469ee567ecf2821765345414a1a189ffc649ebb56a7e59",
-        "size": 410210
+        "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/com.yasinlab.aytv_2.1.0_all.ipk",
+        "sha256": "46d50f74b61be8417e2bf6a6d8a178c490cfaf357904c05cd8537d56c9a97585",
+        "size": 20193432
       },
       "samsung": {
-        "url": "https://github.com/yasin-lab-calc/ahmed-yasin-tv/releases/download/tv-2.0.0/A.Yasin-TV-2.0.0.wgt",
-        "sha256": "aa176c3b490a7d74ee02a4f1b823fd666dd6cba36131ce5a9954b0e7f1d781bd",
-        "size": 402190
+        "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/A.Yasin-TV-2.1.0.wgt",
+        "sha256": "4b4830ebd0171df66ae48ad400bf888b4a719fe5b329e6c10cb8443854e8fc86",
+        "size": 20290460
       }
     }
   },
