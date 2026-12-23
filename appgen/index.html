@@ -2500,7 +2500,18 @@ async function apkZip(files) {
       var deflated = await apkDeflateRaw(data);
       if (deflated && deflated.length < data.length) { stored = deflated; method = 8; }
     }
-    var local = new Uint8Array(30 + nameBytes.length);
+    // محاذاة 4 بايت للعناصر غير المضغوطة (شرط أندرويد 11+ لـresources.arsc)
+    var extra = new Uint8Array(0);
+    if (method === 0) {   // كل عنصر غير مضغوط لازم يبقى على حدود 4 بايت (زي zipalign)
+      var base = offset + 30 + nameBytes.length;
+      var pad = (4 - (base % 4)) % 4;
+      if (pad > 0) {
+        extra = new Uint8Array(4 + pad);
+        extra[0] = 0x35; extra[1] = 0xD9;   // معرّف حقل zipalign
+        extra[2] = pad; extra[3] = 0x00;
+      }
+    }
+    var local = new Uint8Array(30 + nameBytes.length + extra.length);
     var lv = new DataView(local.buffer);
     lv.setUint32(0, 0x04034b50, true);
     lv.setUint16(4, 20, true);
@@ -2512,11 +2523,12 @@ async function apkZip(files) {
     lv.setUint32(18, stored.length, true);
     lv.setUint32(22, data.length, true);
     lv.setUint16(26, nameBytes.length, true);
-    lv.setUint16(28, 0, true);
+    lv.setUint16(28, extra.length, true);
     local.set(nameBytes, 30);
+    if (extra.length) local.set(extra, 30 + nameBytes.length);
     chunks.push(local, stored);
 
-    var cd = new Uint8Array(46 + nameBytes.length);
+    var cd = new Uint8Array(46 + nameBytes.length + extra.length);
     var cv = new DataView(cd.buffer);
     cv.setUint32(0, 0x02014b50, true);
     cv.setUint16(4, 20, true);
@@ -2529,8 +2541,10 @@ async function apkZip(files) {
     cv.setUint32(20, stored.length, true);
     cv.setUint32(24, data.length, true);
     cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, extra.length, true);
     cv.setUint32(42, offset, true);
     cd.set(nameBytes, 46);
+    if (extra.length) cd.set(extra, 46 + nameBytes.length);
     central.push(cd);
     offset += local.length + stored.length;
   }
@@ -2949,6 +2963,7 @@ async function apkBuildBytes(cfg, keys, iconBlobs) {
         f.data = apkPatchVersion(f.data, Number(cfg.versionCode) || 1, cfg.version || '1.0');
       }
     } else if (f.name === 'resources.arsc') {
+      f.compress = false;
       var arIdx = apkPoolIndex(f.data, 12, 'تطبيق ياسين');
       if (arIdx < 0) throw new Error('لافتة الهيكل مش متوقعة');
       var rep2 = {};
