@@ -58,11 +58,14 @@
      تاريخ الفحص مكتوب في BUILD-LOG، وأي محطة تقع وقت التشغيل بنقول وننقل
      للي بعدها بدل ما التطبيق يعلّق. */
   function EN() { return window.__ayLang === 'en'; }
+  /* الترتيب مقصود: محطات https الأول (بتشتغل على أي استضافة)، وإذاعة
+     القرآن الكريم في الآخر لأن بثّها بيتحوّل على http — على صفحة https
+     المتصفح ممكن يحجب الصوت، فمش بنخليها الافتراضية. */
   var RADIO = [
-    { t: 'إذاعة القرآن الكريم', en: 'Egyptian Quran Radio', s: 'بث مباشر من القاهرة', sEn: 'Live from Cairo', u: 'https://stream.radiojar.com/8s5u5tpdtwzuv' },
     { t: 'راديو القرآن — تلاوات', en: 'Quran Radio — recitations', s: 'تلاوات متتابعة', sEn: 'Continuous recitations', u: 'https://qurango.net/radio/tarateel' },
     { t: 'المصحف المجوّد', en: 'Mujawwad Quran', s: 'تلاوة مجوّدة', sEn: 'Mujawwad recitation', u: 'https://qurango.net/radio/abdulbasit_abdulsamad_mojawwad' },
-    { t: 'تلاوة مشاري العفاسي', en: 'Mishary Alafasy', s: 'مرتّل', sEn: 'Murattal', u: 'https://qurango.net/radio/mishary_alafasi' }
+    { t: 'تلاوة مشاري العفاسي', en: 'Mishary Alafasy', s: 'مرتّل', sEn: 'Murattal', u: 'https://qurango.net/radio/mishary_alafasi' },
+    { t: 'إذاعة القرآن الكريم', en: 'Egyptian Quran Radio', s: 'بث مباشر من القاهرة', sEn: 'Live from Cairo', u: 'https://stream.radiojar.com/8s5u5tpdtwzuv' }
   ];
 
   function ic(p, w) {
@@ -134,7 +137,7 @@
     ];
     var h = '', i;
     for (i = 0; i < cards.length; i++) {
-      var soon = cards[i].go === 'adhkar' || cards[i].go === 'dua' || cards[i].go === 'qibla';
+      var soon = cards[i].go === 'adhkar' || cards[i].go === 'dua';
       h += '<button class="w-card' + (soon ? ' is-soon' : '') + '" type="button" data-go="' + cards[i].go + '">' +
         '<span class="w-card-ic">' + ic(cards[i].ic, 20) + '</span>' +
         '<span class="w-card-t">' + T(cards[i].t) + (soon ? '<span class="w-soon">' + T('لسه مش جاهز') + '</span>' : '') + '</span>' +
@@ -158,6 +161,36 @@
     $('#w-cards').innerHTML = h;
   }
 
+  /* بند ١٠٢: القبلة بالأرقام — زاوية من الشمال محسوبة من إحداثيات المدينة.
+     مفيش بوصلة حيّة ولا إدّعاء إن الموبايل عارف اتجاهه. */
+  var KAABA = { lat: 21.4225, lng: 39.8262 };
+  function qiblaBearing(lat, lng) {
+    var R = Math.PI / 180;
+    var dLng = (KAABA.lng - lng) * R;
+    var la1 = lat * R, la2 = KAABA.lat * R;
+    var y = Math.sin(dLng) * Math.cos(la2);
+    var x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dLng);
+    var b = Math.atan2(y, x) / R;
+    return (b + 360) % 360;
+  }
+  function renderQibla() {
+    var box = document.getElementById('w-qibla');
+    if (!box) return;
+    var c = null;
+    try { c = city(); } catch (e) { c = null; }
+    var ok = c && typeof c.lat === 'number' && typeof c.lng === 'number';
+    var deg = ok ? qiblaBearing(c.lat, c.lng) : null;
+    var txt = ok ? (isEn() ? Math.round(deg) + '° from north' : arNum(Math.round(deg)) + '° من الشمال') : '—';
+    box.innerHTML =
+      '<h3 class="w-qibla-h">' + T('القبلة') + '</h3>' +
+      '<div class="w-dial"><span class="w-dial-n">' + T('ش') + '</span>' +
+      '<span class="w-dial-arrow"' + (ok ? ' style="transform:rotate(' + deg.toFixed(1) + 'deg)"' : '') + '>' +
+      '<svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 20V5"/><path d="M12 5 7.5 10"/><path d="M12 5l4.5 5"/></svg></span></div>' +
+      '<p class="w-qibla-deg">' + txt + '</p>' +
+      '<p class="w-qibla-hint">' + (ok ? T('وجّه الموبايل بالشمال — السهم بيشاور على القبلة') : T('مفيش إحداثيات — اختار مدينة الأول')) + '</p>';
+  }
+
   function renderTimes() {
     var nx = nextPrayer(), h = '', i;
     for (i = 0; i < PRAYERS.length; i++) {
@@ -175,6 +208,7 @@
         '" type="button" data-city="' + list[i2].k + '">' + list[i2].t + '</button>';
     }
     $('#w-city').innerHTML = chips;
+    renderQibla();
   }
 
   /* The surah list comes from the text that ships inside the app: all 114 of
@@ -479,6 +513,7 @@
     if (!t || t === body) return;
     var go = t.getAttribute('data-go');
     if (go) {
+      if (go === 'qibla') { location.href = 'w_times.html#qibla'; return; }
       if (go === 'w_quran' || go === 'w_radio' || go === 'w_times' ||
           go === 'w_display' || go === 'w_sound' || go === 'w_net') { location.href = go + '.html'; return; }
       window.AYShell.toast('لسه مش جاهز');

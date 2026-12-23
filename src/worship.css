@@ -133,3 +133,12 @@
 
 /* the back button is 44px at every width, like the settings pages */
 .w-back { height: 44px; padding: 0 13px 0 14px; font-size: 13px; }
+
+/* بند ١٠٢: قرص القبلة الثابت */
+.w-qibla{margin-top:16px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:center}
+.w-qibla-h{margin:0 0 10px;font-size:15px;font-weight:700}
+.w-dial{position:relative;width:150px;height:150px;margin:0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:grid;place-items:center}
+.w-dial-n{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:12px;opacity:.7}
+.w-dial-arrow{display:grid;place-items:center;color:#e9b949}
+.w-qibla-deg{margin:10px 0 2px;font-size:17px;font-weight:700}
+.w-qibla-hint{margin:0;font-size:12px;opacity:.7}
