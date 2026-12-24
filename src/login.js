@@ -617,8 +617,15 @@
         return;
       }
       var exp = Number(j.user_info.exp_date || 0);
+      /* تاريخ بايظ (سنة قبل 2000 أو نهاية قبل البداية) مش تاريخ: بنقول
+         «الاتصال ناجح» وبس، بدل ما نكتب 1968 */
+      var eD = exp ? new Date(exp * 1000) : null;
+      var eY = eD && !isNaN(eD.getTime()) ? eD.getFullYear() : 0;
+      var cD = Number(j.user_info.created_at || 0);
+      if (eD && cD && exp < cD) { eD = null; eY = 0; }
+      var expOk = !!(eD && eY >= 2000 && eY <= 2100);
       out.className = 'x-test is-ok';
-      out.textContent = 'الاتصال ناجح' + (exp ? ' — ينتهي ' + (function(d){return String(d.getDate()).replace(/[0-9]/g,function(x){return String(x)})+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][d.getMonth()]+' '+String(d.getFullYear()).replace(/[0-9]/g,function(x){return String(x)})})(new Date(exp * 1000)) : '');
+      out.textContent = 'الاتصال ناجح' + (expOk ? ' — ينتهي ' + (function(d){return String(d.getDate()).replace(/[0-9]/g,function(x){return String(x)})+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][d.getMonth()]+' '+String(d.getFullYear()).replace(/[0-9]/g,function(x){return String(x)})})(eD) : '');
     });
   }
   on($('#x-test-btn'), 'click', testXtream);
@@ -657,7 +664,7 @@
         setStatus('err', t('eAuth'));
         return;
       }
-      window.AYStore.save({ type: 'xtream', name: name || host.replace(/^https?:\/\//, ''), host: host, user: user, pass: pass, exp: String(j.user_info.exp_date || ''), since: String(j.user_info.created_at || '') });
+      window.AYStore.save({ type: 'xtream', name: name || host.replace(/^https?:\/\//, ''), host: host, user: user, pass: pass, exp: String(j.user_info.exp_date || ''), since: String(j.user_info.created_at || ''), st: String(j.user_info.status || '') });
       setBusy(false);
       setStatus('ok', t('ok'));
       signedIn();
@@ -735,7 +742,7 @@
       var user = ui.username || j.username || '';
       var pass = ui.password || j.password || '';
       if (!host || !user) { setFileStatus('err', t('eFile')); return; }
-      window.AYStore.save({ type: 'xtream', name: name || host.replace(/^https?:\/\//, ''), host: host, user: user, pass: pass, exp: String(ui.exp_date || ''), since: String(ui.created_at || '') });
+      window.AYStore.save({ type: 'xtream', name: name || host.replace(/^https?:\/\//, ''), host: host, user: user, pass: pass, exp: String(ui.exp_date || ''), since: String(ui.created_at || ''), st: String(ui.status || '') });
       setFileStatus('ok', t('ok'));
       signedIn();
       return;

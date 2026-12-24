@@ -959,6 +959,10 @@
     "تم": "Done",
     "تمّ": "Done",
     "مفيش محتوى كفاية لسه": "Not enough content yet",
+    "غير محدد": "Not set",
+    "انتهى الاشتراك": "Subscription ended",
+    "تاريخ الانتهاء غير محدد": "End date not set",
+    "السيرفر بيقول مفعّل · التاريخ عدّى": "Server says active · date passed",
     "تشغيل بث HLS (m3u8) في المتصفح": "HLS (m3u8) playback in the browser",
     "تشغيل بث MPEG-TS المباشر": "Live MPEG-TS playback",
     "خط الواجهة العربية": "Arabic interface font",
@@ -1959,8 +1963,7 @@
           (it.user ? ' · ' + L('المستخدم', 'User') + ' <bdi dir="ltr">' + String(it.user).slice(0, 2) + '•••</bdi>' : '') + '</span>' +
         /* the dates get their own line: on one line the end date was cut at
            148px and the row showed «ينتهي …» with the date missing */
-        (expDate(it) ? '<span class="sh-range">' + L('من ', 'From ') + (sinceDate(it) || '—') +
-          L(' إلى ', ' to ') + expDate(it) + '</span>' : '') +
+        (rangeLine(it) ? '<span class="sh-range">' + rangeLine(it) + '</span>' : '') +
         (daysLeft(it) ? '<span class="sh-days">' + daysLeft(it) + '</span>' : '') + '</span>' +
         '<button class="sh-edit" type="button" data-editpl="' + it.id + '" aria-label="تعديل">' +
         '<svg ' + MENU_ICON + '><path d="M4 20h4l10-10-4-4L4 16z"/></svg></button></div>';
@@ -2069,13 +2072,16 @@
   /* how long the subscription has left, in the list itself: he should not have
      to open a playlist to find out it ends tomorrow */
   function daysLeft(it) {
-    var raw = String((it && (it.exp || it.exp_date)) || '').replace(/[^0-9]/g, '');
-    if (!raw) return '';
-    var end = Number(raw);
-    if (raw.length <= 10) end *= 1000;
+    var stl = String((it && (it.st || it.status)) || '').toLowerCase();
+    var end = plDates(it).e;
+    /* «منتهي» كلمة السيرفر مش استنتاج من تاريخ بايظ: سنة 1968 أو نهاية قبل
+       البداية مش دليل إن الاشتراك خلص */
+    if (stl === 'expired' || stl === 'disabled' || stl === 'banned') return L('انتهى الاشتراك', 'Subscription ended');
     if (!end) return '';
     var d = Math.ceil((end - Date.now()) / 86400000);
-    if (d < 0) return L('انتهى الاشتراك', 'Subscription ended');
+    /* التاريخ عدّى والسيرفر ماقالش «منتهي»: مانخترعش الحالة، ونسيب التاريخ
+       لوحده في سطر «من … إلى …» */
+    if (d < 0) return '';
     if (d === 0) return L('ينتهي اليوم', 'Ends today');
     if (d === 1) return L('يوم واحد متبقي', '1 day left');
     if (d === 2) return L('يومان متبقيان', '2 days left');
@@ -2092,11 +2098,33 @@
     return n;
   }
 
+  /* تاريخ حقيقي: بعد 2000 وقبل 2100. أي حاجة تانية مش تاريخ، ومابنعرضهاش */
+  function realMs(v) {
+    var t = tsMs(v);
+    if (!(t > 0)) return 0;
+    var y = new Date(t).getFullYear();
+    return (y >= 2000 && y <= 2100) ? t : 0;
+  }
+  /* بداية ونهاية الاشتراك بقاعدة واحدة: نهاية قبل البداية = تاريخ بايظ،
+     والاتنين بيتعاملوا كإنهم مش موجودين */
+  function plDates(it) {
+    var s2 = realMs(it && (it.since || it.created || it.created_at));
+    var e2 = realMs(it && (it.exp || it.expiry || it.exp_date));
+    if (s2 && e2 && e2 < s2) { s2 = 0; e2 = 0; }
+    return { s: s2, e: e2 };
+  }
+  /* سطر «من … إلى …»: الجزء اللي مش تاريخ بيقول «غير محدد»، ولو الاتنين
+     مش تواريخ السطر بيتشال خالص بدل ما يعرض 1971 و1968 */
+  function rangeLine(it) {
+    var d = plDates(it);
+    if (!d.s && !d.e) return '';
+    return L('من ', 'From ') + (d.s ? fmtDate(d.s) : L('غير محدد', 'Not set')) +
+      L(' إلى ', ' to ') + (d.e ? fmtDate(d.e) : L('غير محدد', 'Not set'));
+  }
+
   /* the first day of the subscription, same rules as expDate */
   function sinceDate(pl) {
-    var raw = pl && (pl.since || pl.created || pl.created_at);
-    if (!raw) return '';
-    var st = tsMs(raw);
+    var st = plDates(pl).s;
     if (!st) return '';
     var d = new Date(st);
     if (isNaN(d.getTime())) return '';
@@ -2105,10 +2133,7 @@
 
   /* the last day of the subscription as a date, not only as a count of days */
   function expDate(pl) {
-    var raw = pl && (pl.exp || pl.expiry || pl.exp_date);
-    if (!raw) return '';
-    var end = Number(raw);
-    if (String(raw).length <= 10) end *= 1000;
+    var end = plDates(pl).e;
     if (!end) return '';
     var d = new Date(end);
     if (isNaN(d.getTime())) return '';
@@ -2364,7 +2389,8 @@
       try {
         g.AYStore.save({ type: 'xtream', name: pl.name, host: pl.host, user: pl.user,
           exp: String(ui.exp_date || (pl && pl.exp) || ''),
-          since: String(ui.created_at || (pl && pl.since) || '') });
+          since: String(ui.created_at || (pl && pl.since) || ''),
+          st: String(ui.status || (pl && pl.st) || '') });
       } catch (e) {}
       /* the drawer and the settings row read the stored copy: repaint them */
       try { fillSub(); } catch (e) {}
@@ -2378,23 +2404,24 @@
     if (!owner) return;
     owner.textContent = 'أحمد ياسين';
     document.getElementById('sub-list').textContent = (pl && pl.name) ? pl.name : '—';
-    /* تاريخ قبل 2000 أو غير صالح = مش تاريخ: بنخفيه بدل ما نعرض 1 يناير 1970 */
-    function realTs(v) { var t = tsMs(v); return (t > 0 && new Date(t).getFullYear() >= 2000) ? t : 0; }
-    var exp = realTs(pl && pl.exp);
-    var since = realTs(pl && pl.since);
+    /* تاريخ قبل 2000 أو نهاية قبل البداية = مش تاريخ: بنخفيه بدل ما نعرض
+       1971 و1968، وبنقول «غير محدد» في سطر المدى */
+    var dts = plDates(pl);
+    var stl = String((pl && (pl.st || pl.status)) || '').toLowerCase();
     var days = document.getElementById('sub-days');
     var range = document.getElementById('sub-range');
-    if (exp > 0) {
-      var left = Math.ceil((exp - Date.now()) / 86400000);
-      days.textContent = left > 0
-        ? L('باقي ' + arNum(left) + ' يوم', left === 1 ? '1 day left' : left + ' days left')
-        : L('انتهى الاشتراك', 'Subscription ended');
+    var rl = rangeLine(pl);
+    if (rl) { range.textContent = rl; range.style.display = ''; } else { range.style.display = 'none'; }
+    var gone = (stl === 'expired' || stl === 'disabled' || stl === 'banned');
+    if (gone) {
+      days.textContent = L('انتهى الاشتراك', 'Subscription ended');
       days.style.display = '';
-      range.textContent = L('من ', 'From ') + (since > 0 ? fmtDate(since) : '—') + L(' إلى ', ' to ') + fmtDate(exp);
-      range.style.display = '';
+    } else if (dts.e && dts.e > Date.now()) {
+      var left = Math.ceil((dts.e - Date.now()) / 86400000);
+      days.textContent = L('باقي ' + arNum(left) + ' يوم', left === 1 ? '1 day left' : left + ' days left');
+      days.style.display = '';
     } else {
       days.style.display = 'none';
-      range.style.display = 'none';
     }
   }
 

@@ -235,6 +235,8 @@
       }, false);
     });
     if (window.AYShell && window.AYShell.applyPosters) window.AYShell.applyPosters(sec);
+    /* الصف خلص: بقى له حكم — إما فيه كروت، أو فاضي بجد */
+    try { sec.setAttribute('data-ready', '1'); } catch (eRD) {}
   }
 
   /* a card that carries its own progress line and resumes at the exact second */
@@ -471,6 +473,7 @@
     sec.id = 'row-live';
     sec.innerHTML = '<div class="row-head"><h3 class="row-title"><span class="row-name">قنوات مباشرة</span></h3></div>' +
       '<p class="row-empty">مفيش قنوات على السيرفر ده.</p>';
+    try { sec.setAttribute('data-ready', '1'); } catch (eRD) {}
     host.appendChild(sec);
     try { if (window.console) console.log('[live] 0 channels from the server'); } catch (e) {}
   }
@@ -802,6 +805,12 @@
     }
 
     function allDone() {
+      /* اللي فضل سكيلتون لحد هنا ماعندوش محتوى: بيتحسب فاضي بدل ما يفضل
+         «بيحمّل» للأبد فيمنع صف التلميح */
+      try {
+        var rr = document.querySelectorAll('#rows .row');
+        for (var q = 0; q < rr.length; q++) if (!rr[q].getAttribute('data-ready')) rr[q].setAttribute('data-ready', '1');
+      } catch (eRD) {}
       if (rowsDone && heroDone && !paintedRows) failCard();
     }
 
@@ -1500,19 +1509,25 @@
   var hintDone = false;
   function pruneRows(late) {
     var rows = document.querySelectorAll('#rows .row');
-    var withCards = 0, i, r;
+    var withCards = 0, loading = 0, i, r;
     for (i = 0; i < rows.length; i++) {
       r = rows[i];
       if (r.id === 'home-hint') continue;   /* صف التلميح مش صف محتوى */
       var track = r.querySelector('.row-track');
-      /* صف فيه كارت = صف حقيقي */
-      /* صف ظاهر وفيه كارت = صف حقيقي. الصف المخفي بمحرّك الصفحة نفسه
-         بيبقى فيه سكيلتون ومش بيتحسب */
-      if (track && r.style.display !== 'none' && track.querySelector('.card') && !track.querySelector('.sk')) { withCards++; continue; }
-      /* من غير كارت: بيتشال بعد ما نستنى كفاية (الصفوف اللي لسه بتحمّل
-         سكيلتونها بيفضل مكانه لوحده لو القائمة ملهاش VOD خالص) */
-      if (late && r.style.display !== 'none') { r.style.display = 'none'; }
+      if (!track || r.style.display === 'none') continue;
+      /* كارت حقيقي = كارت ظاهر ومفيهوش سكيلتون */
+      var cards = track.querySelectorAll('.card'), real = 0, k;
+      for (k = 0; k < cards.length; k++) {
+        if (cards[k].style.display !== 'none' && !cards[k].querySelector('.sk')) real++;
+      }
+      if (real > 0) { withCards++; continue; }
+      /* لسه بتحمّل: الصف اللي فيه سكيلتون مايتشالش ومايتحسبش فاضي. اللي كان
+         بيحصل: عند ١٢ ثانية الصفوف بتتشال والشاشة تقول «مفيش محتوى كفاية»
+         والبلايليست لسه بتسحب من سيرفر بطيء — ده اللي أحمد شافه. */
+      if (r.getAttribute('data-ready') !== '1') { loading++; continue; }
+      if (late) r.style.display = 'none';
     }
+    if (loading > 0) return;          /* فيه صفوف لسه بتوصل: مش وقت الحكم */
     if (withCards > 2) return;
     if (document.getElementById('home-hint')) return;
     /* كارت الفشل بيقول للمستخدم يعمل إيه؛ صف «مفيش محتوى كفاية» تحته كان

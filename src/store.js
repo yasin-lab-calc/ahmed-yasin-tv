@@ -117,7 +117,8 @@
       pass: String(x.pass !== undefined ? x.pass : (x.password || '')),
       epg: String(x.epg || ''),
       exp: String(x.exp || x.expiry || ''),
-      since: String(x.since || '')
+      since: String(x.since || ''),
+      st: String(x.st || x.status || '')
     };
   }
 
@@ -198,7 +199,7 @@
   g.AYStore = {
     list: function () {
       return read().items.map(function (it) {
-        return { id: it.id, type: it.type, name: it.name, host: it.host, user: it.user, mac: it.mac || '', local: it.local || 0, epg: it.epg || '', exp: it.exp || '', since: it.since || '' };
+        return { id: it.id, type: it.type, name: it.name, host: it.host, user: it.user, mac: it.mac || '', local: it.local || 0, epg: it.epg || '', exp: it.exp || '', since: it.since || '', st: it.st || '' };
       });
     },
     active: function () {
@@ -241,6 +242,7 @@
           same.epg = p.epg || same.epg;
           same.exp = p.exp || same.exp;
           same.since = p.since || same.since;
+          same.st = p.st || same.st || '';
           if (p.pass) same.pass = mask(p.pass);
           d.active = same.id;
           d.out = false;
@@ -259,6 +261,7 @@
         epg: p.epg || '',
         exp: p.exp || '',
         since: p.since || '',
+        st: p.st || '',
         pass: mask(p.pass || '')
       };
       d.items.push(item);
