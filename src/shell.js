@@ -116,6 +116,9 @@
   var EN_OF = {
     "أحمد ياسين": "Ahmed Yasin",
     "ياسين بلاير": "Yasin Player",
+    "الوسيط مردّش. الطلبات بقت تخرج من الوسيط لأن القائمة http والموقع https. جرّب تقفله من «متقدم ← وسيط البيانات»، أو عدّل عنوان القائمة لـhttps، أو كلّم مزوّدك.": "The proxy did not answer. Requests now go through the proxy because the list is http and the site is https. Turn it off in Advanced, fix the list address, or contact your provider.",
+    "وسيط البيانات": "Data proxy",
+    "لما القائمة http والموقع https — الطلبات تخرج من الوسيط": "When the list is http and the site is https, requests go through the proxy",
     "نزّل VLC": "Get VLC",
     "انسخ اللينك": "Copy link",
     "اتنسخ": "Copied",

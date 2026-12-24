@@ -21,6 +21,8 @@
     return p || pl.pass || '';
   }
   function baseUrl(pl) {
+    /* العنوان الخام: الوسيط بياخده في طبقة الطلب نفسها (proxy.js) بعد ما
+       يكتمل العنوان بـaction — لو لفيناه هنا، الـaction كان هيقع بره u */
     return hostOf(pl) + '/player_api.php?username=' + encodeURIComponent(pl.user) +
       '&password=' + encodeURIComponent(cred(pl));
   }
@@ -697,7 +699,8 @@
      A card built from the one the app happened to expect came out blank, so
      every item leaves here with all of them filled from whichever one it has. */
   function posterOf(x) {
-    return x.stream_icon || x.poster || x.cover || x.icon || x.cover_big || '';
+    var u = x.stream_icon || x.poster || x.cover || x.icon || x.cover_big || '';
+    try { return (u && window.AYProxy && window.AYProxy.img) ? window.AYProxy.img(u) : u; } catch (e) { return u; }
   }
   function listOf(j) {
     if (!Array.isArray(j)) return [];

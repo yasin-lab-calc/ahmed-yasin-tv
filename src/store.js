@@ -181,6 +181,9 @@
     if (!pl) return pl;
     try {
       if (location.protocol !== 'https:') return pl;
+      /* لو فيه وسيط مفعّل، مبنرقّيش الهوست: الوسيط هو اللي بياخد الطلب http
+         ويطلعه من عنده، فالسيرفر مش محتاج https */
+      try { if (window.AYProxy && window.AYProxy.can && window.AYProxy.can()) return pl; } catch (e4) {}
       var h = String(pl.host || '');
       if (!/^http:\/\//i.test(h)) return pl;
       var c = {}, k;

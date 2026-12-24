@@ -170,6 +170,7 @@
 
     advanced: { title: 'متقدم', sub: 'الجهاز والفحص والتسجيل', rows: [
       { t: 'معلومات الجهاز والأداء', ic: IC.info, type: 'info' },
+      { t: 'وسيط البيانات', s: 'لما القائمة http والموقع https — الطلبات تخرج من الوسيط', ic: IC.info, type: 'switch', k: 'proxyOn', v: true },
       { t: 'فحص سرعة الاتصال', ic: IC.refresh, type: 'action', act: 'speed' },
       { t: 'فحص القنوات المباشرة', ic: IC.refresh, type: 'action', act: 'checklive' },
       { t: 'تصدير تقرير مشكلة', ic: IC.save, type: 'action', act: 'report' },

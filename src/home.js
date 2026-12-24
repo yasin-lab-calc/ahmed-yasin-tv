@@ -652,6 +652,11 @@
       try {
         var pl2 = window.AYStore && window.AYStore.active ? window.AYStore.active() : null;
         var h = pl2 && pl2.host ? String(pl2.host) : '';
+        /* الوسيط مفعّل: الطلبات بتخرج من عنده، فلو فشلت الرسالة بتقول كده
+           بدل ما تتهم المتصفح بمنع الطلبات */
+        if (window.AYProxy && window.AYProxy.on && window.AYProxy.on()) {
+          return 'الوسيط مردّش. الطلبات بقت تخرج من الوسيط لأن القائمة http والموقع https. جرّب تقفله من «متقدم ← وسيط البيانات»، أو عدّل عنوان القائمة لـhttps، أو كلّم مزوّدك.';
+        }
         if (location.protocol === 'https:' && /^http:\/\//i.test(h)) {
           return 'القائمة دي عنوانها http والموقع https، فالمتصفح بيمنع الطلبات. عدّل عنوان القائمة في «القوائم» لعنوان https.';
         }
