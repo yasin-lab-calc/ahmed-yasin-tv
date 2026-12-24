@@ -162,3 +162,20 @@ a.pg-row { text-decoration: none; }
  background:var(--surface-1);color:var(--fg);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 .sr-cat-k{font-size:11px;color:var(--fg-dim)}
 .sr-cat-on{border-color:var(--acc,#e9b949);color:var(--acc,#e9b949)}
+
+/* شاشة القوائم: صف فيه اسم وعنوان + أزرار جرّب/تعديل/حذف */
+.pl-row { display: flex; align-items: center; gap: 10px; }
+.pl-acts { display: flex; gap: 6px; flex: 0 0 auto; }
+.pl-b { font: inherit; font-size: 12px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line-2);
+  background: transparent; color: var(--fg); cursor: pointer; }
+.pl-b.pl-del { color: #ff8f8f; border-color: rgba(255,143,143,.45); }
+.pg-empty { display: flex; align-items: center; gap: 10px; padding: 14px 4px; color: var(--meta); }
+.pg-empty .pg-t { display: block; color: var(--fg); font-weight: 700; }
+
+/* فورم تعديل القائمة */
+.pl-edit { display: flex; flex-direction: column; gap: 10px; padding: 6px 2px; }
+.pl-l { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--meta); }
+.pl-in { font: inherit; font-size: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-2);
+  background: var(--bg-2, transparent); color: var(--fg); }
+.pl-edit .pl-acts { margin-top: 4px; }
+.pl-b.pl-save { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }

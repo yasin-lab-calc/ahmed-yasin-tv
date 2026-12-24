@@ -116,6 +116,12 @@
   var EN_OF = {
     "أحمد ياسين": "Ahmed Yasin",
     "ياسين بلاير": "Yasin Player",
+    "نزّل VLC": "Get VLC",
+    "انسخ اللينك": "Copy link",
+    "اتنسخ": "Copied",
+    "الملف مش مدعوم على الآيفون": "This file isn't supported on iPhone",
+    "المتصفح على الآيفون مش قادر يشغّله — غالبًا الصوت بصيغة مش مدعومة": "Safari on iPhone can't play this — the audio codec is probably unsupported",
+    "الملف مش مدعوم على الآيفون — افتحه في VLC أو انسخ اللينك.": "This file isn't supported on iPhone — open it in VLC or copy the link.",
     "الرئيسية": "Home",
     "البث المباشر": "Live TV",
     "الأفلام": "Movies",

@@ -75,9 +75,26 @@
     return 'vlc-x-callback://x-callback-url/stream?url=' + encodeURIComponent(u);
   }
 
+  var STORE = 'https://apps.apple.com/us/app/vlc-media-player/id650377962';
+
+  function whyText(url) {
+    return BAD_EXT.test(String(url || '')) ? 'الملف مش مدعوم على الآيفون'
+      : 'المتصفح على الآيفون مش قادر يشغّله — غالبًا الصوت بصيغة مش مدعومة';
+  }
+
+  /* سطر سبب بسيط فوق الأزرار — مرة واحدة بس */
+  function addWhy(card, url) {
+    if (!card || card.querySelector('.pe-vlc-why')) return;
+    var w = document.createElement('div');
+    w.className = 'pe-vlc-why';
+    w.textContent = whyText(url);
+    card.appendChild(w);
+  }
+
   function addRow(card, url) {
     if (!card || !url) return;
     if (card.querySelector('.pe-vlc')) return;
+    addWhy(card, url);
     var row = document.createElement('div');
     row.className = 'pe-vlc';
     row.setAttribute('data-url', url);
@@ -86,12 +103,19 @@
     a.href = vlcHref(url);
     a.textContent = 'افتح في VLC';
     a.setAttribute('rel', 'noreferrer');
+    var g = document.createElement('a');
+    g.className = 'pe-btn pe-vlc-get';
+    g.href = STORE;
+    g.target = '_blank';
+    g.rel = 'noopener noreferrer';
+    g.textContent = 'نزّل VLC';
     var b = document.createElement('button');
     b.className = 'pe-btn pe-vlc-copy';
     b.type = 'button';
-    b.textContent = 'انسخ الرابط';
+    b.textContent = 'انسخ اللينك';
     b.onclick = function () { copyText(url, b); };
     row.appendChild(a);
+    row.appendChild(g);
     row.appendChild(b);
     card.appendChild(row);
   }
@@ -108,7 +132,7 @@
     if (mkv && !mkv.querySelector('.pe-vlc')) {
       var inner = mkv.querySelector('.mkv-in') || mkv;
       var ss = inner.querySelectorAll('.mkv-s');
-      if (ss[1]) ss[1].textContent = 'المتصفح مايشغّلش MKV — افتحها في VLC أو انسخ الرابط.';
+      if (ss[1]) ss[1].textContent = 'الملف مش مدعوم على الآيفون — افتحه في VLC أو انسخ اللينك.';
       var dl = inner.querySelector('a.mkv-btn');
       if (dl) dl.style.display = 'none';            /* تنزيل APK مش لآيفون */
       var row = document.createElement('div');
@@ -117,12 +141,18 @@
       a.className = 'mkv-btn pe-vlc-open';
       a.href = vlcHref(url);
       a.textContent = 'افتح في VLC';
+      var g = document.createElement('a');
+      g.className = 'mkv-btn pe-vlc-get';
+      g.href = STORE;
+      g.target = '_blank';
+      g.rel = 'noopener noreferrer';
+      g.textContent = 'نزّل VLC';
       var b = document.createElement('button');
       b.className = 'mkv-back pe-vlc-copy';
       b.type = 'button';
-      b.textContent = 'انسخ الرابط';
+      b.textContent = 'انسخ اللينك';
       b.onclick = function () { copyText(url, b); };
-      row.appendChild(a); row.appendChild(b);
+      row.appendChild(a); row.appendChild(g); row.appendChild(b);
       var back = inner.querySelector('.mkv-back');
       if (back) inner.insertBefore(row, back); else inner.appendChild(row);
     }

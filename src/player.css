@@ -880,7 +880,11 @@ body[data-orient="portrait"] .play-wait { top: var(--pl-wait-top, 400px); }
 body[data-orient="portrait"] .play-wait { margin-top: 0; }
 
 /* «افتح في VLC» — سطر جوه كارت الخطأ على iOS: فتح في VLC أو نسخ الرابط */
-.play-err .pe-vlc { display: flex; gap: 8px; margin-top: 6px; }
+.play-err .pe-vlc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.play-err .pe-vlc .pe-vlc-open { flex: 1 1 100%; }
+.play-err .pe-vlc .pe-vlc-get, .play-err .pe-vlc .pe-vlc-copy { flex: 1 1 0; }
+.play-err .pe-vlc .pe-vlc-get { background: transparent; border: 1px solid var(--line-2); color: var(--fg); text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+.play-err .pe-vlc-why { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--meta); }
 .play-err .pe-vlc .pe-btn { flex: 1 1 0; margin-top: 0; text-decoration: none;
   display: flex; align-items: center; justify-content: center; }
 .play-err .pe-vlc .pe-vlc-open { background: var(--accent); color: var(--bg); }
@@ -955,3 +959,8 @@ body[data-orient="portrait"] .play-wait { margin-top: 0; }
   color: var(--fg); font-size: 18px; font-weight: 700; line-height: 1;
 }
 .dbtn:active { background: var(--accent-a13); }
+
+/* كارت «مشتغلش على الآيفون»: الزرار الأساسي بعرض كامل، والتانيين تحته (iOS بس) */
+.play-err .pe-vlc .pe-vlc-open.pe-btn { flex: 1 1 100%; }
+.play-err .pe-vlc .pe-vlc-get.pe-btn,
+.play-err .pe-vlc .pe-vlc-copy.pe-btn { flex: 1 1 0; }

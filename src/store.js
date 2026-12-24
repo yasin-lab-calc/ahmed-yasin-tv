@@ -173,6 +173,25 @@
     try { localStorage.setItem(LS, JSON.stringify(d)); } catch (e) {}
   }
 
+  /* https على http: الصفحة https والقائمة http → المتصفح بيمنع الطلب قبل ما يخرج
+     ومفيش أي رد بيرجع. بنرقّي نفس الهوست والبورت والمسار لـhttps وقت التشغيل بس،
+     في نسخة مؤقتة — اللي المستخدم كتبه في «القوائم» بيفضل زي ما هو. لو الترقية
+     مانجحتش، الطلب بيفشل زي الأول والكارت بيقول السبب الحقيقي. */
+  function upHost(pl) {
+    if (!pl) return pl;
+    try {
+      if (location.protocol !== 'https:') return pl;
+      var h = String(pl.host || '');
+      if (!/^http:\/\//i.test(h)) return pl;
+      var c = {}, k;
+      for (k in pl) if (Object.prototype.hasOwnProperty.call(pl, k)) c[k] = pl[k];
+      c.host = h.replace(/^http:\/\//i, 'https://');
+      try { window.__ayHttpsUp = c.host; } catch (e) {}
+      try { console.info('[AY] playlist upgraded to https:', c.host); } catch (e2) {}
+      return c;
+    } catch (e3) { return pl; }
+  }
+
   g.AYStore = {
     list: function () {
       return read().items.map(function (it) {
@@ -180,13 +199,14 @@
       });
     },
     active: function () {
-      var d = read(), i;
+      var d = read(), i, pl = null;
       /* signed out: having a saved list is not the same as being signed in */
       if (d.out) return null;
       for (i = 0; i < d.items.length; i++) {
-        if (d.items[i].id === d.active) return d.items[i];
+        if (d.items[i].id === d.active) { pl = d.items[i]; break; }
       }
-      return d.items[0] || null;
+      if (!pl) pl = d.items[0] || null;
+      return upHost(pl);
     },
     password: function (id) {
       var d = read(), i;
@@ -243,6 +263,16 @@
       d.out = false;
       write(d);
       return item;
+    },
+    /* delete one saved list; the active one falls back to the first that's left */
+    remove: function (id) {
+      var d = read(), i, out = [];
+      for (i = 0; i < d.items.length; i++) if (d.items[i].id !== id) out.push(d.items[i]);
+      if (out.length === d.items.length) return false;
+      d.items = out;
+      if (d.active === id) d.active = out[0] ? out[0].id : '';
+      write(d);
+      return true;
     },
     /* sign out: the lists and favourites stay, only the active list goes */
     signOut: function () {

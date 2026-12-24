@@ -1049,3 +1049,27 @@
   try { pairStart(); } catch (e) {}
   setTimeout(function () { window.__clsLoad = +window.__cls.toFixed(4); }, 900);
 })();
+
+  /* تعديل قائمة محفوظة: بنجهّز نفس الخانات بقيمها. الباسورد مابيتحطش في الخانة
+     (مخزّن مقنّع) — لو المستخدم سيبه فاضي بيفضل زي ما هو. */
+  function editPrefill() {
+    try {
+      var m = /[?&]edit=([^&]+)/.exec(location.search || '');
+      if (!m) return;
+      if (!window.AYStore || typeof window.AYStore.list !== 'function') { setTimeout(editPrefill, 150); return; }
+      var id = decodeURIComponent(m[1]), list = (window.AYStore && window.AYStore.list()) || [], it = null, i;
+      for (i = 0; i < list.length; i++) if (list[i].id === id) it = list[i];
+      if (!it) return;
+      var isM3u = (it.type === 'm3u');
+      var tab = document.querySelector('.tab[data-tab="' + (isM3u ? 'm3u' : 'xtream') + '"]');
+      if (tab) tab.click();
+      var set = function (sel, v) { var el = document.querySelector(sel); if (el && v) el.value = v; };
+      if (isM3u) {
+        set('#m-url', it.host); set('#m-name', it.name); set('#m-epg', it.epg);
+      } else {
+        set('#x-host', it.host); set('#x-user', it.user); set('#x-name', it.name);
+      }
+      try { window.AYShell && window.AYShell.toast('بتعدّل «' + (it.name || 'قائمة') + '»'); } catch (e) {}
+    } catch (e2) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', editPrefill, false); else editPrefill();
