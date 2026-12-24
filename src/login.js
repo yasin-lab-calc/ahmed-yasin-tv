@@ -1,4 +1,4 @@
-/* Yasin Play - login screen.
+/* Yasin player - login screen.
    ES5 on purpose (old Android WebViews). No layout is created or measured in
    JS: every element exists in the HTML from the first frame with a fixed
    height, so nothing moves when the keyboard opens or content arrives. */

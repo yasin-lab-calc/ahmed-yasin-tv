@@ -187,3 +187,11 @@
 .sr-cat-n { font-weight: 600; }
 .sr-cat-k { font-size: 11px; opacity: .7; }
 .sr-cat-on { border-color: #e9b949; color: #e9b949; }
+
+/* «قصدك؟»: زرار واحد واضح فوق النتايج */
+.sr-sug {
+  display: block; width: 100%; margin: 4px 0 12px; padding: 12px 14px;
+  border-radius: 14px; text-align: start;
+  background: var(--accent-a13); border: 1px solid var(--accent-a42);
+  color: var(--gold); font-size: 13.5px; font-weight: 600;
+}

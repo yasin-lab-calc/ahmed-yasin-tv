@@ -1,4 +1,4 @@
-/* Yasin Play — one device, several people.
+/* Yasin player — one device, several people.
    Each profile keeps its own favourites, its own «كمّل مشاهدة» and its own
    history. The three stores that belong to a person are the only ones scoped:
    the playlist, the settings and the cache stay shared, because a subscription

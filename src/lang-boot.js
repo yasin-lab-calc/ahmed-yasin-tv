@@ -20,9 +20,9 @@
   } catch (e) {}
 
   var TITLES = {
-    'Yasin Play — تفعيل النسخة': 'Yasin Play — Activation',
-    'Yasin Play — الريموت من الموبايل': 'Yasin Play — Phone remote',
-    'Yasin Play — ريموت': 'Yasin Play — Remote'
+    'Yasin player — تفعيل النسخة': 'Yasin player — Activation',
+    'Yasin player — الريموت من الموبايل': 'Yasin player — Phone remote',
+    'Yasin player — ريموت': 'Yasin player — Remote'
   };
 
   var EN = {
@@ -41,7 +41,7 @@
     'ساعة الجهاز اتغيرت — رجّع التاريخ الصح وحاول تاني': 'The device clock changed — set the right date and try again',
     'المحتوى اللي عندك مفيش فيه أي تغيير — القفل على التشغيل بس. أي قناة أو فيلم حمّلته قبل كده باقي مكانه.':
       'Nothing you have is lost — only playback is locked. Any channel or film you loaded before stays where it is.',
-    'عايز أفعّل Yasin Play — كود الجهاز:': 'I want to activate Yasin Play — device code:',
+    'عايز أفعّل Yasin player — كود الجهاز:': 'I want to activate Yasin player — device code:',
     'لحد': 'Until',
     /* remote */
     'الريموت من الموبايل': 'Phone remote',
@@ -67,8 +67,8 @@
     'خطأ': 'Error',
     'رد مرفوض': 'Rejected reply',
     /* remote-ctl (ريموت الموبايل الكامل) */
-    'Yasin Play — ريموت': 'Yasin Play — Remote',
-    'ريموت Yasin Play': 'Yasin Play remote',
+    'Yasin player — ريموت': 'Yasin player — Remote',
+    'ريموت Yasin player': 'Yasin player remote',
     'اكتب كود التلفاز': 'Type the TV code',
     'الكود ٩ حروف': 'The code is 9 letters',
     'توصيل': 'Connect',
@@ -98,8 +98,8 @@
     var k = String(s || '').replace(/\s+/g, ' ').trim();
     if (!k) return '';
     if (EN[k]) return EN[k];
-    var m = /^عايز أفعّل Yasin Play — كود الجهاز:/.exec(k);
-    if (m) return 'I want to activate Yasin Play — device code:';
+    var m = /^عايز أفعّل Yasin player — كود الجهاز:/.exec(k);
+    if (m) return 'I want to activate Yasin player — device code:';
     /* نصوص مركّبة: الجزء الثابت بيتترجم والكود/الرسالة بتفضل زي ما هي */
     m = /^متوصل ·\s*(.*)$/.exec(k);
     if (m) return 'Connected · ' + m[1];

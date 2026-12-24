@@ -161,7 +161,7 @@
     ] },
 
     about: { title: 'حول التطبيق', sub: 'الإصدار والتواصل', rows: [
-      { t: 'Yasin Play', s: 'بنقرا الإصدار…', ic: IC.info, type: 'info', ver: 1 },
+      { t: 'Yasin player', s: 'بنقرا الإصدار…', ic: IC.info, type: 'info', ver: 1 },
       { t: 'نسخ معلومات النسخة', s: 'الإصدار والبناء — جاهزة للّصق في رسالة', ic: IC.save, type: 'action', act: 'copyver' },
       { t: 'المالك والمطوّر', s: 'أحمد ياسين', ic: IC.users, type: 'info' },
       { t: 'تواصل واتساب', s: 'يفتح محادثة على نفس الرقم', ic: IC.users, type: 'action', act: 'wa' },
@@ -423,7 +423,7 @@
   }
   function doCopyVer() {
     loadVer(function (v) {
-      var line = 'Yasin Play — ' + verLine(v) + (v && v.batch ? ' · ' + v.batch : '') +
+      var line = 'Yasin player — ' + verLine(v) + (v && v.batch ? ' · ' + v.batch : '') +
         ' · ' + (navigator.userAgent || '') + ' · ' + new Date().toISOString();
       /* السطر بيظهر في الصف نفسه، يبقى حتى لو النسخ اتمنع المستخدم يقدر
          يحدده وياخده بالإيد */
@@ -458,7 +458,7 @@
   }
 
   function doExport() {
-    var data = { app: 'Yasin Play', kind: 'backup', ts: new Date().toISOString(), keys: savedKeys() };
+    var data = { app: 'Yasin player', kind: 'backup', ts: new Date().toISOString(), keys: savedKeys() };
     window.AYShell.toast(dl('yasin-play-backup-' + Date.now() + '.json', JSON.stringify(data, null, 1))
       ? 'تم التصدير: الإعدادات والمفضلة ومكان التوقف' : 'التصدير مش متاح على الجهاز ده');
   }
@@ -536,7 +536,7 @@
   function doReport() {
     var pl = window.AYStore ? window.AYStore.active() : null;
     var rep = {
-      app: 'Yasin Play', kind: 'report', ts: new Date().toISOString(),
+      app: 'Yasin player', kind: 'report', ts: new Date().toISOString(),
       build: (window.AY_BUILD || ''), ua: navigator.userAgent,
       screen: { w: screen.width, h: screen.height, dpr: window.devicePixelRatio || 1 },
       host: pl ? pl.host : '', user: pl && pl.user ? (String(pl.user).slice(0, 2) + '•••') : '', type: pl ? pl.type : '',
@@ -723,7 +723,7 @@
     }
     var log = [];
     try { log = (window.AYLog && window.AYLog.read) ? window.AYLog.read() : []; } catch (e) { log = []; }
-    var txt = JSON.stringify({ app: 'Yasin Play', kind: 'diagnostic', ts: new Date().toISOString(),
+    var txt = JSON.stringify({ app: 'Yasin player', kind: 'diagnostic', ts: new Date().toISOString(),
       level: state.logLevel || 'info', cacheMaxMB: state.cacheMaxMB || '512',
       ua: navigator.userAgent || '', lang: document.documentElement.lang || '',
       keys: savedKeys(), log: log }, null, 1);

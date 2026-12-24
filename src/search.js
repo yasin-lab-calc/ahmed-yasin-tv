@@ -47,6 +47,14 @@
     return out.replace(/[^a-z0-9]+/g, '');
   }
 
+  /* فرانكو: الأرقام اللي بتتكتب بدل الحروف العربية (3=ع، 7=ح، 5=خ، 4=ش، 6=ط، 8=ق، 9=ص، 2=ء/أ).
+     بتتحوّل لحروف قبل المقارنة اللاتينية، فـ«a7med» تلاقي «أحمد» و«fylm» تلاقي «فيلم». */
+  var FRANCO = { '2': 'a', '3': 'a', '4': 'sh', '5': 'kh', '6': 't', '7': 'h', '8': 'q', '9': 's' };
+  function franco(t) {
+    return String(t).replace(/[23456789]/g, function (d) { return FRANCO[d] || d; });
+  }
+  function latF(s) { return franco(lat(s)); }
+
   /* مسافة حرفين: الغلطة الواحدة في الكلمة ماتمنعش النتيجة */
   function lev(a, b) {
     var m = a.length, n = b.length, i, j, prev = [], cur = [];
@@ -81,7 +89,7 @@
     }
     if (hit === qw.length) return 2;
     /* لاتيني ضد عربي: «ahmed» و«أحمد» */
-    var ln = lat(name), lq = lat(q);
+    var ln = latF(name), lq = latF(q);
     if (lq.length >= 3 && ln.length >= 3) {
       if (ln.indexOf(lq) !== -1) return 2;
       /* كلمة بكلمة بعد التحويل: «ahmed» تلاقي «أحمد» */
@@ -90,12 +98,12 @@
       for (i = 0; i < qwN.length; i++) {
         best = 9;
         for (j = 0; j < lwN.length; j++) {
-          var lj = lat(lwN[j]);
+          var lj = latF(lwN[j]);
           if (!lj || !qwN[i]) continue;
-          if (lj.indexOf(lat(qwN[i])) !== -1) { best = 0; break; }
-          best = Math.min(best, lev(lj, lat(qwN[i])));
+          if (lj.indexOf(latF(qwN[i])) !== -1) { best = 0; break; }
+          best = Math.min(best, lev(lj, latF(qwN[i])));
         }
-        if (best <= 1 && lat(qwN[i]).length >= 3) bi++;
+        if (best <= 1 && latF(qwN[i]).length >= 3) bi++;
       }
       if (bi === qwN.length) return 1;
       if (lev(ln, lq) <= 2) return 1;
@@ -192,6 +200,29 @@
     return h;
   }
 
+  /* أقرب اسم لما مفيش نتايج: أقل مسافة تعديل على كلمة من اسم العنصر.
+     بيانات حقيقية من القوائم المحمّلة — مفيش اسم مخترع. */
+  function suggestFor(q) {
+    var qq = norm(q);
+    if (qq.length < 3) return '';
+    var best = '', bd = 3, sets = [state.ch, state.vod, state.ser], i, j, k;
+    for (i = 0; i < sets.length; i++) {
+      var list = sets[i] || [];
+      for (j = 0; j < list.length; j++) {
+        var nm = String(list[j] && list[j].name || '');
+        if (!nm) continue;
+        var words = norm(nm).split(' ');
+        for (k = 0; k < words.length; k++) {
+          if (!words[k] || words[k].length < 3) continue;
+          var d = lev(words[k], qq);
+          if (d < bd) { bd = d; best = nm; }
+        }
+        if (bd === 1) return best;
+      }
+    }
+    return bd <= 2 ? best : '';
+  }
+
   function render() {
     var q = norm(state.q);
     var box = $('#sr-results');
@@ -238,10 +269,15 @@
 
     /* لو فيه أقسام مطابقة، مفيش «لا توجد نتائج» — القسم نفسه نتيجة */
     var anyCat = !!(catHits && catHits.length);
+    var sug = (total || anyCat) ? '' : suggestFor(q);
     $('#sr-hint').textContent = (total || anyCat) ? '' : 'لا توجد نتائج لـ «' + state.q + '».';
     $('#sr-hint').style.display = total ? 'none' : '';
 
     var h = '';
+    if (sug) {
+      h += '<button class="sr-sug" type="button" data-sug="' + sug.replace(/"/g, '&quot;') + '">' +
+        (window.__ayT ? window.__ayT('قصدك') : 'قصدك') + ': ' + sug + '؟</button>';
+    }
     if (chs.total) {
       h += group('قنوات', arNum(chs.total),
         '<div class="sr-chans">' +
@@ -396,6 +432,15 @@
         var cv = String(t.getAttribute('data-cat')).split(':');
         state.cat = { type: cv[0], id: cv[1], name: t.getAttribute('data-catn') || '' };
         render(); return;
+      }
+      /* «قصدك؟»: دوسة بتحط الاسم في الخانة وتبحث بيه */
+      if (t.getAttribute && t.getAttribute('data-sug')) {
+        var sg = t.getAttribute('data-sug');
+        var inp = $('#sr-input') || document.querySelector('#sr-input, input[type="search"], input.search');
+        if (inp) { inp.value = sg; inp.parentNode && inp.parentNode.classList.add('has-text'); }
+        state.q = sg; state.cat = null;
+        render();
+        return;
       }
       if (t.getAttribute && t.getAttribute('data-ch')) {
         var id = t.getAttribute('data-ch'), ch = null, i;

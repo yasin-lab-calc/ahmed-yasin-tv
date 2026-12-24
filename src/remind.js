@@ -1,4 +1,4 @@
-/* Yasin Play — «فكّرني لما يبدأ».
+/* Yasin player — «فكّرني لما يبدأ».
    المفكرة بتتحفظ على الجهاز وبتتنادى قبل ميعاد البرنامج، والمفكرة ماتبقى في الدرج بعد ما تبدأ. */
 (function (g) {
   'use strict';
@@ -39,7 +39,7 @@
         var msg = (r.ch ? 'بدأ «' + r.title + '» على ' + r.ch : 'بدأ «' + r.title + '»');
         if (g.AYShell && g.AYShell.toast) { try { g.AYShell.toast(msg); } catch (e) {} }
         if (g.Notification && Notification.permission === 'granted') {
-          try { new Notification('ياسين بلاي', { body: msg, tag: r.id }); } catch (e) {}
+          try { new Notification('Yasin player', { body: msg, tag: r.id }); } catch (e) {}
         }
       }
       /* القديم بيتشال لوحده: مفيش داعي نحفظ تنبيه من أسبوع */

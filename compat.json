@@ -1,0 +1,1032 @@
+{
+ "build": 1471,
+ "generated": "2026-12-24T01:22:55.913Z",
+ "count": 205,
+ "files": [
+  {
+   "path": "about.html",
+   "size": 3381,
+   "sha256": "e641a63f6c4700d6cfeb03d5cbe157b4aeb5b40ed82b2a039ab5c31d9a1382b8"
+  },
+  {
+   "path": "account.html",
+   "size": 3510,
+   "sha256": "ff5b7ffd452f56527671bf4c27ef6dc4f8862c8e8967d422966c0e1fe984213d"
+  },
+  {
+   "path": "activate.html",
+   "size": 6015,
+   "sha256": "df4f3d9750cd37b933d1dac942eb07d9a06597d771f3fc0d7e4c1ccfd067970d"
+  },
+  {
+   "path": "adhkar.html",
+   "size": 3499,
+   "sha256": "5ccd31501dbd953050a87ea8b4b40ee29c281012cd71050918889890cdf446cb"
+  },
+  {
+   "path": "audio/m01.mp3",
+   "size": 1941464,
+   "sha256": "22d44c0338e0d5d6395fbde726ea58006d1ebd08d5ea39d03b23f19d01c580f4"
+  },
+  {
+   "path": "audio/m02.mp3",
+   "size": 1794760,
+   "sha256": "b52855d161611f430dc00cf15c0d0c4ce1b4e30824f6c340812600693bdf8e27"
+  },
+  {
+   "path": "audio/m03.mp3",
+   "size": 2668504,
+   "sha256": "d0dddde438822e43d8bf443848a58162292e61d676a9c1a12e602bc68b5dc34f"
+  },
+  {
+   "path": "audio/m04.mp3",
+   "size": 1748158,
+   "sha256": "a45d6c83d58c6042bb61172a45af084a7846b04da18039788e62937b34e2c0b0"
+  },
+  {
+   "path": "audio/m05.mp3",
+   "size": 1790999,
+   "sha256": "b8b55034babd54c6ba96e52fe6aa6cb1ba185433ca9a4afb7d3b60f817ca45a4"
+  },
+  {
+   "path": "audio/m06.mp3",
+   "size": 1591325,
+   "sha256": "b2c3727ad146d0135bbdcc98c72ec40a6df2bdc02fbebae11d8484c72010fecf"
+  },
+  {
+   "path": "audio/m07.mp3",
+   "size": 2430058,
+   "sha256": "cd358b62df76c083bebfed965dea7e61f63520aa5553e3f5ab101fe5bc29eea3"
+  },
+  {
+   "path": "audio/m08.mp3",
+   "size": 1729768,
+   "sha256": "aa4b12497de8d2b791e919cf85544474958d7ae9dbff13acbeb547593ff5fd5a"
+  },
+  {
+   "path": "audio/m09.mp3",
+   "size": 3107840,
+   "sha256": "6ebf48522f862d2add6dabc0c7f2e8dbdaa5f72d0e7796abdd9505170621696e"
+  },
+  {
+   "path": "build.json",
+   "size": 108,
+   "sha256": "c297ba99c2f9fbc1542f5c997fe84e5ff843a4738ebf9cf4ffc9a7249c0a1bf2"
+  },
+  {
+   "path": "catlist.html",
+   "size": 3525,
+   "sha256": "6ba95a24e04f54df635185162286115c128329e05da74f4522f5e0fad2519439"
+  },
+  {
+   "path": "chanlock.html",
+   "size": 3539,
+   "sha256": "87d2754e67a479387d64f0e03b142085582df80763bce1a21fb070700535f8c6"
+  },
+  {
+   "path": "compat.html",
+   "size": 3390,
+   "sha256": "7f56f500902d201f81459830507212a667753a026e0c3a689d183f1ce940ba1e"
+  },
+  {
+   "path": "data/logos.json",
+   "size": 2361175,
+   "sha256": "817a73a37210b0e5bc06bb88bc344d5025cdae820210c32b1a03f80677fbc7f3"
+  },
+  {
+   "path": "defects-found.txt",
+   "size": 2752,
+   "sha256": "5710c798def6ddeef867f3c145de2d3af8aae777c787c199faee816a9e2b0816"
+  },
+  {
+   "path": "detail.html",
+   "size": 5738,
+   "sha256": "01b6104f738a08473401f4bec661b4c764e443d1ff65e735a93a1d37af53b7d8"
+  },
+  {
+   "path": "favs.html",
+   "size": 4164,
+   "sha256": "4c984dc1d42869869651c62f2ee07ee2b6306e564b69e6462d9977c9a748af67"
+  },
+  {
+   "path": "film.html",
+   "size": 3563,
+   "sha256": "e96988fe77818508b05b06bdcdd7120c22a7c3937c3aab5100ea1890d69c2924"
+  },
+  {
+   "path": "films.html",
+   "size": 4479,
+   "sha256": "c5c802a69b8fac7abdca6010443462fae942a7067595fbe86ed1ca4398306fb3"
+  },
+  {
+   "path": "fonts/AmiriQuran-arabic.woff2",
+   "size": 45680,
+   "sha256": "35f4f02bbde81b20118a788f8b212bff385eb499df0746d277b5b478f32e733e"
+  },
+  {
+   "path": "fonts/Cairo-700-arabic.woff2",
+   "size": 13952,
+   "sha256": "673212b4908a9a6366ad6beb8a8a58c91bc3cb7e6cc4802b315a240c2dd80eb9"
+  },
+  {
+   "path": "fonts/Cairo-700-latin.woff2",
+   "size": 15284,
+   "sha256": "c174069a5fe05b9a60a058a4d35553fbba7c5207ae979e8fcde5ebc4dacce5a0"
+  },
+  {
+   "path": "fonts/Cairo-800-arabic.woff2",
+   "size": 13888,
+   "sha256": "ba5febcd1f64ca49060a110276ea847e43a1d1e9c1ef554edaf65b2c0429194a"
+  },
+  {
+   "path": "fonts/Cairo-800-latin.woff2",
+   "size": 15320,
+   "sha256": "6ed8549a606ad21113e05f26a7996f19a4b462a48012f39e5c95e40c458a3b0a"
+  },
+  {
+   "path": "guide.html",
+   "size": 4670,
+   "sha256": "380120ec4e7283499883541f3dce00c9b61071899f75a05cda92bff2a35c023a"
+  },
+  {
+   "path": "home.html",
+   "size": 5283,
+   "sha256": "2081d08fe4c04ac3b52873c80281c171be1b5dea8df8087b9dd4f3ccc030d24c"
+  },
+  {
+   "path": "icon-144.png",
+   "size": 3397,
+   "sha256": "c6062a7d5c3243a959f963529ab451208d21ee7cb28df08aafffae37ea57c47d"
+  },
+  {
+   "path": "icon-180.png",
+   "size": 7362,
+   "sha256": "fece50c85459745031715940e712bd3f233d815b2778b99ec8e55ef83bc1c435"
+  },
+  {
+   "path": "icon-192.png",
+   "size": 4614,
+   "sha256": "a6d9493ec0ca31b6195754a2baf25425b42e62413eddea2218c503b8e90bc5cb"
+  },
+  {
+   "path": "icon-48.png",
+   "size": 1128,
+   "sha256": "bd91d02221989832ddb5db7341697cc81f71a2f271b704e9a139aec5220571e0"
+  },
+  {
+   "path": "icon-512-maskable.png",
+   "size": 9397,
+   "sha256": "3a8a19f2abdb4f2eef0583d2d329abe8eebdcdf22987316ff1913f36e78023aa"
+  },
+  {
+   "path": "icon-512.png",
+   "size": 12871,
+   "sha256": "9433aec6b2a69fea6cb983de86741ac3f7b1922719bc603617c2d617c1e60886"
+  },
+  {
+   "path": "icon-72.png",
+   "size": 1775,
+   "sha256": "1c95e95dcd5f8f24434d6521598a5d50893f48374fd01c29ade210ce62d882b3"
+  },
+  {
+   "path": "icon-96.png",
+   "size": 2328,
+   "sha256": "e6fe94375fe55e830a093ebb425c655140a0f9de0efa788a6a36b5445ca77a93"
+  },
+  {
+   "path": "icon.svg",
+   "size": 9294,
+   "sha256": "7e6c89ddcca1cfa76d85f24eb2a4fa48a5ec78309934c9e4a7b24698aea61038"
+  },
+  {
+   "path": "index.html",
+   "size": 36632,
+   "sha256": "2c999828822d0b7b563128bb4b0a35456f68ce378fe5592a38a59aa276e59dfd"
+  },
+  {
+   "path": "install.html",
+   "size": 61248,
+   "sha256": "6d8bd41a75d887f90936fbb48265538a3a8046dee93a32df3615f2798ac5cb89"
+  },
+  {
+   "path": "LICENSE-AmiriQuran-OFL.txt",
+   "size": 4392,
+   "sha256": "b32e3b24e2a943b8acbf6ab8d5499bfed737d5176091b7341a8c1e7fbcdeb0fa"
+  },
+  {
+   "path": "LICENSE-IBMPlexSansArabic-OFL.txt",
+   "size": 4456,
+   "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+  },
+  {
+   "path": "LICENSE-Tanzil.txt",
+   "size": 1162,
+   "sha256": "c3fd1f877f07fcfeb30985c1520b35fc4038cc3bad6c9f45f26aec7a68f97c71"
+  },
+  {
+   "path": "licenses.html",
+   "size": 3383,
+   "sha256": "c3c8be401975ad777a325d613f26a9b0d8aec321ad9ee3cbd4a96842a3c964be"
+  },
+  {
+   "path": "live.html",
+   "size": 8262,
+   "sha256": "96faa3511135165f6d8bfba70f66a73d1289bf24f575c5b798c80712f9077b19"
+  },
+  {
+   "path": "lock.html",
+   "size": 10996,
+   "sha256": "0ba8c93fa7f4d84e156b7d03fffd636909a3ccce4c5f92b0f638ddcb56c8008c"
+  },
+  {
+   "path": "logo-mark.svg",
+   "size": 1472,
+   "sha256": "b154134aeee4daf9dbea3e0fc9237b058b612691e1ae1001d422e76a8c4b2fca"
+  },
+  {
+   "path": "manage.html",
+   "size": 3993,
+   "sha256": "fee77d27aacecefbca9017f64b8c4df0993f0c8ae3b88b99177a205687fc71e9"
+  },
+  {
+   "path": "media/badge-96-bold.png",
+   "size": 3735,
+   "sha256": "c9cd382afbecc95de8ee1e542bb6cbfe019aef7f5549992fb68841707000c438"
+  },
+  {
+   "path": "media/sample.ar.srt",
+   "size": 522,
+   "sha256": "ca8797ad51e88eb5c09c55d401be937a98def27ce11482e6b456118936dd4744"
+  },
+  {
+   "path": "media/sample.en.srt",
+   "size": 431,
+   "sha256": "f6d9a8a0d6ee3ca55b163cb7368e910065b01baf7ee9e39102449474880a69de"
+  },
+  {
+   "path": "more.html",
+   "size": 3461,
+   "sha256": "a1d5ef7fb4d7e747369a4b21eb05d919b63ca36cc533f894fee0d7c7f8d1d62d"
+  },
+  {
+   "path": "multi.html",
+   "size": 3355,
+   "sha256": "6d8d99c723a92d27eb6a04ea0002a29512903671241329b65270d6051b99208b"
+  },
+  {
+   "path": "pair/index.html",
+   "size": 22945,
+   "sha256": "e17a8ecc6dd2e3e61fcf54fa4b35facb9e43ddbe4f47cb23ec5dea650d591ac8"
+  },
+  {
+   "path": "people.html",
+   "size": 3443,
+   "sha256": "325dd4abe89b1928737695611732dc758c370fd139292631ebde33b93d3e217b"
+  },
+  {
+   "path": "player.html",
+   "size": 8030,
+   "sha256": "972d00e27c29759ca9c7ff57c58d524a9762e3f256c2028dfbe4f1858d76e836"
+  },
+  {
+   "path": "quran.html",
+   "size": 3872,
+   "sha256": "09a75fc3807a723f890a5678c614ff835c6e167621c7ff6a1fe71625d8a5fdc9"
+  },
+  {
+   "path": "radio.html",
+   "size": 4235,
+   "sha256": "92d2f540afebe077d61604cc28d0a275886991989ee68ba25467d69f53df0c93"
+  },
+  {
+   "path": "README.md",
+   "size": 2793,
+   "sha256": "e273b6a53790313bea261e7c377ac1c7aca43bd41a24aa46ce1a1fd3db1036f2"
+  },
+  {
+   "path": "remote-ctl.html",
+   "size": 7042,
+   "sha256": "427a0030db24fd3ef4558e4a39f941fb9a2a6c9d712b77eb249ee7270eec9c3b"
+  },
+  {
+   "path": "remote.html",
+   "size": 6648,
+   "sha256": "6e917daee3e2dce0b652a93bc436890ca80c7369e3227ff719bc1a4bd5d020ac"
+  },
+  {
+   "path": "ROUTES.md",
+   "size": 3682,
+   "sha256": "5b7551e614fc5020783c6d1e47de3b266e2e0d2062aea2859fa2694ace5456c4"
+  },
+  {
+   "path": "search.html",
+   "size": 3755,
+   "sha256": "2fff09c27f5e29a723418263b480d00ec5df7329c650ef2250a1b9528f112c05"
+  },
+  {
+   "path": "sec.html",
+   "size": 3405,
+   "sha256": "a64265c9345ec3d0bf9d026d901d4ab729364ae46279cfff9ae327e48aca68bb"
+  },
+  {
+   "path": "series.html",
+   "size": 4130,
+   "sha256": "d0e50fc1775a266d15f9f3a6f3564a34c2b2a58ff2e9d12f6c0967426855f4fd"
+  },
+  {
+   "path": "settings.html",
+   "size": 4096,
+   "sha256": "e3d243c54c282ad3b5ffa0e8458d37540e3a48ab918caf85047bc58047fd6360"
+  },
+  {
+   "path": "site.webmanifest",
+   "size": 855,
+   "sha256": "54c7504363dd556c29ef501762b83878402527be95948d8901c8ac4c3072e8ce"
+  },
+  {
+   "path": "splash.html",
+   "size": 10887,
+   "sha256": "9e5742ea1602f8b6bfc036d224c02206bbfaab2af8618ffd7164156e0efe7d6c"
+  },
+  {
+   "path": "src/adhan.js",
+   "size": 14367,
+   "sha256": "49fc8eaafe3102d90ad4f16f7d488b664646adcad91a1788b76d2e3a2cd7879c"
+  },
+  {
+   "path": "src/adhkar-data.js",
+   "size": 8369,
+   "sha256": "98ab3a600625b7e2b811e7d5f324d3d203681daeff4c85eaf7c31991f5259d4b"
+  },
+  {
+   "path": "src/adhkar.css",
+   "size": 1603,
+   "sha256": "894d3a9c302949521745ec897155bf56e8ab92744f8d7439f9e594a8b6e2bf56"
+  },
+  {
+   "path": "src/adhkar.js",
+   "size": 4177,
+   "sha256": "11f6f802c7348db542eee3c6537cff2e64bd276dddb42be3b41bbdd40660304b"
+  },
+  {
+   "path": "src/app.css",
+   "size": 23117,
+   "sha256": "6d8c566ebe0e0c3a64f79b478e495551b7804ba680ce553cc1198b63080b3ff6"
+  },
+  {
+   "path": "src/autoplay.js",
+   "size": 6196,
+   "sha256": "0a5e335726fc892142b709141d8a0e8fde2874c88ec1771534aeaa63e99be687"
+  },
+  {
+   "path": "src/build-owner.js",
+   "size": 87,
+   "sha256": "52e18172816c2ba344dc7adeeac95d4ec079fdc4a6dc17d895dcb78b156b8a18"
+  },
+  {
+   "path": "src/catalog.css",
+   "size": 8583,
+   "sha256": "4b16bd8c0168211b08f5bcf3cb860d65d6f2ffb9f3aa3a4ff3734ef9582834a5"
+  },
+  {
+   "path": "src/catalog.js",
+   "size": 41138,
+   "sha256": "0e14b7be64c5535aed93489805ceb129a34f92af1191e67b93290a8f4c66f4bf"
+  },
+  {
+   "path": "src/catchup.js",
+   "size": 5586,
+   "sha256": "5d15c70fb16e4678494d4a9affb7a18b61c49ea2842b1f8466e12b84ced24940"
+  },
+  {
+   "path": "src/chanlock.js",
+   "size": 2804,
+   "sha256": "60f0de33d75e46b994c33abf8976016aa7e96d04b806a2d1dce951a9f148b4e8"
+  },
+  {
+   "path": "src/channel-lock.js",
+   "size": 2138,
+   "sha256": "b499906b73793fe7bad13de0912927dde5eb249301a330284da8445a2e680d05"
+  },
+  {
+   "path": "src/chrome.css",
+   "size": 27055,
+   "sha256": "7f78ba91ca2d36a1279e566bc3add4b6bae7248c52265fcf133b34afa1f3c639"
+  },
+  {
+   "path": "src/cinema.css",
+   "size": 3086,
+   "sha256": "5eec1d69fd66dbe08cb68e6dac8287d5799de10905409036b6df8d04b4632343"
+  },
+  {
+   "path": "src/cinema2.css",
+   "size": 5446,
+   "sha256": "9f843257eaefec0b1c1ebdb0293165b6eb8a914e211ef2a7df81aa3e82d83a3a"
+  },
+  {
+   "path": "src/continue-clear.js",
+   "size": 1851,
+   "sha256": "51750018ef1520fe9fe68ed356972e0062c3af5a3cccb2624227e17d8c35e859"
+  },
+  {
+   "path": "src/data.js",
+   "size": 47932,
+   "sha256": "c194ba6c2a992d785195527d1a89d6592910b49a2b66ed77eff716e22f2a19e2"
+  },
+  {
+   "path": "src/detail.css",
+   "size": 9031,
+   "sha256": "2ba915c3072d942e6ed7c24220693992ad513a2c0a916651127d76afa7fa1385"
+  },
+  {
+   "path": "src/detail.js",
+   "size": 32275,
+   "sha256": "9f81d13135554d90f6a4319a1302c4e8797b3670b484c24d32a845e71fa1e199"
+  },
+  {
+   "path": "src/epg-xmltv.js",
+   "size": 4790,
+   "sha256": "3ac68a8fb6d3a8028864dee5a95cf153663b27829ac63a04e4d815114fb235c9"
+  },
+  {
+   "path": "src/exitlog.js",
+   "size": 7331,
+   "sha256": "a330b5ba9958b02978d3337677b1bd35077c05f1056a09382ce014fc34f6b608"
+  },
+  {
+   "path": "src/favs.css",
+   "size": 4512,
+   "sha256": "2dbebd8e545db9a55a4fe353fc40b40fa31788f591b738e484e39c457af350a9"
+  },
+  {
+   "path": "src/favs.js",
+   "size": 9971,
+   "sha256": "ac412752850c1e47681ea407171773ba51b79187f5a696904b494e9dbcb4a9b5"
+  },
+  {
+   "path": "src/film.css",
+   "size": 7552,
+   "sha256": "ba4584c4be7bc52ebaf4112a28b91ce55d5c20f667e18d80a2ba3f67815a989b"
+  },
+  {
+   "path": "src/film.js",
+   "size": 17069,
+   "sha256": "f64d741df4da83d7fb8f5ed779ca0ac10ea3c746a1b5cd0afec5fb383796d288"
+  },
+  {
+   "path": "src/font-plex.css",
+   "size": 5075,
+   "sha256": "6b77d13ec52f5e5b0a22fd6f960c1e8d52bfaac5f343f7db9a42710bea44becb"
+  },
+  {
+   "path": "src/fonts/plex-arabic-400-arabic.woff2",
+   "size": 42848,
+   "sha256": "6010e7fd0dce5d527583951750728cbe3c895efbd16aa0f809ab8c824878c9d8"
+  },
+  {
+   "path": "src/fonts/plex-arabic-400-latin.woff2",
+   "size": 19164,
+   "sha256": "9ed8dcb02e6c7246de4c120295fafa39a7bb73085f4951a4524a07dc911069f2"
+  },
+  {
+   "path": "src/fonts/plex-arabic-500-arabic.woff2",
+   "size": 45296,
+   "sha256": "90aef64fea9794f232332e907d45810ab268d1a11721340025eba2a2cdb36d5c"
+  },
+  {
+   "path": "src/fonts/plex-arabic-500-latin.woff2",
+   "size": 20088,
+   "sha256": "be6a3b2e37f3ad67aa822a55ce356d28c416331c97530a1ec076c2118240ca2d"
+  },
+  {
+   "path": "src/fonts/plex-arabic-600-arabic.woff2",
+   "size": 45688,
+   "sha256": "16734a5adb27b0f363e566cbbeacec480da0dc0baa19c8f0053251c2e2bc0eac"
+  },
+  {
+   "path": "src/fonts/plex-arabic-600-latin.woff2",
+   "size": 20500,
+   "sha256": "63f4757271e403f7baec0862f284ffaa4560ea6096ba9fe8bc6e585ca656e724"
+  },
+  {
+   "path": "src/fonts/plex-arabic-700-arabic.woff2",
+   "size": 44280,
+   "sha256": "04c730b4292731ccedadd5bd80756124364ae4923895145d9cd7b1f28e443de1"
+  },
+  {
+   "path": "src/fonts/plex-arabic-700-latin.woff2",
+   "size": 19504,
+   "sha256": "ae2d59f91ecf9f7ed279e4a1fc1a9da8170fb0ce5b9152917a8f759033f5777c"
+  },
+  {
+   "path": "src/greet.js",
+   "size": 8996,
+   "sha256": "f56cad4784578e271415d61a5a68adcd7e6de157e98272e54cb0d06cadf8690f"
+  },
+  {
+   "path": "src/guide-now.js",
+   "size": 1304,
+   "sha256": "41cd084d9f1fb64e2f87424f77b40952f7803324ef8b09ec2b0fecd30e47afe7"
+  },
+  {
+   "path": "src/guide.css",
+   "size": 10539,
+   "sha256": "bba1f6543421d793f1629406839b4cd4d2b40951d5cb7e129e0e1135162e2ebf"
+  },
+  {
+   "path": "src/guide.js",
+   "size": 20100,
+   "sha256": "9ac469a8b182e3ed6b953a5be6456338d9b99ec0db5320e60648711e68a1549d"
+  },
+  {
+   "path": "src/home.css",
+   "size": 20427,
+   "sha256": "0dc263b7db31bc09a52dd6c3a463821ca413bfab8c97547dcd765b7cbb97d2ff"
+  },
+  {
+   "path": "src/home.js",
+   "size": 76370,
+   "sha256": "a6368a62ac991ddf60f77d22eea2b64dfeb616a0aa37eb021958e894bd83473f"
+  },
+  {
+   "path": "src/i18n.js",
+   "size": 1930,
+   "sha256": "dff079e05e33f3d1430a685122bde73dd1160a488c52a822200c435fd60f265c"
+  },
+  {
+   "path": "src/inpage.css",
+   "size": 1964,
+   "sha256": "6eaa0309979c25a95f56fa50c66aabf3926ac06d47539f98e364f9dc2af38836"
+  },
+  {
+   "path": "src/inpage.js",
+   "size": 3986,
+   "sha256": "134ca0accb87b5c24db6f087744f79bf43e922d3c8799546f35a6558d90b13d8"
+  },
+  {
+   "path": "src/ios-vlc.js",
+   "size": 6844,
+   "sha256": "0bd365dcc85109b4cd0707fe7da0b4b935bbe0465fa640a3f1fbb2157a4a0726"
+  },
+  {
+   "path": "src/kids.js",
+   "size": 1751,
+   "sha256": "cd0a3199d759c4ccf699b9bd723934ee20a5199af7ecd3631679e79309cf1460"
+  },
+  {
+   "path": "src/lang-boot.js",
+   "size": 7979,
+   "sha256": "5c33024b0a3eee36179046658b610649ba83f2b1d7ed127e03c06c01d1f62753"
+  },
+  {
+   "path": "src/last-channel.js",
+   "size": 1213,
+   "sha256": "b5bbc6c7f8488cb98de0a7c8902b6d6029d7e6110c844d7378b9027e2941d931"
+  },
+  {
+   "path": "src/live.css",
+   "size": 24563,
+   "sha256": "024b86351f21921c16029f7b684432296780660d2bdb58adcb11acc93215dc32"
+  },
+  {
+   "path": "src/live.js",
+   "size": 29281,
+   "sha256": "6af9934591056f0241cd2a9a45500f29ee32079528babb7529280d26ac1fbe0e"
+  },
+  {
+   "path": "src/login.css",
+   "size": 3526,
+   "sha256": "db4549d6e3b4b099cdbe254cce7dd5175a813bc63a3397473e1075b461d7ac74"
+  },
+  {
+   "path": "src/login.js",
+   "size": 49913,
+   "sha256": "2e3be8c76abc3229861e3594192ed288a0cf8e8cdca31fdf075ecafb22280d03"
+  },
+  {
+   "path": "src/logos.js",
+   "size": 3460,
+   "sha256": "2a0a7e2281b963b9f71ce24f62669d0a98f15f4da27f8ec4d976370e69d2431a"
+  },
+  {
+   "path": "src/longpress.css",
+   "size": 634,
+   "sha256": "f326f7e244104ad93cfc4cb6cca071578330f3e70aefe80d716243f0565ecf09"
+  },
+  {
+   "path": "src/longpress.js",
+   "size": 4404,
+   "sha256": "efadaaad74376b61efcbc01ec087b8866f836b9cb466cb18c69f4de969b82445"
+  },
+  {
+   "path": "src/lv-guide.js",
+   "size": 4684,
+   "sha256": "bb90f8c2bd797622166f1d133f00a0710628266a4ac3b2e72ebebaebba237758"
+  },
+  {
+   "path": "src/lv-prev.js",
+   "size": 13241,
+   "sha256": "054bfab3d284422f71701ab91ef15101b510cfe8d837ebf28b5eb551b428535b"
+  },
+  {
+   "path": "src/m3u.js",
+   "size": 15253,
+   "sha256": "f94dc99508b3ca856af06786d3f785150693328f1a40791c9ea07cbf9a305ddc"
+  },
+  {
+   "path": "src/mac.js",
+   "size": 5539,
+   "sha256": "f5cc88ef05012dc64761fc8e3ebe95b578adf84af1faba9a0dce925b79f15db7"
+  },
+  {
+   "path": "src/manage-filter.js",
+   "size": 2202,
+   "sha256": "9565f5a13d44ff07549b9ab06d27b4ecbea0c05a2a138b72a91364af842bc058"
+  },
+  {
+   "path": "src/manage.css",
+   "size": 2081,
+   "sha256": "e7efedb00800b2c215bb7eb19334c80a44e7d7098e087955dcd0b0724c3bb30e"
+  },
+  {
+   "path": "src/manage.js",
+   "size": 6871,
+   "sha256": "865c8445425f7733d685467c0cce583e7ea243839c3eee9c7cacc7bfb4f504f9"
+  },
+  {
+   "path": "src/mini-player.js",
+   "size": 15215,
+   "sha256": "a9da09a5d3d4ddfd78ae9fda18cb3d11a50fea6aadcd0baf86c26215b8125f7a"
+  },
+  {
+   "path": "src/mkv-bridge.js",
+   "size": 8241,
+   "sha256": "fe3b86688ee5534a7996733f5b4361019f922bf674a2229904dd7b8f4740eda7"
+  },
+  {
+   "path": "src/more.js",
+   "size": 12138,
+   "sha256": "d3439f1dca2f726cee147a84bb379090f21055156441a95cefa8dfd77ddd3aeb"
+  },
+  {
+   "path": "src/multi-entry.js",
+   "size": 1407,
+   "sha256": "5097da3cb667995a587c741b584a7b8790ed2e9990c9741d0c3ea53df12473af"
+  },
+  {
+   "path": "src/multi.css",
+   "size": 5830,
+   "sha256": "7ebe03e1a08001d32f5bc6a2f900d7783213942b4456845bea2bcf20e161b348"
+  },
+  {
+   "path": "src/multi.js",
+   "size": 14168,
+   "sha256": "ce9a33c0bc9fa9d9e216348ec2f07e09da0f94890c8bfdeb1b4737e026f9dcd4"
+  },
+  {
+   "path": "src/native-mini.js",
+   "size": 3820,
+   "sha256": "6b16517fe01ad6261e59056fe07ae8028f58cbfec3433b2a8f8532f2d74d7497"
+  },
+  {
+   "path": "src/osk.js",
+   "size": 3127,
+   "sha256": "895c8be546e157618b968adc4bc3866d3321b4fa425d9f71bb07aa4ea5aaf1d1"
+  },
+  {
+   "path": "src/pages.css",
+   "size": 10429,
+   "sha256": "ae89ea35491aacc7b352155ffb2375751caf34218f9a2a6343a1e1b869da98dd"
+  },
+  {
+   "path": "src/pages.js",
+   "size": 59946,
+   "sha256": "e2d244eb48603d88ae4667c0540444c466e6401b09294767f37a5f67c4f46f0a"
+  },
+  {
+   "path": "src/palette-aqua.css",
+   "size": 3605,
+   "sha256": "712e45f2c8a8ec1367abb0f7a396aa95d38126f8972d232acabe86166c10096b"
+  },
+  {
+   "path": "src/palette-cinema.css",
+   "size": 3620,
+   "sha256": "5b232a69fb439f06c24b89ca27a3a59bab59c6086cd7ee6dd0de178a2d1c8a78"
+  },
+  {
+   "path": "src/perf.js",
+   "size": 1910,
+   "sha256": "05f75b141c9f47560fc4137c0279ec7106a0e9ceaef6deb6bddfbde054a6a10a"
+  },
+  {
+   "path": "src/plane-diag.js",
+   "size": 3969,
+   "sha256": "6ddb0f8ceadd127d066f22168ec962b79c6499655db78bc83a40938962c52481"
+  },
+  {
+   "path": "src/player-i18n.js",
+   "size": 7677,
+   "sha256": "30d36e5065d0d8477598560b31e70b1c527fdfc47aa98a7ecce3f7620e9396ad"
+  },
+  {
+   "path": "src/player-ui.js",
+   "size": 37117,
+   "sha256": "ceb6de964a31dd7d1c9d7c91ffa85cd907473fac7dc267541597401b8931b347"
+  },
+  {
+   "path": "src/player.css",
+   "size": 46312,
+   "sha256": "0d12d219797b4b94edd80c3bf4674031e0a3352f6a87d6264f4c0a59dc8c7ce1"
+  },
+  {
+   "path": "src/player.js",
+   "size": 184953,
+   "sha256": "208f60bd2b6e507a2b82ece01b447d67b3ed13a94a82f3628ee8d19cf30b7ced"
+  },
+  {
+   "path": "src/prayer.js",
+   "size": 4816,
+   "sha256": "b71826e776ba66d26c654915c42ea7a7b1f9604bcecd273b488033390d069f99"
+  },
+  {
+   "path": "src/profiles.js",
+   "size": 4523,
+   "sha256": "d8dff5c26a86e1b7faee6db3c5033046da33562b70818086e914e78bfb49389c"
+  },
+  {
+   "path": "src/qr.js",
+   "size": 56694,
+   "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780"
+  },
+  {
+   "path": "src/quran-reader.js",
+   "size": 10984,
+   "sha256": "feff3cda5b11ef31c5e1f8a5fd13aa653b8e759306ebcefdda4addb01d04342b"
+  },
+  {
+   "path": "src/quran-text.js",
+   "size": 1556815,
+   "sha256": "d2a37f6883a94b1189661d2e6463a97e442fab7050a79cff79beef297592567e"
+  },
+  {
+   "path": "src/quran.css",
+   "size": 5999,
+   "sha256": "8e3025f46fb1bb8bac0b25a6b5237c257be5154adf564f1e31df89e9203a9d62"
+  },
+  {
+   "path": "src/radio.css",
+   "size": 2999,
+   "sha256": "7c6d6ae0f1914852c608560af018d9520b5a7d354d44b070356b0d2c37a73ff1"
+  },
+  {
+   "path": "src/radio.js",
+   "size": 6980,
+   "sha256": "080be6012358994c03306d9a93298051b0f813836e9dfc1097fa6052528a4459"
+  },
+  {
+   "path": "src/remind.js",
+   "size": 2635,
+   "sha256": "1e9941a18360a11567b4bf520dacce3f59053adf3c008ac992becddfefb76093"
+  },
+  {
+   "path": "src/remote.js",
+   "size": 6776,
+   "sha256": "f4296dc255f4d65d2b90a5bd945be7d707952b120d1e8d664a3b3c31e286c224"
+  },
+  {
+   "path": "src/search.css",
+   "size": 9023,
+   "sha256": "4add42dafbae813f1cc89918872d72b0ebf4366ae3aa582944e75e89e405c662"
+  },
+  {
+   "path": "src/search.js",
+   "size": 24755,
+   "sha256": "565a75a545158f6dd0f9fb9959e13dcc1313c7e320e72a20746206cc03b20a25"
+  },
+  {
+   "path": "src/selection.js",
+   "size": 1381,
+   "sha256": "a89647ee03709979b463f792475c1b2f5e7c8064d37ea6d37568a590480f08d8"
+  },
+  {
+   "path": "src/settings-group.js",
+   "size": 1523,
+   "sha256": "e319afcc0f59efdd63f9f8e2389edbca31b5cd49352a4f7e504006df9307ce8b"
+  },
+  {
+   "path": "src/settings-groups.js",
+   "size": 6510,
+   "sha256": "3e55bcb7fe087f3f3f892cf19ecfec764e8518ff40bea7baa7ff759245b4ffe5"
+  },
+  {
+   "path": "src/settings-index.js",
+   "size": 5128,
+   "sha256": "0578733f174bf718b4d56cbcc5cda353760a4d9a004328748ecdae8f261ff270"
+  },
+  {
+   "path": "src/settings-pages.js",
+   "size": 52694,
+   "sha256": "8104982851d87917ae48f84d0dbaea8893304ca2ff5da3f1de0e2378033f8ecf"
+  },
+  {
+   "path": "src/settings.css",
+   "size": 14370,
+   "sha256": "62111655d493c4f537e56c8112fc80bbd47cba97f2e1d7e4719f7f0494592b9e"
+  },
+  {
+   "path": "src/shell.js",
+   "size": 177699,
+   "sha256": "7f9f92efd39fb3a57a3cd91e29cdb6c71b5f63fc33f07ed7d2c955b0c1b6ae86"
+  },
+  {
+   "path": "src/store.js",
+   "size": 9384,
+   "sha256": "f2b4deee0f879a5dfea3e54d68cf9b76ae5c9469f617f491396083553f9de38e"
+  },
+  {
+   "path": "src/subs.js",
+   "size": 12386,
+   "sha256": "07260898f5abcf1b5e55c9db11b69f9c71c75ab4e7e5f66c74a13583dd1170bd"
+  },
+  {
+   "path": "src/tap-gestures.js",
+   "size": 3900,
+   "sha256": "4565f0725b977e62676b938e27900e15a18e8abfd2f873b282bfb75548021457"
+  },
+  {
+   "path": "src/tokens.css",
+   "size": 1238,
+   "sha256": "b97e167d069f466b0340724c5b1e9affe86fd41f352efe7036e9a7ccc6c109e3"
+  },
+  {
+   "path": "src/trial.js",
+   "size": 15122,
+   "sha256": "68f7ab418bdbe584722f608bf2576f1b7b8a91309f112839485f185fe1deece9"
+  },
+  {
+   "path": "src/tv-back.js",
+   "size": 800,
+   "sha256": "c7a9635685897ac8e845060e98082bd92e63f658df206f1cd1fd798da3b8cb58"
+  },
+  {
+   "path": "src/tv-focus.js",
+   "size": 5598,
+   "sha256": "74c5408885ca2557e6d97b843055a20019fb5a0efb4618bbab1671bd818874a2"
+  },
+  {
+   "path": "src/tv-keys.js",
+   "size": 3585,
+   "sha256": "632e199634ae4411413627a3fa073abd0d9925c56b8afdefee1df29563657de0"
+  },
+  {
+   "path": "src/update-bar.js",
+   "size": 6325,
+   "sha256": "f0c268936fdf045f1f5206cb24e46cc6bc0c67ff794a362885f84599d26995c3"
+  },
+  {
+   "path": "src/vendor/hls.min.js",
+   "size": 415253,
+   "sha256": "d016c1230496ee59f3f5b01c16cce4cc01b5a1d3d357adec200c908b131ebe49"
+  },
+  {
+   "path": "src/vendor/mpegts.min.js",
+   "size": 272955,
+   "sha256": "e998f7a6cec5fcab56ac14e8c22d61a42565c1ebf7174b3fda078343eda6cab0"
+  },
+  {
+   "path": "src/worship.css",
+   "size": 9824,
+   "sha256": "576f987f0d90ca66be47bbc7e866ee25afd7637a6c1fe16d256c24002e465bc2"
+  },
+  {
+   "path": "src/worship.js",
+   "size": 29532,
+   "sha256": "ee500a237077bd7397defc120c11d5fb7f0211c77dd4054849e22d4a7eb0896e"
+  },
+  {
+   "path": "st-about.html",
+   "size": 3527,
+   "sha256": "e0021aeeba1c36460caafc859b74670c2e8eb993d2428c1964b12fd63d9ce09c"
+  },
+  {
+   "path": "st-advanced.html",
+   "size": 3463,
+   "sha256": "46f3bf448d8ec1d8469796748294f772c933bd2c5986dc713eb29c65beb76a3d"
+  },
+  {
+   "path": "st-appearance.html",
+   "size": 3469,
+   "sha256": "02d47f8517d1cfe34c6ca1387fe26290c335fa556a26b134a062b4f076f07431"
+  },
+  {
+   "path": "st-backup.html",
+   "size": 3499,
+   "sha256": "c34ac4a99eb5290d4cf0fa497161757edede10f589b00ae64eabc06feb96909c"
+  },
+  {
+   "path": "st-catalog.html",
+   "size": 3496,
+   "sha256": "d882171a2670a836488679e9ef425240d30c38e6121cd4b472c6225224d1263f"
+  },
+  {
+   "path": "st-channels.html",
+   "size": 3471,
+   "sha256": "50fca2d8c77b962675397e2c34ddc0861040dadea6a4365f53c9b51826c90f5f"
+  },
+  {
+   "path": "st-general.html",
+   "size": 3454,
+   "sha256": "99d227705a2da5a607e07325ea4d495b891439fc32da4839038cc63deb68accb"
+  },
+  {
+   "path": "st-group.html",
+   "size": 4059,
+   "sha256": "c372d3af87d972fb4f7e9704de4dad6852240d07a37599d074b3a7cceef8cfec"
+  },
+  {
+   "path": "st-guide.html",
+   "size": 3464,
+   "sha256": "b9b84c4564b932e10ab8941ad201e1425a53db18fb6b94e19d96afe1abe5a3f4"
+  },
+  {
+   "path": "st-parental.html",
+   "size": 3501,
+   "sha256": "0dc1aa0754bce8e47fd7d4b81783706713218384c45e1afdd337c4487b843bfb"
+  },
+  {
+   "path": "st-playback.html",
+   "size": 3471,
+   "sha256": "aae83e638d4dbf974ca6dfcc6f5d7cf8af7f3a75f9e3766d079fda893536a786"
+  },
+  {
+   "path": "st-remote.html",
+   "size": 3483,
+   "sha256": "a1364303e712a92f4a6d024c15ec9cb0d86172650e4ffa40ac6958d96bf5fdc2"
+  },
+  {
+   "path": "st-subs.html",
+   "size": 3467,
+   "sha256": "2fe8cbbdd0c6a64fab5e9a99e7337cf1b0ccfacde69d8cebee2d5928d28904de"
+  },
+  {
+   "path": "st-wdisplay.html",
+   "size": 3477,
+   "sha256": "758fadc4cf786eef66753bdd6ec9c2d4bd6c9d8b5586da8d5e23d92247d9e267"
+  },
+  {
+   "path": "st-wnet.html",
+   "size": 3493,
+   "sha256": "dacbcb1fd2454fb82be35374f9b6921584cec8af4821f7080d07d4900ab14f89"
+  },
+  {
+   "path": "st-wsound.html",
+   "size": 3499,
+   "sha256": "ed36ad922e90785685d792fd426920edefd6af62b6dafa216b43b5d6532a18f9"
+  },
+  {
+   "path": "sweep-result.txt",
+   "size": 109,
+   "sha256": "94857589d1ba95a74e61ed7fffe26bc92060dfb8205c8f064742b714a444bb9e"
+  },
+  {
+   "path": "THIRD-PARTY-NOTICES.md",
+   "size": 2940,
+   "sha256": "2e7e3cc1f41f0378db4ca5c82fcd3bf8c3231f1b0f17d6787077a65a22e6ccbe"
+  },
+  {
+   "path": "w_display.html",
+   "size": 3354,
+   "sha256": "98c6998ac72f22638d8300c7818ae3584e809517ea2d0a6aa116eac90306a3e3"
+  },
+  {
+   "path": "w_hub.html",
+   "size": 3706,
+   "sha256": "af149c5b85934af69366c280d7052b8b62ddf402122846de0f476103f2cd5ab5"
+  },
+  {
+   "path": "w_net.html",
+   "size": 3344,
+   "sha256": "8f00b9ea3fe735351944991c640895187f14cefd34cfc2221178a60030d5f964"
+  },
+  {
+   "path": "w_quran.html",
+   "size": 4321,
+   "sha256": "fa921a5cc4ce17790111d66960b45e96a3344a98bfea5bbbc7cc49e67efc0046"
+  },
+  {
+   "path": "w_radio.html",
+   "size": 3425,
+   "sha256": "1cfe85b71f6d32ce506ed36e5c6179364df03903ba9a2dc323e1fa29ed09b667"
+  },
+  {
+   "path": "w_sound.html",
+   "size": 3387,
+   "sha256": "6867dd76d2e406859240d63b9a60fa97f382a31112caf68066f2cf7829f08cf3"
+  },
+  {
+   "path": "w_times.html",
+   "size": 3578,
+   "sha256": "285ca1a23228e3c6450bc55e264cdce743cae1f5c51467c3efe55910e0af3ac3"
+  }
+ ]
+}
