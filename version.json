@@ -1,23 +1,23 @@
 {
-  "updated": "2026-12-24T00:38:00Z",
+  "updated": "2026-12-24T01:34:00Z",
   "platforms": {
     "android": {
-      "versionCode": 1883,
-      "version": "1883",
+      "versionCode": 1884,
+      "version": "1884",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk",
-      "sha256": "4a571a7a9a805c5ebc0a62489a26e4a08a80f9028902b40af43848cec879d6eb",
-      "size": 68185864,
-      "notes": "1883"
+      "sha256": "8d542980acd9666bd1d10c426c8246f22ef2465c5fa5e79326c827629524f2aa",
+      "size": 68202454,
+      "notes": "1884"
     },
     "web": {
       "version": "3.9.71",
       "code": 1700,
-      "notes": "بناء 1459 — تأخير الصوت، ورسالة http/https الصريحة، وكل إصلاحات 1400–1457: خط عربي، فوكس أبيض، شريط أزرار الريموت، كارت الفشل، رقم القناة، OSD سينمائي، تأخير الترجمة.",
+      "notes": "بناء 1471 — بحث فرانكو مع «قصدك؟»، صفحة التراخيص، معرض بصمات SHA-256، والاسم بقى Yasin player.",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
       "sha256": "",
       "size": 0,
-      "build": 1459,
-      "stamp": "f7ff78a 0206"
+      "build": 1471,
+      "stamp": "0389e3f 0322"
     },
     "windows": {
       "version": "2.2.6",
