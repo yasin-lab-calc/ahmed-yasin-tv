@@ -1,21 +1,23 @@
 {
-  "updated": "2026-12-23T19:05:00Z",
+  "updated": "2026-12-24T00:38:00Z",
   "platforms": {
     "android": {
-      "versionCode": 1882,
-      "version": "1882",
+      "versionCode": 1883,
+      "version": "1883",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/dl/YasinPlay-latest.apk",
-      "sha256": "5c4c77950ac4dd95a4af90230d04ee9039950a73b20b5f2d7e95299b46e38c9f",
-      "size": 67914537,
-      "notes": "1882"
+      "sha256": "4a571a7a9a805c5ebc0a62489a26e4a08a80f9028902b40af43848cec879d6eb",
+      "size": 68185864,
+      "notes": "1883"
     },
     "web": {
       "version": "3.9.71",
       "code": 1700,
-      "notes": "build 661 — q121: تصميم السينما وإيماءات اللمس",
+      "notes": "بناء 1459 — تأخير الصوت، ورسالة http/https الصريحة، وكل إصلاحات 1400–1457: خط عربي، فوكس أبيض، شريط أزرار الريموت، كارت الفشل، رقم القناة، OSD سينمائي، تأخير الترجمة.",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
       "sha256": "",
-      "size": 0
+      "size": 0,
+      "build": 1459,
+      "stamp": "f7ff78a 0206"
     },
     "windows": {
       "version": "2.2.6",
