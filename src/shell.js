@@ -2375,8 +2375,10 @@
     if (!owner) return;
     owner.textContent = 'أحمد ياسين';
     document.getElementById('sub-list').textContent = (pl && pl.name) ? pl.name : '—';
-    var exp = tsMs(pl && pl.exp);
-    var since = tsMs(pl && pl.since);
+    /* تاريخ قبل 2000 أو غير صالح = مش تاريخ: بنخفيه بدل ما نعرض 1 يناير 1970 */
+    function realTs(v) { var t = tsMs(v); return (t > 0 && new Date(t).getFullYear() >= 2000) ? t : 0; }
+    var exp = realTs(pl && pl.exp);
+    var since = realTs(pl && pl.since);
     var days = document.getElementById('sub-days');
     var range = document.getElementById('sub-range');
     if (exp > 0) {
