@@ -48,7 +48,9 @@
 .st-row-ic { flex: 0 0 auto; color: var(--meta); display: grid; place-items: center; width: 20px; }
 .st-row-txt { flex: 1 1 auto; min-width: 0; }
 .st-row-t { display: block; font-size: 13.5px; color: var(--fg); }
-.st-row-s { display: block; margin-top: 2px; font-size: 11px; color: var(--meta); }
+.st-row-s { display: block; margin-top: 2px; font-size: 11px; color: var(--meta);
+  /* الخط الجديد أضيق شوية، فسطر الشرح كان بيسيب كلمة لوحدها في الآخر */
+  text-wrap: pretty; }
 .st-row-v { flex: 0 0 auto; font-size: 12px; color: var(--meta); }
 
 .st-sw {

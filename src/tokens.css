@@ -1,3 +1,4 @@
+@import url("font-plex.css");
 :root {
   /* ---- colour lives in src/palette-*.css; these are the slot names ---- */
   --card: var(--surface-1);
@@ -12,8 +13,11 @@
   --r-sm: 9px;
 
   /* ---- type ---- */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic",
+  --font: "Plex Arabic", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic",
     "Noto Sans Arabic", "Droid Arabic Naskh", Tahoma, Arial, sans-serif;
+  /* العربي بيتكتب بحروف منفصلة عن اللاتيني في نفس السطر: letter-spacing صفر
+     وارتفاع سطر ١.٦ عشان التشكيل مايتزنقش فوق بعضه */
+  --font-ar: "Plex Arabic", "Noto Naskh Arabic", Tahoma, Arial, sans-serif;
 
   /* ---- metrics: one fixed set for every viewport height.
          Nothing here changes when the keyboard opens, so nothing reflows. ---- */

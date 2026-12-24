@@ -108,6 +108,12 @@
   }
 
   function fillRow(row, ch) {
+    try { if (!window.__catchCh) { window.__catchCh = ch;
+      var l0 = (state.epg[ch.stream_id] || []);
+      window.__catchDbg = { now: now, winStart: winStart, winEnd: winEnd, n: l0.length,
+        first: l0[0] ? { s: Number(l0[0].start_timestamp), e: Number(l0[0].stop_timestamp) } : null,
+        last: l0.length ? { s: Number(l0[l0.length - 1].start_timestamp), e: Number(l0[l0.length - 1].stop_timestamp) } : null };
+    } } catch (eD) {}
     var list = state.epg[ch.stream_id] || [];
     var cells = $('.g-cells', row);
     var h = '', i;
@@ -119,6 +125,10 @@
       var left = Math.max(0, (s - winStart) / 60 * PM);
       var right = Math.min(spanPx, (e - winStart) / 60 * PM);
       var isNow = s <= now && now < e && badgeOn();
+      /* برنامج خلص والخلاصة دي جوّه نافذة الإعادة عند القناة: بيتعلّم «إعادة»
+         والضغط عليه بيشغّله من أولّه بدل ما يفتح البث الحالي */
+      var durMin = Math.max(1, Math.round((e - s) / 60));
+      var catchable = !isNow && e <= now && !!(window.AYCatchup && window.AYCatchup.inWindow(ch, s));
       /* البرنامج اللي لسّه مابدأش عليه جرس: ضغطة واحدة وهفكّره قبله بدقيقتين */
       var bell = '';
       /* مربع ضيق مايشيلش جرس ونص: الجرس للمربعات اللي فيها مساحة */
@@ -134,10 +144,13 @@
          الوقت بس، والعنوان بيتشال منه بدل ما يتقص. */
       var wpx = Math.max(24, right - left - 5);
       var tiny = wpx < 64;
-      h += '<button class="g-prog' + (isNow ? ' is-now' : '') + (bell ? ' has-bell' : '') + (tiny ? ' is-tiny' : '') + '" type="button" data-open="' + ch.stream_id + '"' +
+      h += '<button class="g-prog' + (isNow ? ' is-now' : '') + (bell ? ' has-bell' : '') + (tiny ? ' is-tiny' : '') +
+        (catchable ? ' is-catchup' : '') + (catchable && wpx < 108 ? ' is-ctight' : '') + '" type="button" data-open="' + ch.stream_id + '"' +
+        (catchable ? ' data-catch="' + s + '" data-dur="' + durMin + '"' : '') +
         ' data-title="' + String(p.title || '').replace(/"/g, '&quot;') + '"' +
         ' style="left:' + left.toFixed(1) + 'px;width:' + wpx.toFixed(1) + 'px">' +
-        '<b>' + p.title + '</b>' + timeSpan(hhmm(s), hhmm(e)) + bell + '</button>';
+        '<b>' + p.title + '</b>' + timeSpan(hhmm(s), hhmm(e)) + bell +
+        (catchable ? '<span class="g-catch">' + (window.__ayT ? window.__ayT('إعادة') : 'إعادة') + '</span>' : '') + '</button>';
     }
     cells.innerHTML = h;
   }
@@ -317,6 +330,17 @@
       if (t.getAttribute && t.getAttribute('data-open')) {
         var id = t.getAttribute('data-open'), ch = null, i;
         for (i = 0; i < state.all.length; i++) if (String(state.all[i].stream_id) === String(id)) ch = state.all[i];
+        /* إعادة برنامج فات: نفس المشغّل، بس بالرابط المبني من الكاتش-أب */
+        var cStart = t.getAttribute && t.getAttribute('data-catch');
+        if (ch && cStart && window.AYCatchup) {
+          var cUrl = window.AYCatchup.url(ch, Number(cStart), Number(t.getAttribute('data-dur')) || 60, pl);
+          if (cUrl) {
+            location.href = 'player.html?title=' + encodeURIComponent(ch.name + ' · ' + (t.getAttribute('data-title') || '')) +
+              '&poster=' + encodeURIComponent(ch.stream_icon) +
+              '&src=' + encodeURIComponent(cUrl);
+            return;
+          }
+        }
         if (ch) {
           location.href = 'player.html?title=' + encodeURIComponent(ch.name) +
             '&poster=' + encodeURIComponent(ch.stream_icon) +

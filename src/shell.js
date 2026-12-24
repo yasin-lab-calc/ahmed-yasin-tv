@@ -476,6 +476,7 @@
     "قفل القنوات": "Channel lock",
     "قنوات تطلب الكود قبل ما تفتح": "Channels that ask for the code before opening",
     "عادي: الأسهم بين العناصر · تلفاز: الأسهم تتنقل حتى جوه خانة الكتابة · وسائط: أزرار التشغيل توقف وتشغّل الفيديو": "Normal: arrows move between items · TV: arrows also move inside a text field · Media: playback buttons play and pause the video",
+    "عادي: الأسهم بين العناصر · تلفاز: تتنقل جوه خانة الكتابة<br>وسائط: أزرار التشغيل توقف وتشغّل الفيديو": "Normal: arrows move between items · TV: arrows move inside a text field<br>Media: playback buttons play and pause the video",
     "المشغّل والجودة والصورة": "Player, quality and picture",
     "شغّل تلقائيًا": "Autoplay",
     "يبدأ التشغيل لوحده عند الفتح": "Starts playing on its own when opened",
@@ -1288,12 +1289,12 @@
      reads as a machine talking, and he has said so more than once */
   /* شكل الرقم: افتراضي لاتيني (أوضح على التلفاز وأساب الأرقام متساوية)،
      وإعداد «شكل الرقم» = ١ بيرجّعه عربي-هندي في كل الشاشات مرة واحدة */
+  /* قرار أحمد (٢٣ ديسمبر، عن طريق main): الأرقام في الواجهة **لاتينية دايماً** —
+     قناة، حلقة، سنة، وقت. كانت هنا تحويلة لأرقام عربية-هندية لما إعداد «شكل
+     الرقم» = 1 (قرار ٥ ديسمبر القديم)؛ اتشالت. الإعداد بقى بيحكم عدد الأصفار
+     اللي قدام الرقم بس، مش شكل الحرف. */
   function arNum(n) {
-    var s = String(n == null ? '' : n);
-    var fmt = '3';
-    try { fmt = String(stGet('numFmt', '3')); } catch (e) {}
-    if (fmt !== '1') return s;
-    return s.replace(/[0-9]/g, function (d) { return AR_DIG_INDIC.charAt(Number(d)); });
+    return String(n == null ? '' : n);
   }
 
   /* الساعة ١٢ ساعة بـ ص/م فى كل الشاشات. الأرقام تتبع لغة الواجهة:

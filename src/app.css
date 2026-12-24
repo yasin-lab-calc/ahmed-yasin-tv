@@ -505,15 +505,15 @@ body.tv .ch:focus,
 body.tv .st-row:focus,
 body.tv .row-more:focus,
 body.tv button:focus {
-  outline: 3px solid var(--accent);
+  outline: 3px solid #fff;
   outline-offset: 3px;
   border-radius: 12px;
 }
 body.tv .card:focus .card-poster,
 body.tv .pc:focus .pc-poster {
-  transform: scale(1.06);
+  transform: scale(1.05);
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
 }
 
 /* ---------- a device that cannot afford the show ----------

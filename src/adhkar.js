@@ -14,15 +14,9 @@
     } catch (e) { return 'ar'; }
   }
   function T(s) { try { return window.__ayT ? window.__ayT(s) : s; } catch (e) { return s; } }
+  /* قرار أحمد (٢٣ ديسمبر): الأرقام لاتينية دايماً، في العربي والإنجليزي. */
   function num(n) {
-    var s = String(n);
-    if (lang() !== 'ar') return s;
-    var o = '', i;
-    for (i = 0; i < s.length; i++) {
-      var k = '0123456789'.indexOf(s.charAt(i));
-      o += (k >= 0 ? AR_D.charAt(k) : s.charAt(i));
-    }
-    return o;
+    return String(n);
   }
   function today() {
     var d = new Date();

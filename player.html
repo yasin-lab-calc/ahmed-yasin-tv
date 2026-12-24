@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="color-scheme" content="dark">
 <title>Yasin Play — المشغّل</title>
-<link rel="stylesheet" href="src/tokens.css?v=d4f8d98"><link rel="stylesheet" href="src/palette-cinema.css?v=d4f8d98">
-<link rel="stylesheet" href="src/app.css?v=d4f8d98">
-<link rel="stylesheet" href="src/player.css?v=d4f8d98">
-<link rel="stylesheet" href="src/cinema.css?v=d4f8d98"><link rel="stylesheet" href="src/cinema2.css?v=d4f8d98"></head>
+<link rel="stylesheet" href="src/tokens.css?v=f7ff78a"><link rel="stylesheet" href="src/palette-cinema.css?v=f7ff78a">
+<link rel="stylesheet" href="src/app.css?v=f7ff78a">
+<link rel="stylesheet" href="src/player.css?v=f7ff78a">
+<link rel="stylesheet" href="src/cinema.css?v=f7ff78a"><link rel="stylesheet" href="src/cinema2.css?v=f7ff78a"></head>
 <body class="is-player">
 
 <div class="stage" id="stage">
@@ -32,6 +32,16 @@
     </div>
   </div>
 
+  <!-- OSD سينمائي للأفلام والحلقات: تدرّج من تحت بدون شريط -->
+  <div class="cine" id="cine" hidden aria-live="polite">
+    <span class="cine-t" id="cine-t"></span>
+    <span class="cine-s" id="cine-s"></span>
+  </div>
+  <!-- OSD الزابينج: رقم القناة الكبير واسمها، بيختفي لوحده بعد ٣.٥ ثانية -->
+  <div class="zap" id="zap" hidden aria-live="polite">
+    <span class="zap-num" id="zap-num"></span>
+    <span class="zap-name" id="zap-name"></span>
+  </div>
   <div class="ui" id="ui">
 
     <div class="top">
@@ -113,31 +123,31 @@
   </div>
 </div>
 
-<script src="src/i18n.js?v=d4f8d98"></script>
-<script src="src/remind.js?v=d4f8d98"></script>
-<script src="src/kids.js?v=d4f8d98"></script>
-<script src="src/profiles.js?v=d4f8d98"></script>
-<script src="src/exitlog.js?v=d4f8d98"></script>
-<script src="src/perf.js?v=d4f8d98"></script>
-<script src="src/store.js?v=d4f8d98"></script>
-<script src="src/mac.js?v=d4f8d98"></script>
-<script src="src/data.js?v=d4f8d98"></script>
-  <script src="src/logos.js?v=d4f8d98"></script>
-<script src="src/vendor/hls.min.js?v=d4f8d98"></script>
-<script src="src/vendor/mpegts.min.js?v=d4f8d98"></script>
-<script src="src/build-owner.js?v=d4f8d98"></script>
-<script src="src/trial.js?v=d4f8d98"></script>
-<script src="src/player-i18n.js?v=d4f8d98"></script>
-<script src="src/player.js?v=d4f8d98"></script>
-<script src="src/player-ui.js?v=d4f8d98"></script>
-<script src="src/native-mini.js?v=d4f8d98"></script>
-<script src="src/autoplay.js?v=d4f8d98"></script>
-<script src="src/tap-gestures.js?v=d4f8d98"></script>
-<script src="src/subs.js?v=d4f8d98"></script>
-  <script src="src/tv-back.js?v=d4f8d98"></script>
-  <script src="src/mkv-bridge.js?v=d4f8d98"></script>
-  <script src="src/plane-diag.js?v=d4f8d98"></script>
-  <script src="src/ios-vlc.js?v=d4f8d98"></script>
-  <script src="src/tv-keys.js?v=d4f8d98"></script>
+<script src="src/i18n.js?v=f7ff78a"></script>
+<script src="src/remind.js?v=f7ff78a"></script>
+<script src="src/kids.js?v=f7ff78a"></script>
+<script src="src/profiles.js?v=f7ff78a"></script>
+<script src="src/exitlog.js?v=f7ff78a"></script>
+<script src="src/perf.js?v=f7ff78a"></script>
+<script src="src/store.js?v=f7ff78a"></script>
+<script src="src/mac.js?v=f7ff78a"></script>
+<script src="src/data.js?v=f7ff78a"></script>
+  <script src="src/logos.js?v=f7ff78a"></script>
+<script src="src/vendor/hls.min.js?v=f7ff78a"></script>
+<script src="src/vendor/mpegts.min.js?v=f7ff78a"></script>
+<script src="src/build-owner.js?v=f7ff78a"></script>
+<script src="src/trial.js?v=f7ff78a"></script>
+<script src="src/player-i18n.js?v=f7ff78a"></script>
+<script src="src/player.js?v=f7ff78a"></script>
+<script src="src/player-ui.js?v=f7ff78a"></script>
+<script src="src/native-mini.js?v=f7ff78a"></script>
+<script src="src/autoplay.js?v=f7ff78a"></script>
+<script src="src/tap-gestures.js?v=f7ff78a"></script>
+<script src="src/subs.js?v=f7ff78a"></script>
+  <script src="src/tv-back.js?v=f7ff78a"></script>
+  <script src="src/mkv-bridge.js?v=f7ff78a"></script>
+  <script src="src/plane-diag.js?v=f7ff78a"></script>
+  <script src="src/ios-vlc.js?v=f7ff78a"></script>
+  <script src="src/tv-keys.js?v=f7ff78a"></script>
 </body>
 </html>

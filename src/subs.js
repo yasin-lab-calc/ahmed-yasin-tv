@@ -167,7 +167,10 @@
     if (!on) { if (line.textContent) line.textContent = ''; shownIdx = -2; return; }
     if (!cues.length) { if (line.textContent) line.textContent = ''; return; }
     var v = findVideo();
-    var t = v ? v.currentTime : 0;
+    /* تأخير الترجمة: بالموجب السطر بيتأخر (بيظهر بعد الصوت)، بالسالب بيسبق.
+       الخطوة ٠.٢٥ ث من شيت الترجمة في المشغّل. */
+    var off = Number(s.subDelay || 0) || 0;
+    var t = (v ? v.currentTime : 0) - off;
     var idx = -1, i;
     for (i = 0; i < cues.length; i++) {
       if (t >= cues[i].a && t < cues[i].z) { idx = i; break; }

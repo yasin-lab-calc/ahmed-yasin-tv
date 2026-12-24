@@ -35,6 +35,70 @@
     try { localStorage.setItem('aytv.lastch', String(q.id)); } catch (e) {}
   }
 
+  /* ---------- OSD الزابينج: رقم القناة الكبير ----------
+     live.js مجمّد ومابيبعتش رقم القناة في الرابط، بس بيبعت q.id وبيحفظ آخر
+     ٦٠٠ قناة في aytv.livecache.v1 — فالرقم بيتقرا من هناك. مفيش قناة في
+     الكاش؟ مفيش OSD، ومش بنخترع رقم. */
+  function zapOSD() {
+    if (!q.live || !q.id) return;
+    var ch = null, i;
+    try {
+      var list = JSON.parse(localStorage.getItem('aytv.livecache.v1') || '[]') || [];
+      for (i = 0; i < list.length; i++) {
+        if (String(list[i].stream_id) === String(q.id)) { ch = list[i]; break; }
+      }
+    } catch (e) {}
+    if (!ch) return;
+    var ar = true;
+    try { ar = window.AYShell && window.AYShell.uiAr ? window.AYShell.uiAr() : true; } catch (e) {}
+    var num = String(ch.num || ch.stream_id || '');
+    if (ar) {
+      try { num = window.AYShell.arNum(num); } catch (e) {}
+    } else {
+      var w = 3;
+      try { w = Number(window.AYShell.setting('numFmt', '3')) || 3; } catch (e) {}
+      while (num.length < w) num = '0' + num;
+    }
+    var box = document.getElementById('zap');
+    var nEl = document.getElementById('zap-num');
+    var tEl = document.getElementById('zap-name');
+    if (!box || !nEl || !tEl) return;
+    nEl.textContent = num;
+    tEl.textContent = ch.name || q.title || '';
+    box.hidden = false;
+    box.classList.add('is-on');
+    setTimeout(function () { box.classList.remove('is-on'); }, 3500);
+    setTimeout(function () { box.hidden = true; }, 4000);
+  }
+  /* ---------- OSD سينمائي: فيلم أو حلقة ----------
+     نفس فكرة الـOSD بس بشكل تاني: تدرّج من تحت بدون شريط. بيظهر أول ما
+     يتفتح الفيلم/الحلقة ويختفي لوحده. مفيش عنوان؟ مفيش OSD. */
+  function cineOSD() {
+    if (q.live) return;
+    var t = q.seriesName || q.title || '';
+    if (!t) return;
+    var sub = '';
+    if (q.seriesName && q.title && q.title !== q.seriesName) sub = q.title;
+    else if (q.season != null && q.season !== '') sub = 'الموسم ' + q.season;
+    var box = document.getElementById('cine');
+    var tEl = document.getElementById('cine-t');
+    var sEl = document.getElementById('cine-s');
+    if (!box || !tEl || !sEl) return;
+    tEl.textContent = t;
+    sEl.textContent = sub;
+    sEl.style.display = sub ? '' : 'none';
+    box.hidden = false;
+    box.classList.add('is-on');
+    setTimeout(function () { box.classList.remove('is-on'); }, 3500);
+    setTimeout(function () { box.hidden = true; }, 4000);
+  }
+  function osdOnLoad() { setTimeout(zapOSD, 200); setTimeout(cineOSD, 200); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', osdOnLoad, false);
+  } else {
+    osdOnLoad();
+  }
+
   /* what we actually asked for, and what it answered: the failure card carries
      both, so a photograph of the screen is enough to diagnose it */
   var attempt = { url: '', status: '' };
@@ -221,6 +285,63 @@
   var SUBS = stgOn('subs', true);
   var SUBSIZE = String(stg('subSize', 'md'));
   var SUBPOS = String(stg('subPos', 'bottom'));
+  /* تأخير الترجمة بالثواني: خطوة ٠.٢٥، والمدى ±١٠ ث */
+  var SUBDELAY = Number(stg('subDelay', 0)) || 0;
+  /* ---------- تأخير الصوت (AV Sync) ----------
+     مفيش WebAudio في المسار الافتراضي خالص: الجراف بيتبني أول ما المستخدم
+     يحرّك القيمة لأول مرة، وقيمة 0 بترجّع الصوت على المسار المباشر وتفصل
+     الـDelayNode. على الأجهزة الضعيفة (perf-low) التحكم مش بيتعرض أصلًا،
+     ولو الصوت مش مقبوض (CORS) بنقول إنه مش متاح بدل زرار بيكدب. */
+  var AUDELAY = Number(stg('audioDelay', 0)) || 0;
+  var AUDSTEP = 0.25, AUDMAX = 10;
+  var audioAC = null, audioSrc = null, audioDelayNode = null, audioBlocked = false;
+  function perfLow() { return document.body.classList.contains('perf-low'); }
+  function audioGraphOn() {
+    if (audioAC) return true;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { audioBlocked = true; return false; }
+      var v = vid || document.querySelector('#video video') || document.querySelector('video');
+      if (!v) { audioBlocked = true; return false; }
+      audioAC = new AC();
+      audioSrc = audioAC.createMediaElementSource(v);
+      audioDelayNode = audioAC.createDelay(30);
+      audioDelayNode.delayTime.value = Math.abs(AUDELAY);
+      audioSrc.connect(audioDelayNode);
+      audioDelayNode.connect(audioAC.destination);
+      return true;
+    } catch (e) {
+      audioBlocked = true;
+      try { if (audioAC && audioAC.close) audioAC.close(); } catch (e2) {}
+      audioAC = null; audioSrc = null; audioDelayNode = null;
+      return false;
+    }
+  }
+  /* 0 = مسار أصلي: بنفصل الـDelayNode ونوصل المصدر بالمخرج على طول */
+  function audioApply() {
+    if (perfLow()) return false;
+    if (Math.abs(AUDELAY) < 0.001) {
+      if (audioAC && audioSrc) {
+        try { audioDelayNode.disconnect(); } catch (e) {}
+        try { audioSrc.disconnect(); } catch (e) {}
+        try { audioSrc.connect(audioAC.destination); } catch (e) {}
+      }
+      return true;
+    }
+    if (!audioGraphOn()) return false;
+    try { audioDelayNode.delayTime.value = Math.abs(AUDELAY); } catch (e) { return false; }
+    return true;
+  }
+  function fmtAudioDelay(v) {
+    var n = Number(v) || 0;
+    return (n > 0 ? '+' : (n < 0 ? '−' : '')) + Math.abs(n).toFixed(2) + ' ث';
+  }
+  var SUBSTEP = 0.25, SUBMAX = 10;
+  function fmtDelay(v) {
+    var n = Number(v) || 0;
+    var sign = n > 0 ? '+' : (n < 0 ? '−' : '');
+    return sign + Math.abs(n).toFixed(2) + ' ث';
+  }
   /* the subtitle sheet changes these two, so they are kept here and written
      through to the settings store */
   var SUBLANG = String(stg('subLang', 'ar'));
@@ -1000,10 +1121,12 @@
         clearInterval(stgTimer); stgTimer = 0;
         fmtSet(url, mode);
         diagSet('note', 'المرحلة: ' + mode + ' شغالة');
-        try { clearStall(); } catch (e) {}
+        /* كان بيقفل مراقب الوقفة هنا: الصورة تبدأ تمشي فيتقتل المراقب، وبعدها
+           لو القناة قطعت مفيش حاجة ترجّعها. دلوقتي بيعيد تسليحه بدل ما يقفله */
+        try { watchStall(); } catch (e) {}
         return;
       }
-      if (Date.now() - stgT0 > 13000) stgFail('stall-13s');
+      if (Date.now() - stgT0 > (q.live ? 9000 : 40000)) stgFail('stall-start');
     }, 1000);
   }
 
@@ -1767,7 +1890,13 @@
   /* قناة بتقف ومابتقولش: البانل بيسكّر الاتصال بعد شوية، والـmpegts بيسيب
      الصورة واقفة على آخر فريم من غير أي رسالة. المراقب ده بيعد ٨ ثواني من
      غير تقدّم، وبعدها بيعيد الوصل بنفسه مرتين، ولو مافيش فايدة بيقول للمستخدم */
-  var stallTimer = 0, stallLast = -1, stallSince = 0, stallTries = 0, stallMsg = null;
+  var stallTimer = 0, stallLast = -1, stallSince = 0, stallTries = 0, stallMsg = null, stallStable = 0;
+  /* سلّم إعادة الاتصال (قرار main ٢٣ ديسمبر): المحاولة الأولى أسرع من الثانية،
+     وآخر محاولة بتستنى ٨ ثواني. خمس محاولات وبعدها رسالة صريحة للمستخدم. */
+  var STALL_LADDER = [800, 2000, 4000, 6000, 8000];
+  /* اللايف بيتوقف أسرع من الفيلم: ١٠ ثواني بدون صورة معناها القناة قاطعة،
+     أما الفيلم ممكن يكون بيخزن شوية فبنديله ٢٠ ثانية */
+  function stallLimit() { return q.live ? 10000 : 20000; }
   function clearStall() { if (stallTimer) { clearInterval(stallTimer); stallTimer = 0; } stallLast = -1; stallSince = 0; stallTries = 0; if (stallMsg && stallMsg.parentNode) stallMsg.parentNode.removeChild(stallMsg); stallMsg = null; }
   function stallSay(txt) {
     if (stallMsg && stallMsg.parentNode) { stallMsg.textContent = txt; return; }
@@ -1778,27 +1907,53 @@
   }
   function watchStall() {
     clearStall();
+    stallStable = Date.now();
     stallTimer = setInterval(function () {
-      if (LEAVING || !vid || document.querySelector('.play-err')) { clearStall(); return; }
+      try { window.__stall = window.__stall || { ticks: 0, resets: 0, fires: 0, last: -1 }; window.__stall.ticks++; } catch (eD) {}
+      if (LEAVING || !vid) { clearStall(); return; }
+      var _err = document.querySelector('.play-err');
+      if (_err) {
+        /* كارت الخطأ اللي بيطلع في نص محاولات السلّم بيتشال: إحنا لسه بنحاول،
+           والكارت معناه «خلاص مش راضي» — بيتساب بس بعد ما المحاولات تخلص */
+        if (stallTries >= STALL_LADDER.length) { clearStall(); return; }
+        if (stallTries > 0 && _err.parentNode) { _err.parentNode.removeChild(_err); }
+        else { clearStall(); return; }
+      }
       var t = vid.currentTime;
-      if (t > stallLast + 0.05) { stallLast = t; stallSince = Date.now(); if (stallMsg && stallMsg.parentNode) { stallMsg.parentNode.removeChild(stallMsg); stallMsg = null; } return; }
+      if (t > stallLast + 0.05) {
+        /* الصورة بتتقدّم: بنصفّر العدّاد، ولو فضلت ماشية ٦٠ ثانية بنصفّر المحاولات
+           كمان — عشان قناة قطعت مرة بعد ساعة ما تتحسبش زي قناة بتقطع كل دقيقة */
+        stallLast = t; stallSince = Date.now();
+        try { window.__stall.resets++; window.__stall.last = t; } catch (eD) {}
+        if (Date.now() - stallStable > 60000) { stallTries = 0; stallStable = Date.now(); }
+        if (stallMsg && stallMsg.parentNode) { stallMsg.parentNode.removeChild(stallMsg); stallMsg = null; }
+        return;
+      }
       if (!stallSince) { stallSince = Date.now(); return; }
-      if (Date.now() - stallSince < 8000) return;
-      if (stallTries >= 2) {
+      if (Date.now() - stallSince < stallLimit()) return;
+      if (stallTries >= STALL_LADDER.length) {
         clearStall();
         showPlayErr(stopTitle(), 'الصورة وقفت والبانل مابعتش باقي البث. جرّب تاني.');
         return;
       }
+      var wait = STALL_LADDER[stallTries];
+      try { window.__stall.fires++; } catch (eD) {}
       stallTries++;
       stallSince = Date.now();
       stallSay(stopLine());
-      /* إعادة التركيب من نفس الرابط: نفس المحرّك اللي اشتغل أول مرة */
-      try {
-        if (tsEngine) { try { tsEngine.destroy(); } catch (e) {} tsEngine = null; }
-        startLocal();
-        var pr = vid && vid.play(); if (pr && pr.catch) pr.catch(function () {});
-      } catch (e) {}
-    }, 1500);
+      /* إعادة التركيب من نفس الرابط بعد مهلة السلّم: أول محاولة بعد ٠.٨ ثانية،
+         والخامسة بعد ٨ ثواني — بدل ما نضرب السيرفر ٥ مرات ورا بعض */
+      setTimeout(function () {
+        if (LEAVING) return;
+        /* إعادة تركيب كاملة من نفس الرابط: مشغّل الـHLS بيتبني من الأول، ومشغّل
+           الـts بيتقفل — «startLocal» لوحدها بتعمل <video> جديد من غير مصدر
+           فالصورة تفضل سودا */
+        try {
+          if (tsEngine) { try { tsEngine.destroy(); } catch (e) {} tsEngine = null; }
+          startQueue(q.src);
+        } catch (e) {}
+      }, wait);
+    }, 2000);
   }
 
   /* مشغّل واحد بس في الصفحة. أي محاولة (أول تشغيل، عنوان تالي، إعادة محاولة)
@@ -2860,6 +3015,17 @@
       }
       h += '<button class="opt row' + (state.vol === 0 ? ' is-on' : '') + '" type="button" data-k="audio-off">' +
         '<span>إيقاف الصوت</span><b>' + (state.vol === 0 ? '✓' : '') + '</b></button>';
+      /* تأخير الصوت: مخفي على الأجهزة الضعيفة، وبيقول «مش متاح» لو الصوت
+         مش مقبوض (CORS) — بدل زرار بيكدب */
+      if (!perfLow()) {
+        if (audioBlocked) {
+          h += '<p class="sheet-note">تأخير الصوت مش متاح على القناة دي.</p>';
+        } else {
+          h += '<div class="opt row delay-row"><span>تأخير الصوت</span><b id="ad-val">' + fmtAudioDelay(AUDELAY) + '</b>' +
+            '<button class="dbtn" type="button" data-ad="-1" aria-label="قدّم الصوت">−</button>' +
+            '<button class="dbtn" type="button" data-ad="1" aria-label="أخّر الصوت">+</button></div>';
+        }
+      }
       h += '<button class="opt row back" type="button" data-k="back"><span>رجوع</span></button>';
     } else if (sheetTab === 'cast') {
       $('#sheet-title').textContent = 'الكاست';
@@ -2940,6 +3106,10 @@
         h += '<button class="opt row" type="button" data-ss="lg"><span>حجم كبير</span><b>' + (sz === 'lg' ? '✓' : '') + '</b></button>';
         h += '<button class="opt row" type="button" data-sp="bottom"><span>الترجمة تحت</span><b>' + (pl2 === 'bottom' ? '✓' : '') + '</b></button>';
         h += '<button class="opt row" type="button" data-sp="top"><span>الترجمة فوق</span><b>' + (pl2 === 'top' ? '✓' : '') + '</b></button>';
+        /* تأخير الترجمة: السطر اللي بيسبق الصوت أو بيتأخر عنه */
+        h += '<div class="opt row delay-row"><span>تأخير الترجمة</span><b id="sd-val">' + fmtDelay(SUBDELAY) + '</b>' +
+          '<button class="dbtn" type="button" data-sd="-1" aria-label="قدّم الترجمة">−</button>' +
+          '<button class="dbtn" type="button" data-sd="1" aria-label="أخّر الترجمة">+</button></div>';
       }
       h += '<button class="opt row back" type="button" data-k="back"><span>رجوع</span></button>';
     }
@@ -3087,6 +3257,42 @@
           '&title=' + encodeURIComponent(navBtn.getAttribute('data-name') || '') + (nk === 'live' ? '&live=1' : '');
         return;
       }
+    }
+    /* أزرار تأخير الصوت */
+    var adBtn = e.target.closest ? e.target.closest('[data-ad]') : null;
+    if (adBtn) {
+      var adir = Number(adBtn.getAttribute('data-ad')) || 0;
+      var prevA = AUDELAY;
+      AUDELAY = Math.round((AUDELAY + adir * AUDSTEP) * 100) / 100;
+      if (AUDELAY > AUDMAX) AUDELAY = AUDMAX;
+      if (AUDELAY < -AUDMAX) AUDELAY = -AUDMAX;
+      if (Math.abs(AUDELAY) < 0.01) AUDELAY = 0;
+      var okA = audioApply();
+      if (!okA && AUDELAY !== 0) {
+        AUDELAY = prevA;
+        paintSheet();
+        if (window.AYShell && window.AYShell.toast) window.AYShell.toast('تأخير الصوت مش متاح على القناة دي');
+        return;
+      }
+      setSetting('audioDelay', AUDELAY);
+      var av = document.getElementById('ad-val');
+      if (av) av.textContent = fmtAudioDelay(AUDELAY);
+      if (window.AYShell && window.AYShell.toast) window.AYShell.toast('تأخير الصوت ' + fmtAudioDelay(AUDELAY));
+      return;
+    }
+    /* أزرار تأخير الترجمة جوّه صف مش زرار، فبتتقري قبل فرع .opt */
+    var sdBtn = e.target.closest ? e.target.closest('[data-sd]') : null;
+    if (sdBtn) {
+      var dir = Number(sdBtn.getAttribute('data-sd')) || 0;
+      SUBDELAY = Math.round((SUBDELAY + dir * SUBSTEP) * 100) / 100;
+      if (SUBDELAY > SUBMAX) SUBDELAY = SUBMAX;
+      if (SUBDELAY < -SUBMAX) SUBDELAY = -SUBMAX;
+      if (Math.abs(SUBDELAY) < 0.01) SUBDELAY = 0;
+      setSetting('subDelay', SUBDELAY);
+      var sv = document.getElementById('sd-val');
+      if (sv) sv.textContent = fmtDelay(SUBDELAY);
+      if (window.AYShell && window.AYShell.toast) window.AYShell.toast('تأخير الترجمة ' + fmtDelay(SUBDELAY));
+      return;
     }
     var b = e.target.closest ? e.target.closest('.opt') : null;
     if (!b) return;

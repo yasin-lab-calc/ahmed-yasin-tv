@@ -17,12 +17,14 @@
   box-shadow: var(--sh-card);
   transition: transform .16s var(--ease), box-shadow .16s var(--ease), border-color .16s var(--ease);
 }
+/* نفس مقياس الفوكس الواحد في chrome.css: 1.05 مش رفعة 3px — كان هنا اللي
+   بيكسب الكاسكيد على .card:focus ويخلي الرئيسية بشكل مختلف عن باقي الشاشات */
 .card:hover, .card:focus-visible,
 .pc:hover, .pc:focus-visible,
 .sr-card:hover, .sr-card:focus-visible,
 .fv:hover, .fv:focus-visible,
 .st-tile:hover, .st-tile:focus-visible{
-  transform: translateY(-3px);
+  transform: scale(1.05);
   box-shadow: var(--sh-card-hi);
   border-color: rgba(231,180,76,.34);
 }

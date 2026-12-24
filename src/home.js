@@ -73,7 +73,10 @@
   function cardsHTML(n) {
     var h = '', i;
     for (i = 0; i < n; i++) {
-      h += '<article class="card"><div class="card-poster sk"><span class="card-num"></span></div>' +
+      /* الكارت لازم يكون في ترتيب الفوكس: الريموت بيمشي على [tabindex]/a/button
+         بس، وكان <article> بلا tabindex — يعني كروت الرئيسية كانت مستحيلة
+         الوصول بالريموت على التلفزيون. */
+      h += '<article class="card" tabindex="0" role="button"><div class="card-poster sk"><span class="card-num"></span></div>' +
         '<div class="card-name sk"></div></article>';
     }
     return h;
@@ -101,8 +104,14 @@
   /* a row is built when it comes near the screen: seven rows of cards built up
      front cost memory and main-thread time for cards nobody has looked at */
   var pendingRows = [];
+  /* بعد ما كارت الفشل يطلع، مفيش صف جديد بيتضاف: كان صف «مفيش محتوى كفاية
+     لسه» بيترسم تحت كارت الخطأ فيقول للمستخدم حاجتين متضادتين. */
+  function failedNow() {
+    return document.body.getAttribute('data-failed') === '1';
+  }
   function queueRow(sec, title, items, moreUrl) {
     if (!sec) return;
+    if (failedNow()) { if (sec.parentNode) sec.parentNode.removeChild(sec); return; }
     $('.row-name', sec).textContent = title;
     if (moreUrl) setMore(sec, moreUrl);
     pendingRows.push({ sec: sec, items: items });
@@ -541,6 +550,10 @@
         return;
       }
       /* عند العشرين ثانية بنحوّل أي كارت فشل لكلام صحيح: البانل اتأخر */
+      /* فشل حقيقي (err رجع من الطلب) مايتحولش لـ«بطيء»: الكارت بيفضل على
+         الشاشة بالزرار واللينك. التحويل ده كان بيمسح كارت الفشل عند ٢٠ ثانية
+         ويسيب الشاشة سكلتون للأبد — ده اللي أحمد شافه. */
+      if (rowsFailed || document.body.getAttribute('data-failed') === '1') return;
       slowSaid = true;
       if (u) u.hidden = false;
       /* لو الكارت طلع قبل العشرين ثانية بسبب مهلة داخلية، بنشيله: اللي حصل
@@ -612,8 +625,40 @@
       if (hm) hm.textContent = '\u00A0';
     }
 
+    /* البانر مابيعرضش اسم قديم من الكاش لما البيانات تفشل: بنشيل الاسم
+       والبوسترات ونقاط التنقل وزرار التشغيل، ونسيبه فاضي بشرطة واحدة. */
+    function heroClear() {
+      stopHeroSkeleton();
+      var t = document.getElementById('hero-title');
+      if (t) t.textContent = '\u2014';
+      if (hm) hm.textContent = '\u00A0';
+      var boxes = $$('.hero-poster');
+      for (var i = 0; i < boxes.length; i++) {
+        var img = boxes[i].querySelector('img');
+        if (img && img.parentNode) img.parentNode.removeChild(img);
+        boxes[i].removeAttribute('data-p');
+      }
+      var dots = document.getElementById('hero-dots');
+      if (dots) dots.innerHTML = '';
+      var play = document.querySelector('.hero-play, #hero-play');
+      if (play) play.style.display = 'none';
+    }
+
     /* the card goes up only when a call has definitely failed and nothing
        has been painted from the cache or from a response */
+    /* https على http: المتصفح بيمنع الطلب قبل ما يخرج، والفشل العادي بيقول
+       «السيرفر مش بيرد» — وده مضلّل. بنقول السبب الحقيقي والحل. */
+    function mixedMsg() {
+      try {
+        var pl2 = window.AYStore && window.AYStore.active ? window.AYStore.active() : null;
+        var h = pl2 && pl2.host ? String(pl2.host) : '';
+        if (location.protocol === 'https:' && /^http:\/\//i.test(h)) {
+          return 'القائمة دي عنوانها http والموقع https، فالمتصفح بيمنع الطلبات. عدّل عنوان القائمة في «القوائم» لعنوان https.';
+        }
+      } catch (e) {}
+      return '';
+    }
+
     function failCard(err) {
       if (paintedRows) { staleNote(); return; }
       /* بعد ما قلنا «السيرفر بطيء» مابنقلبش الكلام لفشل: الرسالة اللي على
@@ -627,11 +672,14 @@
       var updEl = document.getElementById('upd');
       if (updEl) updEl.hidden = true;
       if (!rowsEl) return;
-      stopHeroSkeleton();
-      var msg = (window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'مش قادر أحمّل المحتوى.';
+      heroClear();
+      var msg = mixedMsg() || ((window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'مش قادر أحمّل المحتوى.');
       rowsEl.innerHTML = '<div class="load-box">' +
         '<p class="load-card">' + msg + '</p>' +
-        '<button class="load-retry" type="button" id="btn-retry">' + (window.__ayT ? window.__ayT('إعادة المحاولة') : 'إعادة المحاولة') + '</button></div>';
+        '<div class="load-acts">' +
+        '<button class="load-retry" type="button" id="btn-retry">' + (window.__ayT ? window.__ayT('جرّب تاني') : 'جرّب تاني') + '</button>' +
+        '<a class="load-lists" href="catlist.html">' + (window.__ayT ? window.__ayT('القوائم') : 'القوائم') + '</a>' +
+        '</div></div>';
       var b = document.getElementById('btn-retry');
       if (b) b.onclick = function () {
         rowsEl.innerHTML = '';
@@ -1457,6 +1505,9 @@
     }
     if (withCards > 2) return;
     if (document.getElementById('home-hint')) return;
+    /* كارت الفشل بيقول للمستخدم يعمل إيه؛ صف «مفيش محتوى كفاية» تحته كان
+       بيقول العكس. */
+    if (document.body.getAttribute('data-failed') === '1') return;
     var isM3U = false;
     try { var apl2 = window.AYStore && window.AYStore.active && window.AYStore.active(); isM3U = !!(apl2 && String(apl2.type) === 'm3u'); } catch (eT) {}
     var hintMsg = isM3U

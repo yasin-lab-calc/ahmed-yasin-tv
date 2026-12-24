@@ -899,3 +899,59 @@ body[data-orient="portrait"] .play-wait { margin-top: 0; }
   animation: ay-toast-in .16s ease-out;
 }
 @keyframes ay-toast-in { from { opacity: 0; transform: translate(-50%, 6px) } to { opacity: 1; transform: translate(-50%, 0) } }
+
+/* ---------- OSD الزابينج ----------
+   شكل «زجاج أسفل» للقنوات: الرقم ٦٤px والاسم على شريط زجاجي تحت. */
+.zap {
+  position: absolute; inset-inline-start: 28px; bottom: 104px; z-index: 6;
+  display: flex; align-items: baseline; gap: 14px;
+  max-width: 70vw; padding: 0 18px; min-height: 96px; border-radius: 22px;
+  /* ت٥ من المرجع: الزجاج من غير backdrop-filter (تلفزيونات Tizen/LG الضعيفة
+     بتدفع فلوس ده) — ٣ تدرجات + خط داخلي ١px أبيض شفاف */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .03) 38%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(90deg, rgba(20, 20, 24, .62), rgba(20, 20, 24, .48));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 10px 30px rgba(0, 0, 0, .45);
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .24s ease, transform .24s ease;
+  pointer-events: none;
+}
+.zap.is-on { opacity: 1; transform: none; }
+.zap-num { font-size: 64px; font-weight: 800; line-height: 1; color: #fff; letter-spacing: 1px; }
+.zap-name { font-size: 18px; font-weight: 600; color: rgba(255, 255, 255, .86); max-width: 44vw;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- OSD سينمائي ----------
+   الأفلام والحلقات: تدرّج من تحت، بدون شريط وبدون blur — غير شكل القنوات
+   الزجاجي، زي ما main طلب (شكلين مختلفين للحالتين). */
+.cine {
+  position: absolute; inset-inline: 0; bottom: 0; z-index: 5;
+  padding: 90px 40px 34px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .82) 0%, rgba(0, 0, 0, .55) 45%, rgba(0, 0, 0, 0) 100%);
+  display: flex; flex-direction: column; gap: 6px; text-align: start;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .24s ease, transform .24s ease;
+  pointer-events: none;
+}
+.cine.is-on { opacity: 1; transform: none; }
+.cine-t { font-size: 26px; font-weight: 700; color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .6);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cine-s { font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, .72); }
+/* على الموبايل شريط التحكّم واخد آخر ~150px، فالنص بيقف فوقه والتدرّج بيفضل
+   ملزوق في الأرض — شكل سينمائي من غير ما العنوان يقع تحت الأزرار. */
+@media (max-width: 520px) {
+  .cine { padding: 56px 20px 158px; }
+  .cine-t { font-size: 22px; }
+  .cine-s { font-size: 14px; }
+}
+
+/* ---------- تأخير الترجمة: صف فيه قيمة وزرارين ---------- */
+.delay-row { display: flex; align-items: center; gap: 10px; }
+.delay-row span { flex: 1 1 auto; }
+.delay-row b { font-variant-numeric: tabular-nums; color: var(--gold); min-width: 62px; text-align: center; }
+.dbtn {
+  width: 38px; height: 34px; border-radius: 10px; flex: 0 0 auto;
+  background: var(--card-2); border: 1px solid var(--line-2);
+  color: var(--fg); font-size: 18px; font-weight: 700; line-height: 1;
+}
+.dbtn:active { background: var(--accent-a13); }

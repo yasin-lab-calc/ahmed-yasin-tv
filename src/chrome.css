@@ -270,10 +270,17 @@ body.tv .dw-prof:focus .dw-prof-av { border-color: var(--accent); box-shadow: 0 
 }
 
 .load-box { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 0; }
+/* الفشل بيقول للمستخدم يعمل إيه: «جرّب تاني» + «القوائم» — مش سطر واحد سايبه */
+.load-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .load-retry {
   padding: 10px 22px; border-radius: 22px;
   background: var(--card-2); border: 1px solid var(--line-2);
   color: var(--fg); font-size: 13px;
+}
+.load-lists {
+  padding: 10px 18px; border-radius: 22px; text-decoration: none;
+  background: var(--accent-a13); border: 1px solid var(--accent-a42);
+  color: var(--gold); font-size: 13px; font-weight: 600;
 }
 
 /* five items on a phone: the five come first, so the search circle steps out
@@ -476,15 +483,32 @@ body.kids .dw-kids { color: var(--accent); font-weight: 700; }
 
 /* ريموت التلفزيون: حلقة واحدة بس على العنصر اللي واخد التركيز فعلًا.
    مفيش كلاس زيادة — عنصر واحد في الصفحة بياخد :focus، يعني حلقة واحدة. */
+/* فوكس واحد لكل الشاشات: أبيض مقلوب، مش ذهبي. اللمسة الذهبية كانت بتتشابه
+   مع لون الهوية والكروت المختارة، والأبيض هو اللي بيبان على أي بانل. */
 a[href]:focus,
 button:focus,
 [tabindex]:focus,
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 3px solid var(--gold, #E7B44C) !important;
+  outline: 3px solid #fff !important;
   outline-offset: 3px !important;
   border-radius: 10px;
+}
+/* نفس الفوكس على المربعات اللي مش أزرار: حلقة بيضا + تكبير خفيف 1.05 في 240ms */
+.card:focus,
+.pc:focus,
+.ch:focus,
+.g-prog:focus,
+.st-row:focus,
+.row-more:focus,
+.hero-slot:focus,
+.dw-prof:focus {
+  outline: 3px solid #fff !important;
+  outline-offset: 3px !important;
+  transform: scale(1.05);
+  transition: transform .24s ease, box-shadow .24s ease;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .55);
 }
 
 /* ---------- شاشة تلفزيون: الصفوف بتاخد العرض كله ----------
