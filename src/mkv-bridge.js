@@ -132,7 +132,7 @@
       (poster ? '<img class="mkv-poster" alt="" src="' + esc(poster) + '">' : '') +
       '<p class="mkv-t">' + esc(title) + '</p>' +
       '<p class="mkv-s">الحلقة دي بصيغة MKV</p>' +
-      '<p class="mkv-s">المتصفح مايشغّلش MKV — بتتفرج عليها في تطبيق Yasin player على أندرويد</p>' +
+      '<p class="mkv-s">المتصفح مايشغّلش MKV — بتتفرج عليها في تطبيق Yasin Player على أندرويد</p>' +
       (startSec > 1 ? '<p class="mkv-n">هتفتح من الدقيقة ' + ar(Math.floor(startSec / 60)) + ' و' + ar(Math.round(startSec % 60)) + ' ثانية</p>' : '') +
       '<a class="mkv-btn" href="' + esc(src) + '" download>نزّل الحلقة</a>' +
       '<button class="mkv-back" type="button">رجوع</button></div>';
@@ -140,7 +140,7 @@
       if (history.length > 1) history.back(); else location.href = 'home.html';
     });
     document.body.appendChild(el);
-    document.title = 'Yasin player — ' + title;
+    document.title = 'Yasin Player — ' + title;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showCard);

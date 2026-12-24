@@ -29,7 +29,8 @@
 .top .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .top .brand-logo { flex: 0 0 auto; width: 30px; height: 30px; display: block; }
 .top .brand-logo img { width: 100%; height: 100%; display: block; object-fit: contain; }
-.top .brand-sub { font-size: 10.5px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top .brand-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.top .brand-sub { display: block; font-size: 10.5px; line-height: 1.25; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-end { display: flex; align-items: center; gap: 8px; }
 .pill {
   display: flex; align-items: center; gap: 7px;

@@ -93,8 +93,8 @@
         document.title = tail ? (String(m[1]).trim() + ' — ' + tail) : ar;
         return;
       }
-      /* «شرح التطبيق والتركيب · Yasin player» */
-      if (ar.indexOf('شرح التطبيق') === 0) { document.title = 'Yasin player — The app and how to install it'; return; }
+      /* «شرح التطبيق والتركيب · Yasin Player» */
+      if (ar.indexOf('شرح التطبيق') === 0) { document.title = 'Yasin Player — The app and how to install it'; return; }
       document.title = ar;
     } catch (e) {}
   }
@@ -115,6 +115,7 @@
      الشاشات). النص العربي هو المفتاح — أي نص مش موجود في الجدول بيفضل زي ما هو. */
   var EN_OF = {
     "أحمد ياسين": "Ahmed Yasin",
+    "ياسين بلاير": "Yasin Player",
     "الرئيسية": "Home",
     "البث المباشر": "Live TV",
     "الأفلام": "Movies",
@@ -198,7 +199,7 @@
     "متصفح": "Browser",
     "مفيش حاجة تتنزّل. بتفتح رابط التطبيق في المتصفح وبس.": "Nothing to download. You just open the app link in the browser.",
     "افتح الرابط ده في متصفح سفاري.": "Open this link in Safari.",
-    "افتح Yasin player من قائمة ابدأ، واكتب بيانات الاشتراك بتاعتك.": "Open Yasin player from the Start menu and enter your subscription details.",
+    "افتح Yasin Player من قائمة ابدأ، واكتب بيانات الاشتراك بتاعتك.": "Open Yasin Player from the Start menu and enter your subscription details.",
     "تجريبي": "Trial",
     "الطريقة الأولى: من الموبايل (الأسهل)": "First way: from the phone (easiest)",
     "التطبيق مش تبع LG. مجاني ومفتوح المصدر من مجتمع webOSbrew.": "The app is not by LG. It is free and open source from the webOSbrew community.",
@@ -624,7 +625,7 @@
     "القناة التالية": "Next channel",
     "إيقاف مؤقت": "Pause",
     "تشغيل": "Play",
-    "Yasin player · نسخة البناء": "Yasin player · build",
+    "Yasin Player · نسخة البناء": "Yasin Player · build",
     "تعديل": "Edit",
     "إغلاق": "Close",
     "بحث": "Search",
@@ -660,7 +661,7 @@
     "القناة مش شغالة دلوقتي": "This channel isn’t working right now",
     "اختار ٤ قنوات": "Choose 4 channels",
     "3.9.71 · بناء 1700": "3.9.71 · build 1700",
-    "Yasin player مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. اختار جهازك من تحت وامشي على الخطوات.": "Yasin player is a simple, fast player. You enter your own subscription details inside the app, and it just shows your content in order. Pick your device below and follow the steps.",
+    "Yasin Player مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. اختار جهازك من تحت وامشي على الخطوات.": "Yasin Player is a simple, fast player. You enter your own subscription details inside the app, and it just shows your content in order. Pick your device below and follow the steps.",
     "النسخة الويب هي الأحدث وبتشتغل على طول من غير تنزيل وبتتحدّث لوحدها. ملفات التثبيت المتاحة تحت، وكل زرار مكتوب جنبه إصدار الملف اللي بينزّله.": "The web version is the newest, runs straight from the browser with no download and updates itself. Install files are below, and each button shows the version of the file it downloads.",
     "ملاحظة: ملفات التثبيت: ويندوز، وأندرويد وسامسونج و LG — وكل ملف مكتوب جنبه إصداره، والنسخة الويب أحدث منها.": "Note: install files: Windows, and Android, Samsung and LG — each file shows its version next to it, and the web version is newer.",
     "٢.٠.٠ ↓": "2.0.0 ↓",
@@ -677,8 +678,8 @@
     "ابحث باسم القناة": "Search by channel name",
     "تكبير": "Maximize",
     "إغلاق": "Close",
-    "شرح التطبيق والتركيب · Yasin player": "How to install · Yasin player",
-    "Yasin player مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. اختار جهازك من تحت وامشي على الخطوات.": "Yasin player is a simple, fast player. You enter your own subscription details inside the app, and it just shows your content in order. Pick your device below and follow the steps.",
+    "شرح التطبيق والتركيب · Yasin Player": "How to install · Yasin Player",
+    "Yasin Player مشغّل بسيط وسريع. إنت بتكتب بيانات اشتراكك بنفسك جوه التطبيق، وهو بس بيعرضلك المحتوى بشكل مرتب. اختار جهازك من تحت وامشي على الخطوات.": "Yasin Player is a simple, fast player. You enter your own subscription details inside the app, and it just shows your content in order. Pick your device below and follow the steps.",
     "بيانات الاشتراك بتتحفظ على جهازك بس، ومش بتتبعت لأي حد غير سيرفر الاشتراك بتاعك.": "Your subscription details are saved on your device only, and are not sent anywhere except your own subscription server.",
     "لينك الويب واحد وثابت، وأي تحديث بيوصل عليه لوحده. على الآيفون: افتحه في سفاري ← زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».": "The web link is one fixed address, and every update lands on it automatically. On iPhone: open it in Safari, tap Share, then \"Add to Home Screen\".",
     "ملفات التثبيت المتاحة تحت، وكل ملف مكتوب جنبه إصداره، والنسخة الويب أحدث منها.": "Install files are below, each showing its version, and the web version is newer.",
@@ -718,7 +719,7 @@
     "سجل الإغلاق": "Close log",
     "سجل بوقت كل فتح وقفل للتطبيق — للمساعدة لو بيتقفل لوحده": "A log of every time the app opened and closed, to help if it closes by itself",
     "بيانات القنوات والأفلام من اشتراك Xtream الخاص بك، والتطبيق لا يبيع أي بيانات لأي جهة على الإنترنت.": "Channel and movie data come from your own Xtream subscription, and the app never sells any data to anyone online.",
-    "Yasin player": "Yasin player",
+    "Yasin Player": "Yasin Player",
     "النسخة الويب هي الأحدث ( — ) وبتشتغل على طول من غير تنزيل وبتتحدّث لوحدها. ملفات التثبيت المتاحة: ويندوز ٢.٢.٦، وأندرويد والتلفزيون ٢.٠.٠ — وكل زرار مكتوب جنبه إصداره.": "The web version is the newest and runs right away with no download, updating itself. Install files available: Windows 2.2.6, and Android and TV 2.0.0. Each button shows its version next to it.",
     "ملاحظة: ملفات التثبيت: ويندوز ٢.٢.٦، وأندرويد / سامسونج / LG إصدار ٢.٠.٠ — وكل ملف مكتوب جنبه إصداره، والنسخة الويب أحدث منها.": "Note: install files are Windows 2.2.6, and Android / Samsung / LG version 2.0.0. Each file shows its version next to it, and the web version is newer.",
     "سامسونج (Tizen) WGT": "Samsung (Tizen) WGT",
@@ -1051,8 +1052,8 @@
     if (m) return 'Latest installed · build ' + m[1];
     m = /^آخر نسخة ([\d.]+) · بناء (\d+)$/.exec(k);
     if (m) return 'Latest version ' + m[1] + ' · build ' + m[2];
-    m = /^Yasin player · نسخة البناء (.+)$/.exec(k);
-    if (m) return 'Yasin player · build ' + m[1];
+    m = /^Yasin Player · نسخة البناء (.+)$/.exec(k);
+    if (m) return 'Yasin Player · build ' + m[1];
     m = /^([\d.]+) · بناء (\d+)$/.exec(k);
     if (m) return m[1] + ' · build ' + m[2];
     for (i = 0; i < RE_DATE.length; i++) {
@@ -2243,8 +2244,7 @@
       '<div class="scrim" id="scrim"></div>' +
       '<aside class="drawer" id="drawer" aria-hidden="true">' +
         '<div class="drawer-head"><img class="dw-av" src="media/badge-96-bold.png" alt="" width="42" height="42">' +
-          '<span class="dw-who"><span class="brand-name">Yasin player</span>' +
-          '<span class="dw-user">أحمد ياسين</span></span></div>' +
+          '<span class="dw-who"><span class="brand-name">Yasin Player</span><span class="dw-user">ياسين بلاير</span></span></div>' +
         drawerHTML() +
         '<div class="sub-card" id="sub-card">' +
           '<span class="sub-owner" id="sub-owner">أحمد ياسين</span>' +
@@ -2489,7 +2489,7 @@
            there, and nowhere else on any screen */
         var feet = document.querySelectorAll('.st-foot');
         for (var fi = 0; fi < feet.length; fi++) {
-          feet[fi].innerHTML = 'Yasin player · نسخة البناء <bdi dir="ltr">' +
+          feet[fi].innerHTML = 'Yasin Player · نسخة البناء <bdi dir="ltr">' +
             String(window.AY_BUILD).replace(/[<>&]/g, '') + '</bdi>';
         }
       }

@@ -13,7 +13,7 @@
   if (lang !== 'en') return;
 
   window.__ayLang = 'en';
-  try { document.title = 'Yasin player — Player'; } catch (e) {}
+  try { document.title = 'Yasin Player — Player'; } catch (e) {}
   try {
     document.documentElement.lang = 'en';
     document.documentElement.dir = 'ltr';

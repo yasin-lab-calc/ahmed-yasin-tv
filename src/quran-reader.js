@@ -103,7 +103,7 @@
   }
   html += '</p>';
   $('#q-body').innerHTML = html;
-  document.title = 'Yasin player — سورة ' + surah.name;
+  document.title = 'Yasin Player — سورة ' + surah.name;
 
   /* the two neighbours, by number, without leaving the screen blank at the ends */
   var prev = $('#q-prev'), next = $('#q-next');

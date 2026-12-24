@@ -1688,7 +1688,7 @@
     q.title = ((EPS.length && q.seriesName) || q.title || '') + ' — الحلقة ' + (ep.episode_num || 1);
     q.ext = ep.container_extension || '';
     q.sub = episodeSubtitle(ep, '');   /* ترجمة الحلقة دي بس — مفيش وراثة من اللي قبلها */
-    try { document.title = q.title + ' — Yasin player'; } catch (e) {}
+    try { document.title = q.title + ' — Yasin Player'; } catch (e) {}
     state.pos = 0;
     var cands = [];
     try { cands = window.AYData.epCandidates(pl, ep); } catch (e) { cands = []; }
@@ -3493,7 +3493,7 @@
 
   /* ---------- boot ---------- */
   gestures();
-  if (q.title) document.title = q.title + ' — Yasin player';
+  if (q.title) document.title = q.title + ' — Yasin Player';
   if (q.poster) {
     $('#poster').src = q.poster;
     $('#chip-thumb').src = q.poster;

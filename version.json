@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T01:55:00Z",
+  "updated": "2026-12-24T02:15:00Z",
   "platforms": {
     "android": {
       "versionCode": 1888,
@@ -12,12 +12,12 @@
     "web": {
       "version": "3.9.71",
       "code": 1700,
-      "notes": "بناء 1471 — بحث فرانكو مع «قصدك؟»، صفحة التراخيص، معرض بصمات SHA-256، والاسم بقى Yasin player.",
+      "notes": "بناء 1478 — الاسم «Yasin Player» وتحته «ياسين بلاير» في الواجهة، وشيل «أحمد ياسين» من الهيدر.",
       "url": "https://yasin-lab-calc.github.io/ahmed-yasin-tv/",
       "sha256": "",
       "size": 0,
-      "build": 1471,
-      "stamp": "0389e3f 0322"
+      "build": 1478,
+      "stamp": "8d3a96f 0404"
     },
     "windows": {
       "version": "2.2.6",
