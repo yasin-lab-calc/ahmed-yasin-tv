@@ -237,6 +237,14 @@
     if (window.AYShell && window.AYShell.applyPosters) window.AYShell.applyPosters(sec);
     /* الصف خلص: بقى له حكم — إما فيه كروت، أو فاضي بجد */
     try { sec.setAttribute('data-ready', '1'); } catch (eRD) {}
+    /* محتوى وصل: تلميح «مفيش محتوى كفاية» بيتشال في نفس اللحظة، مش بعد
+       دورة التنضيف الجاية */
+    try {
+      if ($$('.card', sec).length) {
+        var hh = document.getElementById('home-hint');
+        if (hh && hh.parentNode) hh.parentNode.removeChild(hh);
+      }
+    } catch (eH) {}
   }
 
   /* a card that carries its own progress line and resumes at the exact second */
@@ -518,6 +526,10 @@
         /* an empty answer is said out loud: a server with no channels and an app
            that does not draw them are two different faults */
         if (!e0 && (!chans || !chans.length)) whenRowsPainted(paintLiveEmpty);
+        /* أول نداء بيفشل بعد محاولتين = السيرفر مش بيرد: الكارت بيظهر هنا
+           بدل ما نستنى سلسلة كاملة (كل نداء ٢٠ ثانية + محاولة) وتفضل الشاشة
+           سكيلتون دقيقتين */
+        if (e0) failCard(e0);
       });
     } catch (e) {}
     var rowsEl = document.getElementById('rows');
@@ -541,7 +553,9 @@
     }, 3000);
     var hardStop = setTimeout(function () {
       slowSay(false);
-      slowStop = setTimeout(function () { slowSay(true); }, 11000);
+      /* ٢٥ ثانية: بعد مهلة الطلب (٢٠) بفترة، عشان مانقولش «بطيء» في نفس
+         لحظة ما المحاولة الأولى بتخلص وقتها */
+      slowStop = setTimeout(function () { slowSay(true); }, 16000);
     }, 9000);
 
     function slowSay(late) {
@@ -572,7 +586,9 @@
          في الضلمة: «السيرفر بطيء» + زرار إعادة محاولة مايمسحش اللي اترسم */
       if (u) {
         var ttl = u.querySelector('.upd-t');
-        if (ttl) ttl.textContent = 'السيرفر بطيء — لسه بنستنى الرد';
+        /* بعد ٢٥ ثانية أول طلب عدّى مهلته (٢٠) فعلًا: الرسالة بقت حقيقة
+           والسيرفر مش بيرد — والزرار تحتها إعادة محاولة */
+        if (ttl) ttl.textContent = 'السيرفر مش بيرد — إعادة المحاولة';
         var bx = document.getElementById('upd-x');
         if (bx) {
           bx.textContent = (window.__ayT ? window.__ayT('إعادة المحاولة') : 'إعادة المحاولة');
@@ -674,9 +690,8 @@
 
     function failCard(err) {
       if (paintedRows) { staleNote(); return; }
-      /* بعد ما قلنا «السيرفر بطيء» مابنقلبش الكلام لفشل: الرسالة اللي على
-         الشاشة هي اللي المستخدم شافها، والزرار بتاعها شغال */
-      if (slowSaid) return;
+      /* لو قلنا «السيرفر بطيء» وبعدها المحاولتين فشلتا، الكارت لازم يظهر:
+         الشاشة الفاضية أسوأ من رسالة فشل، والزرار بيعيد المحاولة */
       if (rowsFailed) return;
       rowsFailed = true;
       /* the update layer covers the screen: it was left on top of the error
@@ -686,11 +701,16 @@
       if (updEl) updEl.hidden = true;
       if (!rowsEl) return;
       heroClear();
-      var msg = mixedMsg() || ((window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'مش قادر أحمّل المحتوى.');
+      /* طلب خلص وقته = السيرفر مش بيرد، مش الوسيط. الرسالة اللي بتتقال
+         هي اللي بتوجّهه للتصرف الصح */
+      var timedOut = !!(err && (err.timeout || err.net || err.status === 0));
+      var msg = timedOut
+        ? 'السيرفر مش بيرد — إعادة المحاولة'
+        : (mixedMsg() || ((window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'مش قادر أحمّل المحتوى.'));
       rowsEl.innerHTML = '<div class="load-box">' +
         '<p class="load-card">' + msg + '</p>' +
         '<div class="load-acts">' +
-        '<button class="load-retry" type="button" id="btn-retry">' + (window.__ayT ? window.__ayT('جرّب تاني') : 'جرّب تاني') + '</button>' +
+        '<button class="load-retry" type="button" id="btn-retry">' + (window.__ayT ? window.__ayT(timedOut ? 'إعادة المحاولة' : 'جرّب تاني') : (timedOut ? 'إعادة المحاولة' : 'جرّب تاني')) + '</button>' +
         '<a class="load-lists" href="catlist.html">' + (window.__ayT ? window.__ayT('القوائم') : 'القوائم') + '</a>' +
         '</div></div>';
       var b = document.getElementById('btn-retry');
@@ -1509,7 +1529,9 @@
   var hintDone = false;
   function pruneRows(late) {
     var rows = document.querySelectorAll('#rows .row');
-    var withCards = 0, loading = 0, i, r;
+    var withCards = 0, loading = 0, empties = [], i, r;
+    var isM3U0 = false;
+    try { var ap0 = window.AYStore && window.AYStore.active && window.AYStore.active(); isM3U0 = !!(ap0 && String(ap0.type) === 'm3u'); } catch (eT0) {}
     for (i = 0; i < rows.length; i++) {
       r = rows[i];
       if (r.id === 'home-hint') continue;   /* صف التلميح مش صف محتوى */
@@ -1521,11 +1543,20 @@
         if (cards[k].style.display !== 'none' && !cards[k].querySelector('.sk')) real++;
       }
       if (real > 0) { withCards++; continue; }
-      /* لسه بتحمّل: الصف اللي فيه سكيلتون مايتشالش ومايتحسبش فاضي. اللي كان
-         بيحصل: عند ١٢ ثانية الصفوف بتتشال والشاشة تقول «مفيش محتوى كفاية»
-         والبلايليست لسه بتسحب من سيرفر بطيء — ده اللي أحمد شافه. */
+      /* لسه بتحمّل: الصف اللي فيه سكيلتون مايتشالش ومايتحسبش فاضي */
       if (r.getAttribute('data-ready') !== '1') { loading++; continue; }
-      if (late) r.style.display = 'none';
+      empties.push(r);
+    }
+    /* التلميح اللي اتكتب والشاشة فاضية بيتشال أول ما محتوى يظهر: كان بيفضل
+       فوق المحتوى ويقول «مفيش محتوى كفاية» والصفوف مليانة */
+    if (withCards > 2 || (withCards > 0 && !isM3U0)) {
+      var hOld = document.getElementById('home-hint');
+      if (hOld && hOld.parentNode) hOld.parentNode.removeChild(hOld);
+    }
+    /* الصفوف الفاضية بتتشال بس لما فيه محتوى فعلاً على الشاشة: غير كده بنسيبها
+       (سكيلتون) بدل ما الشاشة تبقى فاضية تمامًا وهي لسه بتسحب */
+    if (late && withCards > 0) {
+      for (i = 0; i < empties.length; i++) empties[i].style.display = 'none';
     }
     if (loading > 0) return;          /* فيه صفوف لسه بتوصل: مش وقت الحكم */
     if (withCards > 2) return;
@@ -1535,6 +1566,8 @@
     if (document.body.getAttribute('data-failed') === '1') return;
     var isM3U = false;
     try { var apl2 = window.AYStore && window.AYStore.active && window.AYStore.active(); isM3U = !!(apl2 && String(apl2.type) === 'm3u'); } catch (eT) {}
+    /* قائمة Xtream فيها صف واحد ظاهر = فيه محتوى: مفيش تلميح «مفيش محتوى» */
+    if (withCards > 0 && !isM3U) return;
     var hintMsg = isM3U
       ? 'القائمة دي فيها قنوات بس، فمفيش أفلام ولا مسلسلات تتعرض. ضيف قائمة فيها أفلام ومسلسلات وهتلاقيها هنا.'
       : 'لسه مفيش محتوى كفاية في القائمة دي. جرّب تحديث القائمة من الإعدادات، أو ضيف قائمة تانية.';

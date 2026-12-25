@@ -215,8 +215,10 @@
   function api(pl, action, cb, opts) {
     opts = opts || {};
     var tries = opts.tries || 2;
-    /* مهلة واحدة لكل طلب: 8 ثواني. طلب مابيردش خلالها مش هيخلّي الشاشة معلقة */
-    var timeout = opts.timeout || 8000;
+    /* مهلة واحدة لكل طلب: 20 ثانية. الطلبات بقت بتعدّي على الوسيط (Cloudflare)
+       وده بيزوّد زمن الرد، وسيرفرات كتير مش سريعة — 8 ثواني كانت بتخلّي
+       الشاشة تفشل وسيرفر شغال لسه بيرد. محاولة تانية بعد ثانيتين. */
+    var timeout = opts.timeout || 20000;
     var url = baseUrl(pl) + (action ? '&action=' + action : '') + (opts.extra || '');
     var attempt = 0;
     enqueue(function (release) {
@@ -226,7 +228,7 @@
           if (err) {
             note(action, ms, err.status ? 'http ' + err.status : (err.timeout ? 'timeout' : 'net'));
             if (isBusy(err)) { release(); cb(busyError()); return; }
-            if (transient(err) && attempt < tries) { setTimeout(go, 900 * attempt); return; }
+            if (transient(err) && attempt < tries) { setTimeout(go, 2000); return; }
             release();
             cb(err);
             return;
@@ -257,7 +259,7 @@
           if (window.AYPerf && window.AYPerf.parse) window.AYPerf.parse(performance.now() - tp);
           if (j === null) {
             note(action, ms, 'unparsable');
-            if (attempt < tries) { setTimeout(go, 900 * attempt); return; }
+            if (attempt < tries) { setTimeout(go, 2000); return; }
             release();
             cb({ parse: true });
             return;

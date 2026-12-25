@@ -960,6 +960,8 @@
     "تمّ": "Done",
     "مفيش محتوى كفاية لسه": "Not enough content yet",
     "غير محدد": "Not set",
+    "السيرفر مش بيرد — إعادة المحاولة": "Server not responding — retry",
+    "إعادة المحاولة": "Retry",
     "انتهى الاشتراك": "Subscription ended",
     "تاريخ الانتهاء غير محدد": "End date not set",
     "السيرفر بيقول مفعّل · التاريخ عدّى": "Server says active · date passed",
