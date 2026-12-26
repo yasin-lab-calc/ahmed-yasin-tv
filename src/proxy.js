@@ -24,13 +24,18 @@
     return String(CFG.worker).replace(/\/+$/, '') + '/' + kind +
       '?k=' + encodeURIComponent(CFG.token || '') + '&u=' + encodeURIComponent(u);
   }
+  /* وضع «مباشر»: طلب واحد بيخرج من غير وسيط. بيتفعّل لحظة واحدة من data.js
+     لما الوسيط يفشل، عشان نجرّب نفس الطلب من جهاز المستخدم قبل ما نقول إن
+     السيرفر رفض. مابيتفعّلش غير بالكود ده، مش من الشاشة. */
+  var raw = false;
   g.AYProxy = {
     on: on,
     need: need,
+    rawMode: function (v) { raw = !!v; },
     /* player_api وطلبات البيانات */
-    data: function (u) { return need(u) ? build('pxy', u) : u; },
+    data: function (u) { return (!raw && need(u)) ? build('pxy', u) : u; },
     /* البوسترات والصور */
-    img: function (u) { return need(u) ? build('img', u) : u; },
+    img: function (u) { return (!raw && need(u)) ? build('img', u) : u; },
     /* لو الطلب فشل ومعندناش وسيط مفعّل، بنقول للنداء إنه ممكن يجرّب عبره */
     can: function () { return !!(CFG && CFG.worker) && !off(); }
   };

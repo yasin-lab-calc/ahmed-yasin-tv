@@ -961,6 +961,11 @@
     "مفيش محتوى كفاية لسه": "Not enough content yet",
     "غير محدد": "Not set",
     "السيرفر مش بيرد — إعادة المحاولة": "Server not responding — retry",
+    "مفيش رد من السيرفر — إعادة المحاولة": "No reply from the server — retry",
+    "السيرفر رد 403 — رفض الطلب. إعادة المحاولة": "Server replied 403 — request refused. Retry",
+    "السيرفر رد 401 — بيانات الدخول مرفوضة. إعادة المحاولة": "Server replied 401 — credentials rejected. Retry",
+    "السيرفر رد 404 — العنوان مش موجود. إعادة المحاولة": "Server replied 404 — address not found. Retry",
+    "رد السيرفر مش JSON — مش قادر أقرا القائمة. إعادة المحاولة": "Server reply is not JSON — cannot read the list. Retry",
     "إعادة المحاولة": "Retry",
     "انتهى الاشتراك": "Subscription ended",
     "تاريخ الانتهاء غير محدد": "End date not set",
@@ -1446,11 +1451,20 @@
     if (err && err.auth) {
       return 'بيانات الدخول مش مقبولة. راجع اسم المستخدم وكلمة السر في الإعدادات.';
     }
+    if (err && err.parse) {
+      return 'رد السيرفر مش JSON. جرّب تاني، ولو فضل كده كلّم المزوّد.';
+    }
     if (err && (err.status === 401 || err.status === 403)) {
-      return 'السيرفر رفض الطلب. راجع الاشتراك أو بيانات الدخول.';
+      return 'السيرفر رد ' + arNum(err.status) + ' — رفض الطلب. راجع الاشتراك أو بيانات الدخول.';
+    }
+    if (err && err.status === 404) {
+      return 'السيرفر رد 404 — العنوان مش موجود. راجع عنوان القائمة.';
+    }
+    if (err && err.status >= 500) {
+      return 'السيرفر رد ' + arNum(err.status) + ' — مشكلة عند المزوّد. جرّب تاني بعد شوية.';
     }
     if (err && (err.net || err.timeout || err.status === 0)) {
-      return 'السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.';
+      return 'مفيش رد من السيرفر. جرّب تاني بعد شوية.';
     }
     if (err && err.limit) {
       if (err.max > 0) {
@@ -2789,6 +2803,29 @@
     toggleDrawer: toggleDrawer,
     toggleSheet: toggleSheet
   };
+  /* ---------- كاش الصفحة ----------
+     كل السكربتات بتتحمّل بـ?v=<بناء>، لكن الصفحة نفسها (index.html) ممكن تيجي
+     من كاش المتصفح أو الـWebView، فتفضل على سكربتات قديمة — والوسيط نفسه
+     بيبقى مش موجود فيها. هنا بنقرا build.json من غير كاش ونقارن بعلامة البناء
+     المدفونة في الصفحة؛ لو مختلف بنعمل reload واحد برقم جديد. مرة واحدة لكل
+     بناء، عشان مايحصلش لف. */
+  (function () {
+    try {
+      var mine = String(window.AY_BUILD || '').trim();
+      if (!mine || !window.fetch) return;
+      fetch('build.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var fresh = String((j && (j.ver || j.stamp)) || '').split(' ')[0].trim();
+          if (!fresh || fresh === mine) return;
+          var k = 'aytv.reloaded.' + fresh;
+          try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e0) {}
+          var u = location.pathname + '?b=' + encodeURIComponent(fresh) + (location.hash || '');
+          location.replace(u);
+        })['catch'](function () {});
+    } catch (e) {}
+  })();
+
   /* صفحة مستقلة مش بتتنادى عليها init (زي install.html): اللغة لازم تتطبق
      عليها هي كمان، وإلا تفضل عربي في الوضع الإنجليزي */
   try {

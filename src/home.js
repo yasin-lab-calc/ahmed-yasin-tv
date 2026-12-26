@@ -704,13 +704,22 @@
       /* طلب خلص وقته = السيرفر مش بيرد، مش الوسيط. الرسالة اللي بتتقال
          هي اللي بتوجّهه للتصرف الصح */
       var timedOut = !!(err && (err.timeout || err.net || err.status === 0));
-      var msg = timedOut
-        ? 'السيرفر مش بيرد — إعادة المحاولة'
-        : (mixedMsg() || ((window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'مش قادر أحمّل المحتوى.'));
+      /* رقم الرد الحقيقي: اللي بيعرف منه إن السيرفر رفض الطلب (403) مش إن
+         الشبكة وقعت. من غير أي بيانات من عنده — الرقم وبس. */
+      var stc = err && err.status ? Number(err.status) : 0;
+      var msg;
+      if (err && err.parse) msg = 'رد السيرفر مش JSON — مش قادر أقرا القائمة. إعادة المحاولة';
+      else if (timedOut) msg = 'مفيش رد من السيرفر — إعادة المحاولة';
+      else if (stc === 403) msg = 'السيرفر رد 403 — رفض الطلب. إعادة المحاولة';
+      else if (stc === 401) msg = 'السيرفر رد 401 — بيانات الدخول مرفوضة. إعادة المحاولة';
+      else if (stc === 404) msg = 'السيرفر رد 404 — العنوان مش موجود. إعادة المحاولة';
+      else if (stc >= 500) msg = 'السيرفر رد ' + stc + ' — مشكلة عند المزوّد. إعادة المحاولة';
+      else if (stc) msg = 'السيرفر رد ' + stc + ' — إعادة المحاولة';
+      else msg = mixedMsg() || ((window.AYShell && window.AYShell.errText) ? window.AYShell.errText(err) : 'مش قادر أحمّل المحتوى.');
       rowsEl.innerHTML = '<div class="load-box">' +
         '<p class="load-card">' + msg + '</p>' +
         '<div class="load-acts">' +
-        '<button class="load-retry" type="button" id="btn-retry">' + (window.__ayT ? window.__ayT(timedOut ? 'إعادة المحاولة' : 'جرّب تاني') : (timedOut ? 'إعادة المحاولة' : 'جرّب تاني')) + '</button>' +
+        '<button class="load-retry" type="button" id="btn-retry">' + (window.__ayT ? window.__ayT((timedOut || stc) ? 'إعادة المحاولة' : 'جرّب تاني') : ((timedOut || stc) ? 'إعادة المحاولة' : 'جرّب تاني')) + '</button>' +
         '<a class="load-lists" href="catlist.html">' + (window.__ayT ? window.__ayT('القوائم') : 'القوائم') + '</a>' +
         '</div></div>';
       var b = document.getElementById('btn-retry');

@@ -79,13 +79,23 @@
 
   /* ---------- one request ---------- */
   var INFLIGHT = {};
-  function get(url, timeout, cb) {
+  function get(url, timeout, cb, direct) {
     var xhr = new XMLHttpRequest(), done = false, t0 = Date.now();
     /* نفس الطلب لو اتعاد واللي قبله لسه شغال: القديم بيتلغى، فمافيش طلبات متراكمة ورا بعضها */
-    var old = INFLIGHT[url];
+    var ikey = url + (direct ? '#d' : '');
+    var old = INFLIGHT[ikey];
     if (old) { try { old.abort(); } catch (e9) {} }
     function once(err, text) { if (done) return; done = true; cb(err, text, Date.now() - t0); }
-    try { xhr.open('GET', url, true); } catch (e) { once({ status: 0, net: true }); return xhr; }
+    /* direct=true: الطلب بيخرج من الجهاز نفسه، مش من الوسيط */
+    try {
+      if (window.AYProxy && window.AYProxy.rawMode) window.AYProxy.rawMode(!!direct);
+      xhr.open('GET', url, true);
+    } catch (e) {
+      try { if (window.AYProxy && window.AYProxy.rawMode) window.AYProxy.rawMode(false); } catch (e1) {}
+      once({ status: 0, net: true }); return xhr;
+    } finally {
+      try { if (window.AYProxy && window.AYProxy.rawMode) window.AYProxy.rawMode(false); } catch (e2) {}
+    }
     xhr.timeout = timeout;
     xhr.onload = function () {
       if (xhr.status < 200 || xhr.status >= 300) { once({ status: xhr.status }); return; }
@@ -94,7 +104,7 @@
     xhr.onerror = function () { once({ status: 0, net: true }); };
     xhr.ontimeout = function () { once({ status: 0, timeout: true }); };
     xhr.onabort = function () { once({ status: 0, abort: true }); };
-    INFLIGHT[url] = xhr;
+    INFLIGHT[ikey] = xhr;
     try { xhr.send(); } catch (e) { once({ status: 0, net: true }); }
     return xhr;
   }
@@ -221,13 +231,23 @@
     var timeout = opts.timeout || 20000;
     var url = baseUrl(pl) + (action ? '&action=' + action : '') + (opts.extra || '');
     var attempt = 0;
+    /* الوسيط ممكن يكون هو السبب: سيرفرات المزوّدين بترفض شبكات السيرفرات
+       (403) أو بتقبل نفس الطلب من جهاز المستخدم. لما الوسيط يفشل، بنجرّب
+       الطلب المباشر مرة واحدة قبل ما نقول للمستخدم إن السيرفر رفض. */
+    var directTried = false;
     enqueue(function (release) {
       function go() {
         attempt++;
+        var viaDirect = directTried;
         get(url, timeout, function (err, text, ms) {
           if (err) {
-            note(action, ms, err.status ? 'http ' + err.status : (err.timeout ? 'timeout' : 'net'));
+            note(action, ms, (viaDirect ? 'direct ' : '') + (err.status ? 'http ' + err.status : (err.timeout ? 'timeout' : 'net')));
             if (isBusy(err)) { release(); cb(busyError()); return; }
+            if (!viaDirect && window.AYProxy && window.AYProxy.need && window.AYProxy.need(url)) {
+              directTried = true;
+              setTimeout(go, 0);
+              return;
+            }
             if (transient(err) && attempt < tries) { setTimeout(go, 2000); return; }
             release();
             cb(err);
@@ -259,6 +279,12 @@
           if (window.AYPerf && window.AYPerf.parse) window.AYPerf.parse(performance.now() - tp);
           if (j === null) {
             note(action, ms, 'unparsable');
+            /* رد مش JSON ساعات بيكون صفحة حجب من الوسيط نفسه: بنجرّب مباشر */
+            if (!viaDirect && window.AYProxy && window.AYProxy.need && window.AYProxy.need(url)) {
+              directTried = true;
+              setTimeout(go, 0);
+              return;
+            }
             if (attempt < tries) { setTimeout(go, 2000); return; }
             release();
             cb({ parse: true });
@@ -283,7 +309,7 @@
           note(action, ms, Array.isArray(j) ? 'ok ' + j.length : 'ok');
           release();
           cb(null, j);
-        });
+        }, viaDirect);
       }
       go();
     }, opts.priority);

@@ -12,7 +12,18 @@
   function urlOf(pl) {
     var u = pl && (pl.epg || pl.xmltv || '');
     u = String(u || '').trim();
-    return /^https?:\/\//i.test(u) ? u : '';
+    if (/^https?:\/\//i.test(u)) return u;
+    /* قائمة Xtream عندها دليل على نفس السيرفر: xmltv.php بنفس بيانات الدخول.
+       من غير كده الرئيسية مابتلاقيش دليل أصلًا وهي مش هتطلب من المستخدم
+       يدخل رابط دليل بإيده. الطلب بيخرج من الوسيط زي أي طلب بيانات. */
+    if (pl && String(pl.type || 'xtream') === 'xtream' && pl.host && pl.user) {
+      var h = String(pl.host).replace(/\/+$/, '');
+      var pw = '';
+      try { pw = (window.AYStore && window.AYStore.password) ? (window.AYStore.password(pl.id) || '') : (pl.pass || ''); } catch (e) { pw = pl.pass || ''; }
+      if (!pw) pw = pl.pass || '';
+      if (h && pw) return h + '/xmltv.php?username=' + encodeURIComponent(pl.user) + '&password=' + encodeURIComponent(pw);
+    }
+    return '';
   }
   /* الوقت في XMLTV بييجي بشكلين: 20261222080000 +0000 أو 2026-12-22 08:00:00 +0000.
      لو فيه إزاحة بنحسبها، ولو مفيش بنقراه بالتوقيت المحلي. */
