@@ -128,6 +128,10 @@
     var rows = [], i, ch = rowsEl.children;
     for (i = 0; i < ch.length; i++) if (ch[i].classList && ch[i].classList.contains('row')) rows.push(ch[i]);
     if (!rows.length) return;
+    /* الصفوف المخفية من الإعدادات بتختفي من الرئيسية، وترتيبها بيتحفظ زي ما هو */
+    var hidden = [];
+    try { hidden = (JSON.parse(localStorage.getItem('aytv.settings.v1') || '{}') || {}).sectionHidden || []; } catch (eH) {}
+    if (!(hidden instanceof Array)) hidden = [];
     var names = [], seenNames = [];
     for (i = 0; i < rows.length; i++) {
       var n = rows[i].querySelector('.row-name');
@@ -136,6 +140,11 @@
       if (names[i] && seenNames.indexOf(names[i]) < 0) seenNames.push(names[i]);
     }
     try { localStorage.setItem('aytv.sectionOrder.seen.v1', JSON.stringify(seenNames)); } catch (e) {}
+    /* الإخفاء بيتطبق قبل الترتيب: صف مخفي بيختفي من الشاشة بس مكانه في
+       القايمة بيفضل، فبيرجع بنفس ترتيبه لما يتشال الإخفاء */
+    for (i = 0; i < rows.length; i++) {
+      if (names[i] && hidden.indexOf(names[i]) > -1) rows[i].style.display = 'none';
+    }
     var order = null;
     try { order = (JSON.parse(localStorage.getItem('aytv.settings.v1') || '{}') || {}).sectionOrder; } catch (e) { order = null; }
     if (!order || !order.length) return;
@@ -470,7 +479,68 @@
       '</button></div><div class="row-track">' + cardsHTML(PER_ROW) + '</div>';
     host.appendChild(sec);
     fillRow(sec, 'قنوات مباشرة', items.slice(0, PER_ROW));
+    /* سطر «دلوقتي / بعدين» تحت كل قناة: من دليل XMLTV اللي القائمة بتوفره
+       أصلًا (نفس مصدر صفحة الدليل) — مفيش API جديد. لو مفيش دليل، مفيش سطر. */
+    try {
+      var plE = window.AYStore && window.AYStore.active ? window.AYStore.active() : null;
+      if (plE && window.AYEpgXmltv && window.AYEpgXmltv.forChannel) {
+        var applyEpg = function () {
+          var cardsE = $$('.card', sec);
+          for (var ci = 0; ci < cardsE.length && ci < list.length; ci++) {
+            if (!cardsE[ci].querySelector('.card-epg')) epgLine(cardsE[ci], list[ci], plE);
+          }
+        };
+        applyEpg();
+        /* الصف بيتعاد رسمه بعد التحميل (كروت إضافية/ترتيب)، فبنعيد التطبيق
+           مرتين بدل ما السطر يضيع مع أول إعادة رسم */
+        setTimeout(applyEpg, 900);
+        setTimeout(applyEpg, 2600);
+      }
+    } catch (eE) {}
     setMore(sec, 'live.html?t=' + encodeURIComponent('قنوات مباشرة'));
+  }
+
+  /* «دلوقتي: …» و«بعدين: …» تحت القناة، من نفس الدليل اللي صفحة الدليل بتقراه.
+     النص بيتبني بـtextContent مش HTML: عناوين البرامج جاية من السيرفر. */
+  function epgLine(card, ch, pl) {
+    if (!card || !ch || !pl) return;
+    window.AYEpgXmltv.forChannel(pl, ch, function (progs) {
+      if (!progs || !progs.length) return;
+      var now = Math.floor(Date.now() / 1000), cur = null, nxt = null, curEnd = 0, i;
+      for (i = 0; i < progs.length; i++) {
+        var st = Number(progs[i].start_timestamp || progs[i].start || 0);
+        var en = Number(progs[i].stop_timestamp || progs[i].end || 0) || (st + 3600);
+        if (st && st <= now && now < en) { cur = progs[i]; curEnd = en; }
+        else if (st > now && (!nxt || st < Number(nxt.start_timestamp || nxt.start))) nxt = progs[i];
+      }
+      if (!cur && !nxt) return;
+      var box = card.querySelector('.card-epg');
+      if (!box) { box = document.createElement('div'); box.className = 'card-epg'; card.appendChild(box); }
+      box.textContent = '';
+      var T = function (k) { return window.__ayT ? window.__ayT(k) : k; };
+      if (cur) {
+        var a = document.createElement('span');
+        a.className = 'epg-now';
+        a.textContent = T('دلوقتي') + ': ' + String(cur.title || '');
+        box.appendChild(a);
+        if (curEnd > 0) {
+          var st2 = Number(cur.start_timestamp || cur.start || 0);
+          var pct = st2 ? Math.min(100, Math.max(0, ((now - st2) / (curEnd - st2)) * 100)) : 0;
+          var bar = document.createElement('span');
+          bar.className = 'epg-bar';
+          var fill = document.createElement('i');
+          fill.style.width = pct.toFixed(1) + '%';
+          bar.appendChild(fill);
+          box.appendChild(bar);
+        }
+      }
+      if (nxt) {
+        var b = document.createElement('span');
+        b.className = 'epg-next';
+        b.textContent = T('بعدين') + ': ' + String(nxt.title || '');
+        box.appendChild(b);
+      }
+    });
   }
 
   function paintLiveEmpty() {

@@ -173,10 +173,33 @@
 
 /* resume card: progress line at the foot of the poster, remaining time on it */
 .card-bar {
-  position: absolute; inset-inline: 0; bottom: 0; height: 3px;
-  background: rgba(255, 255, 255, 0.20);
+  position: absolute; inset-inline: 0; bottom: 0; height: 5px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 0 0 10px 10px;
 }
-.card-bar i { display: block; height: 100%; background: var(--accent); }
+.card-bar i { display: block; height: 100%; background: var(--accent); box-shadow: 0 0 8px rgba(240, 193, 75, 0.55); }
+
+/* سطر «دلوقتي / بعدين» تحت قناة في الرئيسية: سطرين صغيرين على عرض الكارت،
+   ونصّهم بيتقص بنقط بدل ما يمدّد الكارت */
+.card-epg {
+  display: flex; flex-direction: column; gap: 1px;
+  margin: 4px 1px 0; width: 100%;
+  font: 600 10px/1.4 system-ui, Tahoma, sans-serif;
+  color: rgba(255, 255, 255, 0.66);
+}
+.card-epg span {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.card-epg .epg-now { color: rgba(255, 255, 255, 0.86); }
+.card-epg .epg-next { color: rgba(255, 255, 255, 0.55); }
+.epg-bar {
+  display: block; height: 2px; margin-top: 2px;
+  background: rgba(255, 255, 255, 0.18); border-radius: 2px;
+}
+.epg-bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+@media (min-width: 700px) {
+  .card-epg { font-size: 11px; }
+}
 .card-left {
   position: absolute; inset-inline-end: 6px; bottom: 8px;
   font-size: 9.5px; line-height: 1; padding: 3px 5px;

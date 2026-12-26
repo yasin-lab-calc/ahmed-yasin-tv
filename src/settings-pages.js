@@ -138,7 +138,7 @@
     remote: { title: 'جهاز التحكم', sub: 'الريموت والأزرار', rows: [
       { t: 'الريموت من الموبايل', s: 'كود من ٩ حروف — الموبايل يتحكم من نفس الواي فاي', ic: IC.globe, type: 'action', act: 'go:remote' },
       { t: 'اختبار الريموت', s: 'اضغط أي زرار وشوف التطبيق شايفه ولا لأ', ic: IC.gear, type: 'action', act: 'remotetest' },
-      { t: 'سلوك الريموت', s: 'عادي: الأسهم بين العناصر · تلفاز: تتنقل جوه خانة الكتابة<br>'
+      { t: 'سلوك الريموت', s: 'عادي: الأسهم بين العناصر · تلفاز: تتنقل جوه خانة الكتابة<br>' +
          'وسائط: أزرار التشغيل توقف وتشغّل الفيديو', ic: IC.grid, type: 'seg', k: 'remoteMode', v: 'standard',
         opts: [{ v: 'standard', l: 'عادي' }, { v: 'tv', l: 'تلفاز' }, { v: 'media', l: 'وسائط' }] },
       { t: 'الأسهم', s: 'بتحرّك التحديد بين الأزرار الظاهرة على الشاشة', ic: IC.grid, type: 'info' },
@@ -220,7 +220,7 @@
      actually reads are live; everything else wears the same chip as an
      unfinished screen. */
   var WIRED = { vodSort: 1, showRate: 1, chSort: 1, recent: 1,
-    listRefreshMin: 1, cols: 1, sectionOrder: 1, hideAdult: 1, remoteMode: 1, cacheMaxMB: 1, logLevel: 1,
+    listRefreshMin: 1, cols: 1, sectionOrder: 1, sectionHidden: 1, hideAdult: 1, remoteMode: 1, cacheMaxMB: 1, logLevel: 1,
     lang: 1, autoplay: 1, quality: 1, resume: 1, subs: 1, subSize: 1, subPos: 1, subLang: 1,
     showNums: 1, numFmt: 1, hideOff: 1, streamIface: 1, aspect: 1, epgHours: 1,
     qFont: 1, qFace: 1, qBg: 1, qNight: 1, qAyahNums: 1,
@@ -676,9 +676,11 @@
     }
     var h = '';
     for (i = 0; i < list.length; i++) {
-      h += '<span class="st-ord-i"><span class="st-ord-n">' + (i + 1) + '</span>' +
+      var hid = hiddenList().indexOf(list[i]) > -1;
+      h += '<span class="st-ord-i' + (hid ? ' is-hid' : '') + '"><span class="st-ord-n">' + (i + 1) + '</span>' +
         '<span class="st-ord-t">' + list[i].replace(/[<>&]/g, '') + '</span>' +
         '<span class="st-ord-btns">' +
+        '<button type="button" class="st-ord-b" data-d="hide" data-i="' + i + '" aria-label="' + (hid ? 'أظهر' : 'اخفي') + '">' + (hid ? '🚫' : '👁') + '</button>' +
         '<button type="button" class="st-ord-b" data-d="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="طلّع">▲</button>' +
         '<button type="button" class="st-ord-b" data-d="dn" data-i="' + i + '"' + (i === list.length - 1 ? ' disabled' : '') + ' aria-label="نزّل">▼</button>' +
         '</span></span>';
@@ -695,7 +697,25 @@
       })(bs[q2]);
     }
   }
+  /* إخفاء صف: نفس القايمة اللي الرئيسية بترسمها، والصف المخفي بيختفي من
+     الرئيسية ومابيتشالش من الترتيب — يرجع بنفس مكانه */
+  function hiddenList() {
+    var a = state.sectionHidden;
+    if (!(a instanceof Array)) a = [];
+    var out = [], i;
+    for (i = 0; i < a.length; i++) if (String(a[i]).trim()) out.push(String(a[i]));
+    return out;
+  }
+  function toggleHidden(name) {
+    var list = hiddenList(), k = list.indexOf(name);
+    if (k > -1) list.splice(k, 1); else list.push(name);
+    state.sectionHidden = list.slice();
+    save('sectionHidden', state.sectionHidden);
+    fillOrder();
+    if (window.AYShell && window.AYShell.toast) window.AYShell.toast(k > -1 ? 'الصف رجع للرئيسية' : 'الصف اتخفى من الرئيسية');
+  }
   function moveOrder(i, d) {
+    if (d === 'hide') { var ls0 = currentList(); if (ls0[i]) toggleHidden(ls0[i]); return; }
     /* القايمة بتتحسب من التخزين في كل ضغطة: مفيش اعتماد على حالة محفوظة في
        الذاكرة، فالصف اللي قدامه هو اللي بيتحرك فعلًا */
     var list = currentList();
